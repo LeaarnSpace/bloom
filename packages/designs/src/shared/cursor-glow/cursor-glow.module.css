@@ -1,0 +1,36 @@
+/* Follows the "Sleepy Kitty Cards" reference: a circle of light at the cursor
+   that fades in over ~250ms when the card is hovered. Softer than theirs (60%
+   at the centre with a hard 55% cut-off): a low peak and an eased fall-off
+   over a wider area, so it reads as a gentle sheen with no visible edge
+   (user request, 2026-11-19). --glow-strength sets the peak. */
+
+.glow {
+  --glow-strength: 0.1;
+  --glow-color: 255 255 255;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Eased stops (roughly a smooth bell curve) avoid the ring a linear fade shows. */
+  background: radial-gradient(
+    circle at var(--glow-x, 50%) var(--glow-y, 30%),
+    rgb(var(--glow-color) / var(--glow-strength)) 0%,
+    rgb(var(--glow-color) / calc(var(--glow-strength) * 0.82)) 12%,
+    rgb(var(--glow-color) / calc(var(--glow-strength) * 0.56)) 26%,
+    rgb(var(--glow-color) / calc(var(--glow-strength) * 0.3)) 42%,
+    rgb(var(--glow-color) / calc(var(--glow-strength) * 0.12)) 58%,
+    rgb(var(--glow-color) / calc(var(--glow-strength) * 0.03)) 72%,
+    rgb(var(--glow-color) / 0) 85%
+  );
+  opacity: 0;
+  transition: opacity 250ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+/* Only on devices that can hover. */
+@media (hover: hover) {
+  :global([data-hover-group]):hover .glow {
+    opacity: 1;
+  }
+}

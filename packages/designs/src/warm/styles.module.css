@@ -9,6 +9,7 @@
   --muted: #4a4d6a;
   --sky: #b4dcf1;
   --butter: #faeeae;
+  --marigold: #fae784;
   --endorsement: #004bad;
 
   min-height: 100vh;
@@ -89,13 +90,98 @@
   height: 15.625rem;
   padding: 1.125rem;
   overflow: hidden;
+  isolation: isolate;
   background: var(--surface);
   border: 1.5px solid var(--ink);
   border-radius: 2rem;
+  cursor: default;
+  transition:
+    box-shadow var(--card-hover-time) var(--card-hover-ease),
+    transform var(--card-hover-time) var(--card-hover-ease);
+
+  /* Figma: Smart animate, ease out, 150ms. */
+  --card-hover-time: 150ms;
+  --card-hover-ease: cubic-bezier(0, 0, 0.58, 1);
+  /* 36px dot to Figma's 550px circle; raised where cards get wider (phones). */
+  --card-dot-scale: 15.28;
 }
 
 .cardTall {
   height: 18.75rem;
+}
+
+/* The yellow dot behind the arrow (Figma "Rectangle 7", 36px, 2px inside the
+   40px pill). On hover it moves to the centre and grows to cover the card. */
+.cardDot {
+  position: absolute;
+  z-index: -1;
+  top: calc(1.125rem + 2px);
+  right: calc(1.125rem + 2px);
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--marigold);
+  border-radius: 50%;
+  transition:
+    top var(--card-hover-time) var(--card-hover-ease),
+    right var(--card-hover-time) var(--card-hover-ease),
+    scale var(--card-hover-time) var(--card-hover-ease);
+}
+
+.cardContent,
+.cardHoverLabel {
+  transition: opacity var(--card-hover-time) var(--card-hover-ease);
+}
+
+/* Figma "Coming soon": Manrope Bold 26/30, bottom left (25px in, 20.5px up).
+   Wraps for longer text instead of running off the card. */
+.cardHoverLabel {
+  position: absolute;
+  right: 1.5625rem;
+  bottom: calc(1.25rem + 0.5px);
+  left: 1.5625rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Only on devices that can hover; touch screens keep the plain card. */
+@media (hover: hover) {
+  /* Figma Variant2: hard 4px ink shadow. */
+  .card:hover {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* Neo press: pressing pushes the card into its shadow. */
+  .card:active {
+    box-shadow: 0 0 0 var(--ink);
+    transform: translate(4px, 4px);
+  }
+
+  .card:hover .cardDot {
+    top: calc(50% - 1.125rem);
+    right: calc(50% - 1.125rem);
+    scale: var(--card-dot-scale);
+  }
+
+  .card:hover .cardContent {
+    opacity: 0;
+  }
+
+  .card:hover .cardHoverLabel {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardDot,
+  .cardContent,
+  .cardHoverLabel {
+    transition: none;
+  }
 }
 
 .arrowPill {
@@ -145,20 +231,6 @@
   display: block;
   width: 3.125rem;
   height: 3.125rem;
-}
-
-/* Hover: Figma's hidden 39px butter circle (positioned from the card centre) grows
-   into a 550px dark circle centred on the card. */
-.comingSoonBackdrop {
-  background-color: rgb(250 238 174 / 0);
-  clip-path: circle(19.5px at calc(50% + 105.5px) calc(50% - 76.5px));
-}
-
-@media (hover: hover) {
-  .card:hover .comingSoonBackdrop {
-    background-color: rgb(31 31 31 / 0.9);
-    clip-path: circle(275px at 50% 50%);
-  }
 }
 
 /* Special needs panel */
@@ -394,6 +466,8 @@
     height: auto;
     min-height: 15.625rem;
     gap: 1rem;
+    /* Full-width cards: a bigger circle so it still reaches the corners. */
+    --card-dot-scale: 24;
   }
 
   .panel,

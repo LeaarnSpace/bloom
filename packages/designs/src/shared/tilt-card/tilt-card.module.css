@@ -1,0 +1,26 @@
+/* Tilt measured from the "Sleepy Kitty Cards" reference: 900px perspective,
+   about 7.5deg on each axis with the cursor 20px from a corner (so ~8deg at the
+   very edge), following the mouse with a soft lag of ~0.5s.
+   --tilt-x / --tilt-y run from -1 (left/top) to 1 (right/bottom), set by TiltCard. */
+
+/* Grid so the face stretches to the article, as the card did when it was the
+   grid item itself. */
+.scene {
+  display: grid;
+  perspective: 900px;
+}
+
+.face {
+  --tilt-max: 8deg;
+
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.15, 1);
+}
+
+/* Only with a mouse, and only when the visitor allows motion. Untilted cards
+   have no transform at all, so their text renders as sharp as before. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene:hover .face {
+    transform: rotateX(calc(var(--tilt-y, 0) * -1 * var(--tilt-max)))
+      rotateY(calc(var(--tilt-x, 0) * var(--tilt-max)));
+  }
+}

@@ -20,6 +20,12 @@ const specialNeeds = [
   specialNeedsCategories.seb,
 ];
 
+// Each card's hover background, in order (Figma: "Hover V1" to "Hover V8",
+// Playground page). The interest cards use all eight; the special needs cards
+// repeat the first four (user request, 2026-11-19).
+const cardHoverColors = ["#fef5e3", "#e3edf7", "#e7bfe2", "#c4f2c8", "#e4f7ee", "#fcf0dc", "#d2c5be", "#fcf8d4"];
+const hoverColor = (index: number) => cardHoverColors[index % cardHoverColors.length];
+
 export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonProps) {
   return (
     <div className={s.page}>
@@ -34,8 +40,13 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
               <Words text="Find a programme by interest" />
             </h2>
             <div className={s.grid}>
-              {interestCategories.map((c) => (
-                <CategoryCard key={c.key} category={c} title={c.key === "stem" ? `${c.title} (STEM)` : c.title} />
+              {interestCategories.map((c, i) => (
+                <CategoryCard
+                  key={c.key}
+                  category={c}
+                  title={c.key === "stem" ? `${c.title} (STEM)` : c.title}
+                  hoverColor={hoverColor(i)}
+                />
               ))}
             </div>
 
@@ -47,8 +58,8 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
                 <p {...reveal("rise", s.specialNeedsText, 100)}>Programmes that welcome and support children with additional needs</p>
               </div>
               <div className={`${s.grid} ${s.specialNeedsGrid}`}>
-                {specialNeeds.map((c) => (
-                  <CategoryCard key={c.key} category={c} />
+                {specialNeeds.map((c, i) => (
+                  <CategoryCard key={c.key} category={c} hoverColor={hoverColor(i)} />
                 ))}
               </div>
             </div>

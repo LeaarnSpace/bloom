@@ -7,6 +7,16 @@ export interface CategoryCopy {
   examples: string;
 }
 
+/** What a category card changes to on hover. Lines left out fade away. */
+export interface CardHoverCopy {
+  title?: string;
+  examples?: string;
+  explore?: string;
+}
+
+/** Until category pages exist, hovering a card says "Coming soon" (at the bottom, in place of "Explore"). */
+export const comingSoonHover: CardHoverCopy = { explore: "Coming soon" };
+
 export const interestCategories: CategoryCopy[] = [
   { key: "physical", title: "Physical & Athletic Development", examples: "Swimming, Gymnastics, Martial Arts, Team Sports" },
   { key: "creative", title: "Creative & Expressive Arts", examples: "Music, Dance, Drama & Theatre, Drawing" },

@@ -1,0 +1,85 @@
+/* Text morph, measured from the "Hover to Reveal" reference: each text block
+   scales between the two sizes over ~380ms, cubic-bezier(0.25, 0, 0.3, 1); the
+   old text is gone within ~150ms while the new one fades in.
+   --morph-x / --morph-y = new size / old size, set by MorphText. */
+
+.morph {
+  --morph-duration: 380ms;
+  --morph-ease: cubic-bezier(0.25, 0, 0.3, 1);
+  --fade-ease: cubic-bezier(0, 0, 0.58, 1);
+
+  display: grid;
+}
+
+/* Both texts share one grid cell and shrink to their own size, so each can be
+   measured and the cell is as big as the larger one. */
+.from,
+.to {
+  grid-area: 1 / 1;
+  justify-self: start;
+  align-self: start;
+  transform-origin: 0 0;
+}
+
+/* Bottom anchor: the hover text sits on the resting text's bottom-left corner
+   and doesn't add to the box's size. */
+.bottom {
+  position: relative;
+}
+
+.bottom .from,
+.bottom .to {
+  transform-origin: 0 100%;
+}
+
+.bottom .to {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+/* Transitions for going back to rest: the hover text leaves fast, the
+   original text returns just after. */
+.from {
+  transition:
+    scale var(--morph-duration) var(--morph-ease),
+    opacity 250ms var(--fade-ease) 50ms;
+}
+
+.to {
+  opacity: 0;
+  scale: calc(1 / var(--morph-x, 1)) calc(1 / var(--morph-y, 1));
+  transition:
+    scale var(--morph-duration) var(--morph-ease),
+    opacity 150ms var(--fade-ease);
+}
+
+/* Only on devices that can hover; touch screens keep the original text. */
+@media (hover: hover) {
+  :global([data-hover-group]):hover .from {
+    opacity: 0;
+    scale: var(--morph-x, 1) var(--morph-y, 1);
+    transition:
+      scale var(--morph-duration) var(--morph-ease),
+      opacity 150ms var(--fade-ease);
+  }
+
+  :global([data-hover-group]):hover .to {
+    opacity: 1;
+    scale: 1;
+    transition:
+      scale var(--morph-duration) var(--morph-ease),
+      opacity 250ms var(--fade-ease) 50ms;
+  }
+}
+
+/* Reduced motion: a quick cross-fade, no scaling. */
+@media (prefers-reduced-motion: reduce) {
+  .from,
+  .to,
+  :global([data-hover-group]):hover .from,
+  :global([data-hover-group]):hover .to {
+    scale: none;
+    transition: opacity 150ms linear;
+  }
+}
