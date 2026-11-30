@@ -1,5 +1,8 @@
 import type { ProviderStatsSummary, TrackedEvent } from "./analytics";
 import type { Identifier, Session, User } from "./auth";
+import type { FileStorage } from "./files";
+import type { PublicFiles } from "./ads";
+import type { EnquiryInbox } from "./messaging";
 import type {
   Listing,
   ListingInput,
@@ -7,10 +10,13 @@ import type {
   ListingStatus,
   Provider,
   ProviderInput,
+  ProviderStatus,
   ReviewDecision,
   SearchResult,
 } from "./domain";
 import type { LocalDateRange } from "./time";
+import type { PlatformStats } from "./platform-stats";
+import type { ReviewLog } from "./review-log";
 import type { WaitlistSignup } from "./waitlist";
 
 // Ports: every external service the app depends on is described here and
@@ -24,9 +30,14 @@ export interface ListingRepository {
   listByProvider(providerId: string): Promise<Listing[]>;
   listByStatus(status: ListingStatus): Promise<Listing[]>;
   create(providerId: string, input: ListingInput): Promise<Listing>;
-  // Edits send the listing back to "pending" for review.
+  // Edits send the listing back to "pending" for review; a draft stays a draft.
   update(id: string, input: ListingInput): Promise<Listing | null>;
   review(id: string, decision: ReviewDecision): Promise<Listing | null>;
+  // Provider-side lifecycle: drafts are saved step by step, then submitted.
+  createDraft(providerId: string, input: ListingInput): Promise<Listing>;
+  submit(id: string): Promise<Listing | null>;
+  setPaused(id: string, paused: boolean): Promise<Listing | null>;
+  remove(id: string): Promise<void>;
 }
 
 // Only ever returns approved listings.
@@ -37,7 +48,16 @@ export interface ListingSearch {
 export interface ProviderRepository {
   getById(id: string): Promise<Provider | null>;
   getBySlug(slug: string): Promise<Provider | null>;
+  listByStatus(status: ProviderStatus): Promise<Provider[]>;
+  // New providers start "pending".
   create(input: ProviderInput): Promise<Provider>;
+  review(id: string, decision: ReviewDecision): Promise<Provider | null>;
+  // Provider-side onboarding and account housekeeping.
+  update(id: string, changes: Partial<ProviderInput>): Promise<Provider | null>;
+  // Sends the profile (back) to "pending" so admins check the new details.
+  submitForVerification(id: string): Promise<Provider | null>;
+  publish(id: string): Promise<Provider | null>;
+  remove(id: string): Promise<void>;
 }
 
 // Delivers one-time codes. Separate from auth so SMS (e.g. Termii) and email
@@ -48,6 +68,8 @@ export interface CodeSender {
 
 export type RequestCodeResult = { ok: true } | { ok: false; reason: "rate_limited" };
 
+export type ChangeIdentifierResult = { ok: true } | { ok: false; reason: "invalid_code" | "taken" };
+
 // Passwordless sign-in with a one-time code sent by email or SMS.
 // First successful sign-in with a new identifier creates the user.
 export interface AuthService {
@@ -56,6 +78,11 @@ export interface AuthService {
   getUser(sessionToken: string): Promise<User | null>;
   signOut(sessionToken: string): Promise<void>;
   linkProvider(userId: string, providerId: string): Promise<void>;
+  // Moves the user to a new email or phone after a code sent to it (requestCode)
+  // is confirmed. Never signs anyone in.
+  changeIdentifier(userId: string, to: Identifier, code: string): Promise<ChangeIdentifierResult>;
+  // Removes the user and ends all their sessions.
+  deleteUser(userId: string): Promise<void>;
 }
 
 // Write side of analytics. A production setup might fan out to our own event
@@ -84,4 +111,12 @@ export interface Services {
   analytics: AnalyticsSink;
   providerStats: ProviderStats;
   waitlist: WaitlistRepository;
+  // Provider app: uploaded documents and parent enquiries.
+  files: FileStorage;
+  // The public bucket for approved pictures (logos, covers); unset without R2.
+  publicFiles?: PublicFiles;
+  enquiries: EnquiryInbox;
+  // Back office: platform-wide numbers and the audit trail of review decisions.
+  platformStats: PlatformStats;
+  reviewLog: ReviewLog;
 }

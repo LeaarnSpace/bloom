@@ -1,0 +1,17 @@
+/* Label/value pairs from the listing card ("DATES & SCHEDULE / AGE RANGE"). */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+.term {
+  margin-bottom: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.full {
+  grid-column: 1 / -1;
+}

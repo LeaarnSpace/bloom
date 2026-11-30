@@ -1,5 +1,5 @@
-import { tabIconPng } from "@/lib/brand-icon";
+import { icons } from "@/lib/icons";
 
 export const dynamic = "force-static";
 
-export const GET = tabIconPng;
+export const GET = icons.tabPng;

@@ -1,0 +1,78 @@
+/* Account pages. Not drawn in Figma beyond the menu entry (921:28); built
+   from the form card and field styles used elsewhere. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 46.5rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.625rem;
+}
+
+.body {
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.facts > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  cursor: pointer;
+}
+
+.confirm input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--primary);
+}
+
+.narrow {
+  max-width: 31.25rem;
+}

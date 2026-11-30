@@ -29,7 +29,10 @@ const hoverColor = (index: number) => cardHoverColors[index % cardHoverColors.le
 export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonProps) {
   return (
     <div className={s.page}>
-      <SiteHeader actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="end" />} />
+      <SiteHeader
+        contactEmail={contactEmail}
+        actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="end" />}
+      />
 
       <main>
         <Hero />
@@ -55,7 +58,9 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
                 <h2 {...reveal("words", s.specialNeedsTitle)}>
                   <Words text="Special Needs Inclusion" />
                 </h2>
-                <p {...reveal("rise", s.specialNeedsText, 100)}>Programmes that welcome and support children with additional needs</p>
+                <p {...reveal("rise", s.specialNeedsText, 100)}>
+                  Programmes that welcome and support children with additional needs
+                </p>
               </div>
               <div className={`${s.grid} ${s.specialNeedsGrid}`}>
                 {specialNeeds.map((c, i) => (

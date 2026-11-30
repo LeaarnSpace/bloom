@@ -1,0 +1,219 @@
+/* "Event card": 882 wide at 1440, 16 padding, 1.5 border, 16 radius. */
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--page);
+}
+
+.card[data-variant="hot"] {
+  border-color: var(--hot-line);
+  background: var(--hot);
+}
+
+.card[data-variant="compact"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Picture with the date tile (120×117) */
+.thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.3125rem;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 1rem;
+  background: #ffffff;
+  color: var(--muted);
+}
+
+.picture {
+  width: 7.0375rem;
+  height: auto;
+  margin-top: 0.375rem;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dateTile {
+  position: absolute;
+  top: 0.53rem;
+  left: 0.53rem;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: 2.4375rem;
+  padding-block: 0.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--date-tile);
+}
+
+.month {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.day {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5625;
+}
+
+/* Details */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+}
+
+.title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+/* The whole card opens the event. */
+.titleLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.titleLink:focus-visible {
+  outline: none;
+}
+
+.card:has(.titleLink:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.organiser {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.venue {
+  max-width: 10rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.summary {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.price {
+  margin-top: auto;
+}
+
+/* Save, share, places left, link */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5625rem;
+  min-width: 7.4375rem;
+}
+
+/* Above the card-wide link. */
+.icons,
+.cta a {
+  position: relative;
+  z-index: 1;
+}
+
+.icons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.cta {
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+}
+
+.slots {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .card {
+    transition: box-shadow 150ms ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 0.25rem 0 var(--ink);
+  }
+
+  .card[data-variant="hot"]:hover {
+    box-shadow: 0 0.25rem 0 var(--hot-line);
+  }
+}
+
+/* Phones: picture beside the details; save, share and the link go underneath. */
+@media (max-width: 47.9375em) {
+  .card,
+  .card[data-variant="compact"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .card[data-variant="compact"] .body {
+    grid-column: 1 / -1;
+  }
+
+  .thumb {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .picture {
+    width: 5rem;
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .cta {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 1rem;
+  }
+}

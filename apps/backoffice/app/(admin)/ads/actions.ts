@@ -1,0 +1,133 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { redirect } from "next/navigation";
+import { creativeChanged, deleteAdImage, storeAdImage, syncAdImage, type AdInput } from "@bloom/core";
+import { adImageVariants, UnreadableImageError } from "@bloom/media";
+import { requireAdmin } from "@/lib/auth";
+import { parseAdForm } from "@/lib/ad-input";
+import { failure, formValues, type FormState } from "@/lib/form";
+import { parseDecision } from "@/lib/review";
+import { adServices } from "@/services";
+import { logDecision } from "../_components/decide";
+
+const adPath = (id: string) => `/ads/${encodeURIComponent(id)}`;
+
+// Pictures: every upload is kept privately (original plus small WebP copies);
+// an approved ad's copies are also published to the CDN bucket, and taken off
+// it again when the ad stops being approved. Approval publishes first, so an
+// ad is never approved without its picture online.
+
+// Creates an ad (adId null) or edits one. New ads wait for approval. Changing
+// the picture, its description or the link of an approved ad sends it back
+// for review, so nothing reaches parents unchecked.
+export async function saveAd(adId: string | null, state: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const values = formValues(formData);
+  const services = adServices();
+  const { ads } = services;
+  const existing = adId ? await ads.getById(adId) : null;
+  if (adId && !existing) return failure(state, { error: "This ad no longer exists.", values });
+
+  const parsed = parseAdForm(formData, !!existing);
+  if (!parsed.ok) return failure(state, { error: "Check the highlighted fields.", fieldErrors: parsed.errors, values });
+
+  const { input: fields, image } = parsed;
+  let newImageKey: string | undefined;
+  if (image) {
+    const bytes = new Uint8Array(await image.arrayBuffer());
+    try {
+      const variants = await adImageVariants(bytes);
+      newImageKey = await storeAdImage(services.files, `ads/${randomUUID()}`, {
+        original: { name: image.name, contentType: image.type, bytes },
+        variants,
+      });
+    } catch (error) {
+      const unreadable = error instanceof UnreadableImageError;
+      if (!unreadable) console.error("Ad picture upload failed", error);
+      return failure(state, {
+        error: unreadable
+          ? "Check the highlighted fields."
+          : "The picture couldn’t be uploaded. Try again in a moment.",
+        fieldErrors: {
+          image: unreadable ? "This file couldn’t be read as a picture. Try another." : "Choose the picture again.",
+        },
+        values,
+      });
+    }
+  }
+  const input: AdInput = { ...fields, imageKey: newImageKey ?? existing!.imageKey };
+
+  if (!existing) {
+    const created = await ads.create(input);
+    redirect(`${adPath(created.id)}?saved=1`);
+  }
+
+  const resubmitted =
+    existing.status !== "pending" && existing.status !== "rejected" && creativeChanged(existing, input);
+  const saved = await ads.update(existing.id, input, { needsReview: resubmitted });
+  if (!saved) {
+    if (newImageKey) await deleteAdImage(services, newImageKey);
+    return failure(state, { error: "This ad no longer exists.", values });
+  }
+  // The old picture is no longer used by anything; going back to review takes
+  // the ad off the CDN.
+  if (newImageKey) await quietly(deleteAdImage(services, existing.imageKey));
+  else if (resubmitted) await quietly(syncAdImage(services, saved));
+  redirect(`${adPath(saved.id)}?saved=${resubmitted ? "review" : "1"}`);
+}
+
+export async function reviewAd(id: string, state: FormState, formData: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = parseDecision(formData, "team");
+  if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  const services = adServices();
+  const ad = await services.ads.getById(id);
+  if (!ad) return failure(state, { error: "This ad no longer exists." });
+  if (parsed.decision.status === "approved") {
+    try {
+      await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });
+    } catch (error) {
+      console.error("Publishing ad picture failed", error);
+      return failure(state, { error: "The picture couldn’t be published. Try approving again in a moment." });
+    }
+  }
+  const saved = await services.ads.review(id, parsed.decision);
+  if (!saved) return failure(state, { error: "This ad no longer exists." });
+  if (saved.status !== "approved") await quietly(syncAdImage(services, saved));
+  await logDecision(admin, "ad", id, parsed.decision);
+  redirect(`${adPath(id)}?decided=${parsed.decision.status}`);
+}
+
+export async function setAdPaused(id: string, paused: boolean) {
+  const admin = await requireAdmin();
+  const services = adServices();
+  const ad = await services.ads.getById(id);
+  if (!ad) redirect("/ads");
+  // Resuming publishes the picture before the ad shows again.
+  if (!paused) await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });
+  const saved = await services.ads.setPaused(id, paused);
+  if (!saved) redirect("/ads");
+  if (paused) await quietly(syncAdImage(services, saved));
+  await logDecision(admin, "ad", id, { status: paused ? "paused" : "resumed" });
+  redirect(`${adPath(id)}?decided=${paused ? "paused" : "resumed"}`);
+}
+
+// Deletes the ad, its counts and its picture everywhere.
+export async function deleteAd(id: string) {
+  await requireAdmin();
+  const services = adServices();
+  const deleted = await services.ads.delete(id);
+  if (deleted) await quietly(deleteAdImage(services, deleted.imageKey));
+  redirect(`/ads?deleted=${encodeURIComponent(deleted?.name ?? "the ad")}`);
+}
+
+// Clean-up after the record has changed. The site only shows approved ads, so
+// a picture left behind is never linked; log it rather than fail the action.
+async function quietly(work: Promise<void>) {
+  try {
+    await work;
+  } catch (error) {
+    console.error("Ad picture clean-up failed", error);
+  }
+}

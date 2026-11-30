@@ -1,0 +1,73 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--tone-neutral);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.square {
+  border-radius: 0.5rem;
+}
+
+.blue {
+  background: var(--tile-blue);
+  color: var(--tile-blue-ink);
+}
+.amber {
+  background: var(--tile-amber);
+  color: var(--tile-amber-ink);
+}
+.green {
+  background: var(--tile-green);
+  color: var(--tile-green-ink);
+}
+.red {
+  background: var(--tile-red);
+  color: var(--tile-red-ink);
+}
+.purple {
+  background: var(--tile-purple);
+  color: var(--tile-purple-ink);
+}
+.teal {
+  background: #e0f6f4;
+  color: #0f8a7e;
+}
+
+.text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.title {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

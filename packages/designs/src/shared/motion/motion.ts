@@ -14,8 +14,7 @@ export const REVEALED_ATTR = "data-revealed";
 type MotionProps = { className: string; style?: CSSProperties };
 
 const join = (a: string | undefined, b: string) => (a ? `${a} ${b}` : b);
-const delayStyle = (delay?: number) =>
-  delay ? ({ "--motion-delay": `${delay}ms` } as CSSProperties) : undefined;
+const delayStyle = (delay?: number) => (delay ? ({ "--motion-delay": `${delay}ms` } as CSSProperties) : undefined);
 
 // Page-load entrance for the header and hero. Spread onto the element:
 //   <p {...intro("rise", s.lead, 450)}>

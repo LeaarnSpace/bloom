@@ -50,7 +50,11 @@ describe.skip("postgres waitlist", () => {
   it("rejects an email that isn't normalised", () =>
     inRollback(async (tx) => {
       await expect(
-        createPostgresWaitlist(tx).add({ email: " Ada@Test.invalid", designId: "warm", createdAt: "2026-11-12T10:00:00.000Z" }),
+        createPostgresWaitlist(tx).add({
+          email: " Ada@Test.invalid",
+          designId: "warm",
+          createdAt: "2026-11-12T10:00:00.000Z",
+        }),
       ).rejects.toThrow();
     }));
 });

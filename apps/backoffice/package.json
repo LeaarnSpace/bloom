@@ -1,0 +1,32 @@
+{
+  "name": "@bloom/backoffice",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3902",
+    "build": "next build",
+    "start": "next start --port 3902",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bloom/adapters-memory": "workspace:*",
+    "@bloom/adapters-postgres": "workspace:*",
+    "@bloom/adapters-r2": "workspace:*",
+    "@bloom/app-ui": "workspace:*",
+    "@bloom/auth-staff": "workspace:*",
+    "@bloom/brand-icon": "workspace:*",
+    "@bloom/core": "workspace:*",
+    "@bloom/media": "workspace:*",
+    "@bloom/services": "workspace:*",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

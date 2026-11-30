@@ -1,0 +1,25 @@
+.body {
+  display: grid;
+  gap: 1.5rem;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 1.75rem var(--gutter) 4rem;
+}
+
+/* Main column + narrow side column (detail pages: record + review panel). */
+.split {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+.stack {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

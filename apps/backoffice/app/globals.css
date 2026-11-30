@@ -1,0 +1,61 @@
+/* Back-office look on top of @bloom/app-ui/tokens.css (shared with the provider
+   app). Only this app's tokens change here, so the provider app is untouched. */
+:root {
+  /* Bloom back-office red: the tab icon's colour. Used for brand marks and
+     "you are here", not for ordinary buttons (red reads as danger there). */
+  --accent: #d92d20;
+  --accent-strong: #b42318;
+  --accent-soft: #fef1ef;
+  --accent-on-dark: #ff8a7a;
+
+  /* Dark sidebar. */
+  --sidebar-bg: #0e1b34;
+  --sidebar-ink: #a9b4c8;
+  --sidebar-ink-strong: #ffffff;
+  --sidebar-hover: rgb(255 255 255 / 0.06);
+  --sidebar-active: rgb(255 255 255 / 0.1);
+  --sidebar-line: rgb(255 255 255 / 0.1);
+
+  /* Page and cards. */
+  --page-bg: #f4f6fa;
+  --card-radius: 0.875rem;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --card-shadow-hover: 0 4px 12px rgb(16 24 40 / 0.08);
+  --line: #e4e8f0;
+
+  /* Buttons: navy, matching the sidebar. */
+  --primary: #0e1b34;
+  --primary-hover: #24345a;
+  --radius-sm: 0.5rem;
+
+  /* Status chips the V5 frames don't have: rejected and draft. */
+  --tone-danger: #fdd9d5;
+  --tone-neutral: #e9ecf2;
+
+  /* Stat tile colours (icon chip background, icon, chart line). */
+  --tile-blue: #e8f0ff;
+  --tile-blue-ink: #2f5bd3;
+  --tile-amber: #fff4dc;
+  --tile-amber-ink: #c27a00;
+  --tile-green: #e5f7ea;
+  --tile-green-ink: #1f9d4c;
+  --tile-red: #fef1ef;
+  --tile-red-ink: #d92d20;
+  --tile-purple: #f1ecff;
+  --tile-purple-ink: #6d4ce0;
+}
+
+body {
+  background: var(--page-bg);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Dense admin pages read better with links that look like links. Zero
+   specificity, so buttons, tabs and cards styled as links keep their own look. */
+:where(main a) {
+  color: var(--link);
+}
+:where(main a:hover) {
+  text-decoration: underline;
+}

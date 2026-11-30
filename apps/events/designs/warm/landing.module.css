@@ -1,0 +1,504 @@
+/* Hero: butter card, 2px ink border, 26 radius, a hard 8px shadow. */
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding: 2.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.625rem;
+  background: var(--butter);
+  box-shadow: 0 0.5rem 0 #0f1f40;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  max-width: 47.5rem;
+  min-width: 0;
+}
+
+.heroChip {
+  cursor: default;
+}
+
+.heroChip:hover {
+  background: transparent;
+}
+
+.heroTitle {
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.083;
+  letter-spacing: -0.03em;
+  color: #0e1b33;
+}
+
+.heroTitle strong {
+  font-weight: 700;
+}
+
+.heroLead {
+  font-size: 1.1875rem;
+  line-height: 1.875rem;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.quickChip {
+  min-height: 2.9375rem;
+}
+
+.quickRule {
+  align-self: stretch;
+  width: 1px;
+  min-height: 2.9375rem;
+  background: #aaa485;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.9375rem;
+  padding: 0.75rem 1.375rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pick:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.pick[aria-expanded="true"] {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* "Subscribe card": 420 wide */
+.subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  box-sizing: border-box;
+  flex: none;
+  width: 26.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--page);
+}
+
+.subscribeEyebrow {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.subscribeIntro {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.subscribeTitle {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.subscribeLead {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+.subscribeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.channels {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fieldLabel {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.fieldInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 3.625rem;
+  padding: 0.9375rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #ffffff;
+  font-size: 1rem;
+  line-height: 1.5625rem;
+}
+
+.fieldInput::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.fieldInput:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.fieldError {
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.subscribeButton {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+/* Filters beside the results: 380 + 48 + 882 at 1440. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 4.5rem;
+}
+
+.resultsTitle {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 23.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 3rem;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-width: 0;
+}
+
+.toolbar {
+  display: none;
+}
+
+/* Day strip: 64 high days, 11 apart, round see-through arrows over the ends. */
+.strip {
+  position: relative;
+}
+
+.stripTrack {
+  display: flex;
+  gap: 0.6875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.stripTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.stripButton {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.1875rem;
+  height: 2.1875rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(14 27 52 / 0.2);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.stripButton:first-child {
+  left: -1.125rem;
+}
+
+.stripButton:last-child {
+  right: -1.125rem;
+  color: #33363f;
+}
+
+.stripButton:disabled {
+  visibility: hidden;
+}
+
+.day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  min-width: 4.4375rem;
+  height: 4rem;
+  padding: 0.75rem 1.375rem;
+  border: 1px solid var(--strip-line);
+  border-radius: 0.5rem;
+  background: var(--page);
+  font-size: 0.8125rem;
+  scroll-snap-align: start;
+}
+
+.dayName {
+  font-weight: 600;
+}
+
+.day:hover {
+  border-color: var(--ink);
+}
+
+.day[aria-current] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* Result groups */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.groupTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  color: #0e1b33;
+}
+
+.hotMark {
+  font-weight: 700;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Sponsored ad: 882×437 picture under an "ⓘ SPONSORED AD" label */
+.ad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.adLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.adLink {
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.adLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Figma "Rectangle 17" (882×437). Other shapes are cropped, never stretched,
+   so the space is reserved before the picture loads. */
+.adImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 882 / 437;
+  object-fit: cover;
+}
+
+/* No results */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.emptyArt {
+  width: 20.75rem;
+  max-width: 80%;
+  height: auto;
+}
+
+.emptyTitle {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.emptyText {
+  max-width: 43.125rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5625rem;
+}
+
+/* "Showing 9 Events" and page numbers, at the end of the column */
+.pagination {
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+}
+
+.showing {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pageArrow {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #33363f;
+}
+
+span.pageArrow {
+  opacity: 0.35;
+}
+
+.pageNumber {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border: 0.5px solid var(--ink);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.pageNumber[aria-current] {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.pageNumber:hover:not([aria-current]) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* Below 1440 the hero stacks its card; below 1024 filters become a sheet. */
+
+@media (max-width: 79.9375em) {
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subscribe {
+    width: auto;
+  }
+}
+
+@media (max-width: 63.9375em) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Only the sheet is left, and it lives in the top layer. */
+  .filters {
+    display: contents;
+  }
+
+  .toolbar {
+    display: flex;
+  }
+
+  .body {
+    margin-top: 3rem;
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .hero {
+    margin-top: 1rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 1.25rem;
+    box-shadow: 0 0.375rem 0 #0f1f40;
+  }
+
+  .heroLead {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .quickRule {
+    display: none;
+  }
+
+  .subscribe {
+    padding: 1.25rem;
+  }
+
+  .stripButton {
+    display: none;
+  }
+
+  .results {
+    gap: 2rem;
+  }
+}

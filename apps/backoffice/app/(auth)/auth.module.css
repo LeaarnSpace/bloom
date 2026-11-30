@@ -1,0 +1,159 @@
+/* Sign in: the dark brand panel (like the sidebar) beside the form. */
+.screen {
+  display: grid;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+
+.brandPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  overflow: hidden;
+  padding: 2.5rem;
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, rgb(217 45 32 / 0.35), transparent 60%),
+    radial-gradient(40rem 30rem at -20% 120%, rgb(47 91 211 / 0.3), transparent 60%), var(--sidebar-bg);
+  color: #fff;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brandName {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.brandName span {
+  display: block;
+  color: var(--sidebar-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.formPanel {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem var(--gutter);
+}
+
+.formInner {
+  width: min(100%, 24rem);
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0.5rem 0 1.75rem;
+  color: var(--muted);
+}
+
+@media (min-width: 56rem) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .brandPanel {
+    padding: 3.5rem;
+  }
+
+  .brandName {
+    font-size: 3.5rem;
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .screen {
+    grid-template-rows: auto 1fr;
+  }
+
+  .brandPanel {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1.25rem var(--gutter);
+  }
+
+  .mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    font-size: 1.375rem;
+  }
+
+  .brandName {
+    font-size: 1.375rem;
+  }
+
+  .brandName span {
+    font-size: 0.6875rem;
+  }
+
+  .formPanel {
+    align-items: start;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form button {
+  width: 100%;
+}
+
+.google {
+  gap: 0.625rem;
+}
+
+/* Both labels stacked in one cell; only one is visible. */
+.googleLabel {
+  display: grid;
+}
+
+.googleLabel > span {
+  grid-area: 1 / 1;
+}
+
+.googleLabel > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (min-width: 56rem) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: 4rem;
+    padding-top: 4rem;
+  }
+  .title {
+    font-size: 3.5rem;
+  }
+}

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, completedLocalDays, eachLocalDate, lastLocalDays, localDate, startOfLocalDay, utcBounds } from "./time";
+import {
+  addDays,
+  completedLocalDays,
+  eachLocalDate,
+  lastLocalDays,
+  localDate,
+  startOfLocalDay,
+  utcBounds,
+} from "./time";
 
 const LAGOS = "Africa/Lagos"; // UTC+1 all year, no DST
 const BERLIN = "Europe/Berlin"; // UTC+1 winter, UTC+2 summer

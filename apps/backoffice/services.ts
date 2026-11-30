@@ -1,0 +1,26 @@
+import { createPostgresAdServices, createPostgresEventServices, type Database } from "@bloom/adapters-postgres";
+import { r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
+import type { AdServices, EventServices, Services } from "@bloom/core";
+import { createAppServices, type AppServices } from "@bloom/services";
+
+// Stores are chosen in one place for every app (packages/services): Postgres
+// when DATABASE_POOLED_URL is set, demo data in memory otherwise. Kept on
+// globalThis so the database pool survives dev reloads and is shared by pages
+// and route handlers. Staff sign in with Google (lib/staff-auth.ts), not
+// through services.auth.
+const g = globalThis as { bloomApp?: AppServices };
+const app = (g.bloomApp ??= createAppServices());
+export const services: Services = app.services;
+
+// Events ("What's on") and ads live only in Postgres, shared with the events
+// app, on the same pool as everything else.
+const gd = globalThis as { bloomEventServices?: EventServices; bloomAdServices?: AdServices };
+
+function database(): Database {
+  if (app.database) return app.database;
+  throw new Error("DATABASE_POOLED_URL is not set. Events and ads are stored in Postgres (see .env.example).");
+}
+
+export const eventServices = (): EventServices => (gd.bloomEventServices ??= createPostgresEventServices(database()));
+export const adServices = (): AdServices =>
+  (gd.bloomAdServices ??= createPostgresAdServices(database(), r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads")));

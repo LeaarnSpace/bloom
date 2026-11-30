@@ -1,0 +1,137 @@
+/* Figma 851:17201 "Dashboard content": 24px between blocks and tiles. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.count {
+  margin-top: 1.25rem;
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 4.75rem;
+  letter-spacing: -0.09rem;
+}
+
+.countUnit {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.spark {
+  max-width: 16rem;
+  margin-top: 0.75rem;
+  color: var(--tile-green-ink);
+}
+
+.tileBody {
+  margin: 1rem 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 1.875rem 0 1.125rem;
+}
+
+.checks dt {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.checks dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--muted);
+}
+
+/* Pro blocks: a funnel or ranking over a daily chart. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.panel > .subhead {
+  margin-bottom: -0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.note {
+  margin-top: -0.75rem;
+}
+
+.subhead {
+  margin-bottom: -0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+}
+
+.grow {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.growTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+}
+
+@media (max-width: 64rem) {
+  .three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

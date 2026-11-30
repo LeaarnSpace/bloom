@@ -1,0 +1,22 @@
+{
+  "name": "@bloom/services",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bloom/adapters-memory": "workspace:*",
+    "@bloom/adapters-postgres": "workspace:*",
+    "@bloom/adapters-r2": "workspace:*",
+    "@bloom/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,136 @@
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.fields {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.row {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Preview card, after the provider "My listings" card. */
+.preview {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  background: var(--surface-highlight);
+}
+.noImage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 1;
+  background: var(--surface-highlight);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.previewBody {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.category {
+  font-size: 0.6875rem;
+  color: var(--brand-learnspace);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.price {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.subsection {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.subheading {
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.error {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* "DATES & SCHEDULE / AGE RANGE / FORMAT" block on the listing card. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  margin-bottom: 0.125rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+}
+.factWide {
+  grid-column: 1 / -1;
+}
+
+.basis {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}

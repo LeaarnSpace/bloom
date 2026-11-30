@@ -1,0 +1,87 @@
+.list {
+  --bar: var(--tile-blue-ink);
+  --bar-track: var(--tile-blue);
+  display: grid;
+  gap: 0.875rem;
+}
+
+.blue {
+  --bar: var(--tile-blue-ink);
+  --bar-track: var(--tile-blue);
+}
+.green {
+  --bar: var(--tile-green-ink);
+  --bar-track: var(--tile-green);
+}
+.amber {
+  --bar: var(--tile-amber-ink);
+  --bar-track: var(--tile-amber);
+}
+.red {
+  --bar: var(--tile-red-ink);
+  --bar-track: var(--tile-red);
+}
+.purple {
+  --bar: var(--tile-purple-ink);
+  --bar-track: var(--tile-purple);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.75rem;
+  align-items: baseline;
+}
+
+.label {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.note {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--bar);
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: fill 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: left;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}

@@ -1,0 +1,83 @@
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem 0.5rem;
+  border-radius: 0.625rem;
+  color: var(--sidebar-ink-strong);
+  text-decoration: none;
+}
+
+.account:hover {
+  background: var(--sidebar-hover);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a65, var(--accent));
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.accountText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.accountName {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountRole {
+  color: var(--sidebar-ink);
+  font-size: 0.75rem;
+}
+
+.signOut {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: none;
+  color: var(--sidebar-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.signOut:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-ink-strong);
+}
+
+@media (max-width: 63.99rem) {
+  .accountText,
+  .signOutLabel {
+    display: none;
+  }
+
+  .avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .signOut {
+    width: auto;
+    padding: 0.5rem;
+  }
+}

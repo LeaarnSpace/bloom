@@ -1,0 +1,57 @@
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+
+.error {
+  background: var(--danger-surface);
+}
+
+.info {
+  background: var(--surface-highlight);
+  padding: 0.875rem 1rem;
+}
+
+.success {
+  background: #e8f8ea;
+}
+
+.icon {
+  flex: none;
+  color: var(--danger);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.error .title {
+  color: var(--danger);
+}
+
+.body {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--ink);
+}
+
+.error .body {
+  color: var(--muted);
+}
+
+.info .body {
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
