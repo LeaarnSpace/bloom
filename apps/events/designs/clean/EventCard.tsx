@@ -4,6 +4,7 @@ import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/components/icon
 import { SaveButton } from "@/components/SaveButton";
 import { ShareButton } from "@/components/ShareButton";
 import { pastelFor } from "@/lib/art";
+import { withBase } from "@/lib/paths";
 import { dayOfMonth, timeRange, weekdayShort } from "@/lib/dates";
 import { discount, placeLabel, price, TYPE_PILLS } from "@/lib/format";
 import { eventHref } from "@/lib/links";
@@ -64,7 +65,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
 
       <div className={s.actions}>
         <div className={s.iconRow}>
-          <ShareButton path={href} title={event.title} className={t.iconButton}>
+          <ShareButton path={withBase(href)} title={event.title} className={t.iconButton}>
             <ShareIcon />
           </ShareButton>
           <SaveButton id={event.id} title={event.title} className={t.iconButton}>
