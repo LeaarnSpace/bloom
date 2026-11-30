@@ -1,0 +1,88 @@
+.nav {
+  min-width: 0;
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--sidebar-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.link:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-ink-strong);
+}
+
+.link[aria-current="page"] {
+  background: var(--sidebar-active);
+  color: var(--sidebar-ink-strong);
+}
+
+/* The red bar marks where you are. */
+.link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem auto 0.5rem -0.75rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.link[aria-current="page"] .icon {
+  color: var(--accent-on-dark);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  opacity: 0.9;
+}
+
+/* Phones and tablets: one scrolling row under the top bar. */
+@media (max-width: 63.99rem) {
+  .nav {
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .list {
+    display: flex;
+    gap: 0.25rem;
+    width: max-content;
+  }
+
+  .link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .link[aria-current="page"]::before {
+    inset: auto 0.75rem -0.375rem;
+    width: auto;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+}

@@ -1,0 +1,508 @@
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: normal;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pill_success {
+  background: var(--tone-success);
+}
+.pill_warning {
+  background: var(--tone-warning);
+}
+.pill_info {
+  background: var(--tone-info);
+}
+.pill_pro {
+  background: var(--tone-pro);
+}
+.pill_danger {
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+.pill_neutral {
+  background: var(--surface-subtle);
+  color: var(--muted);
+}
+.pill_selected {
+  background: var(--surface-selected);
+  color: var(--link);
+}
+/* Trust badge on profile previews (white with a dark rule, 10px). */
+.pill_outline {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-size: 0.625rem;
+}
+
+/* Cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.card_form {
+  gap: 1.375rem;
+  padding: 2rem;
+  border-radius: var(--radius-lg);
+}
+
+.card_panel {
+  padding: 1.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.card_side {
+  gap: 0.875rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+}
+
+.sideTitle {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+}
+
+.bullets li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+/* Auth/plan benefit lists: 15px text, 12px from the bullet, 10px apart. */
+.bulletsMd {
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
+.bulletsMd li {
+  gap: 0.75rem;
+}
+
+.bullet {
+  flex: none;
+  color: var(--link);
+  font-size: 0.8125rem;
+}
+
+/* Headings */
+.eyebrow {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+.eyebrowMuted {
+  color: var(--muted);
+}
+
+.title {
+  font-weight: 300;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.title_hero {
+  font-size: 4.25rem;
+  line-height: 4.5rem;
+  letter-spacing: -0.1275rem;
+}
+
+.title_page {
+  font-size: 3.5rem;
+  line-height: 3.75rem;
+  letter-spacing: -0.07rem;
+}
+
+.title_section {
+  font-size: 2.5rem;
+  line-height: 2.75rem;
+  letter-spacing: -0.05rem;
+}
+
+@media (max-width: 40rem) {
+  .title_hero {
+    font-size: 2.75rem;
+    line-height: 3rem;
+    letter-spacing: -0.08rem;
+  }
+  .title_page {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    letter-spacing: -0.045rem;
+  }
+  .title_section {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.03rem;
+  }
+}
+
+.lead {
+  max-width: 32.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  color: var(--muted);
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.introText {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.introEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.introAside {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cardHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cardTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+}
+
+.cardHeadingSm {
+  gap: 0.375rem;
+}
+
+.cardHeadingSm .cardTitle {
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+}
+
+/* Avatar */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-selected);
+  color: var(--link);
+  font-weight: 700;
+}
+
+/* Checklist */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.tile {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+}
+
+.tile_complete {
+  background: var(--tone-info);
+}
+.tile_review {
+  background: var(--tone-pro);
+}
+.tile_missing {
+  background: var(--tone-rose);
+}
+
+.tileBadge {
+  position: absolute;
+  left: 1.3125rem;
+  top: 1.3125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.checkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.checkTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.checkStatus {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.checkAction {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--link);
+  white-space: nowrap;
+}
+
+.checkAction:hover {
+  text-decoration: underline;
+}
+
+/* Empty */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+}
+
+.emptyTitle {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.emptyBody {
+  max-width: 32rem;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+/* Promo banner */
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--tone-pro);
+  border-radius: var(--radius-sm);
+  background: var(--tone-pro-surface);
+}
+
+.promoText {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.promoTitle {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.promoBody {
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+.promoAction {
+  flex: none;
+}
+
+@media (max-width: 40rem) {
+  .promo {
+    padding: 1.25rem;
+  }
+}
+
+/* Locked Pro tiles (851:17240). */
+.locked {
+  display: flex;
+  flex-direction: column;
+}
+
+.lockedTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lockTile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--tone-pro);
+}
+
+.lockedBody {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+.lockedFoot {
+  margin-top: auto;
+}
+
+.lockedBars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.lockedBars > span {
+  height: 0.875rem;
+  border-radius: 0.25rem;
+  background: var(--line);
+  opacity: 0.6;
+}
+
+/* Stat tiles (439:9493). */
+.statRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+}
+
+.stat {
+  --stat-ink: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--data-shadow);
+}
+
+.stat-blue {
+  --stat-ink: var(--tile-blue-ink);
+}
+.stat-green {
+  --stat-ink: var(--tile-green-ink);
+}
+.stat-amber {
+  --stat-ink: var(--tile-amber-ink);
+}
+.stat-red {
+  --stat-ink: var(--tile-red-ink);
+}
+.stat-purple {
+  --stat-ink: var(--tile-purple-ink);
+}
+
+.statValue {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 2.5rem;
+  letter-spacing: -0.04rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.statMarker {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--stat-ink);
+}
+
+.statTrend {
+  color: var(--stat-ink);
+}
+
+@media (max-width: 30em) {
+  .stat {
+    padding: 0.875rem 1rem 1rem;
+  }
+
+  .statValue {
+    font-size: 1.625rem;
+    line-height: 2rem;
+  }
+}
+
+.statHint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}

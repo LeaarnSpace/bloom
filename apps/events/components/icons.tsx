@@ -1,0 +1,106 @@
+import type { SVGProps } from "react";
+
+// Icons drawn in the What's on designs (exported from Figma). They take the
+// text colour, so each design colours them with CSS.
+
+type IconProps = SVGProps<SVGSVGElement>;
+const base = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
+
+export const ShareIcon = (p: IconProps) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2" {...base} {...p}>
+    <path d="M3 9v5.25a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V9M12 4.5l-3-3-3 3M9 1.5v9.75" />
+  </svg>
+);
+
+export const BookmarkIcon = (p: IconProps) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2" {...base} {...p}>
+    <path d="M14.25 15.75 9 12l-5.25 3.75v-12a1.5 1.5 0 0 1 1.5-1.5h7.5a1.5 1.5 0 0 1 1.5 1.5v12Z" />
+  </svg>
+);
+
+export const SearchIcon = (p: IconProps) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="1.5" {...base} {...p}>
+    <circle cx="8.25" cy="8.25" r="6" />
+    <path d="m15.75 15.75-3.22-3.22" />
+  </svg>
+);
+
+export const ChevronIcon = ({ direction = "left", ...p }: IconProps & { direction?: "left" | "right" }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.8" {...base} {...p}>
+    <path d={direction === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
+  </svg>
+);
+
+export const ImagePlaceholderIcon = (p: IconProps) => (
+  <svg width="40" height="40" viewBox="0 0 40 40" strokeWidth="2.5" {...base} {...p}>
+    <rect x="5" y="5" width="30" height="30" rx="5" />
+    <circle cx="15" cy="15" r="2.67" />
+    <path d="M35 25.83 26.67 17.5 8.34 35" />
+  </svg>
+);
+
+/** Circle with a plus (closed) or minus (open), as on the filter groups. */
+export const ToggleIcon = (p: IconProps) => (
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden {...p}>
+    <circle cx="14" cy="14" r="14" fill="var(--toggle-bg, #e3edf7)" />
+    <path d="M10.15 14h7.7" stroke="var(--toggle-ink, #305dab)" strokeWidth="1.4" strokeLinecap="round" />
+    <path data-plus d="M14 10.15v7.7" stroke="var(--toggle-ink, #305dab)" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
+export const CloseIcon = (p: IconProps) => (
+  <svg width="12" height="12" viewBox="0 0 12 12" strokeWidth="1.5" {...base} {...p}>
+    <path d="m3 3 6 6M9 3 3 9" />
+  </svg>
+);
+
+const factBase = { ...base, width: 20, height: 20, viewBox: "0 0 20 20", strokeWidth: 1.46 } as const;
+
+export const CalendarIcon = (p: IconProps) => (
+  <svg {...factBase} {...p}>
+    <path d="M6.66 1.67V5M13.34 1.67V5M4.17 3.33h11.66c.92 0 1.67.75 1.67 1.67v11.67c0 .92-.75 1.66-1.67 1.66H4.17c-.92 0-1.67-.74-1.67-1.66V5c0-.92.75-1.67 1.67-1.67ZM2.5 8.33h15" />
+  </svg>
+);
+
+export const PinIcon = (p: IconProps) => (
+  <svg {...factBase} {...p}>
+    <path d="M16.67 8.33c0 5-6.67 10-6.67 10s-6.66-5-6.66-10a6.67 6.67 0 0 1 13.33 0Z" />
+    <circle cx="10" cy="8.33" r="2.5" />
+  </svg>
+);
+
+export const PeopleIcon = (p: IconProps) => (
+  <svg {...factBase} {...p}>
+    <path d="M13.33 17.5v-1.67a3.33 3.33 0 0 0-3.33-3.33H5a3.33 3.33 0 0 0-3.34 3.33v1.67" />
+    <circle cx="7.5" cy="5.83" r="3.33" />
+    <path d="M18.34 17.5v-1.67a3.33 3.33 0 0 0-2.5-3.22M13.34 2.61a3.33 3.33 0 0 1 0 6.46" />
+  </svg>
+);
+
+export const TagIcon = (p: IconProps) => (
+  <svg {...factBase} {...p}>
+    <path d="M10.49 2.15a1.67 1.67 0 0 0-1.18-.48H3.33a1.67 1.67 0 0 0-1.67 1.66v5.98c0 .44.18.87.49 1.18l7.25 7.25a2 2 0 0 0 2.85 0l5.48-5.48a2 2 0 0 0 0-2.85l-7.24-7.26Z" />
+    <circle cx="6.25" cy="6.25" r="0.42" fill="currentColor" />
+  </svg>
+);
+
+/** The Bloom flower from "Lockup / Bloom by Learnspace". */
+export const BloomMark = (p: IconProps) => (
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden {...p}>
+    <g fill="#fef5e3" stroke="#0e1b34" strokeWidth="0.95">
+      <ellipse cx="28.5" cy="19" rx="7.6" ry="3.93" />
+      <ellipse cx="9.5" cy="19" rx="7.6" ry="3.93" />
+      <ellipse cx="23.75" cy="27.23" rx="7.6" ry="3.93" transform="rotate(60 23.75 27.23)" />
+      <ellipse cx="14.25" cy="27.23" rx="7.6" ry="3.93" transform="rotate(-60 14.25 27.23)" />
+      <ellipse cx="14.25" cy="10.77" rx="7.6" ry="3.93" transform="rotate(60 14.25 10.77)" />
+      <ellipse cx="23.75" cy="10.77" rx="7.6" ry="3.93" transform="rotate(-60 23.75 10.77)" />
+      <circle cx="19" cy="19" r="4.43" fill="#eaf1fb" />
+    </g>
+  </svg>
+);

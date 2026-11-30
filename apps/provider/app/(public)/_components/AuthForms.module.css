@@ -1,0 +1,67 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.small {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--muted);
+}
+
+.switch {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.codeLabel {
+  margin-bottom: 0.75rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  color: var(--muted);
+}
+
+.resend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Holds the countdown's width so the line never jumps as digits change. */
+.countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+.resendButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.resendButton:hover {
+  text-decoration: underline;
+}
+
+.alert {
+  margin-top: 0.875rem;
+}
+
+.submit {
+  margin-top: 1.125rem;
+}
+
+/* The card's 18px gap already separates this from the form above. */
+.startOver {
+  margin-top: -0.125rem;
+}

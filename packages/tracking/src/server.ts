@@ -9,14 +9,16 @@ function parse(raw: string): ClientEvent[] {
   try {
     const body = JSON.parse(raw) as { events?: unknown };
     if (!Array.isArray(body.events)) return [];
-    return body.events.slice(0, MAX_EVENTS).filter(
-      (e): e is ClientEvent =>
-        typeof e === "object" &&
-        e !== null &&
-        isEventName(e.name) &&
-        (e.listingId === undefined || typeof e.listingId === "string") &&
-        (e.providerId === undefined || typeof e.providerId === "string"),
-    );
+    return body.events
+      .slice(0, MAX_EVENTS)
+      .filter(
+        (e): e is ClientEvent =>
+          typeof e === "object" &&
+          e !== null &&
+          isEventName(e.name) &&
+          (e.listingId === undefined || typeof e.listingId === "string") &&
+          (e.providerId === undefined || typeof e.providerId === "string"),
+      );
   } catch {
     return [];
   }
@@ -34,6 +36,7 @@ async function visitorId(): Promise<string> {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     domain: process.env.COOKIE_DOMAIN || undefined,
   });
   return id;
@@ -46,7 +49,9 @@ async function enrich(services: Services, events: ClientEvent[], visitor: string
     events.map(async (e): Promise<TrackedEvent | null> => {
       if (e.listingId) {
         const listing = await services.listings.getById(e.listingId);
-        return listing && { name: e.name, listingId: listing.id, providerId: listing.providerId, visitorId: visitor, at };
+        return (
+          listing && { name: e.name, listingId: listing.id, providerId: listing.providerId, visitorId: visitor, at }
+        );
       }
       if (e.providerId) {
         const provider = await services.providers.getById(e.providerId);

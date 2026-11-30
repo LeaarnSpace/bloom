@@ -1,0 +1,179 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { missingListingSteps } from "@bloom/core";
+import { requireAdmin } from "@/lib/auth";
+import { firstParam, queueOrder } from "@/lib/data";
+import { formatDateTime, formatMoney } from "@/lib/format";
+import { STEP_LABELS } from "@/lib/listing-labels";
+import { parseStatus } from "@/lib/review";
+import { services } from "@/services";
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  CardHeader,
+  ConfirmDialog,
+  DescriptionList,
+  Notice,
+  PageBody,
+  PageHeader,
+  SplitLayout,
+  StatusBadge,
+} from "@/ui";
+import { ReviewPanel } from "../../_components/ReviewPanel";
+import { deleteListing, reviewListing } from "../actions";
+import { ListingPreview } from "../ListingPreview";
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireAdmin();
+  const listing = await services.listings.getById((await params).id);
+  return { title: `${listing?.title ?? "Listing"} · Bloom back office` };
+}
+
+const STATUS_SENTENCE: Record<string, string> = {
+  draft: "It is a draft, so only the provider can see it.",
+  pending: "It is waiting for review.",
+  approved: "It is approved and public.",
+  rejected: "It is rejected.",
+};
+
+export default async function ListingPage({ params, searchParams }: Props) {
+  await requireAdmin();
+  const { id } = await params;
+  const query = await searchParams;
+  const decided = parseStatus(firstParam(query.decided));
+  const saved = firstParam(query.saved) === "1";
+  const [listing, history, pending] = await Promise.all([
+    services.listings.getById(id),
+    services.reviewLog.history("listing", id),
+    services.listings.listByStatus("pending"),
+  ]);
+  if (!listing) notFound();
+  const provider = await services.providers.getById(listing.providerId);
+  const next = queueOrder(pending, (l) => l.updatedAt).find((l) => l.id !== id);
+  const missing = missingListingSteps(listing);
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={
+          <>
+            <Link href="/listings">Listings</Link> <span aria-hidden="true">·</span>{" "}
+            <StatusBadge status={listing.status} />
+            {listing.pausedAt && <Badge tone="purple">Paused</Badge>}
+          </>
+        }
+        title={listing.title}
+        description={
+          <>
+            {provider ? (
+              <Link href={`/providers/${encodeURIComponent(provider.id)}`}>{provider.name}</Link>
+            ) : (
+              "Unknown provider"
+            )}{" "}
+            · updated {formatDateTime(listing.updatedAt)}
+          </>
+        }
+        actions={
+          <>
+            <ButtonLink href={`/listings/${encodeURIComponent(listing.id)}/edit`} variant="secondary">
+              Edit listing
+            </ButtonLink>
+            <ConfirmDialog
+              triggerLabel="Delete listing"
+              title={`Delete “${listing.title}”?`}
+              confirmLabel="Delete listing"
+              action={deleteListing.bind(null, listing.id)}
+            >
+              It disappears from Bloom and from the provider’s account. This can’t be undone. To hide it for a while
+              instead, the provider can pause it.
+            </ConfirmDialog>
+          </>
+        }
+      />
+      <PageBody>
+        {saved && <Notice tone="success">Listing saved. {STATUS_SENTENCE[listing.status]}</Notice>}
+        {decided && (
+          <Notice tone="success">
+            Listing {decided}.{" "}
+            {next ? (
+              <Link href={`/listings/${encodeURIComponent(next.id)}`}>Review next pending listing: {next.title} →</Link>
+            ) : (
+              "No other listings are waiting."
+            )}
+          </Notice>
+        )}
+        {listing.status === "draft" && (
+          <Notice>This is a draft. It can be reviewed once the provider submits it.</Notice>
+        )}
+        {missing.length > 0 && listing.status !== "draft" && (
+          <Notice tone="error">
+            Incomplete: {missing.map((m) => STEP_LABELS[m]).join(", ")}. It can’t be approved until these are filled in.
+          </Notice>
+        )}
+        {provider && provider.status !== "approved" && (
+          <Notice>
+            {provider.name} isn’t approved yet. Parents won’t see their listings until the provider is approved.
+          </Notice>
+        )}
+        <SplitLayout
+          main={
+            <>
+              <ListingPreview listing={listing} provider={provider} />
+              <Card aria-labelledby="details">
+                <CardHeader id="details" eyebrow="Record" title="Details" />
+                <DescriptionList
+                  items={[
+                    { term: "Category", detail: listing.category },
+                    { term: "Group size", detail: listing.groupSize ?? "Not set" },
+                    { term: "Price", detail: formatMoney(listing.price) },
+                    { term: "Address", detail: listing.address ?? "Not set" },
+                    {
+                      term: "Location",
+                      detail: `${listing.location.lat.toFixed(4)}, ${listing.location.lng.toFixed(4)}`,
+                    },
+                    { term: "Programme page", detail: listing.websiteUrl ?? "Provider’s website" },
+                    {
+                      term: "Included",
+                      detail: listing.inclusions?.length ? listing.inclusions.join(", ") : "Not set",
+                    },
+                    {
+                      term: "Extra costs",
+                      detail: listing.extraCosts?.length
+                        ? listing.extraCosts.map((c) => `${c.label} (${formatMoney(c.amount)})`).join(", ")
+                        : "None",
+                    },
+                    {
+                      term: "Rating",
+                      detail: listing.rating
+                        ? `${listing.rating.average.toFixed(1)} from ${listing.rating.count} reviews`
+                        : "No reviews yet",
+                    },
+                    { term: "Created", detail: formatDateTime(listing.createdAt) },
+                    { term: "Last updated", detail: formatDateTime(listing.updatedAt) },
+                    { term: "Price list", detail: listing.priceList?.name ?? "None" },
+                  ]}
+                />
+              </Card>
+            </>
+          }
+          side={
+            <ReviewPanel
+              status={listing.status}
+              note={listing.reviewNote}
+              history={history}
+              action={reviewListing.bind(null, listing.id)}
+              subjectLabel="provider"
+              blockedReason={
+                listing.status === "draft" ? "Drafts can’t be reviewed until the provider submits them." : undefined
+              }
+            />
+          }
+        />
+      </PageBody>
+    </>
+  );
+}

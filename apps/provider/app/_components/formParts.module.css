@@ -1,0 +1,92 @@
+/* Small form pieces shared by the onboarding and listing forms: dividers,
+   inline errors, text-style file actions and the dashed "add" box. */
+
+.divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--line);
+}
+
+/* "Replace" is a label over a hidden file input, styled as a text action. */
+.fileAction {
+  position: relative;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.fileAction:hover {
+  text-decoration: underline;
+}
+
+.fileAction:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.fileAction input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.textAction {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.textAction:hover {
+  text-decoration: underline;
+}
+
+/* "＋ Add a qualification" (439:9296). */
+.addBox {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.addBox > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 1rem;
+  list-style: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+.addBox > summary::-webkit-details-marker {
+  display: none;
+}
+
+.addBox[open] > summary {
+  border-bottom: 1px dashed var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.addBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--danger);
+}

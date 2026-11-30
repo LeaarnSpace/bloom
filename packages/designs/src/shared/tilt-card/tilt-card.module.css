@@ -20,7 +20,6 @@
    have no transform at all, so their text renders as sharp as before. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .scene:hover .face {
-    transform: rotateX(calc(var(--tilt-y, 0) * -1 * var(--tilt-max)))
-      rotateY(calc(var(--tilt-x, 0) * var(--tilt-max)));
+    transform: rotateX(calc(var(--tilt-y, 0) * -1 * var(--tilt-max))) rotateY(calc(var(--tilt-x, 0) * var(--tilt-max)));
   }
 }

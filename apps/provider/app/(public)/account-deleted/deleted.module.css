@@ -1,0 +1,10 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.stack > :last-child {
+  margin-top: 1.125rem;
+}

@@ -1,0 +1,306 @@
+/* Header ("Nav", 94 high) */
+
+.header {
+  background: var(--page);
+}
+
+.headerInner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 5.875rem;
+}
+
+.logo {
+  justify-self: start;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  gap: 2.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.nav > * {
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid transparent;
+}
+
+/* The page you're on: bold and underlined, as Figma draws the current item. */
+.nav [aria-current] {
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-bottom-color: #000000;
+}
+
+@media (hover: hover) {
+  .nav a:hover {
+    border-bottom-color: #000000;
+  }
+}
+
+.headerEnd {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* "Search bar": 280×38 pill */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 17.5rem;
+  height: 2.375rem;
+  padding: 0 0.5rem 0 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+.search:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+@media (max-width: 63.9375em) {
+  .headerInner {
+    grid-template-columns: auto 1fr;
+  }
+
+  .nav {
+    display: none;
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .headerInner {
+    min-height: 4rem;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .search {
+    width: auto;
+  }
+}
+
+/* Phones: the search shrinks to fit beside the logo and the design toggle. */
+@media (max-width: 47.9375em) {
+  .headerInner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .headerEnd {
+    justify-self: stretch;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .search {
+    flex: 0 1 13rem;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* "Find what helps your child bloom" (the "Hero" under the results) */
+
+.bloom {
+  padding-block: 4.5rem 6rem;
+}
+
+.bloomInner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.bloomCopy {
+  display: grid;
+  gap: 1.375rem;
+  max-width: 48.75rem;
+}
+
+.bloomTitle {
+  font-size: clamp(2.5rem, 4.7vw, 4.25rem);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.bloomTitle strong {
+  font-weight: 700;
+}
+
+.bloomLead {
+  color: var(--muted);
+  font-size: 1.1875rem;
+  line-height: 1.875rem;
+}
+
+/* The illustration is drawn at a fixed 418px, so it only shows where it fits. */
+.bloomArt {
+  flex: none;
+}
+
+@media (max-width: 63.9375em) {
+  .bloomArt {
+    display: none;
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .bloom {
+    padding-block: 3rem 4rem;
+  }
+
+  .bloomLead {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
+
+/* Footer (butter, 392 high at 1440) */
+
+.footer {
+  background: var(--butter);
+}
+
+.footerInner {
+  display: grid;
+  gap: 4rem;
+  box-sizing: border-box;
+  width: min(77.875rem, 100% - 12rem);
+  margin-inline: auto;
+  padding-block: 5rem 2.5rem;
+}
+
+.footerTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 5rem;
+}
+
+.footerBrand {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.lockupName {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+}
+
+.lockupEndorsement {
+  color: var(--link);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+}
+
+.footerNav {
+  display: flex;
+  gap: 4.6875rem;
+  padding-top: 0.625rem;
+}
+
+.footerNav > div {
+  width: 11.25rem;
+}
+
+.footerHeading {
+  margin-bottom: 1.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 0.875rem;
+  letter-spacing: 0.1em;
+}
+
+.footerLinks {
+  display: grid;
+  gap: 0.625rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--ink);
+}
+
+.copyright {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 63.9375em) {
+  .footerInner {
+    width: calc(100% - 3rem);
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .footerInner {
+    width: calc(100% - 2rem);
+    gap: 2.5rem;
+    padding-block: 3rem 2rem;
+  }
+
+  .footerTop {
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .footerNav {
+    gap: 2rem;
+  }
+
+  .footerNav > div {
+    width: auto;
+  }
+}

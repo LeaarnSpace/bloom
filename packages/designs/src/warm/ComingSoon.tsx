@@ -49,7 +49,10 @@ const specialNeeds: [CategoryCopy, CardIcon][] = [
 export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonProps) {
   return (
     <div className={s.page}>
-      <SiteHeader actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="start" />} />
+      <SiteHeader
+        contactEmail={contactEmail}
+        actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="start" />}
+      />
       <main>
         {/* Hero first inside <main>, as in design B, so React keeps it across a switch. */}
         <Hero />

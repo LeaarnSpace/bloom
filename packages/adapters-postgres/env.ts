@@ -1,11 +1,12 @@
 // Database settings for tooling that runs outside Next.js (migrations,
-// drizzle-kit), which is what normally loads apps/web/.env.local.
+// drizzle-kit, the seed). The back office owns the schema: only it runs
+// migrations, so these read apps/backoffice/.env.local.
 
-// Loads apps/web/.env.local like Next.js does: variables already set in the
-// environment win, and a missing file is fine (e.g. on Vercel).
-export function loadLocalEnv(): void {
+// Loads apps/<app>/.env.local (the back office by default) like Next.js does: variables already
+// set in the environment win, and a missing file is fine (e.g. on Vercel).
+export function loadLocalEnv(app = "backoffice"): void {
   try {
-    process.loadEnvFile(new URL("../../apps/web/.env.local", import.meta.url));
+    process.loadEnvFile(new URL(`../../apps/${app}/.env.local`, import.meta.url));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }

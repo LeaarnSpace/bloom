@@ -1,0 +1,310 @@
+.hiddenInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Group */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 0.625rem;
+  padding: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cardsRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.hint {
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  color: var(--muted);
+}
+
+/* Chip */
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chipFace {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4375rem 0.8125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.chip:hover .chipFace {
+  border-color: var(--ink);
+}
+
+.hiddenInput:checked + .chipFace {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.hiddenInput:focus-visible + .chipFace,
+.hiddenInput:focus-visible + .optionFace {
+  box-shadow: var(--focus-ring);
+}
+
+.hiddenInput:disabled + .chipFace,
+.hiddenInput:disabled + .optionFace {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Option card: the 2px selected border is drawn as an inset shadow so the
+   card never changes size between states. */
+.option {
+  position: relative;
+  display: flex;
+}
+
+.optionFace {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1.125rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.option:hover .optionFace {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.hiddenInput:checked + .optionFace {
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.hiddenInput:checked:focus-visible + .optionFace {
+  box-shadow:
+    inset 0 0 0 2px var(--primary),
+    var(--focus-ring);
+}
+
+.radio {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.hiddenInput:checked + .optionFace .radio {
+  border: 6px solid var(--primary);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.optionTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.optionDesc {
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  color: var(--muted);
+}
+
+/* Code boxes */
+.code {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.codeBox {
+  width: 100%;
+  height: 4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-size: 1.625rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Figma draws the focused box with a 2px border; the inset shadow adds the
+   second pixel so the box does not resize. */
+.codeBox:focus-visible {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background: var(--surface);
+}
+
+.codeBox[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+@media (max-width: 24rem) {
+  .code {
+    gap: 0.375rem;
+  }
+  .codeBox {
+    height: 3.25rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* Upload */
+.upload {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.upload:hover,
+.upload:focus-within {
+  border-color: var(--primary);
+}
+
+.upload:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.uploadInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.uploadLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.uploadPlus {
+  color: var(--link);
+}
+
+.uploadHint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* File row */
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.fileIcon {
+  flex: none;
+  color: var(--link);
+}
+
+.fileText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.fileActions {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+  align-items: center;
+}

@@ -1,0 +1,124 @@
+"use client";
+
+import { Alert, Button, CodeInput, TextButton } from "@bloom/app-ui";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { SubmitButton } from "@/app/_components/SubmitButton";
+import type { VerifyError, VerifyState } from "@/app/actions/auth";
+import s from "./AuthForms.module.css";
+
+const COOLDOWN_MS = 30_000;
+
+// Expired is drawn (754:13106); the others reuse its style.
+const ERRORS: Record<VerifyError, { title: string; body: string }> = {
+  expired: {
+    title: "That code has expired",
+    body: "Request a new code. You will not lose your place. We will take you back to where you were.",
+  },
+  wrong: { title: "That code is not right", body: "Check the 6 digits and try again, or request a new code." },
+  format: { title: "Enter all 6 digits", body: "The code is the 6-digit number we just sent you." },
+  taken: {
+    title: "That one is already in use",
+    body: "Another Bloom account signs in with it. Use a different email or number.",
+  },
+  rate: { title: "Please wait a moment", body: "You can ask for a new code 30 seconds after the last one." },
+};
+
+function useSecondsLeft(sentAt: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [sentAt]);
+  return Math.max(0, Math.ceil((sentAt + COOLDOWN_MS - now) / 1000));
+}
+
+// Figma verify card (754:12930) and its error state (754:13021).
+export function VerifyForm({
+  action,
+  sentAt: initialSentAt,
+  differentLabel,
+  startOverAction,
+}: {
+  action: (prev: VerifyState, form: FormData) => Promise<VerifyState>;
+  sentAt: number;
+  differentLabel: string;
+  startOverAction: () => Promise<void>;
+}) {
+  const [state, formAction] = useActionState(action, { sentAt: initialSentAt });
+  const sentAt = state.sentAt ?? initialSentAt;
+  const secondsLeft = useSecondsLeft(sentAt);
+  const error = state.error ? ERRORS[state.error] : null;
+  const expired = state.error === "expired";
+  // A fresh code clears the boxes (and their red state).
+  const resetKey = `${sentAt}`;
+  const form = useRef<HTMLFormElement>(null);
+  const verifyButton = useRef<HTMLButtonElement>(null);
+  // Verify as soon as the last digit is typed or the code is pasted. Submitting
+  // through the button sends intent=verify; a disabled button means a check is
+  // already running.
+  const verifyNow = useCallback(() => {
+    const button = verifyButton.current;
+    if (button && !button.disabled) form.current?.requestSubmit(button);
+  }, []);
+
+  return (
+    <>
+      <form ref={form} action={formAction} noValidate>
+        <p className={s.codeLabel} id="code-label">
+          ENTER YOUR CODE
+        </p>
+        <CodeInput
+          key={resetKey}
+          invalid={!!error && state.error !== "rate"}
+          describedBy={error ? "code-error" : undefined}
+          autoFocus
+          onComplete={verifyNow}
+        />
+        {!expired && (
+          <p className={s.resend} aria-live="polite">
+            <span>Didn’t get it?</span>
+            {secondsLeft > 0 ? (
+              <span className={s.countdown}>Resend code in 0:{String(secondsLeft).padStart(2, "0")}</span>
+            ) : (
+              <button type="submit" name="intent" value="resend" formNoValidate className={s.resendButton}>
+                Resend code
+              </button>
+            )}
+          </p>
+        )}
+        {error && (
+          <div className={s.alert} id="code-error">
+            <Alert title={error.title}>{error.body}</Alert>
+          </div>
+        )}
+        {!error && state.sentAt !== initialSentAt && (
+          <div className={s.alert}>
+            <Alert tone="success" title="We sent a new code" />
+          </div>
+        )}
+        <div className={s.submit}>
+          {expired ? (
+            secondsLeft > 0 ? (
+              <Button block disabled>
+                Resend code in 0:{String(secondsLeft).padStart(2, "0")}
+              </Button>
+            ) : (
+              <SubmitButton block name="intent" value="resend">
+                Resend code
+              </SubmitButton>
+            )
+          ) : (
+            <SubmitButton ref={verifyButton} block name="intent" value="verify">
+              Verify and continue
+            </SubmitButton>
+          )}
+        </div>
+      </form>
+      <form action={startOverAction} className={s.startOver}>
+        <TextButton size="sm" arrow="back">
+          {differentLabel}
+        </TextButton>
+      </form>
+    </>
+  );
+}

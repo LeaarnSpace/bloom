@@ -1,0 +1,58 @@
+/* Event ended or removed (1901:33114). */
+
+.section {
+  padding: 2.5rem 0 4.5rem;
+  background: var(--field);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.inner > section {
+  align-self: stretch;
+}
+
+.back {
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-width: 53.75rem;
+}
+
+.title {
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 3rem);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.contact {
+  color: var(--link);
+  font-weight: 600;
+}

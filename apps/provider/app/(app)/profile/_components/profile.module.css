@@ -1,0 +1,255 @@
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.sideTitle {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+  color: var(--muted);
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.previewName {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.previewTitle {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.previewBody {
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  color: var(--muted);
+}
+
+.previewMeta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.previewLink {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--link);
+}
+
+/* Qualification / document rows (439:9282). */
+.docRow {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+
+.docTile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--tone-info);
+}
+
+.docText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.docTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.docMeta {
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docActions {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  align-items: center;
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logoText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.logoName {
+  font-size: 0.875rem;
+}
+
+.anchor {
+  scroll-margin-top: 6rem;
+}
+
+.conditional {
+  display: none;
+}
+
+.form:has(select[name="whatsappMode"] option[value="other"]:checked) .conditional {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Preview step (439:9379). */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.previewHeadLarge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.previewNameLarge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.previewTitleLarge {
+  font-size: 2.25rem;
+  font-weight: 300;
+  line-height: 2.5rem;
+  letter-spacing: -0.0225rem;
+  overflow-wrap: anywhere;
+}
+
+.previewMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.previewAbout {
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--muted);
+}
+
+.previewFoot {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.checklistBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+/* Profile published (439:9446). */
+.liveColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.nextSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.nextStep {
+  display: flex;
+  gap: 0.875rem;
+}
+
+.nextNum {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--surface-selected);
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nextText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.nextTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.nextBody {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--muted);
+}
+
+.liveColumns {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docRow {
+  flex-wrap: wrap;
+}
+
+.docActions {
+  width: 100%;
+  padding-left: 2.875rem;
+}

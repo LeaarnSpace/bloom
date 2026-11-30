@@ -1,0 +1,33 @@
+/* Pill chips from the Leads inbox ("Book a trial", "Interested", "Published"). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  /* Reset what a surrounding eyebrow or heading would otherwise pass down. */
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+.green {
+  background: var(--tone-success);
+}
+.yellow {
+  background: var(--tone-warning);
+}
+.blue {
+  background: var(--tone-info);
+}
+.purple {
+  background: var(--tone-pro);
+}
+.red {
+  background: var(--tone-danger);
+}
+.grey {
+  background: var(--tone-neutral);
+}

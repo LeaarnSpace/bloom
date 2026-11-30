@@ -1,0 +1,91 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  isolation: isolate;
+  transition: background-color 150ms ease;
+}
+
+.sm {
+  min-height: 2.5rem;
+}
+
+.block {
+  width: 100%;
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Primary: Figma draws a #5270a4 fill at zero width that grows on hover. */
+.primary {
+  background: var(--primary);
+  color: var(--on-dark);
+}
+
+.primary::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--primary-hover);
+  transition: width 200ms ease;
+}
+
+.primary:hover::before {
+  width: 100%;
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--surface-subtle);
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--on-dark);
+}
+
+.danger:hover {
+  background: #8a1f18;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button:disabled::before,
+.button[aria-disabled="true"]::before {
+  width: 0;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (max-width: 30rem) {
+  .button {
+    white-space: normal;
+    text-align: center;
+  }
+}

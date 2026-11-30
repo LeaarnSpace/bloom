@@ -1,0 +1,70 @@
+/* Button shapes from the V5 frames: 4px radius, 40px tall primary fill, white
+   secondary with a strong 1px border ("Cancel" / "Save as draft"). */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sm {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-dark);
+}
+.primary:hover {
+  background: var(--primary-hover);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.secondary:hover {
+  background: var(--surface-subtle);
+}
+
+.danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.danger:hover {
+  background: var(--danger-surface);
+}
+
+/* Text link styled as an action ("Edit · Preview · Pause"). */
+.link {
+  min-height: auto;
+  padding: 0;
+  background: none;
+  color: var(--brand-learnspace);
+  font-weight: 500;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}

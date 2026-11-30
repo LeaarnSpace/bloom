@@ -11,10 +11,13 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --experimental-strip-types --disable-warning=ExperimentalWarning migrate.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "node --experimental-strip-types --disable-warning=ExperimentalWarning seed.ts"
   },
   "dependencies": {
+    "@bloom/adapters-r2": "workspace:*",
     "@bloom/core": "workspace:*",
+    "@bloom/media": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"
   },

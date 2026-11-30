@@ -1,0 +1,31 @@
+{
+  "name": "@bloom/events",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3903",
+    "build": "next build",
+    "start": "next start --port 3903",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bloom/adapters-postgres": "workspace:*",
+    "@bloom/adapters-r2": "workspace:*",
+    "@bloom/brand-icon": "workspace:*",
+    "@bloom/core": "workspace:*",
+    "@bloom/design-kit": "workspace:*",
+    "@bloom/designs": "workspace:*",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

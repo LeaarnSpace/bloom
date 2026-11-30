@@ -1,0 +1,268 @@
+/* Event cards on the What's on page. */
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11.25rem minmax(0, 1fr) 9.25rem;
+  min-height: 11.875rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #ffffff;
+  transition:
+    box-shadow 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+/* The whole card opens the event; buttons sit above the stretched link. */
+.titleLink::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.actions,
+.organiser {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: #c5d1e0;
+    box-shadow: 0 18px 36px -24px rgb(14 27 51 / 0.2);
+  }
+}
+
+.card:has(.titleLink:focus-visible) {
+  outline: 2px solid var(--button);
+  outline-offset: 2px;
+}
+
+.titleLink:focus-visible {
+  outline: none;
+}
+
+.spotlight {
+  grid-template-columns: 13.125rem minmax(0, 1fr) 9.25rem;
+  min-height: 13.125rem;
+  border-color: #ead98a;
+  background: #fffcee;
+}
+
+.art {
+  position: relative;
+  padding: 1rem;
+  background: var(--art);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--ink);
+  opacity: 0.3;
+  transform: translate(-50%, -50%);
+}
+
+.dateTile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  line-height: 1.2;
+}
+
+.dateDay {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.dateNumber {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.125rem 1.5rem;
+}
+
+.spotlight .body {
+  gap: 0.625rem;
+  padding-block: 1.375rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.organiser {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.title {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.spotlight .title {
+  font-size: 1.625rem;
+}
+
+.summary {
+  display: -webkit-box;
+  max-width: 33.125rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.125rem 1.5rem 1.125rem 0;
+}
+
+.spotlight .actions {
+  padding-block: 1.375rem;
+}
+
+.iconRow {
+  display: flex;
+  gap: 0.5625rem;
+}
+
+.view {
+  width: 7.75rem;
+}
+
+.phoneTime,
+.phoneMeta {
+  display: none;
+}
+
+/* Phones (1905:33154): date tile, then time, title, place and price. */
+@media (max-width: 47.9375em) {
+  .card,
+  .spotlight {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 0.75rem;
+  }
+
+  .art {
+    padding: 0.75rem 0 0.75rem 0.75rem;
+    background: none;
+  }
+
+  .image,
+  .placeholder {
+    display: none;
+  }
+
+  .dateTile {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.625rem;
+    background: var(--art);
+  }
+
+  .dateNumber {
+    font-size: 1.25rem;
+  }
+
+  .body {
+    gap: 0.25rem;
+    padding: 0.75rem 0.875rem 0.875rem;
+  }
+
+  .organiser,
+  .summary,
+  .facts,
+  .actions {
+    display: none;
+  }
+
+  .phoneTime {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--link);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .title,
+  .spotlight .title {
+    font-size: 1.125rem;
+  }
+
+  .phoneMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .phoneMeta strong {
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}

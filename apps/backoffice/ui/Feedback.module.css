@@ -1,0 +1,35 @@
+.notice {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-left-width: 0.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.info {
+  border-left-color: var(--brand-learnspace);
+  background: var(--surface-highlight);
+}
+.success {
+  border-left-color: #2f8f46;
+}
+.error {
+  border-left-color: var(--danger);
+  background: var(--danger-surface);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.emptyTitle {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.emptyBody {
+  color: var(--muted);
+}

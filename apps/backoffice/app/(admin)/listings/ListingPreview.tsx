@@ -1,0 +1,56 @@
+import { categoryShortName, type Listing, type Provider } from "@bloom/core";
+import { formatMoney } from "@/lib/format";
+import { describeSchedule, FORMAT_LABELS, PRICE_BASIS_LABELS } from "@/lib/listing-labels";
+import s from "./listing.module.css";
+
+// Roughly the listing card parents will see (My listings frame), so the
+// reviewer judges what will actually be published.
+export function ListingPreview({ listing, provider }: { listing: Listing; provider?: Provider | null }) {
+  const ages = listing.ageBands?.length ? `${listing.ageBands.map((b) => b.replace("-", "–")).join(", ")} years` : "—";
+  return (
+    <article className={s.preview} aria-label="Listing preview">
+      {listing.imageUrl ? (
+        // Plain <img>: cover URLs can be on any host, and this is an internal preview.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={listing.imageUrl} alt="" className={s.image} />
+      ) : (
+        <div className={s.noImage}>{listing.cover ? `Uploaded cover: ${listing.cover.name}` : "No cover image"}</div>
+      )}
+      <div className={s.previewBody}>
+        <p className={s.category}>
+          {categoryShortName(listing.category)}
+          {listing.tags?.length ? ` · ${listing.tags.join(", ")}` : ""}
+        </p>
+        <h2 className={s.title}>{listing.title}</h2>
+        <p className={s.meta}>
+          {[listing.area, listing.city].filter(Boolean).join(", ")}
+          {provider && ` · by ${provider.name}`}
+        </p>
+        <dl className={s.facts}>
+          <div className={s.factWide}>
+            <dt>Dates & schedule</dt>
+            <dd>
+              {listing.season ? `${listing.season} · ` : ""}
+              {describeSchedule(listing.schedule)}
+            </dd>
+          </div>
+          <div>
+            <dt>Age range</dt>
+            <dd>{ages}</dd>
+          </div>
+          <div>
+            <dt>Format</dt>
+            <dd>{listing.format ? FORMAT_LABELS[listing.format] : "—"}</dd>
+          </div>
+        </dl>
+        <p className={s.description}>{listing.description}</p>
+        <p className={s.price}>
+          {formatMoney(listing.price)}
+          {listing.price && listing.priceBasis && (
+            <span className={s.basis}> / {PRICE_BASIS_LABELS[listing.priceBasis].toLowerCase()}</span>
+          )}
+        </p>
+      </div>
+    </article>
+  );
+}

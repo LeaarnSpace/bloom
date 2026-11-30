@@ -8,6 +8,27 @@
       "when": 1794493061049,
       "tag": "0000_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795693424718,
+      "tag": "0001_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795795271494,
+      "tag": "0002_ads",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796046454653,
+      "tag": "0003_platform",
+      "breakpoints": true
     }
   ]
 }

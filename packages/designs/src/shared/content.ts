@@ -18,15 +18,39 @@ export interface CardHoverCopy {
 export const comingSoonHover: CardHoverCopy = { explore: "Coming soon" };
 
 export const interestCategories: CategoryCopy[] = [
-  { key: "physical", title: "Physical & Athletic Development", examples: "Swimming, Gymnastics, Martial Arts, Team Sports" },
+  {
+    key: "physical",
+    title: "Physical & Athletic Development",
+    examples: "Swimming, Gymnastics, Martial Arts, Team Sports",
+  },
   { key: "creative", title: "Creative & Expressive Arts", examples: "Music, Dance, Drama & Theatre, Drawing" },
   { key: "cognitive", title: "Cognitive & Academic Enrichment", examples: "Tutoring, Languages, Chess & Board Games" },
   // Design "clean" appends " (STEM)" to this title.
-  { key: "stem", title: "Science, Technology, Engineering & Math", examples: "Coding, Robotics, Game Design, Building" },
-  { key: "life-skills", title: "Life Skills & Practical Development", examples: "Cooking & Baking, Gardening, Financial Literacy" },
-  { key: "social-emotional", title: "Social & Emotional Development", examples: "Emotional Regulation, Communication, Teamwork" },
-  { key: "spiritual", title: "Spiritual & Soulical Development", examples: "Volunteering, Mindfulness, Values & Ethics" },
-  { key: "socio-cultural", title: "Socio-Cultural Development", examples: "Community Engagement, Cultural Awareness, Global Citizenship" },
+  {
+    key: "stem",
+    title: "Science, Technology, Engineering & Math",
+    examples: "Coding, Robotics, Game Design, Building",
+  },
+  {
+    key: "life-skills",
+    title: "Life Skills & Practical Development",
+    examples: "Cooking & Baking, Gardening, Financial Literacy",
+  },
+  {
+    key: "social-emotional",
+    title: "Social & Emotional Development",
+    examples: "Emotional Regulation, Communication, Teamwork",
+  },
+  {
+    key: "spiritual",
+    title: "Spiritual & Soulical Development",
+    examples: "Volunteering, Mindfulness, Values & Ethics",
+  },
+  {
+    key: "socio-cultural",
+    title: "Socio-Cultural Development",
+    examples: "Community Engagement, Cultural Awareness, Global Citizenship",
+  },
 ];
 
 export const specialNeedsCategories: Record<"physical" | "sensory" | "cognitive" | "seb", CategoryCopy> = {
@@ -38,7 +62,8 @@ export const specialNeedsCategories: Record<"physical" | "sensory" | "cognitive"
   sensory: {
     key: "sensory",
     title: "Sensory Needs",
-    examples: "Visual impairment or blindness, hearing impairment or deafness, deaf-blindness, sensory processing disorders",
+    examples:
+      "Visual impairment or blindness, hearing impairment or deafness, deaf-blindness, sensory processing disorders",
   },
   cognitive: {
     key: "cognitive",
@@ -48,7 +73,8 @@ export const specialNeedsCategories: Record<"physical" | "sensory" | "cognitive"
   seb: {
     key: "seb",
     title: "Social, Emotional & Behavioural Needs",
-    examples: "Autism spectrum disorder (ASD), ADHD, anxiety disorders, depression, oppositional defiant disorder (ODD)",
+    examples:
+      "Autism spectrum disorder (ASD), ADHD, anxiety disorders, depression, oppositional defiant disorder (ODD)",
   },
 };
 
@@ -73,6 +99,4 @@ export const footerColumns: { heading: string; links: FooterLink[] }[] = [
 
 export const footerTagline = ["Helping parents in Nigeria find", "the right opportunities for their children."];
 
-export function copyright(now = new Date()): string {
-  return `© ${now.getUTCFullYear()} Learn Space Limited. Bloom is a Learnspace product.`;
-}
+export { copyrightNotice as copyright } from "@bloom/core";

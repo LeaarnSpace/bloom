@@ -1,0 +1,328 @@
+/* "Filter panel — What's on": 380 wide, 28 padding, 1.5 border, 26 radius. */
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+  padding: 1.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 1.625rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 1.5625rem;
+}
+
+.sheetTitle,
+.closeSheet,
+.openSheet {
+  display: none;
+}
+
+.clear {
+  font-size: 1rem;
+  line-height: 1.5625rem;
+}
+
+.clear:hover {
+  text-decoration: underline;
+}
+
+/* Sections are split by 1.5px ink rules. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.section + .section {
+  padding-top: 1.375rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.heading {
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* fieldset legends don't take part in flex gap. */
+fieldset.section > .heading {
+  float: left;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  clear: both;
+}
+
+.chip {
+  padding: 0.5625rem 1rem;
+  border-width: 1.5px;
+  background: var(--page);
+  font-weight: 400;
+}
+
+/* Area: one row per state ("State row", 46 high), opening to its chips. */
+.states {
+  clear: both;
+}
+
+.state > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.875rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.state > summary::-webkit-details-marker {
+  display: none;
+}
+
+.state > summary:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.chevron {
+  color: #343c3f;
+  transition: transform 150ms ease;
+}
+
+.state[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.state > .chips {
+  padding-block: 0.75rem;
+}
+
+.showAll > summary {
+  padding-top: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.showAll > summary::-webkit-details-marker {
+  display: none;
+}
+
+.showAll[open] > summary {
+  display: none;
+}
+
+/* Price range */
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.price > .heading {
+  margin-bottom: 0.75rem;
+}
+
+.priceValue {
+  clear: both;
+  font-size: 1rem;
+  line-height: 1.5625rem;
+}
+
+/* Two range inputs over one track (8 high); only their 24px handles take the pointer. */
+.slider {
+  position: relative;
+  height: 1.5rem;
+  margin-inline: 0.75rem;
+}
+
+.slider::before,
+.slider::after {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.slider::before {
+  inset-inline: -0.75rem;
+  background: var(--muted);
+}
+
+.slider::after {
+  left: var(--from);
+  right: calc(100% - var(--to));
+  background: var(--ink);
+}
+
+.slider input {
+  position: absolute;
+  inset: 0 -0.75rem;
+  z-index: 1;
+  width: calc(100% + 1.5rem);
+  height: 1.5rem;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 1.5rem;
+  background: none;
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: auto;
+  cursor: grab;
+  appearance: none;
+}
+
+.slider input::-moz-range-track {
+  background: none;
+}
+
+.slider input::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.slider input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.slider input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.applyBar {
+  margin-top: 0.5rem;
+}
+
+.apply {
+  width: 100%;
+}
+
+@media (min-width: 64em) {
+  /* Always shown in the sidebar: undo the popover's hiding and top-layer box. */
+  .panel[popover] {
+    position: static;
+    display: flex;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    inset: auto;
+  }
+
+  /* JavaScript applies changes as they happen (FilterForm marks the form). */
+  .panel[data-auto] .applyBar {
+    display: none;
+  }
+}
+
+/* Below 1024 the panel is a full-screen sheet. */
+@media (max-width: 63.9375em) {
+  .openSheet {
+    display: inline-flex;
+  }
+
+  .panel[popover] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0 1.25rem;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .panel[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  .panel[popover]::backdrop {
+    background: rgb(14 27 52 / 0.3);
+  }
+
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    margin: 0 -1.25rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--page);
+  }
+
+  .sheetTitle {
+    display: block;
+    grid-column: 2;
+    font-size: 1.125rem;
+    text-align: center;
+  }
+
+  .clear {
+    grid-column: 3;
+  }
+
+  .closeSheet {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .applyBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -1.25rem;
+    padding: 1rem 1.25rem;
+    border-top: 1.5px solid var(--ink);
+    background: var(--page);
+  }
+}

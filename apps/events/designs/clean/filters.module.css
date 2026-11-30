@@ -1,0 +1,354 @@
+/* "Filters sidebar" (1638:31623): 300 wide card, then "Good to know" and
+   "List an event". */
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 18.75rem;
+  flex: none;
+}
+
+.card {
+  box-sizing: border-box;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: #ffffff;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+}
+
+.clear {
+  padding-top: 0.25rem;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* A group ("Age band", "Genre", …) */
+.group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--soft-line);
+  font-size: 1rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.group > summary::-webkit-details-marker,
+.sub > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Plus when closed, minus when open. */
+.toggle {
+  flex: none;
+}
+
+details[open] > summary .toggle [data-plus] {
+  display: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  min-height: 2.625rem;
+  padding: 0.6875rem 0 0.6875rem 1.75rem;
+  border-bottom: 1px solid var(--soft-line);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.optionTop {
+  min-height: 3.1875rem;
+  padding-left: 0;
+  font-weight: 600;
+}
+
+/* A parent option that opens its children ("Watch", "Lagos"). */
+.sub > summary {
+  list-style: none;
+}
+
+.sub > summary .option {
+  cursor: default;
+}
+
+.sub > summary .optionLabel {
+  cursor: pointer;
+}
+
+.optionLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 1;
+}
+
+.sub > summary .toggle {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1.5px solid var(--box);
+  border-radius: 0.25rem;
+  background: #ffffff;
+  appearance: none;
+  cursor: pointer;
+}
+
+.box:checked,
+.box:indeterminate {
+  border-color: var(--button);
+  background: var(--button);
+}
+
+.box:checked::after {
+  width: 0.5rem;
+  height: 0.25rem;
+  border: solid #ffffff;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+  content: "";
+}
+
+.box:indeterminate::after {
+  width: 0.5rem;
+  height: 2px;
+  background: #ffffff;
+  content: "";
+}
+
+.box:focus-visible {
+  outline: 2px solid var(--button);
+  outline-offset: 2px;
+}
+
+.showAll > summary {
+  padding: 0.6875rem 0 0.6875rem 1.75rem;
+  border-bottom: 1px solid var(--soft-line);
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.showAll[open] > summary {
+  display: none;
+}
+
+.more > summary {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more > summary::after {
+  font-size: 0.75rem;
+  font-weight: 400;
+  content: "▾";
+}
+
+.more[open] > summary::after {
+  content: "▴";
+}
+
+/* Wide screens apply each change straight away; the button is for no-JS. */
+.apply {
+  width: 100%;
+}
+
+.applyBar {
+  margin-top: 1rem;
+}
+
+.openSheet,
+.closeSheet {
+  display: none;
+}
+
+@media (min-width: 64em) {
+  /* Always shown in the sidebar: undo the popover's hiding and top-layer box. */
+  .card[popover] {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    color: inherit;
+  }
+
+  /* JavaScript applies changes as they happen (AutoSubmit marks the form). */
+  .card[data-auto] .applyBar {
+    display: none;
+  }
+}
+
+@media (max-width: 63.9375em) {
+  .openSheet {
+    display: inline-flex;
+    flex: 1;
+    height: 2.375rem;
+    border-color: var(--line);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+  }
+
+  .card[popover] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0 1.25rem;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+  }
+
+  .card[popover]::backdrop {
+    background: rgb(14 27 51 / 0.3);
+  }
+
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: center;
+    margin: 0 -1.25rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+  }
+
+  .title {
+    font-size: 1.125rem;
+    text-align: center;
+  }
+
+  .clear {
+    padding: 0;
+  }
+
+  .closeSheet {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .applyBar {
+    position: sticky;
+    bottom: 0;
+    margin: 1rem -1.25rem 0;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: #ffffff;
+  }
+}
+
+/* "Good to know" */
+.good {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 0.375rem;
+  background: var(--field);
+}
+
+.goodList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.goodList li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.goodList li::before {
+  flex: none;
+  color: var(--link);
+  font-size: 0.5rem;
+  line-height: 1.25rem;
+  content: "●";
+}
+
+/* "List an event" */
+.organisers {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+}
+
+.organisersTitle {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.organisersLead {
+  margin-top: -0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+@media (max-width: 63.9375em) {
+  /* Only the sheet is left, and it lives in the top layer. */
+  .aside {
+    display: contents;
+  }
+
+  .extras {
+    display: none;
+  }
+}

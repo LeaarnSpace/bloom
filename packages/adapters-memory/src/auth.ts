@@ -27,23 +27,37 @@ export interface MemoryAuthOptions {
   sender: CodeSender;
   // Emails / E.164 phone numbers that become admins on first sign-in.
   adminIdentifiers?: string[];
+  // Accounts that exist from the start (demo data), e.g. linked to seed providers.
+  seedUsers?: Omit<User, "id" | "role">[];
 }
 
-export function createMemoryAuth({ sender, adminIdentifiers = [] }: MemoryAuthOptions): AuthService {
+export function createMemoryAuth({ sender, adminIdentifiers = [], seedUsers = [] }: MemoryAuthOptions): AuthService {
   const codes = new Map<string, PendingCode>();
-  const users: User[] = [];
+  const users: User[] = seedUsers.map((u, i) => ({ ...u, id: `u${i + 1}`, role: "provider" }));
+  // Ids keep counting past deleted users so an id is never reused.
+  let nextUserId = users.length + 1;
   const sessions = new Map<string, Session>();
 
   function findOrCreateUser(id: Identifier): User {
     const existing = users.find((u) => u[id.kind] === id.value);
     if (existing) return existing;
     const user: User = {
-      id: `u${users.length + 1}`,
+      id: `u${nextUserId++}`,
       [id.kind]: id.value,
       role: adminIdentifiers.includes(id.value) ? "admin" : "provider",
     };
     users.push(user);
     return user;
+  }
+
+  // Checks and consumes a code. Wrong guesses count towards the attempt limit.
+  function consumeCode(to: Identifier, code: string): boolean {
+    const pending = codes.get(key(to));
+    if (!pending || Date.now() > pending.expiresAt || pending.attempts >= MAX_ATTEMPTS) return false;
+    pending.attempts++;
+    if (pending.hash !== hash(code.trim())) return false;
+    codes.delete(key(to));
+    return true;
   }
 
   return {
@@ -58,11 +72,7 @@ export function createMemoryAuth({ sender, adminIdentifiers = [] }: MemoryAuthOp
     },
 
     async verifyCode(to, code) {
-      const pending = codes.get(key(to));
-      if (!pending || Date.now() > pending.expiresAt || pending.attempts >= MAX_ATTEMPTS) return null;
-      pending.attempts++;
-      if (pending.hash !== hash(code.trim())) return null;
-      codes.delete(key(to));
+      if (!consumeCode(to, code)) return null;
 
       const user = findOrCreateUser(to);
       const session: Session = {
@@ -91,6 +101,20 @@ export function createMemoryAuth({ sender, adminIdentifiers = [] }: MemoryAuthOp
     async linkProvider(userId, providerId) {
       const user = users.find((u) => u.id === userId);
       if (user) user.providerId = providerId;
+    },
+
+    async changeIdentifier(userId, to, code) {
+      const user = users.find((u) => u.id === userId);
+      if (!user || !consumeCode(to, code)) return { ok: false, reason: "invalid_code" };
+      if (users.some((u) => u.id !== userId && u[to.kind] === to.value)) return { ok: false, reason: "taken" };
+      user[to.kind] = to.value;
+      return { ok: true };
+    },
+
+    async deleteUser(userId) {
+      const i = users.findIndex((u) => u.id === userId);
+      if (i !== -1) users.splice(i, 1);
+      for (const [token, session] of sessions) if (session.userId === userId) sessions.delete(token);
     },
   };
 }

@@ -17,6 +17,68 @@
   gap: 1rem;
 }
 
+/* Navigation and actions on the right, the same in every design. */
+.end {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.navLink {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-underline-offset: 0.35em;
+}
+
+a.navLink:hover {
+  text-decoration: underline;
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (max-width: 47.9375em) {
+  .end,
+  .nav {
+    gap: 1rem;
+  }
+}
+
+/* Phones: logo and actions on the first row, the menu on its own row below. */
+@media (max-width: 30em) {
+  .header {
+    height: auto;
+    padding-bottom: 0.75rem;
+  }
+
+  .headerInner {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+  }
+
+  .end {
+    display: contents;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 1.5rem;
+  }
+}
+
 /* Wraps the header actions so they can animate (the toggle's form is display: contents). */
 .actions {
   display: flex;

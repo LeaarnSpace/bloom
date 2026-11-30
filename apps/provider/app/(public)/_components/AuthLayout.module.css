@@ -1,0 +1,60 @@
+.back {
+  margin-bottom: 1.5rem;
+}
+
+.columns {
+  display: flex;
+  gap: 5rem;
+  align-items: flex-start;
+}
+
+.copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.copy > :nth-child(2) {
+  margin-top: 0.875rem;
+}
+
+.copy > :nth-child(3) {
+  margin-top: 1.125rem;
+}
+
+.bullets {
+  margin-top: 1.75rem;
+  color: var(--muted);
+}
+
+/* Figma auth card: 500px, padding 36, radius 10, 18px rhythm. */
+.card {
+  display: flex;
+  flex: 0 0 31.25rem;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+@media (max-width: 60rem) {
+  .columns {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .card {
+    flex: none;
+    width: 100%;
+    max-width: 31.25rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .card {
+    padding: 1.5rem 1.25rem;
+  }
+}

@@ -2,45 +2,26 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": [
-        "^typecheck"
-      ]
+      "dependsOn": ["^typecheck"]
     },
     "test": {
-      "dependsOn": [
-        "^typecheck"
-      ]
+      "dependsOn": ["^typecheck"]
     },
     "db:migrate": {
       "cache": false,
-      "env": [
-        "DATABASE_POOLED_URL",
-        "DATABASE_DIRECT_URL",
-        "VERCEL_ENV"
-      ]
+      "env": ["DATABASE_POOLED_URL", "DATABASE_DIRECT_URL", "VERCEL_ENV"]
     },
-    "@bloom/web#build": {
-      "dependsOn": [
-        "^build",
-        "@bloom/adapters-postgres#db:migrate"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**"
-      ]
+    "@bloom/backoffice#build": {
+      "dependsOn": ["^build", "@bloom/adapters-postgres#db:migrate"],
+      "outputs": [".next/**", "!.next/cache/**"]
     }
   }
 }

@@ -1,0 +1,7 @@
+node_modules
+.next
+.turbo
+pnpm-lock.yaml
+packages/adapters-postgres/drizzle/meta
+*.md
+apps/*/next-env.d.ts

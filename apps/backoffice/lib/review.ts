@@ -1,0 +1,38 @@
+import type { ListingStatus, ProviderStatus, ReviewDecision } from "@bloom/core";
+
+// The states an admin decision moves between, shared by providers and listings.
+export type ReviewStatus = ProviderStatus & ListingStatus;
+export const REVIEW_STATUSES: ReviewStatus[] = ["pending", "approved", "rejected"];
+// Listings can also be drafts: private to the provider, never in the queue.
+export const LISTING_STATUSES: ListingStatus[] = ["pending", "approved", "rejected", "draft"];
+
+export const STATUS_LABELS: Record<ListingStatus, string> = {
+  draft: "Drafts",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+export function parseStatus(value: unknown): ReviewStatus | undefined {
+  return REVIEW_STATUSES.find((s) => s === value);
+}
+
+export function parseListingStatus(value: unknown): ListingStatus | undefined {
+  return LISTING_STATUSES.find((s) => s === value);
+}
+
+export const NOTE_MAX = 500;
+
+// A rejection must say why, because the note is what the provider sees.
+export function parseDecision(
+  formData: FormData,
+  who = "provider",
+): { ok: true; decision: ReviewDecision } | { ok: false; error: string } {
+  const status = formData.get("decision");
+  const note = String(formData.get("note") ?? "").trim();
+  if (status !== "approved" && status !== "rejected") return { ok: false, error: "Choose approve or reject." };
+  if (note.length > NOTE_MAX) return { ok: false, error: `Keep the note under ${NOTE_MAX} characters.` };
+  if (status === "rejected" && !note)
+    return { ok: false, error: `Add a note telling the ${who} why this was rejected.` };
+  return { ok: true, decision: { status, note: note || undefined } };
+}

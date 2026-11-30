@@ -3,7 +3,7 @@ import { loadLocalEnv, migrationUrl } from "./env.ts";
 
 // drizzle-kit config for generating migrations (`pnpm db:generate`) and
 // browsing data (`pnpm db:studio`). Migrations are applied by migrate.ts.
-// Connection: DATABASE_DIRECT_URL (see migrationUrl() in env.ts).
+// Connection: DATABASE_DIRECT_URL from apps/backoffice/.env.local (see env.ts).
 
 loadLocalEnv();
 const url = migrationUrl();

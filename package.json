@@ -9,9 +9,13 @@
     "test": "turbo test",
     "db:generate": "pnpm --filter @bloom/adapters-postgres db:generate",
     "db:migrate": "pnpm --filter @bloom/adapters-postgres db:migrate",
-    "db:studio": "pnpm --filter @bloom/adapters-postgres db:studio"
+    "db:studio": "pnpm --filter @bloom/adapters-postgres db:studio",
+    "db:seed": "pnpm --filter @bloom/adapters-postgres db:seed",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "prettier": "3.10.1",
     "turbo": "^2.11.10",
     "typescript": "^7.0.2"
   }

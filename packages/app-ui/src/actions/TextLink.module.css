@@ -1,0 +1,51 @@
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.reset {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.reset:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.link:hover .text {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.xs {
+  font-size: 0.75rem;
+}
+
+.sm {
+  font-size: 0.8125rem;
+}
+
+.md {
+  font-size: 0.875rem;
+}
+
+.semibold {
+  font-weight: 600;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.link.link {
+  color: var(--link);
+}
+
+.danger.danger {
+  color: var(--danger);
+}

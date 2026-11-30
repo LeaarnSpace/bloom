@@ -1,0 +1,21 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.4375rem;
+}
+
+.intro > :nth-child(2) {
+  margin-top: 0.75rem;
+}
+
+.intro > :nth-child(3) {
+  max-width: 40rem;
+  margin-top: 0.875rem;
+}

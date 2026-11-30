@@ -1,0 +1,33 @@
+.wordmark {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 2.5rem;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lockupText {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.lockupName {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.125rem;
+  letter-spacing: -0.035rem;
+  color: var(--text-primary);
+}
+
+.lockupBy {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.075rem;
+  color: var(--brand-learnspace);
+}
