@@ -1,5 +1,22 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "ADMIN_IDENTIFIERS",
+    "ALLOWED_EMAIL_DOMAINS",
+    "BETTER_AUTH_*",
+    "CLOUDFLARE_*",
+    "CONTACT_EMAIL",
+    "COOKIE_DOMAIN",
+    "DATABASE_*",
+    "EVENTS_URL",
+    "GOOGLE_CLIENT_*",
+    "PROVIDER_UNLOCK_ALL",
+    "PUBLIC_SITE_URL",
+    "R2_*",
+    "SITE_MODE",
+    "SITE_URL",
+    "VERCEL_ENV"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
