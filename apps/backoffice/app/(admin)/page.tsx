@@ -211,7 +211,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             icon="events"
             tone="green"
             href="/events?status=approved"
-            hint="On events.bloom.ng →"
+            hint="On bloom.ng/events →"
           />
           <StatCard
             label="Ad views"
