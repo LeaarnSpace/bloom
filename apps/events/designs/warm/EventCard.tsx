@@ -5,7 +5,6 @@ import { ShareButton } from "@/components/ShareButton";
 import { dayOfMonth, monthShort } from "@/lib/dates";
 import { discount, price } from "@/lib/format";
 import { eventHref } from "@/lib/links";
-import { withBase } from "@/lib/paths";
 import { ArrowRightIcon, ExportIcon, HeartIcon, PictureIcon } from "./icons";
 import s from "./card.module.css";
 import t from "./tokens.module.css";
@@ -65,7 +64,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
           <SaveButton id={event.id} title={event.title} className={t.iconButton}>
             <HeartIcon />
           </SaveButton>
-          <ShareButton path={withBase(href)} title={event.title} className={t.iconButton}>
+          <ShareButton path={href} title={event.title} className={t.iconButton}>
             <ExportIcon />
           </ShareButton>
         </div>

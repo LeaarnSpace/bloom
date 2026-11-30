@@ -1,11 +1,8 @@
 import type { NextConfig } from "next";
-import { BASE_PATH } from "./lib/paths";
-
-// Its own app, served under bloom.ng/events: the main site sends /events/*
-// here, so every route and asset carries the prefix.
+// Its own app on its own domain (events.bloom.ng). bloom.ng/events redirects
+// here (apps/web/next.config.ts).
 
 const config: NextConfig = {
-  basePath: BASE_PATH,
   transpilePackages: ["@bloom/core", "@bloom/brand-icon", "@bloom/adapters-r2", "@bloom/design-kit", "@bloom/designs"],
   // Basic hardening on every response: no framing by other sites, no MIME
   // sniffing, HTTPS only, and only the origin sent to other sites.

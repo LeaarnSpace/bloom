@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-// What's on is its own app (apps/events, basePath /events). The main site
-// serves it at bloom.ng/events by passing those requests through (Next.js
-// "multi-zones"), so visitors only ever see one site. EVENTS_URL is where that
-// app runs: http://localhost:3903 locally, its deployment's URL in production.
+// What's on is its own app on its own domain (apps/events, events.bloom.ng).
+// bloom.ng/events and everything under it redirects there, page for page.
+// EVENTS_URL is that address: http://localhost:3903 locally,
+// https://events.bloom.ng in production.
 const eventsUrl = process.env.EVENTS_URL?.replace(/\/$/, "");
 
 const config: NextConfig = {
@@ -16,11 +16,12 @@ const config: NextConfig = {
     "@bloom/designs",
     "@bloom/tracking",
   ],
-  async rewrites() {
+  async redirects() {
     if (!eventsUrl) return [];
+    // Temporary (307) so browsers don't remember it if the address changes.
     return [
-      { source: "/events", destination: `${eventsUrl}/events` },
-      { source: "/events/:path*", destination: `${eventsUrl}/events/:path*` },
+      { source: "/events", destination: `${eventsUrl}/`, permanent: false },
+      { source: "/events/:path*", destination: `${eventsUrl}/:path*`, permanent: false },
     ];
   },
   // Basic hardening on every response: no framing by other sites, no MIME

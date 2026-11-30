@@ -1,6 +1,5 @@
 import { isCountable } from "@/lib/ads";
 import { lagosToday } from "@/lib/listing";
-import { withBase } from "@/lib/paths";
 import { adServices } from "@/services";
 
 // A click on an ad: count it, then go to the advertiser. Only approved ads
@@ -8,7 +7,7 @@ import { adServices } from "@/services";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { ads, adStats } = adServices();
   const ad = await ads.getById((await params).id);
-  if (ad?.status !== "approved") return go(withBase("/"));
+  if (ad?.status !== "approved") return go("/");
   if (isCountable(request)) await adStats.record(ad.id, "click", lagosToday());
   return go(ad.linkUrl);
 }
