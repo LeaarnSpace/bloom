@@ -7,7 +7,6 @@ import { pastelFor } from "@/lib/art";
 import { dayOfMonth, longDate, monthShort, shortDate, timeRange, weekdayLong, weekdayShort } from "@/lib/dates";
 import type { EventPage } from "@/lib/event";
 import { discount, fullAddress, initials, mapsUrl, price, TYPE_PILLS } from "@/lib/format";
-import { withBase } from "@/lib/paths";
 import s from "./detail.module.css";
 import { CleanPage } from "./Shell";
 import { SimilarSection } from "./SimilarCard";
@@ -110,7 +109,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
                 <li key={d} className={s.dateRow}>
                   <span className={s.dateName}>{shortDate(d)}</span>
                   <span className={s.dateTime}>{time}</span>
-                  <a href={withBase(`/${event.slug}/calendar?date=${d}`)} className={s.addToCalendar} download>
+                  <a href={`/${event.slug}/calendar?date=${d}`} className={s.addToCalendar} download>
                     ＋ Add to calendar
                   </a>
                 </li>
@@ -164,7 +163,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
               <div className={s.rsvpHead}>
                 <p className={s.rsvpLabel}>{off ? "BLOOM DISCOUNT" : "ENTRY"}</p>
                 <div className={s.rsvpActions}>
-                  <ShareButton path={withBase(path)} title={event.title} className={t.iconButton}>
+                  <ShareButton path={path} title={event.title} className={t.iconButton}>
                     <ShareIcon />
                   </ShareButton>
                   <SaveButton id={event.id} title={event.title} className={t.iconButton}>

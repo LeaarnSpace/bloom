@@ -7,7 +7,6 @@ import { ScrollRow } from "@/components/ScrollRow";
 import { dayOfMonth, weekdayShort, type View } from "@/lib/dates";
 import { clearFiltersHref, plural, stateOf, type Listing } from "@/lib/listing";
 import { activeChips, hasFilters, href, SORTS, toSearch, type ListingParams } from "@/lib/params";
-import { withBase } from "@/lib/paths";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
 import s from "./landing.module.css";
@@ -251,7 +250,7 @@ function Empty({ params, listing }: { params: ListingParams; listing: Listing })
     <>
       <section className={s.empty} aria-labelledby="empty-title">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={withBase("/empty-state.png")} alt="" width={206} height={176} className={s.emptyArt} />
+        <img src="/empty-state.png" alt="" width={206} height={176} className={s.emptyArt} />
         <h2 id="empty-title" className={s.emptyTitle}>
           {filtered ? "No events match your filters" : `Nothing on ${when} yet`}
         </h2>

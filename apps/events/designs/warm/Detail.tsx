@@ -7,7 +7,6 @@ import { pastelFor } from "@/lib/art";
 import { shortDate, timeRange } from "@/lib/dates";
 import type { EventPage } from "@/lib/event";
 import { discount, fullAddress, initials, mapsUrl, price } from "@/lib/format";
-import { withBase } from "@/lib/paths";
 import { EventCard } from "./EventCard";
 import { ArrowLeftIcon, BookmarkIcon, ExternalIcon, FlagIcon, PictureIcon, PinIcon, ShareIcon } from "./icons";
 import { WarmPage } from "./Shell";
@@ -49,7 +48,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
             </p>
           </div>
           <div className={s.actions}>
-            <ShareButton path={withBase(path)} title={event.title} className={s.roundButton}>
+            <ShareButton path={path} title={event.title} className={s.roundButton}>
               <ShareIcon />
             </ShareButton>
             <SaveButton id={event.id} title={event.title} className={s.roundButton}>
