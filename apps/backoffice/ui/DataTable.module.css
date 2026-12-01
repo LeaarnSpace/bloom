@@ -1,7 +1,8 @@
 /* Dense table in a card. Under 48rem each row becomes a stacked block with the
    column name before each value, so phones never scroll sideways. */
 .wrap {
-  overflow: hidden;
+  /* Scrolls sideways when the columns don't fit, rather than cutting them off. */
+  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   background: var(--surface);
@@ -11,6 +12,10 @@
 .table {
   width: 100%;
   border-collapse: collapse;
+  /* Words stay whole (the page default breaks anywhere, which lets columns
+     squeeze "₦15,000" into "₦15,0 / 00"); only a word longer than any column
+     could be is broken. */
+  overflow-wrap: break-word;
 }
 
 .caption {

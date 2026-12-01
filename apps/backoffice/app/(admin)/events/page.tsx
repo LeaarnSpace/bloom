@@ -66,13 +66,15 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     {
       header: "Event",
       cell: (e) => (
-        <RowTitle
-          href={`/events/${e.id}`}
-          title={e.title}
-          subtitle={`${e.organiserName} · ${ageRangeLabel(e.ageMin, e.ageMax)}`}
-          imageSrc={e.imageUrl}
-          shape="square"
-        />
+        <span className={s.titleCell}>
+          <RowTitle
+            href={`/events/${e.id}`}
+            title={e.title}
+            subtitle={`${e.organiserName} · ${ageRangeLabel(e.ageMin, e.ageMax)}`}
+            imageSrc={e.imageUrl}
+            shape="square"
+          />
+        </span>
       ),
     },
     {
@@ -90,7 +92,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     {
       header: "Status",
       cell: (e) => (
-        <span className={s.links}>
+        <span className={s.badges}>
           <StatusBadge status={e.status} />
           {e.tier === "spotlight" && <Badge tone="yellow">Spotlight</Badge>}
           {openReports[e.id] && (
@@ -101,7 +103,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         </span>
       ),
     },
-    { header: "Price", cell: (e) => formatNaira(e.price) },
+    { header: "Price", align: "end", cell: (e) => <span className={s.amount}>{formatNaira(e.price)}</span> },
     {
       header: "Source",
       cell: (e) => (

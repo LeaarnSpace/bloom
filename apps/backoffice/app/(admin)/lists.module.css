@@ -21,6 +21,29 @@
   gap: 0.75rem;
   white-space: nowrap;
 }
+/* Several badges (status, spotlight, reports) wrap rather than widen the column. */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* Money never splits across lines. */
+.amount {
+  white-space: nowrap;
+}
+
+/* Enough room that titles wrap between words, not inside them. */
+.titleCell {
+  display: block;
+}
+/* Phones show rows stacked, where the title has the full width anyway. */
+@media (min-width: 48rem) {
+  .titleCell {
+    min-width: 15rem;
+  }
+}
+
 .links a {
   font-weight: 600;
   text-decoration: none;
