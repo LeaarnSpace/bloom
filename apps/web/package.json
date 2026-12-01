@@ -7,11 +7,13 @@
     "dev": "next dev --port 3900",
     "build": "next build",
     "start": "next start --port 3900",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@bloom/adapters-memory": "workspace:*",
     "@bloom/adapters-postgres": "workspace:*",
+    "@bloom/adapters-r2": "workspace:*",
     "@bloom/brand-icon": "workspace:*",
     "@bloom/core": "workspace:*",
     "@bloom/design-kit": "workspace:*",
@@ -26,6 +28,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   }
 }

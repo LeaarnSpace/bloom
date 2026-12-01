@@ -25,7 +25,7 @@ export function r2PublicFilesFromEnv(prefix: string, env: Env = process.env): Pu
   };
 }
 
-/** Only the address is needed to show pictures (the events app). */
+/** Only the address is needed to show pictures (What's on at /events). */
 export function publicBaseUrlFromEnv(env: Env = process.env): string | undefined {
   return env.R2_PUBLIC_URL?.replace(/\/$/, "") || undefined;
 }
