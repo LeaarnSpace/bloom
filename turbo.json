@@ -8,7 +8,6 @@
     "CONTACT_EMAIL",
     "COOKIE_DOMAIN",
     "DATABASE_*",
-    "EVENTS_URL",
     "GOOGLE_CLIENT_*",
     "PROVIDER_UNLOCK_ALL",
     "PUBLIC_SITE_URL",

@@ -28,15 +28,14 @@ export const ICON_COLOURS = {
 const TAB_SIZE = 32;
 const TOUCH_SIZE = 180;
 
-/** Under a basePath (e.g. "/events") the files live under it too. */
-export function iconLinks(basePath = ""): Metadata["icons"] {
+export function iconLinks(): Metadata["icons"] {
   // Link order matters: browsers that understand the SVG prefer it over the PNG.
   return {
     icon: [
-      { url: `${basePath}/icon.png`, type: "image/png", sizes: `${TAB_SIZE}x${TAB_SIZE}` },
-      { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: `${TAB_SIZE}x${TAB_SIZE}` },
+      { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: `${basePath}/apple-icon.png`, type: "image/png", sizes: `${TOUCH_SIZE}x${TOUCH_SIZE}` }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: `${TOUCH_SIZE}x${TOUCH_SIZE}` }],
   };
 }
 

@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
+import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/events/components/icons";
+import { SaveButton } from "@/events/components/SaveButton";
+import { ShareButton } from "@/events/components/ShareButton";
+import { pastelFor } from "@/events/lib/art";
+import { dayOfMonth, timeRange, weekdayShort } from "@/events/lib/dates";
+import { discount, placeLabel, price, TYPE_PILLS } from "@/events/lib/format";
+import { eventHref } from "@/events/lib/links";
+import s from "./card.module.css";
+import t from "./tokens.module.css";
+
+// One event on one day: "Event — …" (190 high) and "Spotlight — …" (210 high).
+export function EventCard({ occurrence, spotlight = false }: { occurrence: EventOccurrence; spotlight?: boolean }) {
+  const { event, date } = occurrence;
+  const href = eventHref(occurrence);
+  const titleId = `event-${event.id}-${date}${spotlight ? "-spotlight" : ""}`;
+  return (
+    <article className={`${s.card} ${spotlight ? s.spotlight : ""}`} aria-labelledby={titleId}>
+      <div className={s.art} style={{ "--art": pastelFor(event.id) } as React.CSSProperties}>
+        {event.imageUrl ? (
+          // Organiser pictures come from any host, so no next/image optimisation.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={event.imageUrl} alt="" className={s.image} loading="lazy" />
+        ) : (
+          <ImagePlaceholderIcon className={s.placeholder} />
+        )}
+        <p className={s.dateTile}>
+          <span className={s.dateDay}>{weekdayShort(date).toUpperCase()}</span>
+          <span className={s.dateNumber}>{dayOfMonth(date)}</span>
+        </p>
+      </div>
+
+      <div className={s.body}>
+        <p className={s.tags}>
+          {spotlight ? (
+            <span className={`${t.pill} ${t.pillSpotlight}`}>★&nbsp;&nbsp;Spotlight</span>
+          ) : (
+            <>
+              <span className={t.pill}>{TYPE_PILLS[event.type]}</span>
+              {discount(event) && <span className={`${t.pill} ${t.pillDiscount}`}>Bloom Discount</span>}
+              <span className={s.organiser}>By {event.organiserName}</span>
+            </>
+          )}
+        </p>
+        <p className={s.phoneTime}>{timeRange(event.startTime, event.endTime)}</p>
+        <h3 id={titleId} className={s.title}>
+          <Link href={href} className={s.titleLink}>
+            {event.title}
+          </Link>
+        </h3>
+        <p className={s.summary}>{event.summary}</p>
+        <p className={s.phoneMeta}>
+          {placeLabel(event)}&nbsp;&nbsp;·&nbsp;&nbsp;{ageRangeLabel(event.ageMin, event.ageMax)}
+          <strong>{price(event.price)}</strong>
+        </p>
+        <dl className={s.facts}>
+          <Fact label="WHEN">{timeRange(event.startTime, event.endTime)}</Fact>
+          <Fact label="WHERE">{placeLabel(event)}</Fact>
+          <Fact label="AGE BAND">{ageRangeLabel(event.ageMin, event.ageMax)}</Fact>
+          <Fact label="PRICE">{price(event.price)}</Fact>
+        </dl>
+      </div>
+
+      <div className={s.actions}>
+        <div className={s.iconRow}>
+          <ShareButton path={href} title={event.title} className={t.iconButton}>
+            <ShareIcon />
+          </ShareButton>
+          <SaveButton id={event.id} title={event.title} className={t.iconButton}>
+            <BookmarkIcon />
+          </SaveButton>
+        </div>
+        <Link href={href} className={`${t.button} ${s.view}`} tabIndex={-1} aria-hidden>
+          View details
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className={s.fact}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}

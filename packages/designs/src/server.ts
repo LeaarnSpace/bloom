@@ -3,8 +3,8 @@ import { AUTO_DESIGN, resolveDesignId } from "@bloom/design-kit";
 import { readDesignCookie, writeDesignCookie } from "@bloom/design-kit/next";
 import { defaultDesignId, designs, isKnownDesign, seasons } from "./registry";
 
-// Server helpers every Bloom app uses, so the main site and the apps it
-// serves (e.g. What's on at /events) always agree on the design.
+// Server helpers every Bloom app uses, so the main site and its sections
+// (e.g. What's on at /events) always agree on the design.
 
 /** The design id for this request: the visitor's choice, else the season, else the default. */
 export const getActiveDesignId = cache(async (): Promise<string> =>
