@@ -1,6 +1,7 @@
 import { cache } from "react";
-import { addDays, type BloomEvent, type EventOccurrence, type LocalDate } from "@bloom/core";
+import { addDays, searchEvents, type BloomEvent, type EventOccurrence, type LocalDate } from "@bloom/core";
 import { services } from "@/events/services";
+import { loadCatalogue } from "./catalogue";
 import { isLocalDate } from "./dates";
 import { lagosToday } from "./listing";
 
@@ -34,7 +35,7 @@ export const loadEventPage = cache(async function loadEventPage(
 
 /** Other events this week, the same kind first. */
 export async function similarTo(event: BloomEvent | undefined, today = lagosToday()): Promise<EventOccurrence[]> {
-  const { occurrences } = await services().events.search({ from: today, to: addDays(today, 6), limit: 40 });
+  const { occurrences } = searchEvents(await loadCatalogue(today), { from: today, to: addDays(today, 6), limit: 40 });
   const seen = new Set(event ? [event.id] : []);
   const unique = occurrences.filter((o) => !seen.has(o.event.id) && seen.add(o.event.id));
   const score = (o: EventOccurrence) =>

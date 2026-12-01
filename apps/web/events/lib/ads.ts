@@ -1,22 +1,8 @@
 import { cache } from "react";
 import { AD_IMAGE_WIDTHS, adImageUrl, type AdImageWidth, type AdSlot, type LocalDate } from "@bloom/core";
 import { adServices } from "@/events/services";
+import { adPath, type ShownAd } from "./ad-urls";
 import { lagosToday } from "./listing";
-import { withBase } from "./paths";
-
-/** What a page needs to show an ad. Nothing private (contact, notes) leaves the server. */
-export interface ShownAd {
-  id: string;
-  altText: string;
-  /** The full-width copy, plus every size for srcset. */
-  imageSrc: string;
-  imageSrcSet: string;
-  /** Counts the click, then sends the visitor on. */
-  href: string;
-}
-
-const adPath = (id: string, rest: string) => withBase(`/sponsored/${encodeURIComponent(id)}/${rest}`);
-export const adViewUrl = (id: string) => adPath(id, "view");
 
 // Days since 1970, so ads take turns one day at a time and filtering
 // never swaps the ad under the visitor.

@@ -29,24 +29,22 @@ export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; con
         <a href={routes.home()} {...intro("drop", s.logo, 40)}>
           Bloom
         </a>
-        <div className={s.end}>
-          <nav aria-label="Main" {...intro("drop", s.nav, 80)}>
-            {SITE_NAV.map(({ id, label }) => {
-              const href = navHref(id, contactEmail);
-              // Plain <a>: Events is a separate app, so it's a full page load.
-              return href ? (
-                <a key={id} href={href} className={s.navLink}>
-                  {label}
-                </a>
-              ) : (
-                <span key={id} className={s.navLink}>
-                  {label}
-                </span>
-              );
-            })}
-          </nav>
-          {actions && <div {...intro("drop", s.actions, 120)}>{actions}</div>}
-        </div>
+        <nav aria-label="Main" {...intro("drop", s.nav, 80)}>
+          {SITE_NAV.map(({ id, label }) => {
+            const href = navHref(id, contactEmail);
+            // Plain <a>: a full page load, so each page gets its own design and fonts.
+            return href ? (
+              <a key={id} href={href} className={s.navLink}>
+                {label}
+              </a>
+            ) : (
+              <span key={id} className={s.navLink}>
+                {label}
+              </span>
+            );
+          })}
+        </nav>
+        {actions && <div {...intro("drop", s.actions, 120)}>{actions}</div>}
       </div>
     </header>
   );

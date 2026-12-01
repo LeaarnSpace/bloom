@@ -1,4 +1,3 @@
-import Form from "next/form";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { copyright } from "@bloom/designs/content";
@@ -10,6 +9,7 @@ import { siteUrl } from "@/events/lib/site";
 import { SearchIcon } from "./icons";
 import s from "./shell.module.css";
 import t from "./tokens.module.css";
+import { SearchForm } from "@/events/components/SearchForm";
 import { withBase } from "@/events/lib/paths";
 
 // The frame every warm What's on page sits in (Figma 1884:39347: "Nav",
@@ -55,7 +55,7 @@ function Header({ search }: { search?: string }) {
           )}
         </nav>
         <div className={s.headerEnd}>
-          <Form action={withBase("/")} role="search" className={s.search}>
+          <SearchForm className={s.search}>
             <SearchIcon />
             <label className={t.visuallyHidden} htmlFor="site-search">
               Search events
@@ -68,7 +68,7 @@ function Header({ search }: { search?: string }) {
               placeholder="Search activities, skills or providers"
               autoComplete="off"
             />
-          </Form>
+          </SearchForm>
           <DesignSwitch active="warm" />
         </div>
       </div>

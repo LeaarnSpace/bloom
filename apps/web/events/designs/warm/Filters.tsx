@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { AGE_BANDS, areasOf, categoryShortName, NIGERIAN_STATES, stateLabel, type Category } from "@bloom/core";
+import { AGE_BANDS, areasOf, EVENT_GENRES, NIGERIAN_STATES, stateLabel } from "@bloom/core";
 import { Disclosure } from "@/events/components/Disclosure";
 import { CloseIcon } from "@/events/components/icons";
 import { FilterForm } from "@/events/components/FilterForm";
+import { ListingLink } from "@/events/components/ListingLink";
 import { clearFiltersHref } from "@/events/lib/listing";
 import { hasFilters, toSearch, type ListingParams } from "@/events/lib/params";
 import { ChevronRightIcon } from "./icons";
@@ -15,19 +15,6 @@ import t from "./tokens.module.css";
 // <FiltersButton>) whose "Show events" button applies it.
 export const FILTERS_SHEET_ID = "warm-filters";
 const WIDE = "(min-width: 64em)";
-
-// Category chips as drawn, in Figma's order (labels differ from the short names).
-// A Record, so adding a category without a chip fails to compile.
-const CATEGORY_CHIPS = {
-  "Physical & Athletic Development": "Physical & Athletic",
-  "Creative & Expressive Arts": "Creative & Expressive",
-  "Science, Technology, Engineering & Math (STEM)": "STEM",
-  "Cognitive & Academic Enrichment": "Cognitive & Academic",
-  "Life Skills & Practical Development": "Life Skills",
-  "Social & Emotional Development": "Social & Emotional",
-  "Spiritual & Soulical Development": "Spiritual",
-  "Socio-Cultural Development": "Socio-Cultural",
-} satisfies Record<Category, string>;
 
 // States listed before "Show all 36 states".
 const STATES_SHOWN = 8;
@@ -58,9 +45,6 @@ export function Filters({ params: p }: { params: ListingParams }) {
       {p.text && <input type="hidden" name="q" value={p.text} />}
       {p.sort !== "soonest" && <input type="hidden" name="sort" value={p.sort} />}
       {/* The other design's filters stay as they are. */}
-      {p.genres.map((g) => (
-        <input key={g} type="hidden" name="genre" value={g} />
-      ))}
       {p.prices.map((b) => (
         <input key={b} type="hidden" name="price" value={b} />
       ))}
@@ -81,9 +65,9 @@ export function Filters({ params: p }: { params: ListingParams }) {
         </button>
         <h2 className={s.sheetTitle}>Filters</h2>
         {/* Always there, as drawn. */}
-        <Link href={clearFiltersHref(p)} scroll={false} className={s.clear} aria-disabled={!hasFilters(p) || undefined}>
+        <ListingLink href={clearFiltersHref(p)} className={s.clear} aria-disabled={!hasFilters(p) || undefined}>
           Clear all
-        </Link>
+        </ListingLink>
       </div>
 
       <fieldset className={s.section}>
@@ -97,20 +81,14 @@ export function Filters({ params: p }: { params: ListingParams }) {
         </div>
       </fieldset>
 
+      {/* The same genres as the clean design, grouped; each group starts closed. */}
       <fieldset className={s.section}>
         <legend className={s.heading}>CATEGORY</legend>
-        <div className={s.chips}>
-          {(Object.entries(CATEGORY_CHIPS) as [Category, string][]).map(([category, label]) => (
-            <ChipBox
-              key={category}
-              name="cat"
-              value={categoryShortName(category)}
-              checked={p.categories.includes(category)}
-            >
-              {label}
-            </ChipBox>
+        <ul className={s.states}>
+          {EVENT_GENRES.map((g) => (
+            <GenreRow key={g.group} group={g.group} genres={g.genres} params={p} />
           ))}
-        </div>
+        </ul>
       </fieldset>
 
       <fieldset className={s.section}>
@@ -140,6 +118,32 @@ export function Filters({ params: p }: { params: ListingParams }) {
         </button>
       </div>
     </FilterForm>
+  );
+}
+
+// A genre group opens to "All of <group>" and its genres. "All of" has no
+// name of its own: it ticks or clears the group's genres (see FilterForm).
+function GenreRow({ group, genres, params: p }: { group: string; genres: readonly string[]; params: ListingParams }) {
+  const ticked = genres.filter((g) => p.genres.includes(g)).length;
+  return (
+    <li>
+      <Disclosure className={s.state} defaultOpen={ticked > 0}>
+        <summary>
+          {group}
+          <ChevronRightIcon className={s.chevron} />
+        </summary>
+        <div className={s.chips}>
+          <ChipBox controls={group} checked={ticked === genres.length}>
+            All of {group}
+          </ChipBox>
+          {genres.map((genre) => (
+            <ChipBox key={genre} name="genre" value={genre} group={group} checked={p.genres.includes(genre)}>
+              {genre}
+            </ChipBox>
+          ))}
+        </div>
+      </Disclosure>
+    </li>
   );
 }
 
@@ -173,17 +177,31 @@ function StateRow({ state, params: p }: { state: string; params: ListingParams }
 function ChipBox({
   name,
   value,
+  group,
+  controls,
   checked,
   children,
 }: {
-  name: string;
-  value: string;
+  name?: string;
+  value?: string;
+  /** Ticked or cleared by the "All of" chip of this group. */
+  group?: string;
+  /** This is the "All of" chip for that group. */
+  controls?: string;
   checked: boolean;
   children: React.ReactNode;
 }) {
   return (
     <label className={`${t.chip} ${s.chip}`}>
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} className={t.visuallyHidden} />
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        defaultChecked={checked}
+        data-group={group}
+        data-controls={controls}
+        className={t.visuallyHidden}
+      />
       {children}
     </label>
   );

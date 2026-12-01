@@ -293,9 +293,14 @@ export interface RoundupSignup {
 // Public reads only ever return approved events.
 export interface EventRepository {
   search(query: EventQuery): Promise<EventSearchResult>;
-  /** Approved event by slug, with its next dates on or after `from`. */
+  /**
+   * Every approved event still happening on or after `from` (one-offs from
+   * that day, weekly events not yet ended), for browsing in memory.
+   */
+  upcoming(from: LocalDate): Promise<BloomEvent[]>;
   /** The days in the query's range with at least one matching event (for the date picker). */
   datesWithEvents(query: EventQuery): Promise<LocalDate[]>;
+  /** Approved event by slug, with its next dates on or after `from`. */
   getBySlug(slug: string, from: LocalDate, dates?: number): Promise<{ event: BloomEvent; dates: LocalDate[] } | null>;
   /** New events start "pending". */
   create(
@@ -360,6 +365,23 @@ export function nextOccurrences(
     const date = addDays(schedule.startDate, (weeksToSkip + i) * 7);
     if (schedule.repeatUntil && date > schedule.repeatUntil) break;
     dates.push(date);
+  }
+  return dates;
+}
+
+/** Every day an event happens on from `from` to `to`, inclusive. */
+export function datesBetween(
+  schedule: Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil">,
+  from: LocalDate,
+  to: LocalDate,
+): LocalDate[] {
+  if (schedule.repeats === "none") {
+    return schedule.startDate >= from && schedule.startDate <= to ? [schedule.startDate] : [];
+  }
+  const last = schedule.repeatUntil && schedule.repeatUntil < to ? schedule.repeatUntil : to;
+  const dates: LocalDate[] = [];
+  for (const date of nextOccurrences(schedule, from, 1)) {
+    for (let d = date; d <= last; d = addDays(d, 7)) dates.push(d);
   }
   return dates;
 }

@@ -10,22 +10,19 @@
   border-bottom: 1px solid var(--masthead-rule, transparent);
 }
 
+/* Logo on the left, the menu centred on the page, actions on the right; the
+   same in every design. The side columns share the rest equally, so the menu
+   stays centred whatever the logo and actions measure. */
 .headerInner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-}
-
-/* Navigation and actions on the right, the same in every design. */
-.end {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
 }
 
 .nav {
   display: flex;
+  justify-content: center;
   gap: 2rem;
 }
 
@@ -50,7 +47,6 @@ a.navLink:hover {
 }
 
 @media (max-width: 47.9375em) {
-  .end,
   .nav {
     gap: 1rem;
   }
@@ -64,17 +60,14 @@ a.navLink:hover {
   }
 
   .headerInner {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr auto;
     row-gap: 0.75rem;
   }
 
-  .end {
-    display: contents;
-  }
-
   .nav {
-    order: 3;
-    flex-basis: 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
     gap: 1.5rem;
   }
 }
@@ -82,6 +75,15 @@ a.navLink:hover {
 /* Wraps the header actions so they can animate (the toggle's form is display: contents). */
 .actions {
   display: flex;
+  grid-column: 3;
+  justify-self: end;
+}
+
+@media (max-width: 30em) {
+  .actions {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 .logo {

@@ -40,7 +40,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
       <div className={s.body}>
         <div className={s.heading}>
           <h3 id={titleId} className={s.title}>
-            <Link href={href} className={s.titleLink}>
+            <Link href={href} prefetch={false} className={s.titleLink}>
               {event.title}
             </Link>
           </h3>
@@ -70,7 +70,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
         </div>
         <div className={s.cta}>
           {event.slotsLeft !== undefined && <p className={s.slots}>{slotsLabel(event.slotsLeft)}</p>}
-          <Link href={href} className={t.textLink} aria-hidden tabIndex={-1}>
+          <Link href={href} prefetch={false} className={t.textLink} aria-hidden tabIndex={-1}>
             {variant === "hot" || variant === "compact" ? "Learn more" : "View event"}
             <ArrowRightIcon />
           </Link>

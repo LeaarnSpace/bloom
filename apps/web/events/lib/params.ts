@@ -18,7 +18,8 @@ import { isLocalDate, VIEWS, type View } from "./dates";
 import { withBase } from "@/events/lib/paths";
 
 // The What's on page keeps every choice in the URL, so results can be shared
-// and the back button works. Filters are plain GET forms.
+// and the back button works. Filters are GET forms; in the browser they only
+// change the URL and the page reworks the results itself (see navigate.ts).
 
 export const PRICE_BANDS = [
   { id: "free", label: "Free", min: 0, max: 0 },
@@ -53,8 +54,6 @@ export interface ListingParams {
   priceMax?: number;
   types: EventType[];
   sort: EventSort;
-  /** 1-based; only designs that page their results use it. */
-  page: number;
 }
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -87,7 +86,6 @@ export function parseParams(sp: SearchParams): ListingParams {
   const genres = [...all(sp.genre), ...EVENT_GENRES.filter((g) => groups.includes(g.group)).flatMap((g) => g.genres)];
   const priceMin = amount(one(sp.min));
   const priceMax = amount(one(sp.max));
-  const page = Number(one(sp.page));
   return {
     view,
     date: isLocalDate(date) ? date : undefined,
@@ -109,7 +107,6 @@ export function parseParams(sp: SearchParams): ListingParams {
     priceMin: priceMin ? priceMin : undefined,
     priceMax: priceMax !== undefined && priceMax < PRICE_RANGE.max ? Math.max(priceMax, priceMin ?? 0) : undefined,
     types: allowed(all(sp.type), EVENT_TYPES),
-    page: Number.isInteger(page) && page > 1 ? Math.min(page, 1000) : 1,
     sort:
       allowed(
         [one(sp.sort) ?? ""],
@@ -179,16 +176,19 @@ export function toSearch(p: ListingParams): string {
   if (p.priceMax !== undefined) q.set("max", String(p.priceMax));
   for (const v of p.types) q.append("type", v);
   if (p.sort !== "soonest") q.set("sort", p.sort);
-  if (p.page > 1) q.set("page", String(p.page));
   const s = q.toString();
   return s ? `?${s}` : "";
 }
 
-/** The listing URL with some choices changed. Any change other than the page starts again at page 1. */
+/** The listing URL with some choices changed. */
 export const href = (p: ListingParams, patch: Partial<ListingParams> = {}) =>
-  withBase(`/${toSearch({ ...p, page: 1, ...patch })}`);
+  withBase(`/${toSearch({ ...p, ...patch })}`);
 
-export const NO_FILTERS: Omit<ListingParams, "view" | "date" | "sort" | "page"> = {
+/** The choices in a URL's query string (the browser's own, on the page). */
+export const paramsFrom = (search: URLSearchParams): ListingParams =>
+  parseParams(Object.fromEntries([...new Set(search.keys())].map((key) => [key, search.getAll(key)])));
+
+export const NO_FILTERS: Omit<ListingParams, "view" | "date" | "sort"> = {
   text: undefined,
   ageBands: [],
   genres: [],

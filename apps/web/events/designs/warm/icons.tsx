@@ -55,12 +55,6 @@ export const ChevronRightIcon = (p: IconProps) => (
   </svg>
 );
 
-export const ChevronLeftIcon = (p: IconProps) => (
-  <svg {...icon(20, p)}>
-    <path d="M12 5l-5 5 5 5" strokeWidth="2" stroke="currentColor" />
-  </svg>
-);
-
 export const CalendarIcon = (p: IconProps) => (
   <svg {...icon(20, p)}>
     <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">

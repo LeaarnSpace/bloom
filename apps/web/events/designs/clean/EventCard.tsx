@@ -45,7 +45,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
         </p>
         <p className={s.phoneTime}>{timeRange(event.startTime, event.endTime)}</p>
         <h3 id={titleId} className={s.title}>
-          <Link href={href} className={s.titleLink}>
+          <Link href={href} prefetch={false} className={s.titleLink}>
             {event.title}
           </Link>
         </h3>
@@ -71,7 +71,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
             <BookmarkIcon />
           </SaveButton>
         </div>
-        <Link href={href} className={`${t.button} ${s.view}`} tabIndex={-1} aria-hidden>
+        <Link href={href} prefetch={false} className={`${t.button} ${s.view}`} tabIndex={-1} aria-hidden>
           View details
         </Link>
       </div>
