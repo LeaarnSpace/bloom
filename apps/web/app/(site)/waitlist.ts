@@ -14,7 +14,7 @@ export async function joinWaitlist(formData: FormData) {
   if (!email) redirect("/#signup");
   if (!honeypot) {
     const { id } = await getActiveDesign();
-    await services.waitlist.add({ email, designId: id, createdAt: new Date().toISOString() });
+    await services.waitlist.add({ email, list: "loop", designId: id, createdAt: new Date().toISOString() });
   }
   redirect("/?joined=1#signup");
 }

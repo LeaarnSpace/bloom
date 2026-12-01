@@ -1,0 +1,71 @@
+/* The sponsored ad is the size of a clean event card in the list (clean leads;
+   warm uses the same box): the column's width, a regular card's height, the
+   card's border and corners. The picture fills it; the label sits on top. */
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  /* A regular clean card measures 192px here (11.875rem plus content and border). */
+  height: 12rem;
+  overflow: hidden;
+  border: 1px solid #dbe3ed;
+  border-radius: 1rem;
+  background: #ffffff;
+}
+
+.view,
+.link,
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.link:focus-visible {
+  outline: 2px solid #2d5ba8;
+  outline-offset: -4px;
+}
+
+/* Always visible: ads must be labelled. */
+.label {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: #0e1b33;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Phones: a regular clean card's height and corners there. */
+@media (max-width: 47.9375em) {
+  .frame {
+    /* A regular clean card on a phone (one-line title): 147.4px. */
+    height: 9.2125rem;
+    border-radius: 0.75rem;
+  }
+
+  .label {
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+}

@@ -9,12 +9,14 @@ import {
   EVENT_STATUS_TABS,
   formatNaira,
   parseEventStatus,
+  whenLabel,
 } from "@/lib/event-labels";
-import { formatDate, formatLocalDay } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { eventServices } from "@/services";
 import {
   Badge,
   ButtonLink,
+  NavIcon,
   DataTable,
   EmptyState,
   FilterTabs,
@@ -77,7 +79,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       header: "When",
       cell: (e) => (
         <span className={s.primary}>
-          {e.repeats === "weekly" ? `Weekly from ${formatLocalDay(e.startDate)}` : formatLocalDay(e.startDate)}
+          {whenLabel(e)}
           <span className={s.muted}>
             {e.startTime}–{e.endTime}
           </span>
@@ -127,7 +129,15 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         eyebrow="What’s on"
         title="Events"
         description="Events from organisers, the team and imports wait here until approved. Only approved events are on bloom.ng/events."
-        actions={<ButtonLink href="/events/new">+ Add event</ButtonLink>}
+        actions={
+          <>
+            <ButtonLink href="/events/import" variant="secondary">
+              <NavIcon name="upload" size={16} />
+              Import
+            </ButtonLink>
+            <ButtonLink href="/events/new">+ Add event</ButtonLink>
+          </>
+        }
       >
         <FilterTabs
           label="Filter by status"

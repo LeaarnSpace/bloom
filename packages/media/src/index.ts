@@ -51,3 +51,72 @@ export async function cleanPicture(bytes: Uint8Array): Promise<Uint8Array> {
 /** WebP copies of an ad picture at each served width. */
 export const adImageVariants = (bytes: Uint8Array): Promise<Record<AdImageWidth, Uint8Array>> =>
   pictureSizes(bytes, AD_WIDTHS);
+
+/** An area in thousandths of the picture's width and height (see EventImageCrop in core). */
+export interface PictureArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The best area of a picture to show in a box of the given shape: as large as
+ * fits, centred on the busiest part (faces, text, detail). Give it an upright
+ * picture (e.g. one from pictureSizes).
+ */
+export async function suggestArea(bytes: Uint8Array, shape: { width: number; height: number }): Promise<PictureArea> {
+  const input = await open(bytes);
+  const { width = 1, height = 1 } = await input.metadata();
+  const { info } = await input
+    .clone()
+    .resize(256, 256, { fit: "cover", position: sharp.strategy.attention })
+    .toBuffer({ resolveWithObject: true });
+  const at = info as typeof info & { attentionX?: number; attentionY?: number };
+  // The largest box of the shape, in picture pixels.
+  const ratio = shape.width / shape.height;
+  const w = Math.min(width, height * ratio);
+  const h = w / ratio;
+  const centre = (focus: number | undefined, size: number, span: number) =>
+    Math.max(0, Math.min(size - span, (focus ?? size / 2) - span / 2));
+  const left = centre(at.attentionX, width, w);
+  const top = centre(at.attentionY, height, h);
+  return toThousandths({ left, top, w, h }, width, height);
+}
+
+function toThousandths(px: { left: number; top: number; w: number; h: number }, width: number, height: number) {
+  const x = Math.round((px.left / width) * 1000);
+  const y = Math.round((px.top / height) * 1000);
+  return {
+    x,
+    y,
+    width: Math.min(1000 - x, Math.round((px.w / width) * 1000)),
+    height: Math.min(1000 - y, Math.round((px.h / height) * 1000)),
+  };
+}
+
+/** The area cut out and saved as WebP at exactly the given size (enlarged if it must be). */
+export async function cropPicture(
+  bytes: Uint8Array,
+  area: PictureArea,
+  size: { width: number; height: number },
+): Promise<Uint8Array> {
+  const input = await open(bytes);
+  const upright = sharp(await input.clone().rotate().toBuffer());
+  const { width = 1, height = 1 } = await upright.metadata();
+  const left = Math.min(width - 1, Math.round((area.x / 1000) * width));
+  const top = Math.min(height - 1, Math.round((area.y / 1000) * height));
+  const region = {
+    left,
+    top,
+    width: Math.max(1, Math.min(width - left, Math.round((area.width / 1000) * width))),
+    height: Math.max(1, Math.min(height - top, Math.round((area.height / 1000) * height))),
+  };
+  return new Uint8Array(
+    await upright
+      .extract(region)
+      .resize(size.width, size.height, { fit: "cover" })
+      .webp({ quality: WEBP_QUALITY })
+      .toBuffer(),
+  );
+}

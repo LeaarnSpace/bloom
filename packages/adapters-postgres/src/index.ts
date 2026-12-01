@@ -1,11 +1,6 @@
 export { createPostgresAds, createPostgresAdServices, createPostgresAdStats } from "./ads";
 export { createDatabase, type Database, type Executor } from "./client";
-export {
-  createPostgresEventReports,
-  createPostgresEvents,
-  createPostgresRoundup,
-  createPostgresEventServices,
-} from "./events";
+export { createPostgresEventReports, createPostgresEvents, createPostgresEventServices } from "./events";
 export { createPostgresWaitlist } from "./waitlist";
 export * as schema from "./schema";
 export { createPostgresAuth, type PostgresAuthOptions } from "./auth";

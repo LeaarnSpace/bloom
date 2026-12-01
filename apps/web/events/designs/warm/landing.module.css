@@ -183,8 +183,41 @@
 }
 
 .subscribeButton {
+  box-sizing: border-box;
   width: 100%;
   margin-top: 0.25rem;
+}
+
+/* Email and WhatsApp in one spot (the taller sets the height), each with its
+   button at the bottom, so nothing moves when switching. */
+.subscribePanels {
+  display: grid;
+}
+
+.subscribePanel {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.subscribePanel:not([data-active]) {
+  visibility: hidden;
+}
+
+/* WhatsApp: what the channel link is for. */
+.subscribeNote {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+/* The thank-you that replaces the form. */
+.subscribeDone {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5625rem;
 }
 
 /* Filters beside the results: 380 + 48 + 882 at 1440. */
@@ -321,44 +354,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-}
-
-/* Sponsored ad: 882×437 picture under an "ⓘ SPONSORED AD" label */
-.ad {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.adLabel {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.adLink {
-  display: block;
-  border-radius: 0.5rem;
-}
-
-.adLink:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* Figma "Rectangle 17" (882×437). Other shapes are cropped, never stretched,
-   so the space is reserved before the picture loads. */
-.adImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 882 / 437;
-  object-fit: cover;
 }
 
 /* No results */

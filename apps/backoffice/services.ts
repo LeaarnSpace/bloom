@@ -22,5 +22,11 @@ function database(): Database {
 }
 
 export const eventServices = (): EventServices => (gd.bloomEventServices ??= createPostgresEventServices(database()));
+// Event pictures: Bloom's own copies, kept under "events/" (see lib/event-picture.ts).
+export const eventPictureStores = () => ({
+  files: r2FilesFromEnv("events"),
+  publicFiles: r2PublicFilesFromEnv("events"),
+});
+
 export const adServices = (): AdServices =>
   (gd.bloomAdServices ??= createPostgresAdServices(database(), r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads")));

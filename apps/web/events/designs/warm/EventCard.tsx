@@ -1,9 +1,10 @@
+import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
-import type { BloomEvent, EventOccurrence } from "@bloom/core";
+import type { EventOccurrence } from "@bloom/core";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
-import { dayOfMonth, monthShort } from "@/events/lib/dates";
-import { discount, price } from "@/events/lib/format";
+import { dayOfMonth, runLabel, weekdayShort } from "@/events/lib/dates";
+import { discount, placeLabel, price } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import { ArrowRightIcon, ExportIcon, HeartIcon, PictureIcon } from "./icons";
 import s from "./card.module.css";
@@ -24,14 +25,12 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
       {variant !== "compact" && (
         <div className={s.thumb}>
           {event.imageUrl ? (
-            // Organiser pictures come from any host, so no next/image optimisation.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={event.imageUrl} alt="" className={s.image} loading="lazy" />
+            <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="card" />
           ) : (
             <PictureIcon className={s.picture} />
           )}
           <p className={s.dateTile}>
-            <span className={s.month}>{monthShort(date).toUpperCase()}</span>
+            <span className={s.month}>{weekdayShort(date).toUpperCase()}</span>
             <span className={s.day}>{dayOfMonth(date)}</span>
           </p>
         </div>
@@ -44,16 +43,17 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
               {event.title}
             </Link>
           </h3>
-          <p className={s.organiser}>by {event.organiserName}</p>
+          <p className={s.organiser}>By {event.organiserName}</p>
         </div>
-        <p className={s.venue}>{venueLine(event)}</p>
+        {runLabel(event) && <p className={s.venue}>{runLabel(event)}</p>}
+        <p className={s.venue}>{placeLabel(event)}</p>
         <p className={s.summary}>{event.summary}</p>
         <div className={s.price}>
           <p className={t.priceNow}>{price(event.price)}</p>
           {off && (
             <p className={t.priceWas}>
               <s>{price(event.originalPrice!)}</s>
-              <span className={t.discount}>-{off.percent}%</span>
+              <span className={t.discount}>{off.percent}% OFF</span>
             </p>
           )}
         </div>
@@ -71,19 +71,13 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
         <div className={s.cta}>
           {event.slotsLeft !== undefined && <p className={s.slots}>{slotsLabel(event.slotsLeft)}</p>}
           <Link href={href} prefetch={false} className={t.textLink} aria-hidden tabIndex={-1}>
-            {variant === "hot" || variant === "compact" ? "Learn more" : "View event"}
+            View details
             <ArrowRightIcon />
           </Link>
         </div>
       </div>
     </article>
   );
-}
-
-/** "Yaba College of Technology, Yaba", or "Online". */
-function venueLine(event: BloomEvent): string {
-  if (event.online) return "Online";
-  return [event.venueName, event.area ?? event.state].filter(Boolean).join(", ");
 }
 
 const slotsLabel = (n: number) => (n === 0 ? "Fully booked" : `${n} ${n === 1 ? "slot" : "slots"} left`);

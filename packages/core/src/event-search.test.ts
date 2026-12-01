@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { daysWithEvents, searchEvents } from "./event-search";
-import { datesBetween, type BloomEvent } from "./events";
+import { datesBetween, nextOccurrences, type BloomEvent } from "./events";
 
 const base: BloomEvent = {
   id: "1",
@@ -39,6 +39,26 @@ describe("datesBetween", () => {
       "2026-11-14",
       "2026-11-21",
     ]);
+  });
+
+  it("lists every day of a daily event, or only its chosen days", () => {
+    const daily = { ...base, repeats: "daily" as const, startDate: "2026-12-12", repeatUntil: "2026-12-16" };
+    expect(datesBetween(daily, "2026-12-01", "2026-12-31")).toEqual([
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+    ]);
+    expect(datesBetween(daily, "2026-12-14", "2026-12-15")).toEqual(["2026-12-14", "2026-12-15"]);
+    // 12–13 Dec are a weekend.
+    expect(datesBetween({ ...daily, days: [1, 2, 3, 4, 5] }, "2026-12-01", "2026-12-31")).toEqual([
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+    ]);
+    expect(nextOccurrences({ ...daily, days: [6, 7] }, "2026-12-14", 3)).toEqual([]);
+    expect(nextOccurrences(daily, "2026-12-15", 4)).toEqual(["2026-12-15", "2026-12-16"]);
   });
 
   it("gives a one-off its day only when in range", () => {

@@ -1,9 +1,10 @@
-import { AGE_BANDS, areasOf, EVENT_GENRES, NIGERIAN_STATES, stateLabel } from "@bloom/core";
+import { AGE_BANDS, EVENT_GENRES } from "@bloom/core";
+import { CountBubble } from "@/events/components/CountBubble";
 import { Disclosure } from "@/events/components/Disclosure";
 import { CloseIcon } from "@/events/components/icons";
 import { FilterForm } from "@/events/components/FilterForm";
 import { ListingLink } from "@/events/components/ListingLink";
-import { clearFiltersHref } from "@/events/lib/listing";
+import { clearFiltersHref, type Places } from "@/events/lib/listing";
 import { hasFilters, toSearch, type ListingParams } from "@/events/lib/params";
 import { ChevronRightIcon } from "./icons";
 import { PriceSlider } from "./PriceSlider";
@@ -16,7 +17,7 @@ import t from "./tokens.module.css";
 export const FILTERS_SHEET_ID = "warm-filters";
 const WIDE = "(min-width: 64em)";
 
-// States listed before "Show all 36 states".
+// States listed before "Show all N".
 const STATES_SHOWN = 8;
 
 export function FiltersButton({ active }: { active: number }) {
@@ -27,9 +28,9 @@ export function FiltersButton({ active }: { active: number }) {
   );
 }
 
-export function Filters({ params: p }: { params: ListingParams }) {
-  const shown = NIGERIAN_STATES.slice(0, STATES_SHOWN);
-  const rest = NIGERIAN_STATES.slice(STATES_SHOWN);
+export function Filters({ params: p, places }: { params: ListingParams; places: Places }) {
+  const shown = places.states.slice(0, STATES_SHOWN);
+  const rest = places.states.slice(STATES_SHOWN);
   return (
     <FilterForm
       state={toSearch(p)}
@@ -71,11 +72,11 @@ export function Filters({ params: p }: { params: ListingParams }) {
       </div>
 
       <fieldset className={s.section}>
-        <legend className={s.heading}>AGE BANDS</legend>
+        <legend className={s.heading}>AGE BAND</legend>
         <div className={s.chips}>
           {AGE_BANDS.map((b) => (
             <ChipBox key={b.id} name="age" value={b.id} checked={p.ageBands.includes(b.id)}>
-              {b.min}–{b.max}
+              {b.min}–{b.max} years
             </ChipBox>
           ))}
         </div>
@@ -83,7 +84,7 @@ export function Filters({ params: p }: { params: ListingParams }) {
 
       {/* The same genres as the clean design, grouped; each group starts closed. */}
       <fieldset className={s.section}>
-        <legend className={s.heading}>CATEGORY</legend>
+        <legend className={s.heading}>GENRE</legend>
         <ul className={s.states}>
           {EVENT_GENRES.map((g) => (
             <GenreRow key={g.group} group={g.group} genres={g.genres} params={p} />
@@ -91,22 +92,27 @@ export function Filters({ params: p }: { params: ListingParams }) {
         </ul>
       </fieldset>
 
-      <fieldset className={s.section}>
-        <legend className={s.heading}>AREA</legend>
-        <ul className={s.states}>
-          {shown.map((state) => (
-            <StateRow key={state} state={state} params={p} />
-          ))}
-        </ul>
-        <Disclosure className={s.showAll} defaultOpen={rest.some((st) => p.states.includes(st))}>
-          <summary>Show all {NIGERIAN_STATES.length - 1} states</summary>
+      {/* Only places with upcoming events, each with how many it would show here. */}
+      {places.states.length > 0 && (
+        <fieldset className={s.section}>
+          <legend className={s.heading}>LOCATION</legend>
           <ul className={s.states}>
-            {rest.map((state) => (
-              <StateRow key={state} state={state} params={p} />
+            {shown.map((state) => (
+              <StateRow key={state.name} state={state} params={p} />
             ))}
           </ul>
-        </Disclosure>
-      </fieldset>
+          {rest.length > 0 && (
+            <Disclosure className={s.showAll} defaultOpen={rest.some((st) => p.states.includes(st.name))}>
+              <summary>Show all {places.states.length}</summary>
+              <ul className={s.states}>
+                {rest.map((state) => (
+                  <StateRow key={state.name} state={state} params={p} />
+                ))}
+              </ul>
+            </Disclosure>
+          )}
+        </fieldset>
+      )}
 
       <div className={s.section}>
         <PriceSlider key={`${p.priceMin}-${p.priceMax}`} min={p.priceMin} max={p.priceMax} />
@@ -148,23 +154,31 @@ function GenreRow({ group, genres, params: p }: { group: string; genres: readonl
 }
 
 // A state opens to "All of <state>" and its areas.
-function StateRow({ state, params: p }: { state: string; params: ListingParams }) {
-  const areas = areasOf(state);
-  const chosen = p.states.includes(state) || areas.some((a) => p.areas.includes(a));
+function StateRow({ state, params: p }: { state: Places["states"][number]; params: ListingParams }) {
+  const chosen = p.states.includes(state.name) || state.areas.some((a) => p.areas.includes(a.name));
   return (
     <li>
       <Disclosure className={s.state} defaultOpen={chosen}>
         <summary>
-          {stateLabel(state)}
-          <ChevronRightIcon className={s.chevron} />
+          {state.name}
+          <span className={s.stateEnd}>
+            <Count count={state.count} />
+            <ChevronRightIcon className={s.chevron} />
+          </span>
         </summary>
         <div className={s.chips}>
-          <ChipBox name="state" value={state} checked={p.states.includes(state)}>
-            All of {state}
+          <ChipBox name="state" value={state.name} checked={p.states.includes(state.name)} count={state.count}>
+            All of {state.name}
           </ChipBox>
-          {areas.map((area) => (
-            <ChipBox key={area} name="area" value={area} checked={p.areas.includes(area)}>
-              {area}
+          {state.areas.map((area) => (
+            <ChipBox
+              key={area.name}
+              name="area"
+              value={area.name}
+              checked={p.areas.includes(area.name)}
+              count={area.count}
+            >
+              {area.name}
             </ChipBox>
           ))}
         </div>
@@ -173,6 +187,10 @@ function StateRow({ state, params: p }: { state: string; params: ListingParams }
   );
 }
 
+const Count = ({ count }: { count: number }) => (
+  <CountBubble count={count} className={s.count} hiddenClassName={t.visuallyHidden} />
+);
+
 // A chip that is a checkbox (filled when ticked).
 function ChipBox({
   name,
@@ -180,6 +198,7 @@ function ChipBox({
   group,
   controls,
   checked,
+  count,
   children,
 }: {
   name?: string;
@@ -189,6 +208,8 @@ function ChipBox({
   /** This is the "All of" chip for that group. */
   controls?: string;
   checked: boolean;
+  /** How many events it would show, in a bubble. */
+  count?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -203,6 +224,7 @@ function ChipBox({
         className={t.visuallyHidden}
       />
       {children}
+      {count !== undefined && <Count count={count} />}
     </label>
   );
 }

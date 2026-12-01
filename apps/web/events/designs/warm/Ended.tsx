@@ -19,14 +19,14 @@ export function WarmEnded({ stillOn }: { stillOn: EventOccurrence[] }) {
       <div className={`${t.container} ${s.page}`}>
         <Link href={withBase("/")} className={s.back}>
           <ArrowLeftIcon />
-          Back
+          Back to What&apos;s on
         </Link>
         <div className={s.ended}>
           <Image src={noResults} alt="" sizes="16rem" className={s.endedArt} preload />
           <h1 className={s.endedTitle}>This event has ended or been removed</h1>
           <p className={s.endedText}>
-            The date may have passed, or the organiser may have asked us to take it down. Think this is a mistake?{" "}
-            {contact ? <a href={contact}>Contact us</a> : "Contact us"} and we will check.
+            The date may have passed, or the organiser may have asked us to take it down. Here is what is on this week.
+            Think this is a mistake? {contact ? <a href={contact}>Contact us</a> : "Contact us"} and we will check.
           </p>
           <Link href={withBase("/")} className={t.button}>
             See this week&apos;s events

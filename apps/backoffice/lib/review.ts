@@ -36,3 +36,13 @@ export function parseDecision(
     return { ok: false, error: `Add a note telling the ${who} why this was rejected.` };
   return { ok: true, decision: { status, note: note || undefined } };
 }
+
+/**
+ * Why a decision can't be recorded again: the record already has that status.
+ * Clicking Approve twice (or approving an approved event) changes nothing and
+ * adds nothing to the history.
+ */
+export function alreadyDecided(currentStatus: string, decision: ReviewDecision): string | undefined {
+  if (currentStatus !== decision.status) return undefined;
+  return `This is already ${decision.status === "approved" ? "approved" : "rejected"}.`;
+}

@@ -7,7 +7,7 @@ import { adImageVariants, UnreadableImageError } from "@bloom/media";
 import { requireAdmin } from "@/lib/auth";
 import { parseAdForm } from "@/lib/ad-input";
 import { failure, formValues, type FormState } from "@/lib/form";
-import { parseDecision } from "@/lib/review";
+import { alreadyDecided, parseDecision } from "@/lib/review";
 import { adServices } from "@/services";
 import { logDecision } from "../_components/decide";
 
@@ -84,6 +84,8 @@ export async function reviewAd(id: string, state: FormState, formData: FormData)
   const services = adServices();
   const ad = await services.ads.getById(id);
   if (!ad) return failure(state, { error: "This ad no longer exists." });
+  const repeat = alreadyDecided(ad.status, parsed.decision);
+  if (repeat) return failure(state, { error: repeat });
   if (parsed.decision.status === "approved") {
     try {
       await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });

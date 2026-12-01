@@ -66,8 +66,41 @@
 }
 
 .submit {
+  box-sizing: border-box;
   width: 100%;
   margin-top: 0.875rem;
+}
+
+/* Email and WhatsApp in one spot (the taller sets the height), each with its
+   button at the bottom, so nothing moves when switching. */
+.panels {
+  display: grid;
+}
+
+.panel {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.panel:not([data-active]) {
+  visibility: hidden;
+}
+
+/* WhatsApp: what the channel link is for. */
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+/* The thank-you that replaces the form. */
+.done {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3125rem;
 }
 
 @media (max-width: 63.9375em) {

@@ -29,19 +29,30 @@ describe.skip("postgres waitlist", () => {
     inRollback(async (tx) => {
       await createPostgresWaitlist(tx).add({
         email: "ada@test.invalid",
+        list: "loop",
         designId: "warm",
         createdAt: "2026-11-12T14:03:11.000Z",
       });
       const [row] = await testRows(tx);
-      expect(row).toMatchObject({ email: "ada@test.invalid", designId: "warm" });
+      expect(row).toMatchObject({ email: "ada@test.invalid", list: "loop", designId: "warm" });
       expect(row?.createdAt.toISOString()).toBe("2026-11-12T14:03:11.000Z");
     }));
 
   it("keeps the first sign-up when an email repeats", () =>
     inRollback(async (tx) => {
       const repo = createPostgresWaitlist(tx);
-      await repo.add({ email: "ada@test.invalid", designId: "warm", createdAt: "2026-11-12T10:00:00.000Z" });
-      await repo.add({ email: "ada@test.invalid", designId: "clean", createdAt: "2026-11-12T11:00:00.000Z" });
+      await repo.add({
+        email: "ada@test.invalid",
+        list: "loop",
+        designId: "warm",
+        createdAt: "2026-11-12T10:00:00.000Z",
+      });
+      await repo.add({
+        email: "ada@test.invalid",
+        list: "loop",
+        designId: "clean",
+        createdAt: "2026-11-12T11:00:00.000Z",
+      });
       const rows = await testRows(tx);
       expect(rows).toHaveLength(1);
       expect(rows[0]?.designId).toBe("warm");
@@ -52,6 +63,7 @@ describe.skip("postgres waitlist", () => {
       await expect(
         createPostgresWaitlist(tx).add({
           email: " Ada@Test.invalid",
+          list: "loop",
           designId: "warm",
           createdAt: "2026-11-12T10:00:00.000Z",
         }),

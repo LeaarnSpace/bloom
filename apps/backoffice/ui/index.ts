@@ -10,6 +10,7 @@ export { DataTable, type Column } from "./DataTable";
 export { DescriptionList, type Description } from "./DescriptionList";
 export { EmptyState, Notice } from "./Feedback";
 export { Checkbox, ChoiceGroup, SelectField, TextArea, TextField, type Choice } from "./Field";
+export { FileDrop } from "./FileDrop";
 export { FilterTabs, type FilterTab } from "./FilterTabs";
 export { NavIcon, type NavIconName } from "./NavIcon";
 export { type NavItem } from "./NavLinks";
@@ -18,6 +19,7 @@ export { PageHeader } from "./PageHeader";
 export { SearchForm } from "./SearchForm";
 export { RowTitle } from "./RowTitle";
 export { StatCard, StatGrid } from "./StatCard";
+export { Spinner } from "./Spinner";
 export { SubmitButton } from "./SubmitButton";
 // Shared with the provider app.
 export { Sparkline, TrendChart, type ChartTone, type TrendDatum } from "@bloom/app-ui";

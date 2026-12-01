@@ -1,0 +1,87 @@
+.field {
+  composes: field from "./Field.module.css";
+}
+
+.label {
+  composes: label from "./Field.module.css";
+}
+
+.hint {
+  composes: hint from "./Field.module.css";
+  margin: 0;
+}
+
+.error {
+  composes: error from "./Field.module.css";
+  margin: 0;
+}
+
+/* Dashed drop area, the field's band fill; blue while a file is dragged over. */
+.zone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    background-color 120ms;
+}
+.zone:hover {
+  border-color: var(--muted);
+}
+.zone[data-over] {
+  border-color: var(--primary);
+  background: var(--surface-selected);
+}
+.zone[data-state="chosen"],
+.zone[data-state="busy"],
+.zone[data-state="sent"] {
+  border-style: solid;
+  border-color: var(--primary);
+}
+.zone[data-state="busy"] {
+  cursor: progress;
+}
+.zone[data-state="failed"],
+.zone[data-invalid] {
+  border-color: var(--danger);
+}
+.zone:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.icon {
+  color: var(--muted);
+}
+.zone[data-over] .icon {
+  color: var(--primary);
+}
+
+.prompt {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* The real input: invisible, but still focusable and still sent with the form. */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

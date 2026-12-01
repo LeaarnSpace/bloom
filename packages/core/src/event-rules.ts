@@ -1,4 +1,4 @@
-import { EVENT_STATES, type EventInput } from "./events";
+import { EVENT_STATES, isEventImageCrop, type EventInput } from "./events";
 
 // Checks shared by every way an event comes in (organiser form, back office,
 // imports). Returns one message per field that's wrong; empty when it's fine.
@@ -23,8 +23,13 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
   if (!TIME.test(input.startTime)) e.startTime = "Enter a start time.";
   if (!TIME.test(input.endTime)) e.endTime = "Enter an end time.";
   else if (TIME.test(input.startTime) && input.endTime <= input.startTime) e.endTime = "It has to end after it starts.";
-  if (input.repeats === "weekly" && input.repeatUntil && input.repeatUntil < input.startDate)
-    e.repeatUntil = "The last date can’t be before the first.";
+  if (input.repeats === "daily" && !input.repeatUntil) e.repeatUntil = "Add the last day.";
+  else if (input.repeats !== "none" && input.repeatUntil) {
+    if (!DATE.test(input.repeatUntil)) e.repeatUntil = "Choose the last date.";
+    else if (input.repeatUntil < input.startDate) e.repeatUntil = "The last date can’t be before the first.";
+  }
+  if (input.days && (!input.days.length || input.days.some((d) => !Number.isInteger(d) || d < 1 || d > 7)))
+    e.days = "Choose the days it runs.";
 
   if (!input.online) {
     if (!input.venueAddress?.trim()) e.venueAddress = "Add the address, or mark it as online.";
@@ -49,6 +54,10 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
   if (input.slotsLeft !== undefined && (!whole(input.slotsLeft) || input.slotsLeft < 0))
     e.slotsLeft = "Enter a whole number.";
 
+  for (const key of ["imageCardCrop", "imagePageCrop"] as const) {
+    const crop = input[key];
+    if (crop !== undefined && !isEventImageCrop(crop)) e.imageUrl = "The picture’s crop is off the picture.";
+  }
   for (const key of ["websiteUrl", "imageUrl"] as const) {
     const url = input[key];
     if (url && !/^https:\/\/\S+$/.test(url)) e[key] = "Use a full https:// link.";

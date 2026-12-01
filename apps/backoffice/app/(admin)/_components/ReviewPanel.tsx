@@ -38,7 +38,7 @@ export function ReviewPanel({
         {blockedReason ? (
           <p className={s.muted}>{blockedReason}</p>
         ) : (
-          <ReviewForm action={action} subjectLabel={subjectLabel} noteHint={noteHint} />
+          <ReviewForm action={action} subjectLabel={subjectLabel} noteHint={noteHint} status={status} />
         )}
       </Card>
       <Card aria-labelledby="history-title">

@@ -65,7 +65,7 @@ function Header({ search }: { search?: string }) {
               name="q"
               type="search"
               defaultValue={search}
-              placeholder="Search activities, skills or providers"
+              placeholder="Search events or experiences"
               autoComplete="off"
             />
           </SearchForm>
@@ -86,8 +86,8 @@ export function BloomSection() {
             Find what helps your child <strong>bloom</strong>
           </h2>
           <p className={s.bloomLead}>
-            Discover activities close to home, see what matters before you decide, and hear from other parents
-            who&apos;ve been there.
+            Swimming in Gbagada, coding in Lekki, piano in Ojodu. Discover activities close to home, see what matters
+            before you decide, and hear from other parents who&apos;ve been there.
           </p>
         </div>
         <HeroIllustration className={s.bloomArt} />

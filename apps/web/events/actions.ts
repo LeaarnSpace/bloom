@@ -1,11 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { AGE_BANDS, parseIdentifier, ROUNDUP_CHANNELS, type AgeBand, type RoundupChannel } from "@bloom/core";
-import { saveDesignChoice } from "@bloom/designs/server";
-import { services } from "@/events/services";
-import { withBase } from "@/events/lib/paths";
+import { normalizeEmail, type SignupList } from "@bloom/core";
+import { getActiveDesign, saveDesignChoice } from "@bloom/designs/server";
+import { services as siteServices } from "@/services";
 
 // The design toggle. The cookie is shared with the main site.
 export async function setDesign(formData: FormData) {
@@ -15,25 +13,21 @@ export async function setDesign(formData: FormData) {
 
 export interface FormState {
   error?: string;
+  /** Signed up: the form shows a thank-you in its place. */
+  done?: boolean;
 }
 
-const CONTACT_ERRORS: Record<RoundupChannel, string> = {
-  email: "Enter a valid email address.",
-  whatsapp: "Enter a Nigerian mobile number, like 0803 123 4567.",
-};
-
-// The weekly round-up (email or WhatsApp). Signing up again is not an error.
-export async function subscribeToRoundup(_prev: FormState, form: FormData): Promise<FormState> {
-  const channel = (ROUNDUP_CHANNELS as readonly string[]).includes(String(form.get("channel")))
-    ? (form.get("channel") as RoundupChannel)
-    : "email";
-  const contact = parseIdentifier(String(form.get("contact") ?? ""));
-  if (!contact || contact.kind !== (channel === "email" ? "email" : "phone")) return { error: CONTACT_ERRORS[channel] };
-
-  const band = String(form.get("ageBand") ?? "");
-  const ageBand = AGE_BANDS.some((b) => b.id === band) ? (band as AgeBand) : undefined;
-  const state = String(form.get("state") ?? "").trim() || undefined;
-
-  await services().roundup.add({ channel, contact: contact.value, ageBand, state });
-  redirect(withBase(`/round-up?channel=${channel}`));
+// The weekly round-up and "Stay in the loop": an email on the shared sign-up
+// list (the same table as the main site's), marked with which list it's for.
+// Signing up again looks the same as signing up. WhatsApp isn't collected
+// here: people join the channel themselves.
+export async function joinList(list: SignupList, _prev: FormState, form: FormData): Promise<FormState> {
+  const email = normalizeEmail(String(form.get("email") ?? ""));
+  if (!email) return { error: "Enter a valid email address." };
+  // A field people can't see; bots fill it in. Looks like success to them.
+  if (!form.get("website")) {
+    const { id } = await getActiveDesign();
+    await siteServices.waitlist.add({ email, list, designId: id, createdAt: new Date().toISOString() });
+  }
+  return { done: true };
 }

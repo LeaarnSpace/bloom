@@ -326,3 +326,29 @@ fieldset.section > .heading {
     background: var(--page);
   }
 }
+
+/* How many events a place would show: a small bubble on the state row and in each chip. */
+.stateEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.count {
+  min-width: 1.375rem;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.count[data-zero] {
+  opacity: 0.55;
+}
+/* On a ticked (filled) chip. */
+.chip:has(:checked) .count {
+  background: color-mix(in srgb, #ffffff 22%, transparent);
+}

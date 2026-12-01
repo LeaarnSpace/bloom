@@ -1,10 +1,11 @@
+import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
 import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
 import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/events/components/icons";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
-import { dayOfMonth, timeRange, weekdayShort } from "@/events/lib/dates";
+import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
 import { discount, placeLabel, price, TYPE_PILLS } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import s from "./card.module.css";
@@ -15,13 +16,23 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
   const titleId = `event-${event.id}-${date}${spotlight ? "-spotlight" : ""}`;
+  const runs = runLabel(event);
+  const when = (
+    <>
+      {runs && (
+        <>
+          {runs}
+          <br />
+        </>
+      )}
+      {timeRange(event.startTime, event.endTime)}
+    </>
+  );
   return (
     <article className={`${s.card} ${spotlight ? s.spotlight : ""}`} aria-labelledby={titleId}>
       <div className={s.art} style={{ "--art": pastelFor(event.id) } as React.CSSProperties}>
         {event.imageUrl ? (
-          // Organiser pictures come from any host, so no next/image optimisation.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.imageUrl} alt="" className={s.image} loading="lazy" />
+          <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="card" className={s.image} />
         ) : (
           <ImagePlaceholderIcon className={s.placeholder} />
         )}
@@ -43,7 +54,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
             </>
           )}
         </p>
-        <p className={s.phoneTime}>{timeRange(event.startTime, event.endTime)}</p>
+        <p className={s.phoneTime}>{when}</p>
         <h3 id={titleId} className={s.title}>
           <Link href={href} prefetch={false} className={s.titleLink}>
             {event.title}
@@ -55,7 +66,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
           <strong>{price(event.price)}</strong>
         </p>
         <dl className={s.facts}>
-          <Fact label="WHEN">{timeRange(event.startTime, event.endTime)}</Fact>
+          <Fact label="WHEN">{when}</Fact>
           <Fact label="WHERE">{placeLabel(event)}</Fact>
           <Fact label="AGE BAND">{ageRangeLabel(event.ageMin, event.ageMax)}</Fact>
           <Fact label="PRICE">{price(event.price)}</Fact>

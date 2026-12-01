@@ -12,10 +12,13 @@ export function ReviewForm({
   action,
   subjectLabel,
   noteHint = "Required when rejecting. The provider sees this note.",
+  status,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   subjectLabel: string;
   noteHint?: string;
+  /** The current status: its button is shown as done and can't be pressed again. */
+  status?: string;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
   return (
@@ -31,11 +34,11 @@ export function ReviewForm({
         error={state.fieldErrors?.note}
       />
       <div className={s.buttons}>
-        <SubmitButton name="decision" value="approved">
-          Approve
+        <SubmitButton name="decision" value="approved" disabled={status === "approved"}>
+          {status === "approved" ? "Approved" : "Approve"}
         </SubmitButton>
-        <SubmitButton name="decision" value="rejected" variant="danger">
-          Reject
+        <SubmitButton name="decision" value="rejected" variant="danger" disabled={status === "rejected"}>
+          {status === "rejected" ? "Rejected" : "Reject"}
         </SubmitButton>
       </div>
     </form>

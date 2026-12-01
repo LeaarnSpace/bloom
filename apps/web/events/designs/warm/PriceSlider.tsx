@@ -17,7 +17,7 @@ export function PriceSlider({ min, max }: { min?: number; max?: number }) {
 
   return (
     <fieldset className={s.price}>
-      <legend className={s.heading}>PRICE RANGE</legend>
+      <legend className={s.heading}>PRICE</legend>
       <p className={s.priceValue} aria-live="polite">
         {priceRangeLabel({ priceMin: low, priceMax: high < HIGH ? high : undefined })}
       </p>

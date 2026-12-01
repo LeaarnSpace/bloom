@@ -1,10 +1,11 @@
+import { EventPicture } from "@/events/components/EventPicture";
 import Image from "next/image";
 import Link from "next/link";
 import { ageRangeLabel, categoryShortName, type EventOccurrence } from "@bloom/core";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
-import { shortDate, timeRange } from "@/events/lib/dates";
+import { runLabel, shortDate, timeRange } from "@/events/lib/dates";
 import type { EventPage } from "@/events/lib/event";
 import { discount, fullAddress, initials, mapsUrl, price } from "@/events/lib/format";
 import { withBase } from "@/events/lib/paths";
@@ -22,6 +23,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
   const address = fullAddress(event);
   const path = withBase(`/${event.slug}?date=${date}`);
   const pills = [
+    runLabel(event),
     `Ages: ${ageRangeLabel(event.ageMin, event.ageMax).replace(" years", "")}`,
     event.category && `Category: ${categoryShortName(event.category)}`,
     event.language && `Language: ${event.language}`,
@@ -39,7 +41,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
           <div className={s.titleBlock}>
             <h1 className={s.title}>{event.title}</h1>
             <p className={s.by}>
-              by
+              Hosted by
               <span className={s.organiser}>
                 <span className={s.avatar} style={{ background: pastelFor(event.organiserName) }} aria-hidden>
                   {initials(event.organiserName).slice(0, 1)}
@@ -62,9 +64,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
           <article className={s.main} aria-label="About this event">
             <div className={s.media} style={{ background: pastelFor(event.id) }}>
               {event.imageUrl ? (
-                // Organiser pictures come from any host, so no next/image optimisation.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={event.imageUrl} alt="" className={s.mediaImage} />
+                <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="page" />
               ) : (
                 <PictureIcon className={s.mediaPlaceholder} />
               )}
@@ -82,14 +82,14 @@ export function WarmDetail({ page }: { page: EventPage }) {
 
             <section className={s.overview} aria-labelledby="overview">
               <h2 id="overview" className={s.overviewTitle}>
-                Overview
+                About this {event.repeats === "weekly" ? "session" : "event"}
               </h2>
               <p className={s.overviewText}>{event.description ?? event.summary}</p>
             </section>
 
             <section className={s.sessions} aria-labelledby="sessions">
               <h2 id="sessions" className={s.sectionTitle}>
-                Upcoming sessions
+                Upcoming dates
               </h2>
               <ul className={s.dates}>
                 {dates.map((d) => (
@@ -102,7 +102,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
                       aria-current={d === date ? "date" : undefined}
                     >
                       <span className={s.dateDay}>{shortDate(d)}</span>
-                      <span className={s.dateTime}>{timeRange(event.startTime, event.endTime, true)}</span>
+                      <span className={s.dateTime}>{timeRange(event.startTime, event.endTime)}</span>
                     </Link>
                   </li>
                 ))}
@@ -116,7 +116,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
             <section className={s.card} aria-labelledby="location">
               <h2 id="location" className={s.cardLabel}>
                 <PinIcon />
-                Location
+                Where it happens
               </h2>
               <p className={s.address}>{event.online ? "Online" : address}</p>
               {!event.online && (
@@ -141,20 +141,23 @@ export function WarmDetail({ page }: { page: EventPage }) {
 
             <section className={`${s.card} ${s.priceCard}`} aria-labelledby="price">
               <h2 id="price" className={s.priceTitle}>
-                Price
+                {off ? "Bloom discount" : "Entry"}
               </h2>
               <div className={s.priceBlock}>
-                <p className={s.priceNow}>{price(event.price)}</p>
+                <p className={s.priceNow}>
+                  {price(event.price)}
+                  {event.price > 0 && " per child"}
+                </p>
                 {off && (
                   <p className={t.priceWas}>
                     <s>{price(event.originalPrice!)}</s>
-                    <span className={t.discount}>-{off.percent}%</span>
+                    <span className={t.discount}>{off.percent}% OFF</span>
                   </p>
                 )}
               </div>
               <p className={s.disclaimer}>
-                Bloom lists events for information only. We do not take bookings or payment. Confirm availability,
-                ingredients and any allergy-related requirements with the organiser before attending.
+                Bloom lists events for information only. We do not take bookings or payment, so check details with the
+                organiser before you go.
               </p>
               {event.websiteUrl && (
                 <a href={event.websiteUrl} target="_blank" rel="noreferrer" className={`${t.button} ${s.visit}`}>
@@ -164,7 +167,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
               )}
               <Link href={withBase(`/${event.slug}/report`)} className={s.report}>
                 <FlagIcon />
-                Report a safety concern
+                Report a concern
               </Link>
             </section>
           </aside>
@@ -213,7 +216,7 @@ function AdditionalDetails({ page: { event } }: { page: EventPage }) {
 
 export function AlsoLike({
   occurrences,
-  title = "You may also like",
+  title = "Similar events",
 }: {
   occurrences: EventOccurrence[];
   title?: string;
