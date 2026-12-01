@@ -12,6 +12,7 @@
     "PROVIDER_UNLOCK_ALL",
     "PUBLIC_SITE_URL",
     "R2_*",
+    "REVALIDATE_SECRET",
     "SITE_MODE",
     "SITE_URL",
     "VERCEL_ENV"

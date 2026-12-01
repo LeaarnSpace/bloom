@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { addDays } from "@bloom/core";
 import { monthGrid } from "@/events/lib/calendar";
 import { ChevronIcon } from "./icons";
 import s from "./date-picker.module.css";
+import { goTo } from "@/events/lib/navigate";
 import { withBase } from "@/events/lib/paths";
 
 interface Props {
@@ -37,7 +37,6 @@ export function DatePicker({
   label = "▦\u00a0\u00a0Pick a date",
   classes,
 }: Props) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState((selected ?? today).slice(0, 7));
   const [chosen, setChosen] = useState(selected);
@@ -61,7 +60,7 @@ export function DatePicker({
 
   const go = (search: string) => {
     setOpen(false);
-    router.push(withBase(`/?${[search, keep].filter(Boolean).join("&")}`), { scroll: false });
+    goTo(withBase(`/?${[search, keep].filter(Boolean).join("&")}`));
   };
 
   const shiftMonth = (by: number) => {

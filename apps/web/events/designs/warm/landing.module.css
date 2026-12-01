@@ -390,55 +390,11 @@
   line-height: 1.5625rem;
 }
 
-/* "Showing 9 Events" and page numbers, at the end of the column */
-.pagination {
-  display: grid;
-  justify-items: end;
-  gap: 0.5rem;
-}
-
+/* "Showing 12 Events", at the end of the column (more load on scroll) */
 .showing {
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-.pages {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.pageArrow {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: #33363f;
-}
-
-span.pageArrow {
-  opacity: 0.35;
-}
-
-.pageNumber {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.25rem;
-  border: 0.5px solid var(--ink);
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-}
-
-.pageNumber[aria-current] {
-  background: var(--ink);
-  color: #ffffff;
-}
-
-.pageNumber:hover:not([aria-current]) {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  text-align: end;
 }
 
 /* Below 1440 the hero stacks its card; below 1024 filters become a sheet. */

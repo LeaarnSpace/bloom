@@ -186,6 +186,23 @@ export function createPostgresEvents(db: Database): EventRepository {
       };
     },
 
+    async upcoming(from) {
+      const rows = await db
+        .select()
+        .from(events)
+        .where(
+          and(
+            eq(events.status, "approved"),
+            or(
+              gte(events.startDate, from),
+              and(eq(events.repeats, "weekly"), or(isNull(events.repeatUntil), gte(events.repeatUntil, from))),
+            ),
+          ),
+        )
+        .orderBy(asc(events.id));
+      return rows.map(toEvent);
+    },
+
     async datesWithEvents(q) {
       const days = occurrenceDays(db, q);
       const rows = await db

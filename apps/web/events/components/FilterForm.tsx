@@ -1,10 +1,10 @@
 "use client";
 
-import Form from "next/form";
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef, type FormHTMLAttributes } from "react";
+import { goTo } from "@/events/lib/navigate";
 import { withBase } from "@/events/lib/paths";
 
-type Props = Omit<ComponentProps<typeof Form>, "action" | "scroll"> & {
+type Props = Omit<FormHTMLAttributes<HTMLFormElement>, "action" | "method"> & {
   /**
    * The search the page was rendered for (toSearch(params)). When it changes
    * (a chip removed, "Clear all", the back button) the fields are reset to it.
@@ -17,9 +17,10 @@ type Props = Omit<ComponentProps<typeof Form>, "action" | "scroll"> & {
   auto?: boolean | string;
 };
 
-// A GET form of filters for the listing ("/"). Applying it only swaps the
-// results: the page keeps its scroll position and the form is never rebuilt,
-// so open sections, the focused field and an open sheet stay as they are.
+// A GET form of filters for the listing ("/"). Applying it only changes the
+// URL and the page reworks the results in the browser (no server request):
+// the page keeps its scroll position and the form is never rebuilt, so open
+// sections, the focused field and an open sheet stay as they are.
 // Without JavaScript it is a plain GET form.
 //
 // A "select all" box (data-controls="X") ticks or clears every box marked
@@ -76,19 +77,26 @@ export function FilterForm({ state, auto = false, children, ...props }: Props) {
   }, [state]);
 
   return (
-    <Form
+    <form
       {...props}
       ref={ref}
       action={withBase("/")}
-      scroll={false}
+      method="get"
       onSubmit={(e) => {
         props.onSubmit?.(e);
-        // On phones the filters are a popover sheet: close it to show the results.
+        if (e.defaultPrevented) return;
+        e.preventDefault();
         const form = e.currentTarget;
+        // Building the FormData runs the "formdata" handler above.
+        const query = new URLSearchParams(
+          [...new FormData(form)].map(([name, value]) => [name, String(value)] as [string, string]),
+        ).toString();
+        goTo(withBase(`/${query ? `?${query}` : ""}`));
+        // On phones the filters are a popover sheet: close it to show the results.
         if (form.popover && form.matches(":popover-open")) form.hidePopover();
       }}
     >
       {children}
-    </Form>
+    </form>
   );
 }

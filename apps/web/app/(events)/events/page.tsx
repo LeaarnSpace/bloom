@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CleanLanding } from "@/events/designs/clean/Landing";
-import { WARM_LAYOUT, WarmLanding } from "@/events/designs/warm/Landing";
+import { WarmLanding } from "@/events/designs/warm/Landing";
 import { adFor } from "@/events/lib/ads";
+import { loadCatalogue } from "@/events/lib/catalogue";
 import { activeDesign } from "@/events/lib/design";
-import { loadListing, SHOW_ALL } from "@/events/lib/listing";
+import { lagosToday } from "@/events/lib/listing";
 import { parseParams, type SearchParams } from "@/events/lib/params";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
@@ -11,13 +12,16 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return text ? { title: `Results for “${text}”`, robots: { index: false } } : {};
 }
 
+// The upcoming events go to the browser once (from the cached copy, see
+// catalogue.ts); every date view and filter after that is worked out there.
 export default async function WhatsOnPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const params = parseParams(await searchParams);
+  const { text } = parseParams(await searchParams);
+  const today = lagosToday();
   const design = await activeDesign();
   if (design === "warm") {
     // Only the warm design has an ad slot.
-    const [listing, ad] = await Promise.all([loadListing(params, WARM_LAYOUT), adFor("events_listing")]);
-    return <WarmLanding params={params} listing={listing} ad={ad} />;
+    const [events, ad] = await Promise.all([loadCatalogue(today), adFor("events_listing", today)]);
+    return <WarmLanding search={text} events={events} today={today} ad={ad} />;
   }
-  return <CleanLanding params={params} listing={await loadListing(params, SHOW_ALL)} />;
+  return <CleanLanding search={text} events={await loadCatalogue(today)} today={today} />;
 }

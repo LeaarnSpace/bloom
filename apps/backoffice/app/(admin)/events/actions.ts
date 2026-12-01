@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { parseEventForm } from "@/lib/event-input";
 import { failure, formValues, text, type FormState } from "@/lib/form";
 import { NOTE_MAX, parseDecision } from "@/lib/review";
+import { refreshSiteEvents } from "@/lib/site-refresh";
 import { eventServices } from "@/services";
 import { logDecision } from "../_components/decide";
 
@@ -18,6 +19,7 @@ export async function reviewEvent(id: string, state: FormState, formData: FormDa
   const saved = await eventServices().events.review(id, parsed.decision);
   if (!saved) return failure(state, { error: "This event no longer exists." });
   await logDecision(admin, "event", id, parsed.decision);
+  await refreshSiteEvents();
   redirect(`${eventPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -47,6 +49,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
       await logDecision(admin, "event", id, decision);
     }
   }
+  await refreshSiteEvents();
   redirect(`${eventPath(id)}?saved=1`);
 }
 
@@ -56,12 +59,14 @@ export async function removeEvent(id: string, formData: FormData) {
   const note = text(formData, "note").slice(0, NOTE_MAX) || undefined;
   await eventServices().events.remove(id, note);
   await logDecision(admin, "event", id, { status: "removed", note });
+  await refreshSiteEvents();
   redirect(`${eventPath(id)}?decided=removed`);
 }
 
 export async function deleteEvent(id: string, title: string) {
   await requireAdmin();
   await eventServices().events.delete(id);
+  await refreshSiteEvents();
   redirect(`/events?status=all&deleted=${encodeURIComponent(title)}`);
 }
 

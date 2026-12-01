@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AGE_BANDS, EVENT_GENRES, EVENT_STATES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { Disclosure } from "@/events/components/Disclosure";
 import { FilterForm } from "@/events/components/FilterForm";
+import { ListingLink } from "@/events/components/ListingLink";
 import { CloseIcon, ToggleIcon } from "@/events/components/icons";
 import { Checkbox } from "@/events/components/Indeterminate";
 import { clearFiltersHref } from "@/events/lib/listing";
@@ -51,9 +52,9 @@ export function Filters({ params }: { params: ListingParams }) {
           </button>
           <h2 className={s.title}>Filters</h2>
           {hasFilters(p) && (
-            <Link href={clearFiltersHref(p)} scroll={false} className={s.clear}>
+            <ListingLink href={clearFiltersHref(p)} className={s.clear}>
               Clear all
-            </Link>
+            </ListingLink>
           )}
         </div>
 

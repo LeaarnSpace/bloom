@@ -11,6 +11,7 @@ export * from "./waitlist";
 export type * from "./platform-stats";
 export type * from "./review-log";
 export * from "./events";
+export * from "./event-search";
 export * from "./event-rules";
 export * from "./brand";
 export * from "./ads";
