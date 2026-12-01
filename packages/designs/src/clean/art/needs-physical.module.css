@@ -1,0 +1,48 @@
+/* Physical & Medical Needs: the boy waves his raised hand from the shoulder
+   and tilts his head as he smiles. Coordinates are the drawing's own (113 x 160). */
+.root :global(.arm),
+.root :global(.head) {
+  transform-box: view-box;
+}
+
+.root :global(.arm) {
+  /* The shoulder. */
+  transform-origin: 77px 54px;
+}
+
+.root :global(.head) {
+  /* The neck. */
+  transform-origin: 52px 46px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.arm) {
+    animation: wave 1.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.head) {
+    animation: tilt 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}

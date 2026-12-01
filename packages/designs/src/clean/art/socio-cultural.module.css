@@ -1,0 +1,22 @@
+/* Socio-Cultural: the globe turns. The land slides east and back under the
+   day and night shading, which stay put, so the globe looks like it spins.
+   The land is drawn twice (lit and in shadow), each clipped to its side. */
+.root :global(.land) {
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.land) {
+    animation: turn 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes turn {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}

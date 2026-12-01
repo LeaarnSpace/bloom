@@ -1,0 +1,33 @@
+import physical from "./physical";
+import creative from "./creative";
+import cognitive from "./cognitive";
+import stem from "./stem";
+import life_skills from "./life-skills";
+import social_emotional from "./social-emotional";
+import spiritual from "./spiritual";
+import socio_cultural from "./socio-cultural";
+import needs_physical from "./needs-physical";
+import needs_sensory from "./needs-sensory";
+import needs_cognitive from "./needs-cognitive";
+import needs_seb from "./needs-seb";
+
+export type { CardArt } from "./types";
+
+// One file per illustration (<key>.ts, .svg, .module.css), by category key.
+export const interestArt = {
+  physical,
+  creative,
+  cognitive,
+  stem,
+  "life-skills": life_skills,
+  "social-emotional": social_emotional,
+  spiritual,
+  "socio-cultural": socio_cultural,
+};
+
+export const specialNeedsArt = {
+  physical: needs_physical,
+  sensory: needs_sensory,
+  cognitive: needs_cognitive,
+  seb: needs_seb,
+};

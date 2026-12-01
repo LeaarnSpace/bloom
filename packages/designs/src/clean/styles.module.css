@@ -50,8 +50,10 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height: 12.375rem;
-  padding: 2.375rem 1.25rem 0.5rem 1rem;
+  /* Figma: 292 x 395; art band 25px from the top, copy 23px from the left,
+     "Explore" 20px from the bottom. */
+  height: 24.6875rem;
+  padding: 1.5625rem 1.1875rem 1.25rem 1.4375rem;
   overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--line);
@@ -83,25 +85,28 @@
   }
 }
 
-.specialNeedsGrid .card {
-  height: auto;
+/* The illustration, centred in a 160px band; 21px above the title. */
+.art {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 10rem;
+  margin-bottom: 1.3125rem;
 }
 
-.accent {
-  position: absolute;
-  top: 0.9375rem;
-  left: 0.9375rem;
-  width: 2.375rem;
-  height: 0.3125rem;
-  background: var(--accent);
-  border-radius: 0.125rem;
+/* The inline drawing keeps its Figma size. Its parts move on hover (art/). */
+.art :global(svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 .cardCopy {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  min-height: 7.625rem;
   max-width: 15.625rem;
 }
 
@@ -119,6 +124,8 @@
 }
 
 .explore {
+  /* Pinned to the bottom of the card, whatever the copy's length. */
+  margin-top: auto;
   height: 1.1875rem;
   color: var(--link);
   font-size: 0.75rem;
@@ -361,6 +368,7 @@
 
   .card {
     height: auto;
+    min-height: 24.6875rem;
   }
 
   .form {

@@ -1,0 +1,59 @@
+/* Sensory Needs: the hands play. Each hand reaches down in turn (stretching
+   from the top of the arm, so the arm stays attached) and the black key under
+   its fingers sinks. Coordinates are the drawing's own (202 x 104). */
+.root :global(.left-hand),
+.root :global(.right-hand),
+.root :global(.key-left),
+.root :global(.key-right) {
+  transform-box: view-box;
+}
+
+.root :global(.left-hand) {
+  transform-origin: 40px 0;
+}
+
+.root :global(.right-hand) {
+  transform-origin: 126px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.left-hand) {
+    animation: reach 0.9s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.key-left) {
+    animation: press 0.9s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.right-hand) {
+    animation: reach 0.9s ease-in-out -0.45s infinite;
+  }
+  [data-hover-group]:hover .root :global(.key-right) {
+    animation: press 0.9s ease-in-out -0.45s infinite;
+  }
+}
+
+@keyframes reach {
+  0%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  22% {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes press {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  22% {
+    transform: translateY(2px);
+  }
+}
+
+/* The gaps beside the body are drawn in white; they take the card colour. */
+[data-hover-group]:hover .root :global(.gap) path {
+  fill: var(--card-hover);
+}

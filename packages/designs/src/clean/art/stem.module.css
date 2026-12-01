@@ -1,0 +1,103 @@
+/* STEM: the robot tilts its head, blinks, and points with its long arm while
+   the other arm sways. Plays while the card is hovered. Coordinates are the
+   drawing's own (78 x 161). */
+.root :global(.head),
+.root :global(.eyes),
+.root :global(.arm),
+.root :global(.arm-down) {
+  transform-box: view-box;
+}
+
+.root :global(.head) {
+  /* The neck. */
+  transform-origin: 25px 43px;
+}
+
+.root :global(.eyes) {
+  transform-origin: 32px 18.8px;
+}
+
+.root :global(.arm) {
+  /* The shoulder the pointing arm comes from. */
+  transform-origin: 6px 56px;
+}
+
+.root :global(.arm-down) {
+  transform-origin: 34px 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.head) {
+    animation: head-tilt 2.4s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.eyes) {
+    animation: blink 2.4s infinite;
+  }
+  [data-hover-group]:hover .root :global(.arm) {
+    animation: point 2.4s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.arm-down) {
+    animation: sway 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes head-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  40%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  44% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes point {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  /* Two little jabs at whatever it is pointing at. */
+  15% {
+    transform: rotate(-9deg);
+  }
+  30% {
+    transform: rotate(-2deg);
+  }
+  45% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}

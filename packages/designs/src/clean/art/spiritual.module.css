@@ -1,0 +1,76 @@
+/* Spiritual & Moral: she breathes slowly. On the breath in her body rises a
+   little and her arms float up; on the breath out they settle. Her legs stay
+   planted. Plays while the card is hovered (see physical.module.css).
+   Coordinates are the drawing's own (150 x 160). */
+.root :global(.upper),
+.root :global(.arm-left),
+.root :global(.arm-right) {
+  transform-box: view-box;
+}
+
+.root :global(.upper) {
+  transform-origin: 75px 105px;
+}
+
+.root :global(.arm-left) {
+  /* The left shoulder, under the sleeve. */
+  transform-origin: 27px 71px;
+}
+
+.root :global(.arm-right) {
+  transform-origin: 122px 70px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.upper) {
+    animation: breathe 3s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.arm-left) {
+    animation: float-left 3s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.arm-right) {
+    animation: float-right 3s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    /* Breath in. */
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes float-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes float-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* The white patch between the legs is the card showing through: it takes the
+   card's hover colour with the card. */
+.root :global(.gap) path {
+  transition: fill 300ms cubic-bezier(0, 0, 0.58, 1);
+}
+@media (hover: hover) {
+  [data-hover-group]:hover .root :global(.gap) path {
+    fill: var(--card-hover, #ffffff);
+  }
+}

@@ -1,0 +1,23 @@
+/* Cognitive & Academic: the blue pawn makes its move, sliding straight forward
+   one square (towards the viewer, so a little lower, to the right with the
+   board's perspective, and a touch larger) and stays there while the card is
+   hovered. When the mouse leaves it slides back home. No hop: a pawn is pushed
+   along the board. Coordinates are the drawing's own (191 x 102). */
+.root :global(.pawn) {
+  transform-box: view-box;
+  /* The middle of the pawn's base. */
+  transform-origin: 152px 73px;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-hover-group]:hover .root :global(.pawn) {
+  transform: translate(2.5px, 8.5px) scale(1.06);
+  transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1) 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.pawn),
+  [data-hover-group]:hover .root :global(.pawn) {
+    transition: none;
+  }
+}

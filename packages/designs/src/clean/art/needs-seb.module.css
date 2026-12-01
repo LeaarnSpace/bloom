@@ -1,0 +1,109 @@
+/* Social, Emotional & Behavioural: the happy brain does a little dance. It
+   sways from side to side, waves its peace signs and kicks its feet out in
+   turn. Plays while the card is hovered (see physical.module.css).
+   Coordinates are the drawing's own (180 x 160). */
+.root :global(.body),
+.root :global(.hand-l),
+.root :global(.hand-r),
+.root :global(.leg-l),
+.root :global(.leg-r) {
+  transform-box: view-box;
+}
+
+.root :global(.body) {
+  /* The bottom of the brain, between the legs. */
+  transform-origin: 90px 112px;
+}
+
+.root :global(.hand-l) {
+  /* The wrist. */
+  transform-origin: 29px 68px;
+}
+
+.root :global(.hand-r) {
+  transform-origin: 151px 68px;
+}
+
+.root :global(.leg-l) {
+  /* The hip. */
+  transform-origin: 64px 100px;
+}
+
+.root :global(.leg-r) {
+  transform-origin: 112px 103px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.body) {
+    animation: sway 1.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.hand-l) {
+    animation: wave-l 0.6s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.hand-r) {
+    animation: wave-r 0.6s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.leg-l) {
+    animation: kick-l 1.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.leg-r) {
+    animation: kick-r 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+/* The peace signs wave in and out on each beat. */
+@keyframes wave-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes wave-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+/* Each foot kicks out while the brain leans the other way. */
+@keyframes kick-l {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes kick-r {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+}

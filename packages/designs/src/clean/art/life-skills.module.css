@@ -1,0 +1,32 @@
+/* Life Skills: the pestle grinds round the mortar, rocking on its tip in the
+   bowl. Plays while the card is hovered (see physical.module.css). Coordinates
+   are the drawing's own (215 x 87). */
+.root :global(.pestle) {
+  transform-box: view-box;
+  /* The tip, down in the bowl. */
+  transform-origin: 138px 19px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.pestle) {
+    animation: grind 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes grind {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    /* Leans to the far side of the bowl. */
+    transform: translate(1px, 0) rotate(12deg);
+  }
+  50% {
+    /* Pressed down through the middle. */
+    transform: translate(0, 1px) rotate(0deg);
+  }
+  75% {
+    transform: translate(-1px, 0) rotate(-10deg);
+  }
+}
