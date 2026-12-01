@@ -1,0 +1,86 @@
+/* Social & Emotional: the two friends dance. Each sways and dips on their
+   knees to the beat, a half beat apart, arms swinging; their feet stay on
+   the ground. Plays while the card is hovered (see physical.module.css).
+   Coordinates are the drawing's own (240 x 160). */
+.root :global(.girl),
+.root :global(.girl-arm),
+.root :global(.boy),
+.root :global(.boy-arm) {
+  transform-box: view-box;
+}
+
+.root :global(.girl) {
+  /* Her hips, under the skirt. */
+  transform-origin: 75px 108px;
+}
+
+.root :global(.girl-arm) {
+  transform-origin: 76px 52px;
+}
+
+.root :global(.boy) {
+  transform-origin: 170px 98px;
+}
+
+.root :global(.boy-arm) {
+  transform-origin: 174px 72px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.girl) {
+    animation: sway 1.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.girl-arm) {
+    animation: arm-swing 1.2s ease-in-out infinite;
+  }
+  /* Half a beat behind her. */
+  [data-hover-group]:hover .root :global(.boy) {
+    animation: sway 1.2s ease-in-out -0.6s infinite;
+  }
+  [data-hover-group]:hover .root :global(.boy-arm) {
+    animation: arm-swing 1.2s ease-in-out -0.6s infinite;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    /* Dips on the beat, leaning one way. */
+    transform: translateY(2px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    /* And the other way. */
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+
+@keyframes arm-swing {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+/* The white patch between the legs is the card showing through: it takes the
+   card's hover colour with the card. */
+.root :global(.gap) path {
+  transition: fill 300ms cubic-bezier(0, 0, 0.58, 1);
+}
+@media (hover: hover) {
+  [data-hover-group]:hover .root :global(.gap) path {
+    fill: var(--card-hover, #ffffff);
+  }
+}

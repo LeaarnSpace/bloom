@@ -1,0 +1,53 @@
+/* Creative & Performing Arts: the performer opens his arm out to the crowd
+   with a little flourish of the hand and bobs his head as if singing along.
+   Plays while the card is hovered. Coordinates are the drawing's own (105 x 160). */
+.root :global(.arm),
+.root :global(.head) {
+  transform-box: view-box;
+}
+
+.root :global(.arm) {
+  /* The shoulder. */
+  transform-origin: 55px 62px;
+}
+
+.root :global(.head) {
+  /* The neck. */
+  transform-origin: 32px 50px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.arm) {
+    animation: present 2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.head) {
+    animation: sing 1s ease-in-out infinite;
+  }
+}
+
+@keyframes present {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    /* Arm sweeps up and out. */
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(-11deg);
+  }
+}
+
+@keyframes sing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-1px);
+  }
+}

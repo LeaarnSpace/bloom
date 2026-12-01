@@ -1,0 +1,78 @@
+/* Learning & Intellectual Differences: a lesson on a video call. The girl
+   leans her head towards the screen; the teacher nods back and holds up her
+   number card. Plays while the card is hovered (see
+   physical.module.css). Coordinates are the drawing's own (156 x 160). */
+.root :global(.head),
+.root :global(.card),
+.root :global(.teacher-head) {
+  transform-box: view-box;
+}
+
+.root :global(.head) {
+  /* The neck. */
+  transform-origin: 52px 50px;
+}
+
+.root :global(.card) {
+  transform-origin: 131px 62px;
+}
+
+.root :global(.teacher-head) {
+  transform-origin: 133px 50px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover-group]:hover .root :global(.head) {
+    animation: tilt 2.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.card) {
+    animation: lift 2.2s ease-in-out infinite;
+  }
+  [data-hover-group]:hover .root :global(.teacher-head) {
+    animation: nod 2.2s ease-in-out infinite;
+  }
+}
+
+/* She leans in to the screen, then back. */
+@keyframes tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  45% {
+    transform: rotate(5deg);
+  }
+  60% {
+    transform: rotate(0deg);
+  }
+}
+
+/* The teacher answers: two nods, then holds up her card. */
+@keyframes nod {
+  0%,
+  35%,
+  100% {
+    transform: rotate(0deg);
+  }
+  42%,
+  56% {
+    transform: rotate(-8deg);
+  }
+  49%,
+  63% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lift {
+  0%,
+  50%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  65%,
+  82% {
+    transform: translate(0, -2.5px) rotate(-5deg);
+  }
+}

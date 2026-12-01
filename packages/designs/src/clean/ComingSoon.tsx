@@ -5,19 +5,21 @@ import { DesignToggle } from "../shared/design-toggle";
 import { Hero, SiteHeader } from "../shared/masthead";
 import { reveal, Words } from "../shared/motion";
 import { copyright, interestCategories, specialNeedsCategories } from "../shared/content";
+import { interestArt, specialNeedsArt } from "./art";
 import { CategoryCard } from "./CategoryCard";
 import l from "../shared/layout.module.css";
 import s from "./styles.module.css";
 
-// Design B — "Clean". Figma node 1847:38920 (Bloom Homepage - Temp (Coming soon)).
+// Design B — "Clean". Figma node 2576:53971 (Bloom Homepage - Temp (Coming soon)).
 // Built as drawn: category cards and footer links are plain text until their pages exist.
 // Sections reveal on scroll (shared/motion): titles word by word, the rest rises in.
 
+// Clean's names for the inclusive programmes (Figma); warm still uses the shared ones.
 const specialNeeds = [
-  specialNeedsCategories.physical,
+  { ...specialNeedsCategories.physical, title: "Physical & Medical Needs" },
   specialNeedsCategories.sensory,
-  specialNeedsCategories.cognitive,
-  specialNeedsCategories.seb,
+  { ...specialNeedsCategories.cognitive, title: "Learning & Intellectual Differences" },
+  { ...specialNeedsCategories.seb, title: "Neurodevelopmental & Mental Health" },
 ];
 
 // Each card's hover background, in order (Figma: "Hover V1" to "Hover V8",
@@ -48,6 +50,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
                   key={c.key}
                   category={c}
                   title={c.key === "stem" ? `${c.title} (STEM)` : c.title}
+                  art={interestArt[c.key as keyof typeof interestArt]}
                   hoverColor={hoverColor(i)}
                 />
               ))}
@@ -56,7 +59,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
             <div className={s.specialNeeds}>
               <div className={s.specialNeedsHead}>
                 <h2 {...reveal("words", s.specialNeedsTitle)}>
-                  <Words text="Special Needs Inclusion" />
+                  <Words text="Inclusive & Accessible Programmes" />
                 </h2>
                 <p {...reveal("rise", s.specialNeedsText, 100)}>
                   Programmes that welcome and support children with additional needs
@@ -64,7 +67,12 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
               </div>
               <div className={`${s.grid} ${s.specialNeedsGrid}`}>
                 {specialNeeds.map((c, i) => (
-                  <CategoryCard key={c.key} category={c} hoverColor={hoverColor(i)} />
+                  <CategoryCard
+                    key={c.key}
+                    category={c}
+                    art={specialNeedsArt[c.key as keyof typeof specialNeedsArt]}
+                    hoverColor={hoverColor(i)}
+                  />
                 ))}
               </div>
             </div>

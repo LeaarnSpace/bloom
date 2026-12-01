@@ -1,0 +1,91 @@
+/* Physical & Athletic: the ball bounces up into the strings and drops back,
+   the racket swinging through to meet it; the ball's shadow shrinks as it
+   rises. Plays while the card is hovered (see index.ts). Coordinates are the
+   drawing's own (149 x 160). */
+.root :global(.racket),
+.root :global(.ball),
+.root :global(.ball-shadow) {
+  transform-box: view-box;
+}
+
+.root :global(.racket) {
+  /* The bottom of the handle. */
+  transform-origin: 8px 152px;
+}
+
+.root :global(.ball) {
+  transform-origin: 61px 131px;
+}
+
+.root :global(.ball-shadow) {
+  transform-origin: 64px 136px;
+}
+
+[data-hover-group]:hover .root :global(.racket) {
+  animation: swing 1.1s ease-in-out infinite;
+}
+[data-hover-group]:hover .root :global(.ball) {
+  animation: bounce 1.1s infinite;
+}
+[data-hover-group]:hover .root :global(.ball-shadow) {
+  animation: shadow 1.1s infinite;
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    /* Wind back. */
+    transform: rotate(5deg);
+  }
+  46% {
+    /* Through the ball. */
+    transform: rotate(-4deg);
+  }
+  70% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bounce {
+  0% {
+    transform: translate(0, 0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  44% {
+    /* Into the strings. */
+    transform: translate(30px, -56px) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    /* Squashed against them. */
+    transform: translate(31px, -57px) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    transform: translate(0, 0) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  96% {
+    /* Lands. */
+    transform: translate(0, 0) scale(1.06, 0.94);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes shadow {
+  0%,
+  92%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  47% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+}
