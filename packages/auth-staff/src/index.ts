@@ -40,9 +40,12 @@ export function createStaffAuth({ allowedDomains, google, plugins = [] }: StaffA
       ? {
           google: {
             ...google,
-            // Ask Google to offer only company accounts. It's a hint, not a
-            // check, so validateUserInfo below enforces it.
-            hd: allowedDomains[0],
+            // Workspace accounts only: Better Auth rejects a sign-in whose
+            // verified `hd` (the Workspace that manages the account) doesn't
+            // match. A personal Google account made with a company address has
+            // no `hd`, so it can't get in. With several domains, "*" accepts
+            // any Workspace and validateUserInfo below narrows it to ours.
+            hd: allowedDomains.length === 1 ? allowedDomains[0] : "*",
             prompt: "select_account",
           },
         }
@@ -55,9 +58,14 @@ export function createStaffAuth({ allowedDomains, google, plugins = [] }: StaffA
     },
     rateLimit: { enabled: true, window: 60, max: 100 },
     user: {
-      // Runs on every sign-in: company addresses only.
-      validateUserInfo: ({ user }) => {
-        if (!isAllowedEmail(user.email, allowedDomains)) {
+      // Runs on every sign-in: a company address, in one of our Workspaces.
+      validateUserInfo: ({ user, source }) => {
+        const workspace = source.oauth?.profile?.hd;
+        if (
+          !isAllowedEmail(user.email, allowedDomains) ||
+          typeof workspace !== "string" ||
+          !allowedDomains.includes(workspace.toLowerCase())
+        ) {
           return { error: "domain_not_allowed", errorDescription: "Sign in with your company Google account." };
         }
       },
