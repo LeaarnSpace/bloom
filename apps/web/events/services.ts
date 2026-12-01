@@ -15,3 +15,7 @@ function database(): Database {
 export const services = (): EventServices => (g.bloomEventServices ??= createPostgresEventServices(database()));
 export const adServices = (): AdServices =>
   (g.bloomAdServices ??= createPostgresAdServices(database(), r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads")));
+
+// Event pictures (Bloom's copies). Read here only where there's no public
+// bucket (local development); otherwise pages load them from the CDN.
+export const eventPictureFiles = () => r2FilesFromEnv("events");

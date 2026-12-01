@@ -45,6 +45,11 @@
   object-fit: cover;
 }
 
+/* "Remove this picture" ticked: shown faded until saved. */
+.imageRemoved {
+  opacity: 0.35;
+}
+
 .summary {
   margin: 0 0 0.75rem;
   font-weight: 500;
@@ -85,4 +90,30 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Import results */
+.importSection {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.importTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.importList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importErrors {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--danger);
+  font-size: 0.875rem;
 }

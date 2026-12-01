@@ -3,18 +3,18 @@
 import Image from "next/image";
 import { addDays, type BloomEvent, type EventOccurrence, type LocalDate } from "@bloom/core";
 import { DatePicker } from "@/events/components/DatePicker";
-import { AdView } from "@/events/components/AdView";
 import { ListingLink } from "@/events/components/ListingLink";
 import { LoadMore } from "@/events/components/LoadMore";
 import { ScrollRow } from "@/events/components/ScrollRow";
+import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing } from "@/events/components/useListing";
-import { adViewUrl, type ShownAd } from "@/events/lib/ad-urls";
-import { dayOfMonth, ordinalRange, weekdayShort, type DateGroup, type View } from "@/events/lib/dates";
-import type { Listing, ListingLayout, ResultGroup } from "@/events/lib/listing";
-import { href, toSearch, type ListingParams } from "@/events/lib/params";
+import type { ShownAd } from "@/events/lib/ad-urls";
+import { dayOfMonth, weekdayShort, type DateGroup, type View } from "@/events/lib/dates";
+import { plural, stateOf, type Listing, type ListingLayout, type ResultGroup } from "@/events/lib/listing";
+import { hasFilters, href, toSearch, type ListingParams } from "@/events/lib/params";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
-import { CalendarIcon, InfoIcon } from "./icons";
+import { CalendarIcon } from "./icons";
 import { RoundupCard } from "./RoundupCard";
 import noResults from "./images/no-results.png";
 import s from "./landing.module.css";
@@ -25,12 +25,12 @@ import t from "./tokens.module.css";
 // 1884:39347 this week, 1884:38320 this weekend, 1884:41399 this month,
 // 1884:42422 results, 1884:40372 no results.
 
-/** More results load as the visitor scrolls ("Showing 12 Events"). */
-const LAYOUT: ListingLayout = { spotlight: 3, step: 12 };
+/** More results load as the visitor scrolls ("Showing 12 events"). */
+const LAYOUT: ListingLayout = { spotlight: 2, step: 12 };
 
 const QUICK_VIEWS: { view: View; label: string }[] = [
   { view: "week", label: "This week" },
-  { view: "weekends", label: "This weekend" },
+  { view: "weekends", label: "Weekends" },
   { view: "month", label: "This month" },
 ];
 
@@ -52,10 +52,10 @@ export function WarmBrowse({
       <Hero params={params} listing={listing} />
       <div className={`${t.container} ${s.body}`}>
         {/* Only for a search: a heading that came and went with each filter would shift the results. */}
-        {params.text && <h2 className={s.resultsTitle}>Showing Results for “{params.text}”</h2>}
+        {params.text && <h2 className={s.resultsTitle}>Results for “{params.text}”</h2>}
         <div className={s.columns}>
           <div className={s.filters}>
-            <Filters params={params} />
+            <Filters params={params} places={listing.places} />
           </div>
           <div className={s.results}>
             <DayStrip params={params} listing={listing} />
@@ -63,7 +63,7 @@ export function WarmBrowse({
               <FiltersButton active={activeFilters(params)} />
             </div>
             {listing.total === 0 ? (
-              <Empty listing={listing} ad={ad} />
+              <Empty params={params} listing={listing} ad={ad} />
             ) : (
               <Results listing={listing} groups={groups} shown={shown} more={more} ad={ad} />
             )}
@@ -87,8 +87,8 @@ function Hero({ params, listing }: { params: ListingParams; listing: Listing }) 
             <strong>{listing.plan.titleEnd}</strong>
           </h1>
           <p className={s.heroLead}>
-            Discover events, shows, markets and outings around you. Find the details here, then head to the organiser’s
-            site for tickets.
+            Weekly sessions, open days and family events for ages 5 to 15 across Lagos. Free and low-cost options
+            included.
           </p>
           <div className={s.when}>
             <span className={t.label}>WHEN</span>
@@ -115,7 +115,7 @@ function Hero({ params, listing }: { params: ListingParams; listing: Listing }) 
               label={
                 <>
                   <CalendarIcon />
-                  Choose a date
+                  Pick a date
                 </>
               }
             />
@@ -134,14 +134,14 @@ function DayStrip({ params, listing }: { params: ListingParams; listing: Listing
   return (
     <nav aria-label="Days">
       <ScrollRow label="days" classes={{ root: s.strip, track: s.stripTrack, button: s.stripButton }}>
-        {days.map((date) => (
+        {days.map((date, i) => (
           <ListingLink
             key={date}
             href={href(params, { view: "date", date })}
             className={s.day}
             aria-current={date === current ? "date" : undefined}
           >
-            <span className={s.dayName}>{weekdayShort(date)}</span>
+            <span className={s.dayName}>{i === 0 ? "Today" : weekdayShort(date)}</span>
             <span>{dayOfMonth(date)}</span>
           </ListingLink>
         ))}
@@ -168,7 +168,7 @@ function Results({
   const hot = listing.spotlight;
   return (
     <>
-      {hot.length > 0 && <Hot occurrences={hot} />}
+      {hot.length > 0 && <Hot occurrences={hot} title="Spotlight" />}
       {ad && <SponsoredAd ad={ad} />}
       {groups.map(({ group, occurrences }) => (
         <section key={group.key} className={s.group} aria-labelledby={`warm-day-${group.key}`}>
@@ -188,14 +188,11 @@ function Results({
   );
 }
 
-function Hot({ occurrences }: { occurrences: EventOccurrence[] }) {
+function Hot({ occurrences, title }: { occurrences: EventOccurrence[]; title: string }) {
   return (
     <section className={s.group} aria-labelledby="warm-hot">
       <h2 id="warm-hot" className={s.groupTitle}>
-        <span className={s.hotMark} aria-hidden>
-          🔥
-        </span>
-        Hot
+        {title}
       </h2>
       <div className={s.cards}>
         {occurrences.map((o) => (
@@ -206,58 +203,39 @@ function Hot({ occurrences }: { occurrences: EventOccurrence[] }) {
   );
 }
 
-// Always labelled. rel="sponsored" tells search engines it's a paid link.
-function SponsoredAd({ ad }: { ad: ShownAd }) {
-  return (
-    <aside className={s.ad} aria-label="Sponsored ad">
-      <p className={s.adLabel}>
-        <InfoIcon />
-        Sponsored ad
-      </p>
-      <AdView viewUrl={adViewUrl(ad.id)}>
-        <a href={ad.href} target="_blank" rel="sponsored noopener" className={s.adLink}>
-          {/* Served from the database by our own route, so not next/image. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={ad.imageSrc}
-            srcSet={ad.imageSrcSet}
-            sizes="(min-width: 90em) 55rem, (min-width: 64em) 60vw, 100vw"
-            alt={ad.altText}
-            width={882}
-            height={437}
-            className={s.adImage}
-          />
-        </a>
-      </AdView>
-    </aside>
-  );
-}
-
-// "No Events found", then the ad and what's hot.
-function Empty({ listing, ad }: { listing: Listing; ad: ShownAd | null }) {
-  const hot = listing.spotlight.length > 0 ? listing.spotlight : (listing.empty?.popular ?? []);
+// No results (worded as in the clean design), then the spotlight or what's
+// popular, with the ad under it as in clean.
+function Empty({ params, listing, ad }: { params: ListingParams; listing: Listing; ad: ShownAd | null }) {
+  const spotlight = listing.spotlight.length > 0;
+  const hot = spotlight ? listing.spotlight : (listing.empty?.popular ?? []);
+  const place = params.areas[0] ?? params.states[0];
+  const when = listing.plan.titleEnd;
+  const filtered = hasFilters(params);
   return (
     <>
       <div className={s.empty}>
         <Image src={noResults} alt="" className={s.emptyArt} sizes="20.75rem" loading="eager" />
-        <h2 className={s.emptyTitle}>No Events found</h2>
+        <h2 className={s.emptyTitle}>{filtered ? "No events match your filters" : `Nothing on ${when} yet`}</h2>
         <p className={s.emptyText}>
-          We couldn’t find any activities matching your search. Try adjusting your filters or exploring something
-          different
+          {place
+            ? `There’s nothing on in ${place} ${when}. Try a different date or area, or see what’s on nearby.`
+            : filtered
+              ? `Nothing matches ${when}. Try a different date or fewer filters.`
+              : "New events are added every week. Try another date, or get the weekly round-up."}
         </p>
       </div>
+      {hot.length > 0 && (
+        <Hot occurrences={hot} title={spotlight ? "Spotlight" : `Popular ${when} in ${stateOf(params)}`} />
+      )}
       {ad && <SponsoredAd ad={ad} />}
-      {hot.length > 0 && <Hot occurrences={hot} />}
     </>
   );
 }
 
-/** As drawn: "This week", "Next week", then "24th-30th of November". */
+/** As in the clean design: the group's title, then its dates. */
 function groupTitle(group: DateGroup): string {
-  return group.range && !group.relative ? ordinalRange(group.from, group.to) : group.title;
+  return group.range ? `${group.title} · ${group.range}` : group.title;
 }
-
-const plural = (n: number) => (n === 1 ? "1 Event" : `${n} Events`);
 
 const activeFilters = (p: ListingParams) =>
   p.ageBands.length +

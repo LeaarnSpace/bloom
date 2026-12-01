@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { failure, formValues, type FormState } from "@/lib/form";
 import { parseProviderProfile } from "@/lib/provider-input";
-import { parseDecision } from "@/lib/review";
+import { alreadyDecided, parseDecision } from "@/lib/review";
 import { listingUploads, providerUploads, removeUpload, syncProviderPictures } from "@bloom/core";
 import { services } from "@/services";
 import { logDecision } from "../_components/decide";
@@ -15,6 +15,10 @@ export async function reviewProvider(id: string, state: FormState, formData: For
   const admin = await requireAdmin();
   const parsed = parseDecision(formData);
   if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  const current = await services.providers.getById(id);
+  if (!current) return failure(state, { error: "This provider no longer exists." });
+  const repeat = alreadyDecided(current.status, parsed.decision);
+  if (repeat) return failure(state, { error: repeat });
 
   const provider = await services.providers.review(id, parsed.decision);
   if (!provider) return failure(state, { error: "This provider no longer exists." });

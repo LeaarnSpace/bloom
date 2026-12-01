@@ -8,10 +8,22 @@ import {
   EVENT_STATES,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
+  daySetOf,
   type BloomEvent,
 } from "@bloom/core";
 import { initialFormState, type FormState } from "@/lib/form";
-import { ButtonLink, Card, CardHeader, Checkbox, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
+import {
+  ButtonLink,
+  Card,
+  CardHeader,
+  Checkbox,
+  FileDrop,
+  Notice,
+  SelectField,
+  SubmitButton,
+  TextArea,
+  TextField,
+} from "@/ui";
 import s from "./events.module.css";
 
 // Admin form for adding an event or editing one: everything the What's on
@@ -32,7 +44,7 @@ export function EventForm({
   const value = (name: string, saved?: string | number) =>
     v ? v[name] : saved === undefined ? undefined : String(saved);
   const [online, setOnline] = useState(v ? v.online === "on" : (event?.online ?? false));
-  const [weekly, setWeekly] = useState((v?.repeats ?? event?.repeats) === "weekly");
+  const [repeats, setRepeats] = useState<string>(v?.repeats ?? event?.repeats ?? "none");
   const [stateName, setStateName] = useState(value("state", event?.state) ?? "Lagos");
   const areas = EVENT_STATES.find((st) => st.name === stateName)?.areas ?? [];
 
@@ -101,14 +113,7 @@ export function EventForm({
             defaultValue={value("description", event?.description)}
             error={e.description}
           />
-          <TextField
-            name="imageUrl"
-            type="url"
-            label="Picture link"
-            hint="Optional. A full https:// link to a landscape picture."
-            defaultValue={value("imageUrl", event?.imageUrl)}
-            error={e.imageUrl}
-          />
+          <PictureField current={value("imageUrl", event?.imageUrl)} error={e.picture ?? e.imageUrl} />
         </div>
       </Card>
 
@@ -119,7 +124,7 @@ export function EventForm({
             <TextField
               name="startDate"
               type="date"
-              label={weekly ? "First date" : "Date"}
+              label={repeats === "none" ? "Date" : repeats === "daily" ? "First day" : "First date"}
               defaultValue={value("startDate", event?.startDate)}
               error={e.startDate}
             />
@@ -142,23 +147,36 @@ export function EventForm({
             <SelectField
               name="repeats"
               label="Repeats"
-              defaultValue={weekly ? "weekly" : "none"}
-              onChange={(ev) => setWeekly(ev.target.value === "weekly")}
+              defaultValue={repeats}
+              onChange={(ev) => setRepeats(ev.target.value)}
             >
               <option value="none">Doesn’t repeat</option>
               <option value="weekly">Every week, same day and time</option>
+              <option value="daily">Every day, from the date to a last day</option>
             </SelectField>
-            {weekly && (
+            {repeats !== "none" && (
               <TextField
                 name="repeatUntil"
                 type="date"
-                label="Last date"
-                hint="Leave empty if it carries on."
+                label={repeats === "daily" ? "Last day" : "Last date"}
+                hint={repeats === "daily" ? undefined : "Leave empty if it carries on."}
                 defaultValue={value("repeatUntil", event?.repeatUntil)}
                 error={e.repeatUntil}
               />
             )}
           </div>
+          {repeats === "daily" && (
+            <SelectField
+              name="days"
+              label="On"
+              defaultValue={value("days", daySetOf(event?.days)) ?? ""}
+              error={e.days}
+            >
+              <option value="">Every day</option>
+              <option value="weekdays">Weekdays only (Mon–Fri)</option>
+              <option value="weekends">Weekends only (Sat–Sun)</option>
+            </SelectField>
+          )}
           <p className={s.muted}>Times are Lagos time.</p>
         </div>
       </Card>
@@ -362,5 +380,44 @@ export function EventForm({
         </ButtonLink>
       </div>
     </form>
+  );
+}
+
+// The current picture (kept unless removed or replaced) and an upload. With no
+// picture at all, saving takes one from the organiser's page.
+function PictureField({ current, error }: { current?: string; error?: string }) {
+  const [removing, setRemoving] = useState(false);
+  return (
+    <div className={s.fields}>
+      {current && (
+        <>
+          <input type="hidden" name="imageUrl" value={current} />
+          {/* Bloom's own copy, from the public bucket or the site. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={current} alt="" className={`${s.image} ${removing ? s.imageRemoved : ""}`} />
+          <Checkbox
+            name="removePicture"
+            label="Remove this picture"
+            checked={removing}
+            onChange={(ev) => setRemoving(ev.target.checked)}
+          />
+        </>
+      )}
+      <FileDrop
+        name="picture"
+        accept="image/jpeg,image/png,image/webp"
+        label={current ? "Replace the picture" : "Picture"}
+        hint={
+          <>
+            JPG, PNG or WebP, under 3 MB; landscape works best. For Instagram, save the picture from the post and drop
+            it here.{" "}
+            {current
+              ? "Left empty, the current picture stays."
+              : "Left empty, saving takes the picture from the organiser’s page, if it has one."}
+          </>
+        }
+        error={error}
+      />
+    </div>
   );
 }

@@ -1,10 +1,20 @@
+import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
 import { ageRangeLabel } from "@bloom/core";
 import { BookmarkIcon, CalendarIcon, PeopleIcon, PinIcon, ShareIcon, TagIcon } from "@/events/components/icons";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
-import { dayOfMonth, longDate, monthShort, shortDate, timeRange, weekdayLong, weekdayShort } from "@/events/lib/dates";
+import {
+  dayOfMonth,
+  longDate,
+  monthShort,
+  shortDate,
+  timeRange,
+  weekdayLong,
+  weekdayShort,
+  runLabel,
+} from "@/events/lib/dates";
 import type { EventPage } from "@/events/lib/event";
 import { discount, fullAddress, initials, mapsUrl, price, TYPE_PILLS } from "@/events/lib/format";
 import { withBase } from "@/events/lib/paths";
@@ -42,10 +52,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
         <div className={`${t.container} ${s.columns}`}>
           <article className={s.main} aria-labelledby="event-title">
             <div className={s.cover} style={{ background: pastelFor(event.id) }}>
-              {event.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={event.imageUrl} alt="" className={s.coverImage} />
-              )}
+              {event.imageUrl && <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="page" />}
               <p className={s.dateTile}>
                 <span className={s.tileDay}>{weekdayShort(date).toUpperCase()}</span>
                 <span className={s.tileNumber}>{dayOfMonth(date)}</span>
@@ -56,6 +63,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
             <p className={s.tags}>
               <span className={t.pill}>{TYPE_PILLS[event.type]}</span>
               {weekly && <span className={s.every}>Every {weekdayLong(date)}</span>}
+              {runLabel(event) && <span className={s.every}>{runLabel(event)}</span>}
             </p>
             <h1 id="event-title" className={s.title}>
               {event.title}

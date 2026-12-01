@@ -4,13 +4,13 @@ import { waitlist } from "./schema";
 
 export function createPostgresWaitlist(db: Executor): WaitlistRepository {
   return {
-    async add({ email, designId, createdAt }) {
-      // Keep the first sign-up; a repeat is silently accepted (the page never
-      // reveals whether an email was already on the list).
+    async add({ email, list, designId, createdAt }) {
+      // Keep the first sign-up to each list; a repeat is silently accepted (the
+      // page never reveals whether an email was already on the list).
       await db
         .insert(waitlist)
-        .values({ email, designId, createdAt: new Date(createdAt) })
-        .onConflictDoNothing({ target: waitlist.email });
+        .values({ email, list, designId, createdAt: new Date(createdAt) })
+        .onConflictDoNothing({ target: [waitlist.email, waitlist.list] });
     },
   };
 }

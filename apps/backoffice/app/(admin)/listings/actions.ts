@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { failure, formValues, text, type FormState } from "@/lib/form";
 import { parseListingInput } from "@/lib/listing-input";
 import { STEP_LABELS } from "@/lib/listing-labels";
-import { parseDecision } from "@/lib/review";
+import { alreadyDecided, parseDecision } from "@/lib/review";
 import { services } from "@/services";
 import { logDecision } from "../_components/decide";
 
@@ -22,6 +22,8 @@ export async function reviewListing(id: string, state: FormState, formData: Form
   // Drafts are private to the provider until they submit them.
   if (listing.status === "draft")
     return failure(state, { error: "This listing is still a draft. The provider has to submit it first." });
+  const repeat = alreadyDecided(listing.status, parsed.decision);
+  if (repeat) return failure(state, { error: repeat });
   if (parsed.decision.status === "approved") {
     const missing = missingListingSteps(listing);
     if (missing.length)

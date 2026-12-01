@@ -116,23 +116,19 @@
   min-width: 0;
 }
 
-/* "Activity media": 472 high, 6 radius */
+/* "Activity media": clean's cover size (full width × 260, 176 on phones) so
+   the picture crops the same on both designs; warm's 6 radius. */
 .media {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 912 / 472;
+  width: 100%;
+  /* Clean's cover is 800 × 260; warm's column is wider, so it keeps that shape
+     (the event page copy's, EVENT_IMAGE_SHAPES.page) to show the same area. */
+  aspect-ratio: 1280 / 416;
   overflow: hidden;
   border-radius: 0.375rem;
   color: var(--muted);
-}
-
-.mediaImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .mediaPlaceholder {
@@ -429,6 +425,11 @@
   .page {
     gap: 1.5rem;
     padding-block: 1.5rem;
+  }
+
+  .media {
+    aspect-ratio: auto;
+    height: 11rem;
   }
 
   .titleRow {

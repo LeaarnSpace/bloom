@@ -5,7 +5,7 @@ import { ageRangeLabel, EVENT_TYPE_LABELS, genreGroup, REPORT_CONCERN_LABELS } f
 import { requireAdmin } from "@/lib/auth";
 import { firstParam } from "@/lib/data";
 import { env } from "@/lib/env";
-import { EVENT_SOURCE_LABELS, formatNaira } from "@/lib/event-labels";
+import { EVENT_SOURCE_LABELS, formatNaira, repeatLabel } from "@/lib/event-labels";
 import { formatDateTime, formatLocalDay } from "@/lib/format";
 import { services, eventServices } from "@/services";
 import {
@@ -25,6 +25,8 @@ import {
 } from "@/ui";
 import { ReviewPanel } from "../../_components/ReviewPanel";
 import { deleteEvent, removeEvent, resolveReport, reviewEvent } from "../actions";
+import { PictureFetch } from "./PictureFetch";
+import { PictureCrop } from "./PictureCrop";
 import s from "../events.module.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -58,6 +60,7 @@ export default async function EventPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const decided = firstParam(query.decided);
   const saved = firstParam(query.saved) === "1";
+  const noPicture = firstParam(query.nopicture);
 
   const { events, eventReports } = eventServices();
   const [event, reports, history, pending] = await Promise.all([
@@ -131,6 +134,11 @@ export default async function EventPage({ params, searchParams }: Props) {
       />
       <PageBody>
         {saved && <Notice tone="success">Event saved. {STATUS_SENTENCE[event.status]}</Notice>}
+        {noPicture && (
+          <Notice tone="error">
+            <strong>No picture from the organiser’s page.</strong> {noPicture.slice(0, 200)}
+          </Notice>
+        )}
         {decided && DECIDED[decided] && (
           <Notice tone="success">
             {DECIDED[decided]}{" "}
@@ -152,11 +160,17 @@ export default async function EventPage({ params, searchParams }: Props) {
             <>
               <Card aria-labelledby="summary">
                 <CardHeader id="summary" eyebrow={EVENT_TYPE_LABELS[event.type]} title="What parents see" />
-                {event.imageUrl && (
-                  // Organiser pictures come from any host.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={event.imageUrl} alt="" className={s.image} />
+                {event.imageUrl ? (
+                  <PictureCrop
+                    eventId={event.id}
+                    imageUrl={event.imageUrl}
+                    cardCrop={event.imageCardCrop}
+                    pageCrop={event.imagePageCrop}
+                  />
+                ) : (
+                  <p className={s.muted}>No picture yet.</p>
                 )}
+                {event.websiteUrl && <PictureFetch eventId={event.id} hasPicture={!!event.imageUrl} />}
                 <p className={s.summary}>{event.summary}</p>
                 {event.description && <p className={s.description}>{event.description}</p>}
               </Card>
@@ -166,11 +180,7 @@ export default async function EventPage({ params, searchParams }: Props) {
                   items={[
                     {
                       term: "When",
-                      detail: `${formatLocalDay(event.startDate)}, ${event.startTime}–${event.endTime}${
-                        event.repeats === "weekly"
-                          ? `, every week${event.repeatUntil ? ` until ${formatLocalDay(event.repeatUntil)}` : ""}`
-                          : ""
-                      }`,
+                      detail: `${formatLocalDay(event.startDate)}, ${event.startTime}–${event.endTime}${repeatLabel(event)}`,
                     },
                     { term: "Where", detail: place || "Not set" },
                     { term: "Ages", detail: ageRangeLabel(event.ageMin, event.ageMax) },

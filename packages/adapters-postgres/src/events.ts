@@ -10,11 +10,10 @@ import {
   type EventServices,
   type EventRepository,
   type ReportConcern,
-  type RoundupSubscriptions,
 } from "@bloom/core";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
-import { eventReports, events, roundupSubscriptions } from "./schema";
+import { eventReports, events } from "./schema";
 
 type EventRow = typeof events.$inferSelect;
 type EventInsert = typeof events.$inferInsert;
@@ -40,6 +39,7 @@ function toEvent(row: EventRow): BloomEvent {
     timeZone: row.timeZone,
     repeats: row.repeats as BloomEvent["repeats"],
     repeatUntil: orUndefined(row.repeatUntil),
+    days: orUndefined(row.days),
     online: row.online,
     venueName: orUndefined(row.venueName),
     venueAddress: orUndefined(row.venueAddress),
@@ -59,6 +59,8 @@ function toEvent(row: EventRow): BloomEvent {
     notes: orUndefined(row.notes),
     websiteUrl: orUndefined(row.websiteUrl),
     imageUrl: orUndefined(row.imageUrl),
+    imageCardCrop: orUndefined(row.imageCardCrop),
+    imagePageCrop: orUndefined(row.imagePageCrop),
     status: row.status as BloomEvent["status"],
     reviewNote: orUndefined(row.reviewNote),
     source: row.source as BloomEvent["source"],
@@ -115,23 +117,29 @@ function filters(q: EventQuery): SQL[] {
 
 // The days each event happens on within the range, worked out in the query:
 // one day for a one-off; for a weekly event, every 7th day from its first date
-// on or after `from` (skipping whole weeks, not counting up from the start),
-// to its last day or `to`. Used as a lateral join, so no table of dates exists.
+// on or after `from` (skipping whole weeks, not counting up from the start);
+// for a daily event, every day from `from` or its start. Each runs to its last
+// day or `to`. Used as a lateral join, so no table of dates exists.
 function occurrenceDays(db: Database, q: Pick<EventQuery, "from" | "to">) {
-  const first = sql`${events.startDate} + ((greatest(0, ${q.from}::date - ${events.startDate}) + 6) / 7) * 7`;
-  const last = sql`case when ${events.repeats} = 'weekly'
+  const first = sql`case when ${events.repeats} = 'daily'
+    then greatest(${events.startDate}, ${q.from}::date)
+    else ${events.startDate} + ((greatest(0, ${q.from}::date - ${events.startDate}) + 6) / 7) * 7 end`;
+  const last = sql`case when ${events.repeats} in ('weekly', 'daily')
     then least(coalesce(${events.repeatUntil}, ${q.to}::date), ${q.to}::date)
     else ${events.startDate} end`;
+  const step = sql`case when ${events.repeats} = 'daily' then interval '1 day' else interval '7 days' end`;
   return db
     .select({ date: sql<string>`day::date::text`.as("occurs_on") })
-    .from(sql`generate_series((${first})::timestamp, (${last})::timestamp, interval '7 days') as day`)
+    .from(sql`generate_series((${first})::timestamp, (${last})::timestamp, ${step}) as day`)
     .as("days");
 }
 
-// Conditions on the day itself.
+// Conditions on the day itself: in range, on the asked weekdays, and on one of
+// a daily event's own days.
 function dayFilters(q: EventQuery, date: SQL.Aliased<string>): SQL[] {
-  const where = [gte(date, q.from), lte(date, q.to)];
-  if (q.weekdays?.length) where.push(inArray(sql<number>`extract(isodow from ${date}::date)::int`, q.weekdays));
+  const weekday = sql<number>`extract(isodow from ${date}::date)::int`;
+  const where = [gte(date, q.from), lte(date, q.to), sql`(${events.days} is null or ${weekday} = any(${events.days}))`];
+  if (q.weekdays?.length) where.push(inArray(weekday, q.weekdays));
   return where;
 }
 
@@ -195,7 +203,10 @@ export function createPostgresEvents(db: Database): EventRepository {
             eq(events.status, "approved"),
             or(
               gte(events.startDate, from),
-              and(eq(events.repeats, "weekly"), or(isNull(events.repeatUntil), gte(events.repeatUntil, from))),
+              and(
+                inArray(events.repeats, ["weekly", "daily"]),
+                or(isNull(events.repeatUntil), gte(events.repeatUntil, from)),
+              ),
             ),
           ),
         )
@@ -302,6 +313,21 @@ export function createPostgresEvents(db: Database): EventRepository {
   };
 }
 
+// What an edit may change: the event's own fields, never the record's (id,
+// slug, status, review, source, timestamps), even when handed a whole event.
+const RECORD_FIELDS = [
+  "id",
+  "slug",
+  "status",
+  "reviewNote",
+  "source",
+  "sourceUrl",
+  "submitterEmail",
+  "createdAt",
+  "updatedAt",
+  "reviewedAt",
+] as const;
+
 // An edit clears optional fields that were emptied (undefined would leave the old value).
 function nullable(input: EventInput) {
   const optional = [
@@ -309,6 +335,7 @@ function nullable(input: EventInput) {
     "category",
     "description",
     "repeatUntil",
+    "days",
     "venueName",
     "venueAddress",
     "state",
@@ -321,8 +348,11 @@ function nullable(input: EventInput) {
     "notes",
     "websiteUrl",
     "imageUrl",
+    "imageCardCrop",
+    "imagePageCrop",
   ] as const;
   const values: Record<string, unknown> = { ...input };
+  for (const key of RECORD_FIELDS) delete values[key];
   for (const key of optional) values[key] = input[key] ?? null;
   return values as Partial<EventInsert>;
 }
@@ -378,31 +408,10 @@ export function createPostgresEventReports(db: Database): EventReports {
   };
 }
 
-export function createPostgresRoundup(db: Database): RoundupSubscriptions {
-  return {
-    async add({ channel, contact, ageBand, state }) {
-      // A repeat sign-up updates the choices and re-subscribes; the page never
-      // reveals whether the contact was already on the list.
-      await db
-        .insert(roundupSubscriptions)
-        .values({ channel, contact, ageBand, state })
-        .onConflictDoUpdate({
-          target: [roundupSubscriptions.channel, roundupSubscriptions.contact],
-          set: {
-            ageBand: ageBand ?? null,
-            state: state ?? null,
-            unsubscribedAt: null,
-          },
-        });
-    },
-  };
-}
-
 /** Everything the What's on app and the back office need for events. */
 export function createPostgresEventServices(db: Database): EventServices {
   return {
     events: createPostgresEvents(db),
     eventReports: createPostgresEventReports(db),
-    roundup: createPostgresRoundup(db),
   };
 }

@@ -1,12 +1,13 @@
 import type { WaitlistRepository, WaitlistSignup } from "@bloom/core";
 
 export function createMemoryWaitlist(): WaitlistRepository & { all(): WaitlistSignup[] } {
-  const byEmail = new Map<string, WaitlistSignup>();
+  const byKey = new Map<string, WaitlistSignup>();
   return {
     async add(signup) {
-      // Keep the first sign-up; a repeat is silently accepted.
-      if (!byEmail.has(signup.email)) byEmail.set(signup.email, signup);
+      // Keep the first sign-up to each list; a repeat is silently accepted.
+      const key = `${signup.list} ${signup.email}`;
+      if (!byKey.has(key)) byKey.set(key, signup);
     },
-    all: () => [...byEmail.values()],
+    all: () => [...byKey.values()],
   };
 }

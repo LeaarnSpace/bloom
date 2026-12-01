@@ -1,5 +1,6 @@
 import {
   EVENT_GENRES,
+  EVENT_DAY_SETS,
   EVENT_REPEATS,
   EVENT_STATES,
   EVENT_TIERS,
@@ -32,6 +33,10 @@ function number(formData: FormData, name: string): number | undefined {
   const raw = text(formData, name).replace(/[₦,\s]/g, "");
   return raw === "" ? undefined : Number(raw);
 }
+
+// "weekdays" / "weekends" → those days; anything else (every day) → none.
+const daysFrom = (value: string): number[] | undefined =>
+  value in EVENT_DAY_SETS ? [...EVENT_DAY_SETS[value as keyof typeof EVENT_DAY_SETS]] : undefined;
 
 const GENRES = EVENT_GENRES.flatMap((g) => g.genres as readonly string[]);
 
@@ -74,7 +79,8 @@ export function parseEventForm(
     endTime: text(formData, "endTime"),
     timeZone: "Africa/Lagos",
     repeats,
-    repeatUntil: repeats === "weekly" ? optional(formData, "repeatUntil") : undefined,
+    repeatUntil: repeats === "none" ? undefined : optional(formData, "repeatUntil"),
+    days: repeats === "daily" ? daysFrom(text(formData, "days")) : undefined,
     online,
     venueName: online ? undefined : optional(formData, "venueName"),
     venueAddress: online ? undefined : optional(formData, "venueAddress"),

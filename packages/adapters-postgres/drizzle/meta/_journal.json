@@ -29,6 +29,34 @@
       "when": 1796046454653,
       "tag": "0003_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796132197935,
+      "tag": "0004_signup_lists",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796134856111,
+      "tag": "0005_daily_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796140878651,
+      "tag": "0006_event_picture_focus",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796142777260,
+      "tag": "0007_event_picture_crops",
+      "breakpoints": true
     }
   ]
 }

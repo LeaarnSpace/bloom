@@ -134,7 +134,9 @@ export function areasOf(state: string): readonly string[] {
   return EVENT_STATES.find((s) => s.name === state)?.areas ?? [];
 }
 
-export const EVENT_REPEATS = ["none", "weekly"] as const;
+// "daily": every day from startDate to repeatUntil (or only on `days`), for
+// holiday funfairs and camps that run for weeks.
+export const EVENT_REPEATS = ["none", "weekly", "daily"] as const;
 export type EventRepeat = (typeof EVENT_REPEATS)[number];
 
 // "spotlight" pins the event above the main results and marks it.
@@ -162,8 +164,23 @@ export interface EventSchedule {
   endTime: LocalTime;
   timeZone: string;
   repeats: EventRepeat;
-  /** Last day of a repeating event; open-ended when missing. */
+  /** Last day of a repeating event; open-ended when missing (weekly only). */
   repeatUntil?: LocalDate;
+  /** A daily event's days of the week (1 = Monday … 7 = Sunday); every day when missing. */
+  days?: number[];
+}
+
+/** Which days a daily event runs on, as the back office and imports offer them. */
+export const EVENT_DAY_SETS = {
+  weekdays: [1, 2, 3, 4, 5],
+  weekends: [6, 7],
+} as const;
+export type EventDaySet = keyof typeof EVENT_DAY_SETS;
+
+/** "weekdays" / "weekends" for those day lists, undefined for every day (or anything else). */
+export function daySetOf(days: readonly number[] | undefined): EventDaySet | undefined {
+  const key = days?.join(",");
+  return (Object.keys(EVENT_DAY_SETS) as EventDaySet[]).find((k) => EVENT_DAY_SETS[k].join(",") === key);
 }
 
 export interface EventInput extends EventSchedule {
@@ -198,7 +215,62 @@ export interface EventInput extends EventSchedule {
   notes?: string;
   websiteUrl?: string;
   imageUrl?: string;
+  /** The part of the picture cards show (chosen in the back office). */
+  imageCardCrop?: EventImageCrop;
+  /** The part of the picture the event page shows. */
+  imagePageCrop?: EventImageCrop;
 }
+
+/**
+ * An area of an event picture, in thousandths of its width and height from the
+ * top left. Its shape matches EVENT_IMAGE_SHAPES, so it fills the box exactly.
+ */
+export interface EventImageCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The two boxes the site shows a picture in (both designs use clean's sizes),
+ * as the pixel size of the cropped copy Bloom makes for each: the card picture
+ * (180 × 190) and the event page cover (full column × 260, about 800 wide).
+ */
+export const EVENT_IMAGE_SHAPES = {
+  card: { width: 480, height: 507 },
+  page: { width: 1280, height: 416 },
+} as const;
+export type EventImageShape = keyof typeof EVENT_IMAGE_SHAPES;
+
+/** Every crop value is a whole number of thousandths, inside the picture. */
+export function isEventImageCrop(c: unknown): c is EventImageCrop {
+  if (!c || typeof c !== "object") return false;
+  const { x, y, width, height } = c as Record<string, unknown>;
+  const whole = [x, y, width, height].every((v) => Number.isInteger(v));
+  return (
+    whole &&
+    (x as number) >= 0 &&
+    (y as number) >= 0 &&
+    (width as number) > 0 &&
+    (height as number) > 0 &&
+    (x as number) + (width as number) <= 1000 &&
+    (y as number) + (height as number) <= 1000
+  );
+}
+
+/**
+ * Where the cropped copy of a picture Bloom stored lives: next to the picture,
+ * named after the crop (so a new crop is a new address and caches never show
+ * the old one). Undefined for pictures Bloom didn't store or without a crop.
+ */
+export function eventCropUrl(imageUrl: string, shape: EventImageShape, crop: EventImageCrop | undefined) {
+  if (!crop || !/\/events\/[0-9a-f-]{36}\/w1280\.webp$/.test(imageUrl)) return undefined;
+  return imageUrl.replace(/w1280\.webp$/, eventCropFile(shape, crop));
+}
+
+export const eventCropFile = (shape: EventImageShape, { x, y, width, height }: EventImageCrop) =>
+  `${shape}-${x}-${y}-${width}-${height}.webp`;
 
 export interface BloomEvent extends EventInput {
   id: string;
@@ -279,17 +351,6 @@ export interface EventReport extends EventReportInput {
   resolvedAt?: string;
 }
 
-export const ROUNDUP_CHANNELS = ["email", "whatsapp"] as const;
-export type RoundupChannel = (typeof ROUNDUP_CHANNELS)[number];
-
-export interface RoundupSignup {
-  channel: RoundupChannel;
-  /** A normalised email address, or a phone number in E.164. */
-  contact: string;
-  ageBand?: AgeBand;
-  state?: string;
-}
-
 // Public reads only ever return approved events.
 export interface EventRepository {
   search(query: EventQuery): Promise<EventSearchResult>;
@@ -332,15 +393,9 @@ export interface EventReports {
   resolve(reportId: string): Promise<void>;
 }
 
-// Signing up twice is not an error and must look the same as a new sign-up.
-export interface RoundupSubscriptions {
-  add(signup: RoundupSignup): Promise<void>;
-}
-
 export interface EventServices {
   events: EventRepository;
   eventReports: EventReports;
-  roundup: RoundupSubscriptions;
 }
 
 /** "5–9 years", as shown on cards. */
@@ -350,17 +405,26 @@ export function ageRangeLabel(min: number, max: number): string {
 
 const DAY_MS = 86_400_000;
 const dayNumber = (date: LocalDate) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
+/** 1 = Monday … 7 = Sunday. */
+const isoWeekday = (date: LocalDate) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+
+type Repeating = Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil" | "days">;
 
 /** The next days an event happens on, starting at `from` (at most `count`). */
-export function nextOccurrences(
-  schedule: Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil">,
-  from: LocalDate,
-  count: number,
-): LocalDate[] {
+export function nextOccurrences(schedule: Repeating, from: LocalDate, count: number): LocalDate[] {
   if (schedule.repeats === "none") return schedule.startDate >= from ? [schedule.startDate] : [];
+  const dates: LocalDate[] = [];
+  if (schedule.repeats === "daily") {
+    for (let d = schedule.startDate > from ? schedule.startDate : from; dates.length < count; d = addDays(d, 1)) {
+      if (schedule.repeatUntil && d > schedule.repeatUntil) break;
+      if (!schedule.days?.length || schedule.days.includes(isoWeekday(d))) dates.push(d);
+      // Never loop for ever on an open-ended event whose days never come up.
+      if (!schedule.repeatUntil && dayNumber(d) - dayNumber(from) > 366) break;
+    }
+    return dates;
+  }
   // Weekly: skip whole weeks to the first date on or after `from`.
   const weeksToSkip = Math.max(0, Math.ceil((dayNumber(from) - dayNumber(schedule.startDate)) / 7));
-  const dates: LocalDate[] = [];
   for (let i = 0; dates.length < count; i++) {
     const date = addDays(schedule.startDate, (weeksToSkip + i) * 7);
     if (schedule.repeatUntil && date > schedule.repeatUntil) break;
@@ -370,21 +434,20 @@ export function nextOccurrences(
 }
 
 /** Every day an event happens on from `from` to `to`, inclusive. */
-export function datesBetween(
-  schedule: Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil">,
-  from: LocalDate,
-  to: LocalDate,
-): LocalDate[] {
+export function datesBetween(schedule: Repeating, from: LocalDate, to: LocalDate): LocalDate[] {
   if (schedule.repeats === "none") {
     return schedule.startDate >= from && schedule.startDate <= to ? [schedule.startDate] : [];
   }
   const last = schedule.repeatUntil && schedule.repeatUntil < to ? schedule.repeatUntil : to;
+  const step = schedule.repeats === "daily" ? 1 : 7;
   const dates: LocalDate[] = [];
   for (const date of nextOccurrences(schedule, from, 1)) {
-    for (let d = date; d <= last; d = addDays(d, 7)) dates.push(d);
+    for (let d = date; d <= last; d = addDays(d, step)) {
+      if (step === 7 || !schedule.days?.length || schedule.days.includes(isoWeekday(d))) dates.push(d);
+    }
   }
   return dates;
 }
 
 /** Paths the What's on app uses itself, so no event page can take them. */
-export const RESERVED_EVENT_SLUGS: readonly string[] = ["sponsored"];
+export const RESERVED_EVENT_SLUGS: readonly string[] = ["sponsored", "pictures"];

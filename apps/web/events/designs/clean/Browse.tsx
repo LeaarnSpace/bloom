@@ -7,7 +7,9 @@ import { CloseIcon } from "@/events/components/icons";
 import { ListingLink } from "@/events/components/ListingLink";
 import { LoadMore } from "@/events/components/LoadMore";
 import { ScrollRow } from "@/events/components/ScrollRow";
+import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing } from "@/events/components/useListing";
+import type { ShownAd } from "@/events/lib/ad-urls";
 import { dayOfMonth, weekdayShort, type View } from "@/events/lib/dates";
 import {
   clearFiltersHref,
@@ -41,7 +43,16 @@ const DAYS_IN_STRIP = 15;
 
 const LAYOUT: ListingLayout = { spotlight: 2, step: 20 };
 
-export function CleanBrowse({ events, today }: { events: BloomEvent[]; today: LocalDate }) {
+export function CleanBrowse({
+  events,
+  today,
+  ad,
+}: {
+  events: BloomEvent[];
+  today: LocalDate;
+  /** The sponsored ad for today, if any is live. */
+  ad: ShownAd | null;
+}) {
   const { params, listing, groups, more } = useListing(events, today, LAYOUT);
   const searching = !!params.text;
   return (
@@ -54,8 +65,8 @@ export function CleanBrowse({ events, today }: { events: BloomEvent[]; today: Lo
       {!searching && <DayStrip params={params} listing={listing} />}
       <section className={s.results} aria-label="Events">
         <div className={`${t.container} ${s.columns}`}>
-          <Filters params={params} />
-          <Results params={params} listing={listing} groups={groups} more={more} />
+          <Filters params={params} places={listing.places} />
+          <Results params={params} listing={listing} groups={groups} more={more} ad={ad} />
         </div>
       </section>
     </>
@@ -159,6 +170,7 @@ function Results({
   listing,
   groups,
   more,
+  ad,
 }: {
   params: ListingParams;
   listing: Listing;
@@ -166,6 +178,7 @@ function Results({
   groups: ResultGroup[];
   /** Shows the next few; missing once all are shown. */
   more?: () => void;
+  ad: ShownAd | null;
 }) {
   const viewChip =
     params.view === "week"
@@ -212,6 +225,10 @@ function Results({
         </section>
       )}
 
+      {/* Right under the Spotlight cards (first in the list when there are none;
+          with no results and no Spotlight, under "Popular" instead, as in warm). */}
+      {ad && (listing.spotlight.length > 0 || listing.total > 0) && <SponsoredAd ad={ad} />}
+
       {groups.map(({ group, occurrences }) => (
         <section key={group.key} className={s.group} aria-labelledby={`day-${group.key}`}>
           <h2 id={`day-${group.key}`} className={s.groupTitle}>
@@ -226,7 +243,7 @@ function Results({
 
       {more && <LoadMore onMore={more} />}
 
-      {listing.total === 0 && <Empty params={params} listing={listing} />}
+      {listing.total === 0 && <Empty params={params} listing={listing} ad={listing.spotlight.length > 0 ? null : ad} />}
 
       {!more && listing.total > 0 && listing.plan.next && (
         <div className={s.more}>
@@ -267,7 +284,7 @@ function SortMenu({ params }: { params: ListingParams }) {
   );
 }
 
-function Empty({ params, listing }: { params: ListingParams; listing: Listing }) {
+function Empty({ params, listing, ad }: { params: ListingParams; listing: Listing; ad: ShownAd | null }) {
   const place = params.areas[0] ?? params.states[0];
   const when = listing.plan.titleEnd;
   const filtered = hasFilters(params);
@@ -324,6 +341,7 @@ function Empty({ params, listing }: { params: ListingParams; listing: Listing })
           ))}
         </section>
       )}
+      {ad && <SponsoredAd ad={ad} />}
     </>
   );
 }

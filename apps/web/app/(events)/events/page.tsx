@@ -17,11 +17,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function WhatsOnPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { text } = parseParams(await searchParams);
   const today = lagosToday();
-  const design = await activeDesign();
-  if (design === "warm") {
-    // Only the warm design has an ad slot.
-    const [events, ad] = await Promise.all([loadCatalogue(today), adFor("events_listing", today)]);
-    return <WarmLanding search={text} events={events} today={today} ad={ad} />;
-  }
-  return <CleanLanding search={text} events={await loadCatalogue(today)} today={today} />;
+  // Both designs show today's ad in the same place (under the Spotlight cards).
+  const [design, events, ad] = await Promise.all([
+    activeDesign(),
+    loadCatalogue(today),
+    adFor("events_listing", today),
+  ]);
+  const Landing = design === "warm" ? WarmLanding : CleanLanding;
+  return <Landing search={text} events={events} today={today} ad={ad} />;
 }

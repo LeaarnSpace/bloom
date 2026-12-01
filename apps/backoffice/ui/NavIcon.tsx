@@ -24,6 +24,7 @@ const PATHS = {
     "M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
   ],
   check: ["M20 6 9 17l-5-5"],
+  upload: ["M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3", "M12 15V4", "M7 9l5-5 5 5"],
 } as const;
 
 export type NavIconName = keyof typeof PATHS;

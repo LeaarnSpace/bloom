@@ -1,3 +1,4 @@
+import type { EventImageCrop } from "@bloom/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -10,6 +11,7 @@ import {
   jsonb,
   pgSchema,
   primaryKey,
+  smallint,
   text,
   time,
   timestamp,
@@ -22,21 +24,25 @@ import {
 // All of Bloom's tables live in the "main" Postgres schema.
 export const main = pgSchema("main");
 
-// Coming-soon email sign-ups, one row per email (the first sign-up is kept).
-// Emails are personal data (NDPA 2023).
+// Email sign-ups, one row per email and list (the first sign-up is kept).
+// list: "loop" ("Stay in the loop") or "roundup" (the weekly What's on
+// round-up). Emails are personal data (NDPA 2023).
 export const waitlist = main.table(
   "waitlist",
   {
     id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     // Lower-cased and trimmed by the app (normalizeEmail); the check enforces it.
-    email: text("email").notNull().unique("waitlist_email_key"),
+    email: text("email").notNull(),
+    list: text("list").notNull().default("loop"),
     // Which design the visitor saw when signing up ("warm", "clean", ...).
     designId: text("design_id").notNull(),
     // A UTC instant; timestamptz always stores UTC.
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    unique("waitlist_email_list_key").on(t.email, t.list),
     check("waitlist_email_check", sql`${t.email} = lower(btrim(${t.email})) and length(${t.email}) between 3 and 254`),
+    check("waitlist_list_check", sql`${t.list} in ('loop', 'roundup')`),
   ],
 );
 
@@ -68,6 +74,8 @@ export const events = main.table(
     // "none" | "weekly"
     repeats: text("repeats").notNull().default("none"),
     repeatUntil: date("repeat_until"),
+    // A daily event's days of the week (1 = Monday … 7 = Sunday); null = every day.
+    days: smallint("days").array(),
 
     online: boolean("online").notNull().default(false),
     venueName: text("venue_name"),
@@ -97,6 +105,10 @@ export const events = main.table(
     notes: text("notes"),
     websiteUrl: text("website_url"),
     imageUrl: text("image_url"),
+    // Where crops of the picture centre, in % (null = middle), and whether it
+    // may be cropped at all ("contain" shows it whole).
+    imageCardCrop: jsonb("image_card_crop").$type<EventImageCrop>(),
+    imagePageCrop: jsonb("image_page_crop").$type<EventImageCrop>(),
 
     // "pending" | "approved" | "rejected" | "removed". Only "approved" is public.
     status: text("status").notNull().default("pending"),
@@ -113,7 +125,8 @@ export const events = main.table(
   },
   (t) => [
     check("events_type_check", sql`${t.type} in ('weekly', 'open_day', 'family', 'one_off')`),
-    check("events_repeats_check", sql`${t.repeats} in ('none', 'weekly')`),
+    check("events_repeats_check", sql`${t.repeats} in ('none', 'weekly', 'daily')`),
+    check("events_daily_end_check", sql`${t.repeats} <> 'daily' or ${t.repeatUntil} is not null`),
     check("events_tier_check", sql`${t.tier} in ('free', 'spotlight')`),
     check("events_status_check", sql`${t.status} in ('pending', 'approved', 'rejected', 'removed')`),
     check("events_source_check", sql`${t.source} in ('organiser', 'backoffice', 'import', 'scrape')`),
@@ -154,7 +167,10 @@ export const eventReports = main.table(
   ],
 );
 
-// Friday round-up sign-ups, one row per contact and channel. Personal data (NDPA 2023).
+// Old Friday round-up sign-ups (email or WhatsApp number). No longer written:
+// round-up emails are now on the waitlist table (list "roundup", copied over
+// by migration 0004) and WhatsApp is a channel people join themselves. Kept
+// until the old rows (personal data, NDPA 2023) are deleted on purpose.
 export const roundupSubscriptions = main.table(
   "roundup_subscriptions",
   {

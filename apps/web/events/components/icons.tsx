@@ -12,6 +12,15 @@ const base = {
   "aria-hidden": true,
 } as const;
 
+// The ⓘ before "Sponsored ad" (same drawing as warm's).
+export const InfoIcon = (p: IconProps) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1" {...base} {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <circle cx="8" cy="5" r=".33" fill="currentColor" />
+    <path d="M8 11.33V6.66" />
+  </svg>
+);
+
 export const ShareIcon = (p: IconProps) => (
   <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2" {...base} {...p}>
     <path d="M3 9v5.25a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V9M12 4.5l-3-3-3 3M9 1.5v9.75" />
