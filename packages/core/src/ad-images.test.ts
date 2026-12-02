@@ -45,7 +45,11 @@ describe("ad pictures", () => {
     expect(publicFiles.storage.keys()).toEqual(["ads/a1/w1764.webp", "ads/a1/w882.webp"]);
     expect(adImageUrl(publicFiles, key, 882)).toBe("https://media.bloom.ng/ads/a1/w882.webp");
 
+    // Paused stays public (it can be resumed; open pages keep the picture).
     await syncAdImage(services, { status: "paused", imageKey: key });
+    expect(publicFiles.storage.keys()).toEqual(["ads/a1/w1764.webp", "ads/a1/w882.webp"]);
+
+    await syncAdImage(services, { status: "rejected", imageKey: key });
     expect(publicFiles.storage.keys()).toEqual([]);
     expect(purged.slice(-2)).toEqual([
       "https://media.bloom.ng/ads/a1/w882.webp",

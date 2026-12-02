@@ -1,13 +1,11 @@
 import type { CSSProperties } from "react";
-import { type CardHoverCopy, type CategoryCopy, comingSoonHover } from "../shared/content";
+import { type CardHoverCopy, type CategoryCopy, comingSoonHover, exploreLabel } from "../shared/content";
 import { CursorGlow } from "../shared/cursor-glow";
 import { MorphText } from "../shared/morph-text";
 import { reveal } from "../shared/motion";
 import { TiltCard } from "../shared/tilt-card";
 import type { CardArt } from "./art";
 import s from "./styles.module.css";
-
-const EXPLORE = "Explore  →";
 
 // Figma: "Programme category" card (292 x 395), its illustration in a 160px
 // band at the top. "Explore →" is plain text until category pages exist. On
@@ -60,7 +58,7 @@ export function CategoryCard({
       </div>
       <p className={s.explore}>
         <MorphText to={hover.explore} toClassName={s.exploreHover} anchor="bottom">
-          {EXPLORE}
+          {exploreLabel}
         </MorphText>
       </p>
     </TiltCard>

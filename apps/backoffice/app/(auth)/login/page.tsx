@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentAdmin } from "@/lib/auth";
+import { getSignedInStaff, NO_ACCESS_PATH } from "@/lib/auth";
 import { firstParam } from "@/lib/data";
 import { env } from "@/lib/env";
 import { Notice } from "@/ui";
@@ -18,7 +18,8 @@ const ERRORS: Record<string, string> = {
 type Params = Record<string, string | string[] | undefined>;
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Params> }) {
-  if (await getCurrentAdmin()) redirect("/");
+  const staff = await getSignedInStaff();
+  if (staff) redirect(staff.role ? "/" : NO_ACCESS_PATH);
 
   const errorCode = firstParam((await searchParams).error);
   const error = errorCode ? (ERRORS[errorCode] ?? "Sign-in didn’t work. Please try again.") : undefined;

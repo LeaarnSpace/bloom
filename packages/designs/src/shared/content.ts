@@ -1,5 +1,6 @@
 // Coming-soon copy, as written in Figma (file xWvpSkQe0eZdZ27A78wtKc).
-// Shared by every design; designs may differ where Figma differs (noted inline).
+// Clean leads the words: every design shows clean's text (Figma 2576:53971),
+// whatever its own frame says. Designs differ in look only.
 
 export interface CategoryCopy {
   key: string;
@@ -25,10 +26,9 @@ export const interestCategories: CategoryCopy[] = [
   },
   { key: "creative", title: "Creative & Expressive Arts", examples: "Music, Dance, Drama & Theatre, Drawing" },
   { key: "cognitive", title: "Cognitive & Academic Enrichment", examples: "Tutoring, Languages, Chess & Board Games" },
-  // Design "clean" appends " (STEM)" to this title.
   {
     key: "stem",
-    title: "Science, Technology, Engineering & Math",
+    title: "Science, Technology, Engineering & Math (STEM)",
     examples: "Coding, Robotics, Game Design, Building",
   },
   {
@@ -53,29 +53,44 @@ export const interestCategories: CategoryCopy[] = [
   },
 ];
 
-export const specialNeedsCategories: Record<"physical" | "sensory" | "cognitive" | "seb", CategoryCopy> = {
-  physical: {
+// The inclusive programmes, in clean's order.
+export const specialNeedsCategories: CategoryCopy[] = [
+  {
     key: "physical",
-    title: "Physical Needs",
+    title: "Physical & Medical Needs",
     examples: "Cerebral palsy, muscular dystrophy, spina bifida, epilepsy, chronic asthma, juvenile arthritis",
   },
-  sensory: {
+  {
     key: "sensory",
     title: "Sensory Needs",
     examples:
       "Visual impairment or blindness, hearing impairment or deafness, deaf-blindness, sensory processing disorders",
   },
-  cognitive: {
+  {
     key: "cognitive",
-    title: "Cognitive & Learning Needs",
+    title: "Learning & Intellectual Differences",
     examples: "Dyslexia, dyscalculia, dysgraphia, Down syndrome and other intellectual disabilities",
   },
-  seb: {
+  {
     key: "seb",
-    title: "Social, Emotional & Behavioural Needs",
+    title: "Neurodevelopmental & Mental Health",
     examples:
       "Autism spectrum disorder (ASD), ADHD, anxiety disorders, depression, oppositional defiant disorder (ODD)",
   },
+];
+
+/** A category card's link label, before hover turns it into "Coming soon". */
+export const exploreLabel = "Explore  →";
+
+// The homepage's section text.
+export const homeCopy = {
+  interestTitle: "Find a programme by interest",
+  inclusiveTitle: "Inclusive & Accessible Programmes",
+  inclusiveIntro: "Programmes that welcome and support children with additional needs",
+  loopIntro:
+    "Swimming in Gbagada, coding in Lekki, piano in Ojodu. Discover activities close to home, see what matters before you decide, and hear from other parents who've been there.",
+  loopPlaceholder: "Enter your Email",
+  loopButton: "Stay in the loop",
 };
 
 // Hero supporting copy, the same in every design.

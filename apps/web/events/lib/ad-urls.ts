@@ -12,6 +12,11 @@ export interface ShownAd {
   imageSrcSet: string;
   /** Counts the click, then sends the visitor on. */
   href: string;
+  /**
+   * Bloom's own "Place your ad here" banner, shown when no ad is live: not a
+   * paid ad, so no "Sponsored ad" label and no counting; it emails Bloom.
+   */
+  house?: boolean;
 }
 
 export const adPath = (id: string, rest: string) => withBase(`/sponsored/${encodeURIComponent(id)}/${rest}`);

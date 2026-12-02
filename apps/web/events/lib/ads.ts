@@ -3,10 +3,20 @@ import { AD_IMAGE_WIDTHS, adImageUrl, type AdImageWidth, type AdSlot, type Local
 import { adServices } from "@/events/services";
 import { adPath, type ShownAd } from "./ad-urls";
 import { lagosToday } from "./listing";
+import { withBase } from "./paths";
 
 // Days since 1970, so ads take turns one day at a time and filtering
 // never swaps the ad under the visitor.
 const dayNumber = (date: LocalDate) => Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
+
+/**
+ * Whether an ad on a page someone still has open can still be seen, counted
+ * and clicked through: approved ads, and paused ones too, since a pause is
+ * only for now and the ad can be resumed. Pending, rejected and deleted ads
+ * never are.
+ */
+export const isServableAd = (ad: { status: string } | null | undefined) =>
+  ad?.status === "approved" || ad?.status === "paused";
 
 /** The ad for a slot today, or null when none is live. One query, once per request. */
 export const adFor = cache(async (slot: AdSlot, today: LocalDate = lagosToday()): Promise<ShownAd | null> => {
@@ -43,4 +53,20 @@ export function isCountable(request: Request): boolean {
   const site = request.headers.get("sec-fetch-site");
   // Only from our own pages (browsers send this header; it can't be set by scripts).
   return !!agent && !BOTS.test(agent) && (site === null || site === "same-origin");
+}
+
+// The empty ad slot's banner (Figma 1847:35911): "Place your ad here", which
+// emails Bloom about advertising. Needs CONTACT_EMAIL; without it the slot
+// stays empty as before.
+export function houseAd(): ShownAd | null {
+  const email = process.env.CONTACT_EMAIL;
+  if (!email) return null;
+  return {
+    id: "house",
+    house: true,
+    altText: "Place your ad here. Email Bloom about advertising.",
+    imageSrc: withBase("/place-your-ad-908.webp"),
+    imageSrcSet: `${withBase("/place-your-ad-908.webp")} 908w, ${withBase("/place-your-ad-1816.webp")} 1816w`,
+    href: `mailto:${email}?subject=${encodeURIComponent("Advertising on Bloom")}`,
+  };
 }

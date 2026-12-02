@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, roleLabel } from "@/lib/auth";
 import { Card, CardHeader, DescriptionList, PageBody, PageHeader, SubmitButton } from "@/ui";
 import { signOut } from "../actions";
 
@@ -17,7 +17,7 @@ export default async function AccountPage() {
             items={[
               { term: "Name", detail: admin.name || "Not set" },
               { term: "Email", detail: admin.email },
-              { term: "Role", detail: "Admin" },
+              { term: "Role", detail: roleLabel(admin.role) },
             ]}
           />
         </Card>

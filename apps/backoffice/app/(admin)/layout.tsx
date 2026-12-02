@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { adminLabel, getCurrentAdmin } from "@/lib/auth";
+import { adminLabel, getCurrentAdmin, roleLabel } from "@/lib/auth";
 import { AppShell, NavIcon, type NavItem } from "@/ui";
 import { signOut } from "./actions";
 import s from "./admin.module.css";
@@ -12,6 +12,9 @@ const NAV: NavItem[] = [
   { href: "/events", label: "Events", icon: "events" },
   { href: "/ads", label: "Ads", icon: "ads" },
 ];
+
+// Super Admins also manage who can use the back office.
+const SUPER_ADMIN_NAV: NavItem[] = [...NAV, { href: "/staff", label: "Staff", icon: "staff" }];
 
 const initials = (label: string) =>
   label
@@ -29,7 +32,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <AppShell
       product="Back office"
-      nav={admin ? NAV : undefined}
+      nav={admin ? (admin.role === "super_admin" ? SUPER_ADMIN_NAV : NAV) : undefined}
       account={
         label && (
           <>
@@ -39,7 +42,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               </span>
               <span className={s.accountText}>
                 <span className={s.accountName}>{label}</span>
-                <span className={s.accountRole}>Admin</span>
+                <span className={s.accountRole}>{roleLabel(admin.role)}</span>
               </span>
             </Link>
             <form action={signOut}>
