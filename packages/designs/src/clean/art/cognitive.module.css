@@ -1,23 +1,65 @@
-/* Cognitive & Academic: the blue pawn makes its move, sliding straight forward
-   one square (towards the viewer, so a little lower, to the right with the
-   board's perspective, and a touch larger) and stays there while the card is
-   hovered. When the mouse leaves it slides back home. No hop: a pawn is pushed
-   along the board. Coordinates are the drawing's own (191 x 102). */
-.root :global(.pawn) {
+/* Cognitive & Academic: the blue pawn is promoted. In one movement it slides
+   straight forward onto the last square of its column (the front row: lower,
+   to the right with the board's perspective, and a touch larger) and turns
+   into a queen on the way. It stays a queen while the card is hovered; when
+   the mouse leaves it turns back into a pawn and slides home. No hops:
+   pieces are pushed along the board. Coordinates are the drawing's own (191 x 102). The queen
+   is drawn in cognitive.svg in the pieces' own navy. */
+.root :global(.pawn),
+.root :global(.pawn-piece),
+.root :global(.queen) {
   transform-box: view-box;
-  /* The middle of the pawn's base. */
+  /* The middle of the piece's base. */
   transform-origin: 152px 73px;
-  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* At rest: the pawn at home, the queen hidden (smaller, inside the pawn's
+   shape). Leaving reverses it: she shrinks back into a pawn as it slides home. */
+.root :global(.pawn) {
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.root :global(.pawn-piece) {
+  transition:
+    opacity 0.3s ease-out 0.1s,
+    transform 0.4s ease-out;
+}
+.root :global(.queen) {
+  opacity: 0;
+  transform: scale(0.85, 0.65);
+  transition:
+    opacity 0.3s ease-in,
+    transform 0.4s ease-in;
+}
+
+/* Hover, one movement: the pawn slides onto the last square and, on the way,
+   grows into a queen (the pawn stretches up and fades as she rises out of
+   it), arriving as a queen with a little settle. */
 [data-hover-group]:hover .root :global(.pawn) {
-  transform: translate(2.5px, 8.5px) scale(1.06);
-  transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1) 0.15s;
+  transform: translate(3.5px, 12px) scale(1.07);
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1) 0.15s;
+}
+[data-hover-group]:hover .root :global(.pawn-piece) {
+  opacity: 0;
+  transform: scale(0.95, 1.3);
+  transition:
+    opacity 0.35s ease-in 0.5s,
+    transform 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.4s;
+}
+[data-hover-group]:hover .root :global(.queen) {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.35s ease-out 0.45s,
+    transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.4s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .root :global(.pawn),
-  [data-hover-group]:hover .root :global(.pawn) {
+  .root :global(.pawn-piece),
+  .root :global(.queen),
+  [data-hover-group]:hover .root :global(.pawn),
+  [data-hover-group]:hover .root :global(.pawn-piece),
+  [data-hover-group]:hover .root :global(.queen) {
     transition: none;
   }
 }
