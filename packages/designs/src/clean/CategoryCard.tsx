@@ -34,7 +34,11 @@ export function CategoryCard({
 }) {
   const motion = reveal("rise", s.cardScene);
   const background = art?.hover ?? hoverColor;
-  const style = background ? ({ ...motion.style, "--card-hover": background } as CSSProperties) : motion.style;
+  const style = {
+    ...motion.style,
+    ...(background && { "--card-hover": background }),
+    ...(art && { "--art-grow": artGrow(art.markup) }),
+  } as CSSProperties;
   return (
     <TiltCard {...motion} style={style} faceClassName={s.card}>
       <CursorGlow />
@@ -61,4 +65,14 @@ export function CategoryCard({
       </p>
     </TiltCard>
   );
+}
+
+// On hover the copy fades and the illustration slides down into the space it
+// leaves, growing to fill it: as large as fits the card's width (264px) and the
+// space above "Coming soon" (290px), up to 1.45 times its drawn size.
+function artGrow(markup: string): number {
+  const size = /<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/.exec(markup);
+  if (!size) return 1;
+  const [width, height] = [Number(size[1]), Number(size[2])];
+  return Math.round(Math.min(1.45, 264 / width, 290 / height) * 100) / 100;
 }

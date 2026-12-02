@@ -206,11 +206,38 @@
   visibility: hidden;
 }
 
-/* WhatsApp: what the channel link is for. */
-.subscribeNote {
+/* WhatsApp: the channel, in a box the size and style of the email field
+   (clean's layout in warm's field style). */
+.channel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* The field's height; grows rather than crowds if the note wraps. */
+  min-height: 3.625rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #ffffff;
+}
+
+.channelIcon {
+  flex: none;
+  color: #25d366;
+}
+
+.channelName {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.channelNote {
+  display: block;
   color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.3125rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 /* The thank-you that replaces the form. */
