@@ -1,7 +1,6 @@
 import { Sparkline } from "@bloom/app-ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { NavIcon, type NavIconName } from "./NavIcon";
 import s from "./StatCard.module.css";
 
 export type StatTone = "blue" | "amber" | "green" | "red" | "purple";
@@ -14,14 +13,14 @@ export function StatGrid({ children, label }: { children: ReactNode; label?: str
   );
 }
 
-// A number with its label; optionally an icon chip in a colour, a trend line
-// and a link to the list behind it.
+// A number with its label; optionally a trend line (in the tone's colour), its
+// change on the previous period, a hint and a link to the list behind it.
 export function StatCard({
   value,
   label,
   href,
   hint,
-  icon,
+  change,
   tone = "blue",
   trend,
 }: {
@@ -29,7 +28,8 @@ export function StatCard({
   label: string;
   href?: string;
   hint?: ReactNode;
-  icon?: NavIconName;
+  /** The change on the previous period, e.g. <Change />. */
+  change?: ReactNode;
   tone?: StatTone;
   /** Values over time, oldest first, for the sparkline. */
   trend?: number[];
@@ -38,14 +38,10 @@ export function StatCard({
     <>
       <span className={s.head}>
         <span className={s.label}>{label}</span>
-        {icon && (
-          <span className={s.chip}>
-            <NavIcon name={icon} size={18} />
-          </span>
-        )}
       </span>
       <span className={s.value}>{value}</span>
       {trend && <Sparkline values={trend} className={s.trend} />}
+      {change && <span className={s.change}>{change}</span>}
       {hint && <span className={s.hint}>{hint}</span>}
     </>
   );

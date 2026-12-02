@@ -1,0 +1,28 @@
+/* Same look as Card, lifting on hover to show the whole card opens a page. */
+.card {
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition:
+    box-shadow 150ms,
+    border-color 150ms;
+}
+
+.card:hover {
+  border-color: var(--card-line-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card:focus-within {
+  border-color: var(--card-line-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
