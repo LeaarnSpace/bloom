@@ -1,6 +1,7 @@
 "use client";
 
 import { Honeypot } from "@/events/components/Honeypot";
+import { WhatsAppIcon } from "@/events/components/icons";
 import { ROUNDUP_CHANNEL_IDS, ROUNDUP_CHANNELS, useSignup, WHATSAPP_CHANNEL_URL } from "@/events/components/useSignup";
 import s from "./landing.module.css";
 import t from "./tokens.module.css";
@@ -80,7 +81,18 @@ export function RoundupCard() {
                 data-active={channel === "whatsapp" || undefined}
                 inert={channel !== "whatsapp"}
               >
-                <p className={s.subscribeNote}>Join our WhatsApp channel for all the latest updates.</p>
+                {/* As on clean: the same shape as the email side (a label over a
+                    field-sized box), so the two line up with no empty gap. */}
+                <div className={s.field}>
+                  <p className={s.fieldLabel}>WHATSAPP CHANNEL</p>
+                  <div className={s.channel}>
+                    <WhatsAppIcon className={s.channelIcon} />
+                    <p>
+                      <span className={s.channelName}>Bloom What’s on</span>
+                      <span className={s.channelNote}>Join our channel for all the latest updates.</span>
+                    </p>
+                  </div>
+                </div>
                 <a
                   href={WHATSAPP_CHANNEL_URL}
                   target="_blank"

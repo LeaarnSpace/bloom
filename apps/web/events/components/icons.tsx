@@ -21,6 +21,15 @@ export const InfoIcon = (p: IconProps) => (
   </svg>
 );
 
+// WhatsApp's speech bubble with a handset, in the icons' line style. Coloured
+// by the design (clean: WhatsApp green on the round-up card).
+export const WhatsAppIcon = (p: IconProps) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" strokeWidth="1.5" {...base} {...p}>
+    <path d="M3.5 20.5 4.8 16.3A8.5 8.5 0 1 1 7.9 19.3L3.5 20.5Z" />
+    <path d="M9.2 8.4c.2-.3.5-.4.8-.3l.9 1.9-.7.9c.5 1.1 1.4 2 2.5 2.5l.9-.7 1.9.9c.1.3 0 .6-.3.8-.6.5-1.4.7-2.2.4a7 7 0 0 1-4.3-4.3c-.2-.8 0-1.6.5-2.1Z" />
+  </svg>
+);
+
 export const ShareIcon = (p: IconProps) => (
   <svg width="18" height="18" viewBox="0 0 18 18" strokeWidth="2" {...base} {...p}>
     <path d="M3 9v5.25a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V9M12 4.5l-3-3-3 3M9 1.5v9.75" />
