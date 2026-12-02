@@ -6,21 +6,28 @@
   --accent: #d92d20;
   --accent-strong: #b42318;
   --accent-soft: #fef1ef;
-  --accent-on-dark: #ff8a7a;
 
-  /* Dark sidebar. */
-  --sidebar-bg: #0e1b34;
-  --sidebar-ink: #a9b4c8;
-  --sidebar-ink-strong: #ffffff;
-  --sidebar-hover: rgb(255 255 255 / 0.06);
-  --sidebar-active: rgb(255 255 255 / 0.1);
-  --sidebar-line: rgb(255 255 255 / 0.1);
+  /* Light sidebar: a soft grey-blue (not white), set off from the page by a
+     hairline. The current page is a white pill with the red marker. */
+  --sidebar-bg: #eef2f8;
+  --sidebar-ink: #4d5c73;
+  --sidebar-ink-strong: #0e1b33;
+  --sidebar-hover: rgb(14 27 51 / 0.05);
+  --sidebar-active: #ffffff;
+  --sidebar-line: #dfe5ee;
+  --sidebar-accent: var(--accent);
+
+  /* Sign-in page brand panel: stays dark navy. */
+  --brand-panel-bg: #0e1b34;
+  --brand-panel-ink: #a9b4c8;
 
   /* Page and cards. */
   --page-bg: #f4f6fa;
   --card-radius: 0.875rem;
-  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
-  --card-shadow-hover: 0 4px 12px rgb(16 24 40 / 0.08);
+  /* Flat cards: a hairline border and no resting shadow; a faint one on hover. */
+  --card-shadow: none;
+  --card-shadow-hover: 0 2px 8px rgb(16 24 40 / 0.06);
+  --card-line-hover: #cfd6e2;
   --line: #e4e8f0;
 
   /* Buttons: navy, matching the sidebar. */

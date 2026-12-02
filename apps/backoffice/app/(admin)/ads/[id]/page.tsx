@@ -168,12 +168,14 @@ export default async function AdPage({ params, searchParams }: Props) {
                     <>
                       <TrendChart
                         title="Views by day"
+                        kind="area"
                         tone="blue"
                         valueName="views"
                         data={series(days, ad.startsOn, last, (d) => d.impressions)}
                       />
                       <TrendChart
                         title="Clicks by day"
+                        kind="area"
                         tone="red"
                         valueName="clicks"
                         data={series(days, ad.startsOn, last, (d) => d.clicks)}

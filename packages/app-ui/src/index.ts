@@ -25,6 +25,7 @@ export type { PillTone } from "./display/Pill";
 export { StatRow, StatTile } from "./display/StatTile";
 export { Sparkline } from "./display/Sparkline";
 export { TrendChart } from "./display/TrendChart";
+export { labelIndexes, niceTicks, smoothPath } from "./display/chart-scale";
 export type { ChartTone, TrendDatum } from "./display/TrendChart";
 export { BarList } from "./display/BarList";
 export type { BarListItem } from "./display/BarList";
