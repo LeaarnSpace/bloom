@@ -1,4 +1,4 @@
-import { type CategoryCopy, comingSoonHover } from "../shared/content";
+import { type CategoryCopy, comingSoonHover, exploreLabel } from "../shared/content";
 import { reveal } from "../shared/motion";
 import { ArrowUpRight } from "./icons";
 import s from "./styles.module.css";
@@ -37,6 +37,8 @@ export function CategoryCard({
       </div>
       <div className={cx(s.cardFoot, s.cardContent)}>
         <img className={s.cardIcon} src={icon.src} width={50} height={50} alt="" />
+        {/* Clean's words: "Explore →", which hover turns into "Coming soon". */}
+        <span className={s.cardExplore}>{exploreLabel}</span>
       </div>
       {hoverLabel && (
         <p className={s.cardHoverLabel} aria-hidden="true">

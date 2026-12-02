@@ -57,6 +57,13 @@
       "when": 1796142777260,
       "tag": "0007_event_picture_crops",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796207946747,
+      "tag": "0008_staff_members",
+      "breakpoints": true
     }
   ]
 }

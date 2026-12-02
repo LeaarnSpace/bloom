@@ -403,3 +403,26 @@ export const reviewLog = main.table(
   },
   (t) => [index("review_log_subject_idx").on(t.subject, t.subjectId, t.at)],
 );
+
+// Back-office staff: everyone who has signed in with a company Google account,
+// and the role a Super Admin gave them. No role (null): signed in, no access
+// yet. Super Admins named in SUPER_ADMIN_EMAILS have the role whatever this
+// says (the app decides; see effectiveRole in @bloom/core).
+export const staffMembers = main.table(
+  "staff_members",
+  {
+    // Lower-cased by the app; the check enforces it.
+    email: text("email").primaryKey(),
+    name: text("name").notNull().default(""),
+    role: text("role"),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    // The email of the Super Admin who last changed the role, and when.
+    roleSetBy: text("role_set_by"),
+    roleSetAt: timestamp("role_set_at", { withTimezone: true }),
+  },
+  (t) => [
+    check("staff_members_email_lower", sql`${t.email} = lower(${t.email})`),
+    check("staff_members_role_known", sql`${t.role} is null or ${t.role} in ('super_admin', 'admin')`),
+  ],
+);

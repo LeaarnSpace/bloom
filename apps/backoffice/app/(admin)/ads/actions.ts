@@ -106,11 +106,11 @@ export async function setAdPaused(id: string, paused: boolean) {
   const services = adServices();
   const ad = await services.ads.getById(id);
   if (!ad) redirect("/ads");
-  // Resuming publishes the picture before the ad shows again.
+  // The picture stays public while paused (pages already open keep it, and
+  // views and clicks still count); resuming makes sure it's published.
   if (!paused) await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });
   const saved = await services.ads.setPaused(id, paused);
   if (!saved) redirect("/ads");
-  if (paused) await quietly(syncAdImage(services, saved));
   await logDecision(admin, "ad", id, { status: paused ? "paused" : "resumed" });
   redirect(`${adPath(id)}?decided=${paused ? "paused" : "resumed"}`);
 }

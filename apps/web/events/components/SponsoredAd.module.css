@@ -69,3 +69,49 @@
     left: 0.5rem;
   }
 }
+
+/* "Place your ad here" (Bloom's own banner): wiggles on hover or keyboard
+   focus. */
+.house {
+  border-color: transparent;
+  transform-origin: 50% 60%;
+}
+
+.house:hover,
+.house:focus-within {
+  animation: houseWiggle 0.7s ease-in-out;
+}
+
+@keyframes houseWiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-1.4deg) scale(1.015);
+  }
+  40% {
+    transform: rotate(1.2deg) scale(1.015);
+  }
+  60% {
+    transform: rotate(-0.8deg) scale(1.01);
+  }
+  80% {
+    transform: rotate(0.4deg);
+  }
+}
+
+/* Phones: the box is much taller for its width than the banner, so show the
+   words ("Place your ad here", on the right) rather than the flower. */
+@media (max-width: 47.9375em) {
+  .houseImage {
+    object-position: 88% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house:hover,
+  .house:focus-within {
+    animation: none;
+  }
+}

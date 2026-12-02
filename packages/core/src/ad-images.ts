@@ -72,12 +72,16 @@ export async function unpublishAdImage(services: { publicFiles?: PublicFiles }, 
   await publicFiles.purge?.(AD_IMAGE_WIDTHS.map((w) => adImageUrl(publicFiles, base, w)));
 }
 
-/** Public when approved, private otherwise. Safe to call after any change. */
+/**
+ * Public when approved or paused (a pause is only for now: pages already open
+ * keep the picture, and views and clicks on it still count), private
+ * otherwise. Safe to call after any change.
+ */
 export async function syncAdImage(
   services: { files: FileStorage; publicFiles?: PublicFiles },
   ad: { status: string; imageKey: AdImageKey },
 ): Promise<void> {
-  if (ad.status === "approved") await publishAdImage(services, ad.imageKey);
+  if (ad.status === "approved" || ad.status === "paused") await publishAdImage(services, ad.imageKey);
   else await unpublishAdImage(services, ad.imageKey);
 }
 

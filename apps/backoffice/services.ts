@@ -1,6 +1,12 @@
-import { createPostgresAdServices, createPostgresEventServices, type Database } from "@bloom/adapters-postgres";
+import { createMemoryStaffDirectory } from "@bloom/adapters-memory";
+import {
+  createPostgresAdServices,
+  createPostgresEventServices,
+  createPostgresStaffDirectory,
+  type Database,
+} from "@bloom/adapters-postgres";
 import { r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
-import type { AdServices, EventServices, Services } from "@bloom/core";
+import type { AdServices, EventServices, Services, StaffDirectory } from "@bloom/core";
 import { createAppServices, type AppServices } from "@bloom/services";
 
 // Stores are chosen in one place for every app (packages/services): Postgres
@@ -30,3 +36,9 @@ export const eventPictureStores = () => ({
 
 export const adServices = (): AdServices =>
   (gd.bloomAdServices ??= createPostgresAdServices(database(), r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads")));
+
+// Back-office staff and their roles (lib/auth.ts). In memory without a
+// database, so local sign-in still works (only SUPER_ADMIN_EMAILS get in).
+const gs = globalThis as { bloomStaff?: StaffDirectory };
+export const staffDirectory = (): StaffDirectory =>
+  (gs.bloomStaff ??= app.database ? createPostgresStaffDirectory(app.database) : createMemoryStaffDirectory());
