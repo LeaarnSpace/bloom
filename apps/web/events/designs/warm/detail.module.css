@@ -116,16 +116,15 @@
   min-width: 0;
 }
 
-/* "Activity media": clean's cover size (full width × 260, 176 on phones) so
-   the picture crops the same on both designs; warm's 6 radius. */
+/* "Activity media": the cover's locked shape (800 × 260, EVENT_IMAGE_SHAPES.page),
+   the same as clean's, so the picture crops the same on both; warm's 6 radius. */
 .media {
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  /* Clean's cover is 800 × 260; warm's column is wider, so it keeps that shape
-     (the event page copy's, EVENT_IMAGE_SHAPES.page) to show the same area. */
-  aspect-ratio: 1280 / 416;
+  /* Warm's column can be wider than 800, so it keeps the shape rather than the size. */
+  aspect-ratio: 800 / 260;
   overflow: hidden;
   border-radius: 0.375rem;
   color: var(--muted);
@@ -277,19 +276,37 @@
   border-radius: 0.625rem;
 }
 
-.cardLabel {
+/* "Where it happens": where clean has it (after the dates, in the main
+   column), in warm's look: the map over the address in an ink-ruled box. */
+.locationSection {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.location {
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 0.375rem;
+  background: #ffffff;
+}
+
+.locationText {
   display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: #091329;
-  font-size: 1.125rem;
-  font-weight: 500;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.125rem 1.5rem;
+  border-top: 1px solid var(--ink);
 }
 
 .address {
   color: #091329;
   font-size: 1.125rem;
   font-weight: 500;
+}
+
+.addressSub {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .directions {
@@ -304,17 +321,6 @@
 
 .directions:hover {
   text-decoration: underline;
-}
-
-.map {
-  display: block;
-  margin-top: 0.5rem;
-}
-
-.mapImage {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .priceCard {
@@ -427,11 +433,6 @@
     padding-block: 1.5rem;
   }
 
-  .media {
-    aspect-ratio: auto;
-    height: 11rem;
-  }
-
   .titleRow {
     flex-direction: column;
   }
@@ -444,4 +445,10 @@
   .card {
     padding: 1.25rem;
   }
+}
+
+/* A tiered event's prices (components/PriceTiers), in place of the one price. */
+.tiers {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #b0b1b3;
 }

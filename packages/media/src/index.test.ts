@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { adImageVariants, cleanPicture, pictureSizes, UnreadableImageError } from "./index";
+import { adImageVariants, cleanPicture, cropPicture, pictureSizes, UnreadableImageError } from "./index";
 
 const demo = readFileSync(new URL("../../adapters-postgres/seed/sponsored-ad.jpg", import.meta.url));
 
@@ -50,5 +50,51 @@ describe("cleanPicture", () => {
     const sizes = await pictureSizes(small, [160, 320]);
     expect((await sharp(sizes[160]).metadata()).width).toBe(160);
     expect((await sharp(sizes[320]).metadata()).width).toBe(200);
+  });
+});
+
+describe("cropPicture", () => {
+  // A square banner: red, with a blue square in the middle.
+  const square = () =>
+    sharp({ create: { width: 600, height: 600, channels: 3, background: "#d00" } })
+      .composite([
+        {
+          input: { create: { width: 200, height: 200, channels: 3, background: "#00d" } },
+          left: 200,
+          top: 200,
+        },
+      ])
+      .png()
+      .toBuffer();
+  const pixel = async (bytes: Uint8Array, x: number, y: number) => {
+    const { data, info } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true });
+    const i = (y * info.width + x) * info.channels;
+    return [data[i]!, data[i + 1]!, data[i + 2]!];
+  };
+
+  it("crops an area inside the picture to the box's size", async () => {
+    const out = await cropPicture(
+      await square(),
+      { x: 333, y: 333, width: 334, height: 334 },
+      { width: 100, height: 100 },
+    );
+    expect(await sharp(out).metadata()).toMatchObject({ format: "webp", width: 100, height: 100 });
+    expect((await pixel(out, 50, 50))[2]).toBeGreaterThan(150); // all blue
+  });
+
+  it("shows all of a square picture in a wide box, with a blurred fill at the sides", async () => {
+    // The whole picture centred in a 3:1 box: the area is 3 pictures wide.
+    const out = await cropPicture(
+      await square(),
+      { x: -1000, y: 0, width: 3000, height: 1000 },
+      { width: 300, height: 100 },
+    );
+    expect(await sharp(out).metadata()).toMatchObject({ width: 300, height: 100 });
+    const [r, , b] = await pixel(out, 150, 50); // the blue middle of the picture, in the middle
+    expect(b).toBeGreaterThan(150);
+    expect(r).toBeLessThan(100);
+    const side = await pixel(out, 10, 50); // the fill: a blurred copy, not black or white
+    expect(side.reduce((a, c) => a + c)).toBeGreaterThan(60);
+    expect(side.every((c) => c > 240)).toBe(false);
   });
 });

@@ -1,0 +1,1 @@
+ALTER TABLE "main"."events" ADD COLUMN "page_image_url" text;

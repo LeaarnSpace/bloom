@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import {
   EVENT_AGE_MAX,
   EVENT_AGE_MIN,
@@ -12,6 +12,7 @@ import {
   type BloomEvent,
 } from "@bloom/core";
 import { initialFormState, type FormState } from "@/lib/form";
+import { shrinkPicture } from "@/ui/shrinkPicture";
 import {
   ButtonLink,
   Card,
@@ -25,6 +26,7 @@ import {
   TextField,
 } from "@/ui";
 import s from "./events.module.css";
+import { PriceTiersField, tierRows } from "./PriceTiersField";
 
 // Admin form for adding an event or editing one: everything the What's on
 // pages show, on one page.
@@ -45,6 +47,7 @@ export function EventForm({
     v ? v[name] : saved === undefined ? undefined : String(saved);
   const [online, setOnline] = useState(v ? v.online === "on" : (event?.online ?? false));
   const [repeats, setRepeats] = useState<string>(v?.repeats ?? event?.repeats ?? "none");
+  const [tiered, setTiered] = useState(v ? v.tiered === "on" : !!event?.priceTiers);
   const [stateName, setStateName] = useState(value("state", event?.state) ?? "Lagos");
   const areas = EVENT_STATES.find((st) => st.name === stateName)?.areas ?? [];
 
@@ -113,7 +116,28 @@ export function EventForm({
             defaultValue={value("description", event?.description)}
             error={e.description}
           />
-          <PictureField current={value("imageUrl", event?.imageUrl)} error={e.picture ?? e.imageUrl} />
+          <PictureField
+            field="picture"
+            current={value("imageUrl", event?.imageUrl)}
+            label="Picture"
+            error={e.picture ?? e.imageUrl}
+            hint={
+              <>
+                What the event cards show, and the event page too unless it has its own below. JPG, PNG or WebP. For
+                Instagram, save the picture from the post and drop it here.{" "}
+                {value("imageUrl", event?.imageUrl)
+                  ? "Left empty, the current picture stays."
+                  : "Left empty, saving takes the picture from the organiser’s page, if it has one."}
+              </>
+            }
+          />
+          <PictureField
+            field="pagePicture"
+            current={value("pageImageUrl", event?.pageImageUrl)}
+            label="Event page picture (optional)"
+            error={e.pagePicture}
+            hint="A different picture for the top of the event page, e.g. a wide banner. Left empty, the page shows the picture above."
+          />
         </div>
       </Card>
 
@@ -271,23 +295,34 @@ export function EventForm({
             defaultValue={value("attendanceNote", event?.attendanceNote)}
             error={e.attendanceNote}
           />
+          <Checkbox
+            name="tiered"
+            label="More than one price (e.g. Regular, VIP, Family of 4)"
+            checked={tiered}
+            onChange={(e) => setTiered(e.target.checked)}
+          />
+          {tiered && <PriceTiersField initial={tierRows(v?.priceTiers, event?.priceTiers)} error={e.priceTiers} />}
           <div className={s.row3}>
-            <TextField
-              name="price"
-              inputMode="numeric"
-              label="Price per child (₦)"
-              hint="0 for free."
-              defaultValue={value("price", event?.price)}
-              error={e.price}
-            />
-            <TextField
-              name="originalPrice"
-              inputMode="numeric"
-              label="Usual price (₦)"
-              hint="Only for a Bloom discount."
-              defaultValue={value("originalPrice", event?.originalPrice)}
-              error={e.originalPrice}
-            />
+            {!tiered && (
+              <>
+                <TextField
+                  name="price"
+                  inputMode="numeric"
+                  label="Price per child (₦)"
+                  hint="0 for free."
+                  defaultValue={value("price", event?.price)}
+                  error={e.price}
+                />
+                <TextField
+                  name="originalPrice"
+                  inputMode="numeric"
+                  label="Usual price (₦)"
+                  hint="Only for a Bloom discount."
+                  defaultValue={value("originalPrice", event?.originalPrice)}
+                  error={e.originalPrice}
+                />
+              </>
+            )}
             <TextField
               name="slotsLeft"
               inputMode="numeric"
@@ -383,20 +418,37 @@ export function EventForm({
   );
 }
 
-// The current picture (kept unless removed or replaced) and an upload. With no
-// picture at all, saving takes one from the organiser's page.
-function PictureField({ current, error }: { current?: string; error?: string }) {
+// A current picture (kept unless removed or replaced) and an upload. Large
+// pictures are shrunk before they're sent, so both pictures fit in one save.
+function PictureField({
+  field,
+  current,
+  label,
+  hint,
+  error,
+}: {
+  /** The main picture, or the event page's own. */
+  field: "picture" | "pagePicture";
+  current?: string;
+  label: string;
+  hint: ReactNode;
+  error?: string;
+}) {
   const [removing, setRemoving] = useState(false);
+  const names =
+    field === "picture"
+      ? { url: "imageUrl", remove: "removePicture" }
+      : { url: "pageImageUrl", remove: "removePagePicture" };
   return (
     <div className={s.fields}>
       {current && (
         <>
-          <input type="hidden" name="imageUrl" value={current} />
+          <input type="hidden" name={names.url} value={current} />
           {/* Bloom's own copy, from the public bucket or the site. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={current} alt="" className={`${s.image} ${removing ? s.imageRemoved : ""}`} />
           <Checkbox
-            name="removePicture"
+            name={names.remove}
             label="Remove this picture"
             checked={removing}
             onChange={(ev) => setRemoving(ev.target.checked)}
@@ -404,19 +456,12 @@ function PictureField({ current, error }: { current?: string; error?: string }) 
         </>
       )}
       <FileDrop
-        name="picture"
+        name={field}
         accept="image/jpeg,image/png,image/webp"
-        label={current ? "Replace the picture" : "Picture"}
-        hint={
-          <>
-            JPG, PNG or WebP, under 3 MB; landscape works best. For Instagram, save the picture from the post and drop
-            it here.{" "}
-            {current
-              ? "Left empty, the current picture stays."
-              : "Left empty, saving takes the picture from the organiser’s page, if it has one."}
-          </>
-        }
+        label={current ? `Replace the ${label.toLowerCase()}` : label}
+        hint={hint}
         error={error}
+        prepare={shrinkPicture}
       />
     </div>
   );

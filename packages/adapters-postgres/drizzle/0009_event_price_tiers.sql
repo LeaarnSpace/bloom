@@ -1,0 +1,1 @@
+ALTER TABLE "main"."events" ADD COLUMN "price_tiers" jsonb;

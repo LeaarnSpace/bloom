@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ClickableRow } from "./ClickableRow";
 import s from "./DataTable.module.css";
 
 export interface Column<T> {
@@ -12,12 +13,16 @@ export function DataTable<T>({
   columns,
   rows,
   rowKey,
+  rowHref,
   captionHidden,
 }: {
   caption: string;
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
+  // Clicking anywhere on a row (outside its links and buttons) opens this page.
+  // A mouse convenience only: the row must still contain a real link there.
+  rowHref?: (row: T) => string;
   // Keep the caption for screen readers when the page heading already says it.
   captionHidden?: boolean;
 }) {
@@ -35,15 +40,22 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={rowKey(row)} className={s.row}>
-              {columns.map((c) => (
-                <td key={c.header} data-label={c.header} className={`${s.td} ${c.align === "end" ? s.end : ""}`}>
-                  {c.cell(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const cells = columns.map((c) => (
+              <td key={c.header} data-label={c.header} className={`${s.td} ${c.align === "end" ? s.end : ""}`}>
+                {c.cell(row)}
+              </td>
+            ));
+            return rowHref ? (
+              <ClickableRow key={rowKey(row)} href={rowHref(row)} className={`${s.row} ${s.clickable}`}>
+                {cells}
+              </ClickableRow>
+            ) : (
+              <tr key={rowKey(row)} className={s.row}>
+                {cells}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

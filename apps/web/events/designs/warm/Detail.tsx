@@ -1,7 +1,8 @@
-import { EventPicture } from "@/events/components/EventPicture";
-import Image from "next/image";
+import { EventMap } from "@/events/components/EventMap";
+import { EventPicture, hasEventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
 import { ageRangeLabel, categoryShortName, type EventOccurrence } from "@bloom/core";
+import { PriceTiers } from "@/events/components/PriceTiers";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
@@ -10,9 +11,8 @@ import type { EventPage } from "@/events/lib/event";
 import { discount, fullAddress, initials, mapsUrl, price } from "@/events/lib/format";
 import { withBase } from "@/events/lib/paths";
 import { EventCard } from "./EventCard";
-import { ArrowLeftIcon, BookmarkIcon, ExternalIcon, FlagIcon, PictureIcon, PinIcon, ShareIcon } from "./icons";
+import { ArrowLeftIcon, BookmarkIcon, ExternalIcon, FlagIcon, PictureIcon, ShareIcon } from "./icons";
 import { WarmPage } from "./Shell";
-import map from "./images/map.png";
 import s from "./detail.module.css";
 import t from "./tokens.module.css";
 
@@ -63,8 +63,8 @@ export function WarmDetail({ page }: { page: EventPage }) {
         <div className={s.columns}>
           <article className={s.main} aria-label="About this event">
             <div className={s.media} style={{ background: pastelFor(event.id) }}>
-              {event.imageUrl ? (
-                <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="page" />
+              {hasEventPicture(event, "page") ? (
+                <EventPicture event={event} use="page" />
               ) : (
                 <PictureIcon className={s.mediaPlaceholder} />
               )}
@@ -109,52 +109,49 @@ export function WarmDetail({ page }: { page: EventPage }) {
               </ul>
             </section>
 
+            {!event.online && (
+              <section className={s.locationSection} aria-labelledby="location">
+                <h2 id="location" className={s.sectionTitle}>
+                  Where it happens
+                </h2>
+                <div className={s.location}>
+                  <EventMap address={address} />
+                  <div className={s.locationText}>
+                    <p className={s.address}>{address}</p>
+                    <p className={s.addressSub}>Address as provided by the organiser.</p>
+                    <a href={mapsUrl(address)} target="_blank" rel="noreferrer" className={s.directions}>
+                      Get directions
+                      <ExternalIcon />
+                    </a>
+                  </div>
+                </div>
+              </section>
+            )}
+
             <AdditionalDetails page={page} />
           </article>
 
           <aside className={s.side}>
-            <section className={s.card} aria-labelledby="location">
-              <h2 id="location" className={s.cardLabel}>
-                <PinIcon />
-                Where it happens
-              </h2>
-              <p className={s.address}>{event.online ? "Online" : address}</p>
-              {!event.online && (
-                <>
-                  <a href={mapsUrl(address)} target="_blank" rel="noreferrer" className={s.directions}>
-                    Get directions
-                    <ExternalIcon />
-                  </a>
-                  {/* A picture of a map until a maps provider is chosen; opens the address in Google Maps. */}
-                  <a
-                    href={mapsUrl(address)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={s.map}
-                    aria-label={`Open ${address} in Google Maps`}
-                  >
-                    <Image src={map} alt="" sizes="19.375rem" className={s.mapImage} loading="eager" />
-                  </a>
-                </>
-              )}
-            </section>
-
             <section className={`${s.card} ${s.priceCard}`} aria-labelledby="price">
               <h2 id="price" className={s.priceTitle}>
-                {off ? "Bloom discount" : "Entry"}
+                {off && !event.priceTiers ? "Bloom discount" : "Entry"}
               </h2>
-              <div className={s.priceBlock}>
-                <p className={s.priceNow}>
-                  {price(event.price)}
-                  {event.price > 0 && " per child"}
-                </p>
-                {off && (
-                  <p className={t.priceWas}>
-                    <s>{price(event.originalPrice!)}</s>
-                    <span className={t.discount}>{off.percent}% OFF</span>
+              {event.priceTiers ? (
+                <PriceTiers tiers={event.priceTiers} className={s.tiers} />
+              ) : (
+                <div className={s.priceBlock}>
+                  <p className={s.priceNow}>
+                    {price(event.price)}
+                    {event.price > 0 && " per child"}
                   </p>
-                )}
-              </div>
+                  {off && (
+                    <p className={t.priceWas}>
+                      <s>{price(event.originalPrice!)}</s>
+                      <span className={t.discount}>{off.percent}% OFF</span>
+                    </p>
+                  )}
+                </div>
+              )}
               <p className={s.disclaimer}>
                 Bloom lists events for information only. We do not take bookings or payment, so check details with the
                 organiser before you go.

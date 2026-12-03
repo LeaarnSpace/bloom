@@ -86,6 +86,12 @@ export const CalendarIcon = (p: IconProps) => (
   </svg>
 );
 
+export const ExternalIcon = (p: IconProps) => (
+  <svg {...factBase} {...p}>
+    <path d="M17 7.5V3h-4.5M17 3l-6.67 6.67M9.5 4.5H6.17c-.93 0-1.67.74-1.67 1.66v7.67c0 .92.74 1.67 1.67 1.67h7.66c.92 0 1.67-.75 1.67-1.67V10.5" />
+  </svg>
+);
+
 export const PinIcon = (p: IconProps) => (
   <svg {...factBase} {...p}>
     <path d="M16.67 8.33c0 5-6.67 10-6.67 10s-6.66-5-6.66-10a6.67 6.67 0 0 1 13.33 0Z" />

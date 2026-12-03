@@ -12,10 +12,13 @@ import {
   pictureFromPage,
   PictureError,
   recropEventPicture,
+  removeCrop,
   removeEventPicture,
+  removePicture,
   storeEventPicture,
+  suggestCrop,
 } from "@/lib/event-picture";
-import { isEventImageCrop } from "@bloom/core";
+import { isEventImageCrop, type EventImageShape } from "@bloom/core";
 import { eventPictureStores, eventServices } from "@/services";
 import { logDecision } from "../_components/decide";
 
@@ -48,43 +51,56 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
   const existing = eventId ? await events.getById(eventId) : null;
   if (eventId && !existing) return failure(state, { error: "This event no longer exists.", values });
 
-  // The picture: an upload wins; else the current one unless removed; else
-  // the organiser page's, when there is a page. Bloom always keeps its own copy.
+  // Two pictures: the main one (cards, and the event page unless it has its
+  // own) and an optional one just for the event page. For each, an upload
+  // wins; else the current one unless removed. With no main picture at all,
+  // saving takes the organiser page's. Bloom always keeps its own copies.
   const stores = eventPictureStores();
-  const upload = formData.get("picture");
-  const removing = formData.get("removePicture") === "on";
   let pictureNote: string | undefined;
-  // The crops aren't in the form (they're set on the event page): the current
-  // picture keeps its own.
-  if (existing?.imageUrl && existing.imageUrl === input.imageUrl) {
-    input.imageCardCrop = existing.imageCardCrop;
-    input.imagePageCrop = existing.imagePageCrop;
-  }
-  if (removing) Object.assign(input, { imageUrl: undefined, imageCardCrop: undefined, imagePageCrop: undefined });
-  if (upload instanceof File && upload.size > 0) {
-    const problem =
-      upload.size > EVENT_PICTURE_UPLOAD_MAX_BYTES
-        ? "That picture is over 3 MB. Choose a smaller one."
-        : !/^image\/(jpeg|png|webp)$/.test(upload.type)
-          ? "Choose a JPG, PNG or WebP picture."
-          : undefined;
-    if (problem)
-      return failure(state, { error: "Check the highlighted fields.", fieldErrors: { picture: problem }, values });
+  if (formData.get("removePicture") === "on") input.imageUrl = undefined;
+  if (formData.get("removePagePicture") === "on") input.pageImageUrl = undefined;
+  // The crops aren't in the form (they're set on the event page): a picture
+  // that stays keeps its own.
+  const pageSource = (e: { imageUrl?: string; pageImageUrl?: string }) => e.pageImageUrl ?? e.imageUrl;
+  input.imageCardCrop = existing?.imageUrl && existing.imageUrl === input.imageUrl ? existing.imageCardCrop : undefined;
+  input.imagePageCrop =
+    existing && pageSource(existing) && pageSource(existing) === pageSource(input) ? existing.imagePageCrop : undefined;
+
+  const pictureFailed = (field: string, message: string) =>
+    failure(state, { error: "Check the highlighted fields.", fieldErrors: { [field]: message }, values });
+  const pageUpload = uploaded(formData, "pagePicture");
+  if (pageUpload) {
+    const problem = uploadProblem(pageUpload);
+    if (problem) return pictureFailed("pagePicture", problem);
     try {
-      Object.assign(input, await storeEventPicture(stores, upload.name, new Uint8Array(await upload.arrayBuffer())));
+      const stored = await storeEventPicture(stores, pageUpload.name, await bytesOf(pageUpload), ["page"]);
+      Object.assign(input, { pageImageUrl: stored.imageUrl, imagePageCrop: stored.imagePageCrop });
     } catch (error) {
-      if (!(error instanceof PictureError)) console.error("Event picture upload failed", error);
-      const message = error instanceof PictureError ? error.message : "The picture couldn’t be saved. Try again.";
-      return failure(state, { error: "Check the highlighted fields.", fieldErrors: { picture: message }, values });
-    }
-  } else if (!input.imageUrl && !removing && input.websiteUrl) {
-    try {
-      Object.assign(input, await pictureFromPage(stores, input.websiteUrl));
-    } catch (error) {
-      if (!(error instanceof PictureError)) console.error("Event picture fetch failed", error);
-      pictureNote = error instanceof PictureError ? error.message : "The picture couldn’t be fetched.";
+      return pictureFailed("pagePicture", pictureMessage(error, "upload"));
     }
   }
+  // With its own page picture, the main one is only cut for cards.
+  const shapes: EventImageShape[] = input.pageImageUrl ? ["card"] : ["card", "page"];
+  const upload = uploaded(formData, "picture");
+  if (upload) {
+    const problem = uploadProblem(upload);
+    if (problem) return pictureFailed("picture", problem);
+    try {
+      Object.assign(input, await storeEventPicture(stores, upload.name, await bytesOf(upload), shapes));
+    } catch (error) {
+      return pictureFailed("picture", pictureMessage(error, "upload"));
+    }
+  } else if (!input.imageUrl && formData.get("removePicture") !== "on" && input.websiteUrl) {
+    try {
+      Object.assign(input, await pictureFromPage(stores, input.websiteUrl, shapes));
+    } catch (error) {
+      pictureNote = pictureMessage(error, "fetch");
+    }
+  }
+  // The page's own picture was removed: the page goes back to the main
+  // picture, starting from a suggested area.
+  if (!input.imagePageCrop && input.imageUrl && !input.pageImageUrl)
+    input.imagePageCrop = await suggestCrop(stores, input.imageUrl, "page").catch(() => undefined);
 
   let id: string;
   if (eventId && existing) {
@@ -92,7 +108,12 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
     const saved = await events.update(eventId, { ...input, category: existing.category, language: existing.language });
     if (!saved) return failure(state, { error: "This event no longer exists.", values });
     id = saved.id;
-    if (existing.imageUrl !== input.imageUrl) await quietly(removeEventPicture(stores, existing));
+    // Pictures replaced or removed, and the main picture's page copy once the page has its own.
+    if (existing.imageUrl !== input.imageUrl) await quietly(removePicture(stores, existing.imageUrl, existing));
+    if (existing.pageImageUrl && existing.pageImageUrl !== input.pageImageUrl)
+      await quietly(removePicture(stores, existing.pageImageUrl, existing));
+    else if (!existing.pageImageUrl && input.pageImageUrl && existing.imageUrl === input.imageUrl)
+      await quietly(removeCrop(stores, existing.imageUrl, "page", existing.imagePageCrop));
   } else {
     id = (await events.create(input, { source: "backoffice", submitterEmail, sourceUrl })).id;
     if (formData.get("approve") === "on") {
@@ -120,8 +141,10 @@ export async function fetchEventPicture(id: string, _state: PictureFetchState): 
   if (!event.websiteUrl) return { error: "Add the organiser’s page first (Edit event)." };
   const stores = eventPictureStores();
   try {
-    await events.update(id, { ...event, ...(await pictureFromPage(stores, event.websiteUrl)) });
-    await quietly(removeEventPicture(stores, event));
+    // Only the main picture is replaced; a page picture of its own stays.
+    const shapes: EventImageShape[] = event.pageImageUrl ? ["card"] : ["card", "page"];
+    await events.update(id, { ...event, ...(await pictureFromPage(stores, event.websiteUrl, shapes)) });
+    await quietly(removePicture(stores, event.imageUrl, event));
   } catch (error) {
     if (!(error instanceof PictureError)) console.error("Event picture fetch failed", error);
     return {
@@ -138,8 +161,9 @@ export interface PictureCropState {
   saved?: boolean;
 }
 
-// The areas of the picture the cards and the event page show, chosen on the
-// event page. Bloom cuts new copies; the picture card answers in place.
+// The areas the cards and the event page show (each of its own picture),
+// chosen on the event page. Bloom cuts new copies; the picture card answers
+// in place. Only the boxes that have a picture are sent.
 export async function savePictureCrops(
   id: string,
   _state: PictureCropState,
@@ -154,23 +178,24 @@ export async function savePictureCrops(
       return undefined;
     }
   };
-  const imageCardCrop = read("cardCrop");
-  const imagePageCrop = read("pageCrop");
-  if (!imageCardCrop || !imagePageCrop) return { error: "The crop is off the picture. Move the box and try again." };
   const { events } = eventServices();
   const event = await events.getById(id);
-  if (!event?.imageUrl) return { error: event ? "This event has no picture." : "This event no longer exists." };
+  if (!event) return { error: "This event no longer exists." };
+  const crops = {
+    ...(formData.has("cardCrop") && { imageCardCrop: read("cardCrop") }),
+    ...(formData.has("pageCrop") && { imagePageCrop: read("pageCrop") }),
+  };
+  if (Object.values(crops).some((c) => !c)) return { error: "The crop is off the picture. Move it and try again." };
+  if (!Object.keys(crops).length) return { error: "This event has no picture." };
+  if ((crops.imageCardCrop && !event.imageUrl) || (crops.imagePageCrop && !(event.pageImageUrl ?? event.imageUrl)))
+    return { error: "The picture changed. Reload the page and try again." };
   try {
-    await recropEventPicture(
-      eventPictureStores(),
-      { ...event, imageUrl: event.imageUrl },
-      { imageCardCrop, imagePageCrop },
-    );
+    await recropEventPicture(eventPictureStores(), event, crops);
   } catch (error) {
     if (!(error instanceof PictureError)) console.error("Event picture crop failed", error);
     return { error: error instanceof PictureError ? error.message : "The crop couldn’t be saved. Try again." };
   }
-  await events.update(id, { ...event, imageCardCrop, imagePageCrop });
+  await events.update(id, { ...event, ...crops });
   await refreshSiteEvents();
   revalidatePath(eventPath(id));
   return { saved: true };
@@ -209,4 +234,26 @@ async function quietly(work: Promise<void>) {
   } catch (error) {
     console.error("Picture clean-up failed", error);
   }
+}
+
+// ---- Picture uploads
+
+const uploaded = (formData: FormData, name: string) => {
+  const file = formData.get(name);
+  return file instanceof File && file.size > 0 ? file : undefined;
+};
+
+const uploadProblem = (file: File) =>
+  file.size > EVENT_PICTURE_UPLOAD_MAX_BYTES
+    ? "That picture is over 3 MB. Choose a smaller one."
+    : !/^image\/(jpeg|png|webp)$/.test(file.type)
+      ? "Choose a JPG, PNG or WebP picture."
+      : undefined;
+
+const bytesOf = async (file: File) => new Uint8Array(await file.arrayBuffer());
+
+function pictureMessage(error: unknown, doing: "upload" | "fetch") {
+  if (error instanceof PictureError) return error.message;
+  console.error(`Event picture ${doing} failed`, error);
+  return doing === "upload" ? "The picture couldn’t be saved. Try again." : "The picture couldn’t be fetched.";
 }

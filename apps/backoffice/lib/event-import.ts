@@ -4,6 +4,7 @@ import {
   EVENT_STATES,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
+  priceTiersFromText,
   type BloomEvent,
 } from "@bloom/core";
 import { parseEventForm, type EventForm } from "./event-input";
@@ -122,7 +123,10 @@ const COLUMNS: Column[] = [
   { header: "Notes", field: "notes" },
 ];
 
-const LABELS: Record<string, string> = Object.fromEntries(COLUMNS.map((c) => [c.field, c.header]));
+const LABELS: Record<string, string> = {
+  ...Object.fromEntries(COLUMNS.map((c) => [c.field, c.header])),
+  priceTiers: "Price notes",
+};
 
 export interface ImportRow {
   /** The spreadsheet's row number, as Excel shows it. */
@@ -164,10 +168,23 @@ export function parseEventSheet(sheet: Sheet): ParsedSheet {
       const cell = index === undefined ? "" : (cells[index] ?? "").trim();
       values[column.field] = column.read ? column.read(cell) : cell;
     }
-    // Price notes are for parents, so they go under the description.
-    const priceNotes = values.priceNotes ? `Prices: ${values.priceNotes}` : "";
+    // Price notes written as tiers ("Regular: ₦5,000 | VIP: ₦15,000") become
+    // the event's prices; anything else is for parents, so it goes under the
+    // description, as do notes in brackets ("10% off full block").
+    const tiers = values.priceNotes ? priceTiersFromText(values.priceNotes) : undefined;
+    const leftover = tiers ? tiers.notes.join("; ") : values.priceNotes;
+    const priceNotes = leftover ? `Prices: ${leftover}` : "";
     values.description = [values.description, priceNotes].filter(Boolean).join("\n\n");
     for (const [name, value] of Object.entries(values)) if (name !== "priceNotes" && value) form.set(name, value);
+    if (tiers) {
+      form.set("tiered", "on");
+      form.set(
+        "priceTiers",
+        JSON.stringify(
+          tiers.tiers.map((t) => ({ name: t.name, price: String(t.price), originalPrice: "", per: t.per ?? "" })),
+        ),
+      );
+    }
 
     const row = i + 1;
     const title = values.title || "(no title)";

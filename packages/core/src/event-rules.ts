@@ -1,4 +1,4 @@
-import { EVENT_STATES, isEventImageCrop, type EventInput } from "./events";
+import { EVENT_PRICE_TIERS_MAX, EVENT_STATES, isEventImageCrop, type EventInput, type EventPriceTier } from "./events";
 
 // Checks shared by every way an event comes in (organiser form, back office,
 // imports). Returns one message per field that's wrong; empty when it's fine.
@@ -51,6 +51,10 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
   if (!whole(input.price) || input.price < 0) e.price = "Enter the price in naira, or 0 for free.";
   if (input.originalPrice !== undefined && (!whole(input.originalPrice) || input.originalPrice <= input.price))
     e.originalPrice = "The usual price has to be more than the price.";
+  if (input.priceTiers) {
+    const problem = tiersProblem(input.priceTiers, input.price);
+    if (problem) e.priceTiers = problem;
+  }
   if (input.slotsLeft !== undefined && (!whole(input.slotsLeft) || input.slotsLeft < 0))
     e.slotsLeft = "Enter a whole number.";
 
@@ -63,4 +67,23 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
     if (url && !/^https:\/\/\S+$/.test(url)) e[key] = "Use a full https:// link.";
   }
   return e;
+}
+
+// What's wrong with a tier list, if anything (one message for the whole list).
+function tiersProblem(tiers: EventPriceTier[], price: number): string | undefined {
+  const whole = (n: number) => Number.isInteger(n);
+  const names = tiers.map((t) => t.name.trim().toLowerCase());
+  if (tiers.length < 2) return "Add at least two prices, or use one price.";
+  if (tiers.length > EVENT_PRICE_TIERS_MAX) return `Keep it to ${EVENT_PRICE_TIERS_MAX} prices.`;
+  if (names.some((n) => !n)) return "Give each price a name, e.g. Regular or VIP.";
+  if (names.some((n) => n.length > 40)) return "Keep each price’s name under 40 characters.";
+  if (new Set(names).size < names.length) return "Give each price a different name.";
+  if (tiers.some((t) => !whole(t.price) || t.price < 0)) return "Enter each price in naira, or 0 for free.";
+  if (tiers.some((t) => t.originalPrice !== undefined && (!whole(t.originalPrice) || t.originalPrice <= t.price)))
+    return "A usual price has to be more than its price.";
+  if (tiers.some((t) => t.per !== undefined && (!t.per.trim() || t.per.length > 20)))
+    return "Keep “per” short, e.g. child, family or adult.";
+  // withTierPrices keeps these in step; a mismatch means it wasn't called.
+  if (Math.min(...tiers.map((t) => t.price)) !== price) return "The price has to be the cheapest tier’s.";
+  return undefined;
 }

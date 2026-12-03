@@ -4,7 +4,7 @@ import type { EventOccurrence } from "@bloom/core";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { dayOfMonth, runLabel, weekdayShort } from "@/events/lib/dates";
-import { discount, placeLabel, price } from "@/events/lib/format";
+import { discount, placeLabel, price, priceSummary } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import { ArrowRightIcon, ExportIcon, HeartIcon, PictureIcon } from "./icons";
 import s from "./card.module.css";
@@ -24,11 +24,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
     <article className={s.card} data-variant={variant} aria-labelledby={titleId}>
       {variant !== "compact" && (
         <div className={s.thumb}>
-          {event.imageUrl ? (
-            <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="card" />
-          ) : (
-            <PictureIcon className={s.picture} />
-          )}
+          {event.imageUrl ? <EventPicture event={event} use="card" /> : <PictureIcon className={s.picture} />}
           <p className={s.dateTile}>
             <span className={s.month}>{weekdayShort(date).toUpperCase()}</span>
             <span className={s.day}>{dayOfMonth(date)}</span>
@@ -49,7 +45,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
         <p className={s.venue}>{placeLabel(event)}</p>
         <p className={s.summary}>{event.summary}</p>
         <div className={s.price}>
-          <p className={t.priceNow}>{price(event.price)}</p>
+          <p className={t.priceNow}>{priceSummary(event)}</p>
           {off && (
             <p className={t.priceWas}>
               <s>{price(event.originalPrice!)}</s>

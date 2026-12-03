@@ -20,14 +20,14 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* Picture with the date tile, at clean's card picture size (180×190; 210
-   square on hot cards, clean's spotlight) so it crops the same on both. */
+/* Picture with the date tile, at the locked thumbnail size (210 × 208,
+   EVENT_IMAGE_SHAPES.card), the same as clean's, so it crops the same on both. */
 .thumb {
   position: relative;
   display: grid;
   place-items: center;
-  width: 11.25rem;
-  height: 11.875rem;
+  width: 13.125rem;
+  height: 13rem;
   overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 1rem;
@@ -37,7 +37,7 @@
 
 .card[data-variant="hot"] .thumb {
   width: 13.125rem;
-  height: 13.125rem;
+  height: 13rem;
 }
 
 .picture {

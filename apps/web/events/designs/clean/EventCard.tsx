@@ -6,7 +6,7 @@ import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
 import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
-import { discount, placeLabel, price, TYPE_PILLS } from "@/events/lib/format";
+import { discount, placeLabel, priceSummary, TYPE_PILLS } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import s from "./card.module.css";
 import t from "./tokens.module.css";
@@ -32,7 +32,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
     <article className={`${s.card} ${spotlight ? s.spotlight : ""}`} aria-labelledby={titleId}>
       <div className={s.art} style={{ "--art": pastelFor(event.id) } as React.CSSProperties}>
         {event.imageUrl ? (
-          <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="card" className={s.image} />
+          <EventPicture event={event} use="card" className={s.image} />
         ) : (
           <ImagePlaceholderIcon className={s.placeholder} />
         )}
@@ -63,13 +63,13 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
         <p className={s.summary}>{event.summary}</p>
         <p className={s.phoneMeta}>
           {placeLabel(event)}&nbsp;&nbsp;·&nbsp;&nbsp;{ageRangeLabel(event.ageMin, event.ageMax)}
-          <strong>{price(event.price)}</strong>
+          <strong>{priceSummary(event)}</strong>
         </p>
         <dl className={s.facts}>
           <Fact label="WHEN">{when}</Fact>
           <Fact label="WHERE">{placeLabel(event)}</Fact>
           <Fact label="AGE BAND">{ageRangeLabel(event.ageMin, event.ageMax)}</Fact>
-          <Fact label="PRICE">{price(event.price)}</Fact>
+          <Fact label="PRICE">{priceSummary(event)}</Fact>
         </dl>
       </div>
 

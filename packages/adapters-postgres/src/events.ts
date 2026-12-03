@@ -10,6 +10,7 @@ import {
   type EventServices,
   type EventRepository,
   type ReportConcern,
+  withTierPrices,
 } from "@bloom/core";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
@@ -49,6 +50,7 @@ function toEvent(row: EventRow): BloomEvent {
     ageMax: row.ageMax,
     price: row.price,
     originalPrice: orUndefined(row.originalPrice),
+    priceTiers: orUndefined(row.priceTiers),
     tier: row.tier as BloomEvent["tier"],
     slotsLeft: orUndefined(row.slotsLeft),
     language: orUndefined(row.language),
@@ -59,6 +61,7 @@ function toEvent(row: EventRow): BloomEvent {
     notes: orUndefined(row.notes),
     websiteUrl: orUndefined(row.websiteUrl),
     imageUrl: orUndefined(row.imageUrl),
+    pageImageUrl: orUndefined(row.pageImageUrl),
     imageCardCrop: orUndefined(row.imageCardCrop),
     imagePageCrop: orUndefined(row.imagePageCrop),
     status: row.status as BloomEvent["status"],
@@ -109,8 +112,16 @@ function filters(q: EventQuery): SQL[] {
   if (q.online) places.push(eq(events.online, true));
   if (places.length) where.push(or(...places)!);
 
-  if (q.priceMin !== undefined) where.push(gte(events.price, q.priceMin));
-  if (q.priceMax !== undefined) where.push(lte(events.price, q.priceMax));
+  // A tiered event matches when any of its prices is in the range.
+  if (q.priceMin !== undefined || q.priceMax !== undefined) {
+    const low = q.priceMin ?? 0;
+    const high = q.priceMax ?? 2147483647;
+    where.push(sql`case when ${events.priceTiers} is null
+      then ${events.price} between ${low} and ${high}
+      else exists (select 1 from jsonb_array_elements(${events.priceTiers}) as tier
+                   where (tier->>'price')::int between ${low} and ${high})
+    end`);
+  }
   if (q.tier) where.push(eq(events.tier, q.tier));
   return where;
 }
@@ -237,7 +248,7 @@ export function createPostgresEvents(db: Database): EventRepository {
 
     async create(input, origin) {
       const values: EventInsert = {
-        ...input,
+        ...withTierPrices(input),
         slug: await uniqueSlug(input.title, input.organiserName),
         status: "pending",
         source: origin.source,
@@ -285,7 +296,7 @@ export function createPostgresEvents(db: Database): EventRepository {
       // The slug stays, so shared links keep working after a title change.
       const [row] = await db
         .update(events)
-        .set({ ...nullable(input), updatedAt: new Date() })
+        .set({ ...nullable(withTierPrices(input)), updatedAt: new Date() })
         .where(eq(events.id, Number(id)))
         .returning();
       return row ? toEvent(row) : null;
@@ -341,6 +352,7 @@ function nullable(input: EventInput) {
     "state",
     "area",
     "originalPrice",
+    "priceTiers",
     "slotsLeft",
     "language",
     "attendanceNote",
@@ -348,6 +360,7 @@ function nullable(input: EventInput) {
     "notes",
     "websiteUrl",
     "imageUrl",
+    "pageImageUrl",
     "imageCardCrop",
     "imagePageCrop",
   ] as const;

@@ -100,6 +100,25 @@ describe("searchEvents", () => {
     expect(ids({ ...week, sort: "price_desc" })[0]).toBe("2");
   });
 
+  it("matches a tiered event when any of its prices is in the range", () => {
+    const tiered = event({
+      id: "4",
+      price: 5000,
+      priceTiers: [
+        { name: "Regular", price: 5000 },
+        { name: "VIP", price: 15000 },
+      ],
+    });
+    const ids = (q: Parameters<typeof searchEvents>[1]) => [
+      ...new Set(searchEvents([tiered], q).occurrences.map((o) => o.event.id)),
+    ];
+    expect(ids({ ...week, priceMax: 5000 })).toEqual(["4"]);
+    expect(ids({ ...week, priceMin: 10000, priceMax: 20000 })).toEqual(["4"]);
+    // Between the two tiers: neither price is in range.
+    expect(ids({ ...week, priceMin: 6000, priceMax: 10000 })).toEqual([]);
+    expect(ids({ ...week, priceMax: 0 })).toEqual([]);
+  });
+
   it("counts everything but returns one page", () => {
     const result = searchEvents(events, { ...week, limit: 2, offset: 1 });
     expect(result.total).toBe(5);

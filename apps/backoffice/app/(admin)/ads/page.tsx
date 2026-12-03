@@ -122,6 +122,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
             columns={columns}
             rows={shown}
             rowKey={(ad) => ad.id}
+            rowHref={(ad) => `/ads/${ad.id}`}
           />
         )}
       </PageBody>

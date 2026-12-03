@@ -3,8 +3,9 @@
 .card {
   position: relative;
   display: grid;
-  grid-template-columns: 11.25rem minmax(0, 1fr) 9.25rem;
-  min-height: 11.875rem;
+  /* The picture column is the thumbnail's locked width (EVENT_IMAGE_SHAPES.card). */
+  grid-template-columns: 13.125rem minmax(0, 1fr) 9.25rem;
+  min-height: 13rem;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -45,7 +46,7 @@
 
 .spotlight {
   grid-template-columns: 13.125rem minmax(0, 1fr) 9.25rem;
-  min-height: 13.125rem;
+  min-height: 13rem;
   border-color: #ead98a;
   background: #fffcee;
 }
@@ -54,6 +55,16 @@
   position: relative;
   padding: 1rem;
   background: var(--art);
+}
+
+/* The thumbnail is locked at 210 × 208 (EVENT_IMAGE_SHAPES.card), even on a
+   card made taller by a long title. */
+@media (min-width: 48em) {
+  .art {
+    box-sizing: border-box;
+    align-self: start;
+    height: 13rem;
+  }
 }
 
 .placeholder {

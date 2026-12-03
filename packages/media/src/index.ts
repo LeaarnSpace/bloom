@@ -104,19 +104,64 @@ export async function cropPicture(
   const input = await open(bytes);
   const upright = sharp(await input.clone().rotate().toBuffer());
   const { width = 1, height = 1 } = await upright.metadata();
-  const left = Math.min(width - 1, Math.round((area.x / 1000) * width));
-  const top = Math.min(height - 1, Math.round((area.y / 1000) * height));
-  const region = {
-    left,
-    top,
-    width: Math.max(1, Math.min(width - left, Math.round((area.width / 1000) * width))),
-    height: Math.max(1, Math.min(height - top, Math.round((area.height / 1000) * height))),
+  // The area in pixels. It may reach past the picture's edges (zoomed out to
+  // show all of a square banner in a wide box).
+  const left = Math.round((area.x / 1000) * width);
+  const top = Math.round((area.y / 1000) * height);
+  const areaWidth = Math.max(1, Math.round((area.width / 1000) * width));
+  const areaHeight = Math.max(1, Math.round((area.height / 1000) * height));
+  const inside = left >= 0 && top >= 0 && left + areaWidth <= width && top + areaHeight <= height;
+
+  if (inside)
+    return new Uint8Array(
+      await upright
+        .extract({ left, top, width: areaWidth, height: areaHeight })
+        .resize(size.width, size.height, { fit: "cover" })
+        .webp({ quality: WEBP_QUALITY })
+        .toBuffer(),
+    );
+
+  // Past the edges: the part of the picture inside the area, scaled, over a
+  // blurred copy of the whole picture filling the box (no empty bars).
+  const scale = size.width / areaWidth;
+  const cut = {
+    left: Math.max(0, left),
+    top: Math.max(0, top),
+    right: Math.min(width, left + areaWidth),
+    bottom: Math.min(height, top + areaHeight),
   };
+  const background = await upright
+    .clone()
+    .resize(size.width, size.height, { fit: "cover" })
+    .blur(Math.max(size.width, size.height) / BLUR_DIVISOR)
+    .toBuffer();
+  // Where the piece goes, and its size kept inside the box despite rounding.
+  const at = {
+    left: clampTo(Math.round((cut.left - left) * scale), size.width - 1),
+    top: clampTo(Math.round((cut.top - top) * scale), size.height - 1),
+  };
+  const piece = await upright
+    .clone()
+    .extract({ left: cut.left, top: cut.top, width: cut.right - cut.left, height: cut.bottom - cut.top })
+    .resize(
+      clampTo(Math.round((cut.right - cut.left) * scale), size.width - at.left) || 1,
+      clampTo(Math.round((cut.bottom - cut.top) * scale), size.height - at.top) || 1,
+      { fit: "fill" },
+    )
+    .toBuffer();
   return new Uint8Array(
-    await upright
-      .extract(region)
-      .resize(size.width, size.height, { fit: "cover" })
+    await sharp(background)
+      .composite([{ input: piece, ...at }])
       .webp({ quality: WEBP_QUALITY })
       .toBuffer(),
   );
 }
+
+const clampTo = (v: number, high: number) => Math.max(0, Math.min(high, v));
+
+/**
+ * How soft the fill behind a zoomed-out picture is: the blur's standard
+ * deviation is the box's longer side over this. The back office's crop tool
+ * uses the same (2.5% of the box), so its preview matches.
+ */
+export const BLUR_DIVISOR = 40;
