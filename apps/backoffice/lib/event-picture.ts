@@ -18,9 +18,11 @@ import { env } from "./env";
 // address. They're the organiser's own promotional pictures, so the copy is
 // public straight away (under an unguessable key), even while the event waits.
 //
-// Next to it Bloom keeps the two cropped copies the site shows: the card
-// picture and the event page cover (EVENT_IMAGE_SHAPES), each cut from the
-// area chosen in the back office, or a suggested area at first.
+// Next to it Bloom keeps the cropped copies the site shows: the card picture
+// and the event page cover (EVENT_IMAGE_SHAPES), each cut from the area chosen
+// in the back office, or a suggested area at first. An event may have a second
+// picture just for its page (pageImageUrl); then the page cover is cut from
+// that one, and the main picture only gets the card copy.
 //
 // The back office fetches addresses people typed, so every fetch here is https
 // only, refuses addresses inside a private network, stops after a few seconds
@@ -35,10 +37,17 @@ const CROP_FIELDS = { card: "imageCardCrop", page: "imagePageCrop" } as const sa
 >;
 const SHAPES = Object.keys(CROP_FIELDS) as EventImageShape[];
 
-/** A stored picture: its address and the areas its two cropped copies show. */
-export interface StoredPicture extends EventCrops {
+/** A stored picture: its address and the areas its cropped copies show (one per box it was cut for). */
+export interface StoredPicture extends Partial<EventCrops> {
   imageUrl: string;
 }
+
+/** An event's pictures: the main one, and the event page's own if it has one. */
+type EventPictures = { imageUrl?: string; pageImageUrl?: string } & Partial<EventCrops>;
+
+/** The picture a box is cut from: cards from the main picture; the page from its own, else that. */
+const sourceOf = (event: EventPictures, shape: EventImageShape) =>
+  shape === "page" ? (event.pageImageUrl ?? event.imageUrl) : event.imageUrl;
 /** Pictures fetched from a page. */
 export const EVENT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
 /** Pictures uploaded in the form (server actions take bodies up to 4 MB). */
@@ -186,10 +195,11 @@ const ownKey = (stores: PictureStores, address: string | undefined) => {
   return key && address === addressOf(stores, key) ? key : undefined;
 };
 
-async function putCrops(stores: PictureStores, key: string, bytes: Uint8Array, crops: EventCrops) {
+async function putCrops(stores: PictureStores, key: string, bytes: Uint8Array, crops: Partial<EventCrops>) {
   await Promise.all(
     SHAPES.map(async (shape) => {
       const crop = crops[CROP_FIELDS[shape]];
+      if (!crop) return;
       await target(stores).put({
         key: `${key}/${eventCropFile(shape, crop)}`,
         name: `${shape}.webp`,
@@ -218,20 +228,21 @@ const addressOf = (stores: PictureStores, key: string) =>
     : `${env.siteUrl}/events/pictures/${fileKey(key)}`;
 
 /**
- * Stores a picture (any common format) as Bloom's copy, with its two cropped
- * copies cut from suggested areas (the busiest part, as large as fits).
+ * Stores a picture (any common format) as Bloom's copy, with a cropped copy
+ * for each box it's for (both unless told), cut from suggested areas (the
+ * busiest part, as large as fits).
  */
 export async function storeEventPicture(
   stores: PictureStores,
   name: string,
   bytes: Uint8Array,
+  shapes: EventImageShape[] = SHAPES,
 ): Promise<StoredPicture> {
   let full: Uint8Array;
-  let crops: EventCrops;
+  const crops: Partial<EventCrops> = {};
   try {
     full = (await pictureSizes(bytes, [EVENT_PICTURE_WIDTH]))[EVENT_PICTURE_WIDTH];
-    const [card, page] = await Promise.all(SHAPES.map((shape) => suggestArea(full, EVENT_IMAGE_SHAPES[shape])));
-    crops = { imageCardCrop: card!, imagePageCrop: page! };
+    for (const shape of shapes) crops[CROP_FIELDS[shape]] = await suggestArea(full, EVENT_IMAGE_SHAPES[shape]);
   } catch (error) {
     if (error instanceof UnreadableImageError) throw new PictureError("That file couldn’t be read as a picture.");
     throw error;
@@ -243,7 +254,11 @@ export async function storeEventPicture(
 }
 
 /** The organiser page's picture, stored as Bloom's copy. Throws PictureError with a reason. */
-export async function pictureFromPage(stores: PictureStores, pageUrl: string): Promise<StoredPicture> {
+export async function pictureFromPage(
+  stores: PictureStores,
+  pageUrl: string,
+  shapes: EventImageShape[] = SHAPES,
+): Promise<StoredPicture> {
   const page = await safeGet(pageUrl, PAGE_MAX_BYTES, "text/html,application/xhtml+xml");
   const found = previewPicture(new TextDecoder().decode(page.bytes), page.url);
   if (!found) {
@@ -256,37 +271,72 @@ export async function pictureFromPage(stores: PictureStores, pageUrl: string): P
   const picture = await safeGet(found, EVENT_PICTURE_MAX_BYTES, "image/avif,image/webp,image/png,image/jpeg,image/*");
   if (picture.contentType && !picture.contentType.startsWith("image/"))
     throw new PictureError("The page’s picture link doesn’t lead to a picture.");
-  return storeEventPicture(stores, picture.url.pathname.split("/").pop() || "picture", picture.bytes);
+  return storeEventPicture(stores, picture.url.pathname.split("/").pop() || "picture", picture.bytes, shapes);
 }
 
-/**
- * Cuts new cropped copies of a picture this module stored, from the areas
- * chosen in the back office, then deletes the copies they replace.
- */
-export async function recropEventPicture(
-  stores: PictureStores,
-  picture: { imageUrl: string } & Partial<EventCrops>,
-  crops: EventCrops,
-): Promise<void> {
-  const key = ownKey(stores, picture.imageUrl);
+/** The stored file of a picture this module stored. Throws PictureError when it isn't one. */
+async function storedFile(stores: PictureStores, url: string | undefined) {
+  const key = ownKey(stores, url);
   if (!key) throw new PictureError("Only pictures Bloom keeps can be cropped. Upload it again first.");
   const found = await target(stores).get(fileKey(key));
   if (!found) throw new PictureError("The picture file is missing. Upload it again.");
-  await putCrops(stores, key, found.bytes, crops);
-  const kept = new Set(cropKeys(key, crops));
-  await removeFiles(
-    stores,
-    cropKeys(key, picture).filter((k) => !kept.has(k)),
-  );
+  return { key, bytes: found.bytes };
 }
 
-/** Deletes a picture this module stored, with its cropped copies; addresses from anywhere else are left alone. */
-export async function removeEventPicture(
+/**
+ * Cuts new cropped copies from the areas chosen in the back office (each from
+ * the picture its box shows), then deletes the copies they replace.
+ */
+export async function recropEventPicture(
   stores: PictureStores,
-  picture: { imageUrl?: string } & Partial<EventCrops>,
+  event: EventPictures,
+  crops: Partial<EventCrops>,
 ): Promise<void> {
-  const key = ownKey(stores, picture.imageUrl);
+  for (const shape of SHAPES) {
+    const crop = crops[CROP_FIELDS[shape]];
+    if (!crop) continue;
+    const { key, bytes } = await storedFile(stores, sourceOf(event, shape));
+    await putCrops(stores, key, bytes, { [CROP_FIELDS[shape]]: crop });
+    const old = event[CROP_FIELDS[shape]];
+    if (old && eventCropFile(shape, old) !== eventCropFile(shape, crop))
+      await removeFiles(stores, [`${key}/${eventCropFile(shape, old)}`]);
+  }
+}
+
+/** Cuts a box's copy of a stored picture from a suggested area (e.g. the page's own picture was removed). */
+export async function suggestCrop(stores: PictureStores, url: string, shape: EventImageShape): Promise<EventImageCrop> {
+  const { key, bytes } = await storedFile(stores, url);
+  const crop = await suggestArea(bytes, EVENT_IMAGE_SHAPES[shape]);
+  await putCrops(stores, key, bytes, { [CROP_FIELDS[shape]]: crop });
+  return crop;
+}
+
+/** Deletes one picture this module stored, with its cropped copies; addresses from anywhere else are left alone. */
+export async function removePicture(
+  stores: PictureStores,
+  url: string | undefined,
+  crops: Partial<EventCrops>,
+): Promise<void> {
+  const key = ownKey(stores, url);
   if (!key) return;
   // w480: the card copy pictures stored before cropping had.
-  await removeFiles(stores, [fileKey(key), `${key}/w480.webp`, ...cropKeys(key, picture)]);
+  await removeFiles(stores, [fileKey(key), `${key}/w480.webp`, ...cropKeys(key, crops)]);
+}
+
+/** Deletes one box's cropped copy of a stored picture (the page got its own picture). */
+export async function removeCrop(
+  stores: PictureStores,
+  url: string | undefined,
+  shape: EventImageShape,
+  crop: EventImageCrop | undefined,
+): Promise<void> {
+  const key = ownKey(stores, url);
+  if (key && crop) await removeFiles(stores, [`${key}/${eventCropFile(shape, crop)}`]);
+}
+
+/** Deletes all of an event's pictures (the main one and the page's own). */
+export async function removeEventPicture(stores: PictureStores, event: EventPictures): Promise<void> {
+  await removePicture(stores, event.imageUrl, event);
+  if (event.pageImageUrl && event.pageImageUrl !== event.imageUrl)
+    await removePicture(stores, event.pageImageUrl, event);
 }

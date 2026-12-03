@@ -49,6 +49,13 @@
 .row:hover .td {
   background: #fafbfd;
 }
+/* Rows that open a page on click. */
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover .td {
+  background: var(--page-bg);
+}
 
 .end {
   text-align: right;
@@ -98,5 +105,9 @@
   }
   .row:hover .td {
     background: none;
+  }
+  /* Stacked rows: shade the whole block rather than each cell. */
+  .clickable:hover {
+    background: var(--page-bg);
   }
 }

@@ -3,7 +3,7 @@ import type { EventOccurrence } from "@bloom/core";
 import { ageRangeLabel } from "@bloom/core";
 import { pastelFor } from "@/events/lib/art";
 import { dayOfMonth, timeRange, weekdayShort } from "@/events/lib/dates";
-import { price } from "@/events/lib/format";
+import { priceSummary } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import s from "./similar.module.css";
 import t from "./tokens.module.css";
@@ -52,7 +52,7 @@ function SimilarCard({ occurrence }: { occurrence: EventOccurrence }) {
             {event.online ? "Online" : (event.area ?? event.state)}&nbsp;&nbsp;·&nbsp;&nbsp;
             {ageRangeLabel(event.ageMin, event.ageMax)}
           </span>
-          <span className={s.price}>{price(event.price)}</span>
+          <span className={s.price}>{priceSummary(event)}</span>
         </span>
       </span>
     </Link>

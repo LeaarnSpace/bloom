@@ -1,5 +1,12 @@
 import { AGE_BANDS } from "./catalog";
-import { datesBetween, type BloomEvent, type EventOccurrence, type EventQuery, type EventSearchResult } from "./events";
+import {
+  datesBetween,
+  eventPrices,
+  type BloomEvent,
+  type EventOccurrence,
+  type EventQuery,
+  type EventSearchResult,
+} from "./events";
 import type { LocalDate } from "./time";
 
 // EventRepository.search, over events already in memory (the What's on page
@@ -33,8 +40,11 @@ export function eventMatches(event: BloomEvent, q: Omit<EventQuery, "from" | "to
     if (!inArea && !inState && !(q.online && event.online)) return false;
   }
 
-  if (q.priceMin !== undefined && event.price < q.priceMin) return false;
-  if (q.priceMax !== undefined && event.price > q.priceMax) return false;
+  // A tiered event matches when any of its prices is in the range.
+  if (q.priceMin !== undefined || q.priceMax !== undefined) {
+    const inRange = (p: number) => p >= (q.priceMin ?? 0) && (q.priceMax === undefined || p <= q.priceMax);
+    if (!eventPrices(event).some(inRange)) return false;
+  }
   if (q.tier && event.tier !== q.tier) return false;
   return true;
 }

@@ -7,7 +7,7 @@ import {
   EVENT_SOURCE_LABELS,
   EVENT_STATUS_LABELS,
   EVENT_STATUS_TABS,
-  formatNaira,
+  formatPriceShort,
   parseEventStatus,
   whenLabel,
 } from "@/lib/event-labels";
@@ -103,7 +103,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         </span>
       ),
     },
-    { header: "Price", align: "end", cell: (e) => <span className={s.amount}>{formatNaira(e.price)}</span> },
+    { header: "Price", align: "end", cell: (e) => <span className={s.amount}>{formatPriceShort(e)}</span> },
     {
       header: "Source",
       cell: (e) => (
@@ -181,6 +181,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             columns={columns}
             rows={shown}
             rowKey={(e) => e.id}
+            rowHref={(e) => `/events/${e.id}`}
           />
         )}
       </PageBody>

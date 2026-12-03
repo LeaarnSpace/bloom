@@ -183,6 +183,23 @@ export function daySetOf(days: readonly number[] | undefined): EventDaySet | und
   return (Object.keys(EVENT_DAY_SETS) as EventDaySet[]).find((k) => EVENT_DAY_SETS[k].join(",") === key);
 }
 
+/**
+ * One of an event's prices, e.g. "VIP" ₦15,000 per child or "Family of 4"
+ * ₦18,000 per family. Whole naira; 0 is free.
+ */
+export interface EventPriceTier {
+  name: string;
+  price: number;
+  /** The usual price when Bloom visitors get a discount on this tier. */
+  originalPrice?: number;
+  /** Who the price covers ("family", "adult", "ticket"…); a child when missing. */
+  per?: string;
+}
+
+/** An event has one price, or between two and this many tiers. */
+export const EVENT_PRICE_TIERS_MAX = 6;
+export const EVENT_PRICE_PER_DEFAULT = "child";
+
 export interface EventInput extends EventSchedule {
   title: string;
   organiserName: string;
@@ -200,10 +217,15 @@ export interface EventInput extends EventSchedule {
   area?: string;
   ageMin: number;
   ageMax: number;
-  /** Naira per child; 0 is free. */
+  /**
+   * Naira per child; 0 is free. With tiers, the cheapest tier's price (kept in
+   * step by withTierPrices), so sorting and "from" prices need no tier logic.
+   */
   price: number;
-  /** The usual price when Bloom visitors get a discount. */
+  /** The usual price when Bloom visitors get a discount (the cheapest tier's, with tiers). */
   originalPrice?: number;
+  /** Two or more prices (Regular, VIP, Family…); missing when the event has one price. */
+  priceTiers?: EventPriceTier[];
   tier: EventTier;
   slotsLeft?: number;
   language?: string;
@@ -214,16 +236,21 @@ export interface EventInput extends EventSchedule {
   arrivalNotes?: string;
   notes?: string;
   websiteUrl?: string;
+  /** The picture: what cards show, and the event page too unless it has its own. */
   imageUrl?: string;
+  /** A separate picture for the event page (e.g. a wide banner); else it shows imageUrl. */
+  pageImageUrl?: string;
   /** The part of the picture cards show (chosen in the back office). */
   imageCardCrop?: EventImageCrop;
-  /** The part of the picture the event page shows. */
+  /** The part of the event page's picture (pageImageUrl, else imageUrl) the page shows. */
   imagePageCrop?: EventImageCrop;
 }
 
 /**
  * An area of an event picture, in thousandths of its width and height from the
  * top left. Its shape matches EVENT_IMAGE_SHAPES, so it fills the box exactly.
+ * It may reach past the picture's edges (zoomed out, so all of a square banner
+ * shows in the wide box); the site fills that part with a blurred copy.
  */
 export interface EventImageCrop {
   x: number;
@@ -233,29 +260,36 @@ export interface EventImageCrop {
 }
 
 /**
- * The two boxes the site shows a picture in (both designs use clean's sizes),
- * as the pixel size of the cropped copy Bloom makes for each: the card picture
- * (180 × 190) and the event page cover (full column × 260, about 800 wide).
+ * The two boxes the site shows a picture in, locked on both designs: the card
+ * thumbnail, 210 × 208, and the event page cover, 800 × 260. Values are the
+ * pixel size of the cropped copy Bloom makes for each: the card's at twice the
+ * box (sharp on high-density screens); the cover's 1280 wide, the most the
+ * stored picture has, in the cover's exact shape.
  */
 export const EVENT_IMAGE_SHAPES = {
-  card: { width: 480, height: 507 },
+  card: { width: 420, height: 416 },
   page: { width: 1280, height: 416 },
 } as const;
 export type EventImageShape = keyof typeof EVENT_IMAGE_SHAPES;
 
-/** Every crop value is a whole number of thousandths, inside the picture. */
+/** Zoomed out at most this far: an area up to 20 pictures wide or tall. */
+export const EVENT_IMAGE_CROP_MAX = 20000;
+
+/** Every crop value is a whole number of thousandths, and the area overlaps the picture. */
 export function isEventImageCrop(c: unknown): c is EventImageCrop {
   if (!c || typeof c !== "object") return false;
   const { x, y, width, height } = c as Record<string, unknown>;
-  const whole = [x, y, width, height].every((v) => Number.isInteger(v));
+  if (![x, y, width, height].every((v) => Number.isInteger(v))) return false;
+  const [cx, cy, w, h] = [x, y, width, height] as number[];
   return (
-    whole &&
-    (x as number) >= 0 &&
-    (y as number) >= 0 &&
-    (width as number) > 0 &&
-    (height as number) > 0 &&
-    (x as number) + (width as number) <= 1000 &&
-    (y as number) + (height as number) <= 1000
+    w! > 0 &&
+    h! > 0 &&
+    w! <= EVENT_IMAGE_CROP_MAX &&
+    h! <= EVENT_IMAGE_CROP_MAX &&
+    cx! < 1000 &&
+    cy! < 1000 &&
+    cx! + w! > 0 &&
+    cy! + h! > 0
   );
 }
 
@@ -267,6 +301,15 @@ export function isEventImageCrop(c: unknown): c is EventImageCrop {
 export function eventCropUrl(imageUrl: string, shape: EventImageShape, crop: EventImageCrop | undefined) {
   if (!crop || !/\/events\/[0-9a-f-]{36}\/w1280\.webp$/.test(imageUrl)) return undefined;
   return imageUrl.replace(/w1280\.webp$/, eventCropFile(shape, crop));
+}
+
+/** The picture a box shows and the area of it: the card shows imageUrl; the page its own picture, else that. */
+export function eventPicture(
+  event: Pick<EventInput, "imageUrl" | "pageImageUrl" | "imageCardCrop" | "imagePageCrop">,
+  shape: EventImageShape,
+): { url: string; crop?: EventImageCrop } | undefined {
+  const url = shape === "page" ? (event.pageImageUrl ?? event.imageUrl) : event.imageUrl;
+  return url ? { url, crop: shape === "page" ? event.imagePageCrop : event.imageCardCrop } : undefined;
 }
 
 export const eventCropFile = (shape: EventImageShape, { x, y, width, height }: EventImageCrop) =>
@@ -451,3 +494,61 @@ export function datesBetween(schedule: Repeating, from: LocalDate, to: LocalDate
 
 /** Paths the What's on app uses itself, so no event page can take them. */
 export const RESERVED_EVENT_SLUGS: readonly string[] = ["sponsored", "pictures"];
+
+/**
+ * Keeps `price` and `originalPrice` equal to the cheapest tier's, and drops a
+ * tier list that has fewer than two tiers (one tier is just the price). Call
+ * on every way in, before checking or saving.
+ */
+export function withTierPrices<T extends Pick<EventInput, "price" | "originalPrice" | "priceTiers">>(
+  input: T,
+): T & Pick<EventInput, "originalPrice"> {
+  const tiers = input.priceTiers;
+  if (!tiers || tiers.length < 2) {
+    const only = tiers?.[0];
+    const { priceTiers: _dropped, ...rest } = input;
+    return (only ? { ...rest, price: only.price, originalPrice: only.originalPrice } : rest) as T;
+  }
+  const cheapest = tiers.reduce((low, t) => (t.price < low.price ? t : low));
+  return { ...input, price: cheapest.price, originalPrice: cheapest.originalPrice };
+}
+
+/** Every price the event can be booked at: each tier's, or its one price. */
+export function eventPrices(event: Pick<EventInput, "price" | "priceTiers">): number[] {
+  return event.priceTiers?.length ? event.priceTiers.map((t) => t.price) : [event.price];
+}
+
+/**
+ * Reads price tiers out of free text, as organisers and spreadsheets write
+ * them: "Basic: ₦4,500 | Regular: ₦18,000 | Family of 5: ₦81,000",
+ * "Classic: ₦45,000/day; Crafted: ₦55,000/day", "General: ₦5000, Santa Grotto
+ * ₦40,000 per child". Undefined unless every part reads as "name: amount" and
+ * there are at least two (anything else is better left as text). Notes in
+ * brackets are returned separately so nothing is lost.
+ */
+export function priceTiersFromText(text: string): { tiers: EventPriceTier[]; notes: string[] } | undefined {
+  const notes: string[] = [];
+  const bare = text.replace(/\(([^)]*)\)/g, (_, note: string) => {
+    if (note.trim()) notes.push(note.trim());
+    return "";
+  });
+  // Split on | ; or new lines, and on a comma that starts a new name (not 40,000).
+  const parts = bare
+    .split(/\s*[|;\n]\s*|,\s+(?=[^\d\s])/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return undefined;
+  const PART =
+    /^(.+?)(?:\s*[:\-–]\s*|\s+)(free|[₦#]\s*[\d,]+(?:\.\d+)?\s*k?|[\d,]+(?:\.\d+)?\s*k?)(?:\s*(?:\/|per)\s*([a-z][a-z ]{0,18}?))?\s*$/i;
+  const tiers: EventPriceTier[] = [];
+  for (const part of parts) {
+    const m = PART.exec(part);
+    if (!m) return undefined;
+    const raw = m[2]!.toLowerCase().replace(/[₦#,\s]/g, "");
+    const price = raw === "free" ? 0 : Math.round(parseFloat(raw) * (raw.endsWith("k") ? 1000 : 1));
+    if (!Number.isFinite(price)) return undefined;
+    const per = m[3]?.trim().toLowerCase();
+    tiers.push({ name: m[1]!.trim(), price, ...(per && per !== EVENT_PRICE_PER_DEFAULT && { per }) });
+  }
+  return { tiers, notes };
+}

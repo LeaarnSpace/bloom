@@ -131,6 +131,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             columns={columns}
             rows={shown}
             rowKey={(l) => l.id}
+            rowHref={(l) => `/listings/${encodeURIComponent(l.id)}`}
           />
         )}
       </PageBody>

@@ -1,4 +1,4 @@
-import type { EventImageCrop } from "@bloom/core";
+import type { EventImageCrop, EventPriceTier } from "@bloom/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -85,9 +85,12 @@ export const events = main.table(
 
     ageMin: integer("age_min").notNull(),
     ageMax: integer("age_max").notNull(),
-    // Whole naira per child; 0 is free.
+    // Whole naira per child; 0 is free. With tiers, the cheapest tier's.
     price: integer("price").notNull(),
     originalPrice: integer("original_price"),
+    // Two or more named prices (Regular, VIP, Family…); null for one price.
+    // Checked in core (eventInputErrors); the search reads each tier's price.
+    priceTiers: jsonb("price_tiers").$type<EventPriceTier[]>(),
     // "free" | "spotlight"
     tier: text("tier").notNull().default("free"),
     slotsLeft: integer("slots_left"),
@@ -105,8 +108,8 @@ export const events = main.table(
     notes: text("notes"),
     websiteUrl: text("website_url"),
     imageUrl: text("image_url"),
-    // Where crops of the picture centre, in % (null = middle), and whether it
-    // may be cropped at all ("contain" shows it whole).
+    pageImageUrl: text("page_image_url"),
+    // The areas the cards and the event page show (EventImageCrop).
     imageCardCrop: jsonb("image_card_crop").$type<EventImageCrop>(),
     imagePageCrop: jsonb("image_page_crop").$type<EventImageCrop>(),
 

@@ -99,6 +99,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
             columns={columns}
             rows={shown}
             rowKey={(p) => p.id}
+            rowHref={(p) => `/providers/${encodeURIComponent(p.id)}`}
           />
         )}
       </PageBody>

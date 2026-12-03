@@ -4,8 +4,8 @@
 .frame {
   position: relative;
   box-sizing: border-box;
-  /* A regular clean card measures 192px here (11.875rem plus content and border). */
-  height: 12rem;
+  /* A regular clean card measures 210px here (the 208px thumbnail plus its border). */
+  height: 13.125rem;
   overflow: hidden;
   border: 1px solid #dbe3ed;
   border-radius: 1rem;

@@ -5,7 +5,7 @@ import { ageRangeLabel, EVENT_TYPE_LABELS, genreGroup, REPORT_CONCERN_LABELS } f
 import { requireAdmin } from "@/lib/auth";
 import { firstParam } from "@/lib/data";
 import { env } from "@/lib/env";
-import { EVENT_SOURCE_LABELS, formatNaira, repeatLabel } from "@/lib/event-labels";
+import { EVENT_SOURCE_LABELS, formatPrice, repeatLabel } from "@/lib/event-labels";
 import { formatDateTime, formatLocalDay } from "@/lib/format";
 import { services, eventServices } from "@/services";
 import {
@@ -160,10 +160,13 @@ export default async function EventPage({ params, searchParams }: Props) {
             <>
               <Card aria-labelledby="summary">
                 <CardHeader id="summary" eyebrow={EVENT_TYPE_LABELS[event.type]} title="What parents see" />
-                {event.imageUrl ? (
+                {event.imageUrl || event.pageImageUrl ? (
                   <PictureCrop
+                    // A new picture starts the editor afresh.
+                    key={`${event.imageUrl}|${event.pageImageUrl}`}
                     eventId={event.id}
                     imageUrl={event.imageUrl}
+                    pageImageUrl={event.pageImageUrl}
                     cardCrop={event.imageCardCrop}
                     pageCrop={event.imagePageCrop}
                   />
@@ -186,7 +189,13 @@ export default async function EventPage({ params, searchParams }: Props) {
                     { term: "Ages", detail: ageRangeLabel(event.ageMin, event.ageMax) },
                     {
                       term: "Price",
-                      detail: `${formatNaira(event.price)}${event.originalPrice ? ` (usually ${formatNaira(event.originalPrice)})` : ""}`,
+                      // One line per tier, cheapest first.
+                      detail: event.priceTiers
+                        ? [...event.priceTiers]
+                            .sort((a, b) => a.price - b.price)
+                            .map((t) => `${t.name}: ${formatPrice(t)}`)
+                            .join(" · ")
+                        : formatPrice(event),
                     },
                     { term: "Genre", detail: event.genre ? `${genreGroup(event.genre)} › ${event.genre}` : "Not set" },
                     {

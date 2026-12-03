@@ -1,7 +1,17 @@
 import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
 import { ageRangeLabel } from "@bloom/core";
-import { BookmarkIcon, CalendarIcon, PeopleIcon, PinIcon, ShareIcon, TagIcon } from "@/events/components/icons";
+import { EventMap } from "@/events/components/EventMap";
+import {
+  BookmarkIcon,
+  CalendarIcon,
+  ExternalIcon,
+  PeopleIcon,
+  PinIcon,
+  ShareIcon,
+  TagIcon,
+} from "@/events/components/icons";
+import { PriceTiers } from "@/events/components/PriceTiers";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
@@ -16,7 +26,7 @@ import {
   runLabel,
 } from "@/events/lib/dates";
 import type { EventPage } from "@/events/lib/event";
-import { discount, fullAddress, initials, mapsUrl, price, TYPE_PILLS } from "@/events/lib/format";
+import { discount, fullAddress, initials, mapsUrl, price, priceSummary, TYPE_PILLS } from "@/events/lib/format";
 import { withBase } from "@/events/lib/paths";
 import s from "./detail.module.css";
 import { CleanPage } from "./Shell";
@@ -52,7 +62,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
         <div className={`${t.container} ${s.columns}`}>
           <article className={s.main} aria-labelledby="event-title">
             <div className={s.cover} style={{ background: pastelFor(event.id) }}>
-              {event.imageUrl && <EventPicture event={{ ...event, imageUrl: event.imageUrl }} use="page" />}
+              <EventPicture event={event} use="page" />
               <p className={s.dateTile}>
                 <span className={s.tileDay}>{weekdayShort(date).toUpperCase()}</span>
                 <span className={s.tileNumber}>{dayOfMonth(date)}</span>
@@ -89,7 +99,13 @@ export function CleanDetail({ page }: { page: EventPage }) {
               <Fact icon={<PeopleIcon />} main={ageRangeLabel(event.ageMin, event.ageMax)} sub={event.attendanceNote} />
               <Fact
                 icon={<TagIcon />}
-                main={event.price === 0 ? "Free" : `${price(event.price)} per child`}
+                main={
+                  event.priceTiers
+                    ? priceSummary(event)
+                    : event.price === 0
+                      ? "Free"
+                      : `${price(event.price)} per child`
+                }
                 sub="Entry fee is set by the organiser. Bloom does not take payment"
               />
             </ul>
@@ -129,19 +145,14 @@ export function CleanDetail({ page }: { page: EventPage }) {
               <>
                 <h2 className={s.heading}>Where it happens</h2>
                 <div className={s.location}>
-                  {/* A plain picture of a map until a maps provider is chosen; opens the address in Google Maps. */}
-                  <a
-                    href={mapsUrl(address)}
-                    className={s.map}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${address} in Google Maps`}
-                  >
-                    <PinIcon className={s.mapPin} />
-                  </a>
+                  <EventMap address={address} />
                   <div className={s.address}>
                     <p className={s.addressMain}>{address}</p>
                     <p className={s.addressSub}>Address as provided by the organiser.</p>
+                    <a href={mapsUrl(address)} target="_blank" rel="noreferrer" className={s.directions}>
+                      Get directions
+                      <ExternalIcon aria-hidden />
+                    </a>
                   </div>
                 </div>
               </>
@@ -180,14 +191,18 @@ export function CleanDetail({ page }: { page: EventPage }) {
                   </SaveButton>
                 </div>
               </div>
-              <div className={s.priceRow}>
-                <p className={s.price}>
-                  {price(event.price)}
-                  {event.price > 0 && <span className={s.unit}>per child</span>}
-                </p>
-                {off && <span className={`${t.pill} ${t.pillDiscount} ${s.offPill}`}>{off.percent}% OFF</span>}
-              </div>
-              {off && (
+              {event.priceTiers ? (
+                <PriceTiers tiers={event.priceTiers} className={s.tiers} />
+              ) : (
+                <div className={s.priceRow}>
+                  <p className={s.price}>
+                    {price(event.price)}
+                    {event.price > 0 && <span className={s.unit}>per child</span>}
+                  </p>
+                  {off && <span className={`${t.pill} ${t.pillDiscount} ${s.offPill}`}>{off.percent}% OFF</span>}
+                </div>
+              )}
+              {off && !event.priceTiers && (
                 <p className={s.was}>
                   <s className={s.wasPrice}>{price(event.originalPrice!)}</s>
                   <span className={s.saving}>Save {price(off.saving)}</span>
@@ -214,6 +229,12 @@ export function CleanDetail({ page }: { page: EventPage }) {
                 Bloom lists events for information only. We do not take bookings or payment, so check details with the
                 organiser before you go.
               </p>
+              {event.websiteUrl && (
+                <a href={event.websiteUrl} target="_blank" rel="noreferrer" className={`${t.button} ${s.visit}`}>
+                  Visit organiser website
+                  <ExternalIcon aria-hidden />
+                </a>
+              )}
             </div>
           </aside>
         </div>

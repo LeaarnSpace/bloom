@@ -17,6 +17,7 @@ export function FileDrop({
   sent,
   busy,
   failed,
+  prepare,
 }: {
   name: string;
   label: string;
@@ -30,10 +31,13 @@ export function FileDrop({
   busy?: boolean;
   /** The last file sent wasn't accepted (the form shows why). */
   failed?: boolean;
+  /** Changes a chosen file before it's sent (e.g. shrinks a large picture). */
+  prepare?: (file: File) => Promise<File>;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string>();
   const [over, setOver] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   // dragenter/dragleave fire for every child crossed; count to know when the pointer really left.
   const depth = useRef(0);
   const id = `field-${name}`;
@@ -48,16 +52,26 @@ export function FileDrop({
 
   const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes("Files");
 
+  /** Puts the file in the input, prepared first when the field asks for it. */
+  async function choose(file: File | undefined) {
+    if (!file || !input.current) return setFileName(undefined);
+    setFileName(file.name);
+    let ready = file;
+    if (prepare) {
+      setPreparing(true);
+      ready = await prepare(file).finally(() => setPreparing(false));
+    }
+    if (ready === file && input.current.files?.[0] === file) return;
+    const files = new DataTransfer();
+    files.items.add(ready);
+    input.current.files = files.files;
+  }
+
   function drop(e: DragEvent) {
     e.preventDefault();
     depth.current = 0;
     setOver(false);
-    const file = e.dataTransfer.files[0];
-    if (!file || !input.current) return;
-    const files = new DataTransfer();
-    files.items.add(file);
-    input.current.files = files.files;
-    setFileName(file.name);
+    void choose(e.dataTransfer.files[0]);
   }
 
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
@@ -71,7 +85,7 @@ export function FileDrop({
         htmlFor={id}
         className={s.zone}
         data-over={over || undefined}
-        data-state={busy ? "busy" : fileName ? "chosen" : sent ? (failed ? "failed" : "sent") : undefined}
+        data-state={busy || preparing ? "busy" : fileName ? "chosen" : sent ? (failed ? "failed" : "sent") : undefined}
         data-invalid={error ? true : undefined}
         onDragEnter={(e) => {
           if (!hasFiles(e)) return;
@@ -85,14 +99,20 @@ export function FileDrop({
         }}
         onDrop={drop}
       >
-        {busy ? <Spinner size={28} className={s.icon} /> : <NavIcon name="upload" size={28} className={s.icon} />}
+        {busy || preparing ? (
+          <Spinner size={28} className={s.icon} />
+        ) : (
+          <NavIcon name="upload" size={28} className={s.icon} />
+        )}
         <span className={s.prompt} aria-live="polite">
           <strong>{fileName ?? sent ?? "Drop your file here"}</strong>
           <span className={s.sub}>
             {fileName
-              ? busy
-                ? "Uploading…"
-                : "Ready to upload. Drop another file or click to change it"
+              ? preparing
+                ? "Getting it ready…"
+                : busy
+                  ? "Uploading…"
+                  : "Ready to upload. Drop another file or click to change it"
               : sent
                 ? failed
                   ? "Not imported (see why above). Fix it, then drop it here again"
@@ -110,7 +130,7 @@ export function FileDrop({
           aria-labelledby={`${id}-label`}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
-          onChange={(e) => setFileName(e.currentTarget.files?.[0]?.name)}
+          onChange={(e) => void choose(e.currentTarget.files?.[0])}
         />
       </label>
       {hint && (

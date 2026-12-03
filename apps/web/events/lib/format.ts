@@ -1,9 +1,30 @@
-import type { BloomEvent, EventType } from "@bloom/core";
+import {
+  EVENT_PRICE_PER_DEFAULT,
+  eventPrices,
+  type BloomEvent,
+  type EventPriceTier,
+  type EventType,
+} from "@bloom/core";
 
 const naira = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
 
 /** "₦3,500", or "Free". */
 export const price = (amount: number) => (amount === 0 ? "Free" : `₦${naira.format(amount)}`);
+
+/**
+ * An event's price in a line: "₦3,500" or "Free"; with tiers, "From ₦5,000",
+ * or "Free – ₦15,000" when one tier is free.
+ */
+export function priceSummary(event: Pick<BloomEvent, "price" | "priceTiers">): string {
+  const prices = eventPrices(event);
+  if (prices.length < 2) return price(event.price);
+  const low = Math.min(...prices);
+  return low === 0 ? `Free – ${price(Math.max(...prices))}` : `From ${price(low)}`;
+}
+
+/** "per child", "per family"…; nothing for a free tier. */
+export const perLabel = (tier: Pick<EventPriceTier, "price" | "per">) =>
+  tier.price === 0 ? "" : `per ${tier.per ?? EVENT_PRICE_PER_DEFAULT}`;
 
 export const TYPE_PILLS: Record<EventType, string> = {
   weekly: "Weekly",
@@ -26,8 +47,10 @@ export function fullAddress(event: BloomEvent): string {
 export const mapsUrl = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
-/** Percentage off the usual price, when there is one. */
-export function discount(event: BloomEvent): { percent: number; saving: number } | undefined {
+/** Percentage off the usual price, when there is one (an event's, or one tier's). */
+export function discount(
+  event: Pick<BloomEvent, "price" | "originalPrice">,
+): { percent: number; saving: number } | undefined {
   if (!event.originalPrice || event.originalPrice <= event.price) return undefined;
   const saving = event.originalPrice - event.price;
   return { percent: Math.round((saving / event.originalPrice) * 100), saving };

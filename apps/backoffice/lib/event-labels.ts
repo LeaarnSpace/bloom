@@ -24,6 +24,17 @@ export function parseEventStatus(value: unknown): EventStatus | undefined {
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 export const formatNaira = (amount: number) => (amount === 0 ? "Free" : naira.format(amount));
 
+/** "₦5,000 (usually ₦6,000)"; per who, when it isn't a child. */
+export function formatPrice(p: { price: number; originalPrice?: number; per?: string }): string {
+  const usual = p.originalPrice ? ` (usually ${formatNaira(p.originalPrice)})` : "";
+  const per = p.per && p.price > 0 ? ` per ${p.per}` : "";
+  return `${formatNaira(p.price)}${per}${usual}`;
+}
+
+/** The events list's price: the one price, or "From ₦5,000" for tiers. */
+export const formatPriceShort = (event: { price: number; priceTiers?: unknown[] }) =>
+  event.priceTiers?.length ? `From ${formatNaira(event.price)}` : formatNaira(event.price);
+
 /** "9:00–10:30" (24-hour, as staff type it). */
 export const timeSpan = (start: string, end: string) => `${start}–${end}`;
 

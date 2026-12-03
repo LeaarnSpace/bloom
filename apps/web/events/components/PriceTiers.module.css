@@ -1,0 +1,62 @@
+/* A tiered event's price list: name on the left, price on the right, a
+   hairline between rows. Inherits the design's ink and font. */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.tier:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.amount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 0.375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount strong {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.per,
+.was {
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+
+.off {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
