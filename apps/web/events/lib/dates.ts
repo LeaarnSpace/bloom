@@ -6,6 +6,8 @@ import { addDays, daySetOf, type EventOccurrence, type EventSchedule, type Local
 
 export const VIEWS = ["week", "weekends", "month", "date"] as const;
 export type View = (typeof VIEWS)[number];
+/** What the page shows with no date chosen (left out of URLs). */
+export const DEFAULT_VIEW: View = "month";
 
 const utc = (date: LocalDate) => new Date(`${date}T00:00:00Z`);
 const format = (options: Intl.DateTimeFormatOptions) => {

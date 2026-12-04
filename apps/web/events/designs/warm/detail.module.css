@@ -1,14 +1,20 @@
-/* Event page: 1312 content, 912 main + 40 + 360 side at 1440. */
+/* Event page (Figma 1884:43439): 800 main + 48 + 392 side, as clean lays it
+   out, in warm's look. */
 
-.page {
+/* "Back + page tracking" */
+.crumbs {
+  padding-block: 1.125rem;
+}
+
+.crumbsInner {
   display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  padding-block: 2.5rem;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .back {
   display: inline-flex;
+  flex: none;
   align-items: center;
   align-self: flex-start;
   gap: 0.5rem;
@@ -17,113 +23,61 @@
   font-weight: 600;
 }
 
-.back:hover {
-  text-decoration: underline;
-}
-
-.titleRow {
+.path {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.titleBlock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
   min-width: 0;
-}
-
-.title {
-  color: #091329;
-  font-size: clamp(1.75rem, 3vw, 2.125rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.by {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.organiser {
-  display: inline-flex;
-  align-items: center;
   gap: 0.5rem;
-  color: var(--ink);
+  color: var(--soft-text);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 0.9375rem;
-  height: 0.9375rem;
-  border-radius: 50%;
-  font-size: 0.5rem;
-  font-weight: 700;
+.path li {
+  white-space: nowrap;
 }
 
-.actions {
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
+.path li + li::before {
+  margin-right: 0.5rem;
+  content: "/";
 }
 
-.roundButton {
-  display: grid;
-  place-items: center;
-  width: 2.8125rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid #000000;
-  border-radius: 999px;
-  background: none;
-  color: #1e1e1e;
-  cursor: pointer;
+.path li:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.roundButton:hover {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-.roundButton[aria-pressed="true"] svg path {
-  fill: currentColor;
-}
-
-.roundButton:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
+@media (hover: hover) {
+  .back:hover,
+  .path a:hover,
+  .reportLink:hover,
+  .directions:hover {
+    text-decoration: underline;
+  }
 }
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 57rem) 22.5rem;
+  grid-template-columns: minmax(0, 50rem) 24.5rem;
   justify-content: space-between;
   align-items: start;
-  gap: 2.5rem;
+  gap: 3rem;
+  padding-bottom: 2.5rem;
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2.5rem;
   min-width: 0;
 }
 
-/* "Activity media": the cover's locked shape (800 × 260, EVENT_IMAGE_SHAPES.page),
-   the same as clean's, so the picture crops the same on both; warm's 6 radius. */
+/* "Event media": the cover's locked shape (800 × 260, EVENT_IMAGE_SHAPES.page),
+   the same as clean's, so the picture crops the same on both. */
 .media {
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  /* Warm's column can be wider than 800, so it keeps the shape rather than the size. */
   aspect-ratio: 800 / 260;
   overflow: hidden;
   border-radius: 0.375rem;
@@ -136,42 +90,150 @@
   opacity: 0.6;
 }
 
-/* "Age pill": butter, 1px black, 12 medium with 12% tracking */
-.pills {
+/* "Date block" over the picture */
+.dateTile {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  width: 3.6875rem;
+  height: 4.8125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--date-tile);
 }
 
-.pill {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #000000;
-  border-radius: 999px;
-  background: var(--butter);
-  color: #2a2a26;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+.tileSmall {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
 }
 
-.overview {
-  display: grid;
-  gap: 1rem;
-}
-
-.overviewTitle {
-  color: #2a2a26;
+.tileNumber {
   font-size: 1.25rem;
   font-weight: 500;
+  line-height: 1.5625rem;
 }
 
-.overviewText {
-  color: #2a2a26;
-  font-size: 1.125rem;
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.typePill {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--date-tile);
+  color: #0e1b33;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.every {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.title {
+  color: #0e1b33;
+  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.107;
+  letter-spacing: -0.02em;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #fef5e3;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* The facts: cream rows split by ink rules, each with an icon tile. */
+.facts,
+.dates {
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--page);
+}
+
+.facts li + li,
+.dates li + li {
+  border-top: 1px solid var(--ink);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+}
+
+.factTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.375rem;
+  background: #fef5e3;
+  color: #222222;
+}
+
+.factTile svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.factText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.factMain {
+  font-size: 1rem;
   font-weight: 500;
-  line-height: 1.5;
-  white-space: pre-line;
+  white-space: pre-wrap;
+}
+
+.factSub {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .sectionTitle {
@@ -180,21 +242,88 @@
   font-weight: 500;
 }
 
-.sessions {
-  display: grid;
+.prose {
+  color: #2a2a26;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+/* "Additional details" and "Where it happens": black-ruled, 10-radius boxes */
+.box {
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #000000;
+  border-radius: 0.625rem;
+  color: #2a2a26;
 }
 
-/* "Dates": cream rows split by ink rules inside a white, 6-radius box */
-.dates {
-  overflow: hidden;
-  border: 1px solid var(--ink);
-  border-radius: 0.375rem;
-  background: #ffffff;
+.boxTitle {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #55554d;
+  color: inherit;
 }
 
-.dates li + li {
-  border-top: 1px solid var(--ink);
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.detailTitle {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.bullets {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+.safety {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.safety li {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--butter);
+  color: #0e1b33;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.report svg {
+  margin-right: -0.5rem;
+}
+
+.reportLink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .dateRow {
@@ -202,15 +331,6 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background: var(--page);
-}
-
-.dateRow:hover {
-  background: var(--hot);
-}
-
-.dateRow[aria-current] {
-  background: var(--butter);
 }
 
 .dateDay {
@@ -226,76 +346,17 @@
   font-size: 0.875rem;
 }
 
-/* "Additional details" */
-.details {
-  display: grid;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  border: 1px solid #000000;
-  border-radius: 0.625rem;
-  color: #2a2a26;
-}
-
-.detailsTitle {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #55554d;
-  font-size: 1.75rem;
-  font-weight: 500;
-}
-
-.detail {
-  display: grid;
-  gap: 0.75rem;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.detailTitle {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-.details .bullets {
-  padding-left: 1.5rem;
-  list-style: disc;
-}
-
-/* Side cards */
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
-  border: 1px solid #000000;
-  border-radius: 0.625rem;
-}
-
-/* "Where it happens": where clean has it (after the dates, in the main
-   column), in warm's look: the map over the address in an ink-ruled box. */
-.locationSection {
-  display: grid;
-  gap: 1.5rem;
-}
-
 .location {
   overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 0.375rem;
-  background: #ffffff;
 }
 
 .locationText {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.25rem;
   padding: 1.125rem 1.5rem;
-  border-top: 1px solid var(--ink);
 }
 
 .address {
@@ -305,8 +366,8 @@
 }
 
 .addressSub {
-  color: var(--muted);
-  font-size: 0.875rem;
+  color: var(--soft-text);
+  font-size: 0.8125rem;
 }
 
 .directions {
@@ -314,37 +375,169 @@
   align-items: center;
   align-self: flex-start;
   gap: 0.5rem;
+  margin-top: 0.25rem;
   color: var(--link);
   font-size: 0.9375rem;
   font-weight: 600;
 }
 
-.directions:hover {
-  text-decoration: underline;
+/* The price card */
+.side {
+  position: sticky;
+  top: 1.5rem;
 }
 
 .priceCard {
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #000000;
+  border-radius: 0.625rem;
   background: var(--page);
 }
 
-.priceTitle {
+.priceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.label {
+  color: var(--soft-text);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.roundButton {
+  display: grid;
+  place-items: center;
+  width: 2.8125rem;
+  height: 2.8125rem;
+  padding: 0;
+  border: 1px solid #000000;
+  border-radius: 999px;
+  background: none;
+  color: #1e1e1e;
+  cursor: pointer;
+}
+
+.roundButton svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.roundButton:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.roundButton[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
+
+.roundButton:focus-visible,
+.dateChip:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.priceRow,
+.tiers {
   padding-bottom: 0.75rem;
   border-bottom: 1px solid #b0b1b3;
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.priceText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.priceNow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.5625rem;
 }
 
-.priceBlock {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #b0b1b3;
+.unit {
+  font-size: 0.625rem;
+  font-weight: 300;
 }
 
-.priceNow {
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.5625rem;
+.was {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+}
+
+.wasPrice {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.offPill {
+  flex: none;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  background: var(--discount);
+  color: var(--discount-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.sessionDates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* "My Chip": white with a light rule; the chosen date is ink with a tick. */
+.dateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0e1b33;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dateChip:hover {
+  border-color: var(--ink);
+}
+
+.dateChip[aria-current] {
+  border-color: #ffffff;
+  background: var(--ink);
+  color: #ffffff;
 }
 
 .disclaimer {
@@ -355,34 +548,121 @@
 
 .visit {
   width: 100%;
-  min-height: 3.75rem;
 }
 
-.report {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+/* "Section — Similar events", under a full-width rule */
+.similarBand {
+  padding-block: 4rem 4.5rem;
+  border-top: 1px solid var(--ink);
 }
 
-.report:hover {
-  text-decoration: underline;
-}
-
-/* "You may also like": three compact cards */
-.alsoLike {
-  display: grid;
+.similar {
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
 }
 
-.alsoLikeCards {
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.similarRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 2.3125rem;
+  gap: 1.5rem;
+}
+
+/* "Event card / Compact" */
+.similarCard {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  height: 6.875rem;
+  padding: 0.5rem;
+  border: 1px solid #14294f;
+  border-radius: 0.625rem;
+  background: #fffef6;
+  transition: box-shadow 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .similarCard:hover {
+    box-shadow: 0 0.25rem 0 #14294f;
+  }
+}
+
+.similarCard:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.similarTile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--date-tile);
+}
+
+.similarDay {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5625rem;
+}
+
+.similarText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+
+.similarTime {
+  color: #616373;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.similarName {
+  overflow: hidden;
+  color: #14294f;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.similarMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #575c6e;
+  font-size: 0.75rem;
+}
+
+.similarPrice {
+  flex: none;
+  color: #14294f;
+  font-weight: 600;
+}
+
+/* The ended page's container */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-block: 2.5rem;
 }
 
 /* Ended or removed */
@@ -421,7 +701,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .alsoLikeCards {
+  .side {
+    position: static;
+  }
+
+  .similarRow {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
@@ -433,22 +717,25 @@
     padding-block: 1.5rem;
   }
 
-  .titleRow {
-    flex-direction: column;
+  .main {
+    gap: 2rem;
   }
 
+  .path li:not(:last-child, :first-child) {
+    display: none;
+  }
+
+  .fact,
   .dateRow {
     padding: 0.875rem 1rem;
   }
 
-  .details,
-  .card {
+  .box,
+  .priceCard {
     padding: 1.25rem;
   }
-}
 
-/* A tiered event's prices (components/PriceTiers), in place of the one price. */
-.tiers {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #b0b1b3;
+  .similarBand {
+    padding-block: 2.5rem 3rem;
+  }
 }

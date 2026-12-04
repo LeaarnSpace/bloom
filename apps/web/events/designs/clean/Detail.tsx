@@ -53,6 +53,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
             <li>
               <Link href={withBase("/")}>Events</Link>
             </li>
+            <li>{longDate(date)}</li>
             <li aria-current="page">{event.title}</li>
           </ol>
         </div>
@@ -134,9 +135,6 @@ export function CleanDetail({ page }: { page: EventPage }) {
                 <li key={d} className={s.dateRow}>
                   <span className={s.dateName}>{shortDate(d)}</span>
                   <span className={s.dateTime}>{time}</span>
-                  <a href={withBase(`/${event.slug}/calendar?date=${d}`)} className={s.addToCalendar} download>
-                    ＋ Add to calendar
-                  </a>
                 </li>
               ))}
             </ul>

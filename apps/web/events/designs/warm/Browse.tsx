@@ -9,7 +9,7 @@ import { ScrollRow } from "@/events/components/ScrollRow";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
-import { dayOfMonth, weekdayShort, type DateGroup, type View } from "@/events/lib/dates";
+import { dayOfMonth, DEFAULT_VIEW, weekdayShort, type DateGroup, type View } from "@/events/lib/dates";
 import { plural, stateOf, type Listing, type ListingLayout, type ResultGroup } from "@/events/lib/listing";
 import { hasFilters, href, toSearch, type ListingParams } from "@/events/lib/params";
 import { EventCard } from "./EventCard";
@@ -29,9 +29,9 @@ import t from "./tokens.module.css";
 const LAYOUT: ListingLayout = { spotlight: 2, step: 12 };
 
 const QUICK_VIEWS: { view: View; label: string }[] = [
+  { view: "month", label: "This month" },
   { view: "week", label: "This week" },
   { view: "weekends", label: "Weekends" },
-  { view: "month", label: "This month" },
 ];
 
 const DAYS_IN_STRIP = 14;
@@ -75,7 +75,7 @@ export function WarmBrowse({
 }
 
 function Hero({ params, listing }: { params: ListingParams; listing: Listing }) {
-  const keep = toSearch({ ...params, view: "week", date: undefined }).slice(1);
+  const keep = toSearch({ ...params, view: DEFAULT_VIEW, date: undefined }).slice(1);
   return (
     <section className={t.container}>
       <div className={s.hero}>

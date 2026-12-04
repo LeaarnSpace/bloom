@@ -6,6 +6,7 @@ import { ListingLink } from "@/events/components/ListingLink";
 import { CountBubble } from "@/events/components/CountBubble";
 import { CloseIcon, ToggleIcon } from "@/events/components/icons";
 import { Checkbox } from "@/events/components/Indeterminate";
+import { DEFAULT_VIEW } from "@/events/lib/dates";
 import { clearFiltersHref, type PlaceCount, type Places } from "@/events/lib/listing";
 import { hasFilters, PRICE_BANDS, toSearch, type ListingParams } from "@/events/lib/params";
 import s from "./filters.module.css";
@@ -36,7 +37,7 @@ export function Filters({ params, places }: { params: ListingParams; places: Pla
     <aside className={s.aside} aria-label="Filters">
       <FilterForm state={toSearch(p)} auto={WIDE} id={FILTERS_SHEET_ID} popover="auto" className={s.card}>
         {/* Keep the date view, search and sort when filters change. */}
-        {p.view !== "week" && <input type="hidden" name="view" value={p.view} />}
+        {p.view !== DEFAULT_VIEW && <input type="hidden" name="view" value={p.view} />}
         {p.date && <input type="hidden" name="date" value={p.date} />}
         {p.text && <input type="hidden" name="q" value={p.text} />}
         {p.sort !== "soonest" && <input type="hidden" name="sort" value={p.sort} />}
