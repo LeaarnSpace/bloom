@@ -4,6 +4,7 @@ import { Disclosure } from "@/events/components/Disclosure";
 import { CloseIcon } from "@/events/components/icons";
 import { FilterForm } from "@/events/components/FilterForm";
 import { ListingLink } from "@/events/components/ListingLink";
+import { DEFAULT_VIEW } from "@/events/lib/dates";
 import { clearFiltersHref, type Places } from "@/events/lib/listing";
 import { hasFilters, toSearch, type ListingParams } from "@/events/lib/params";
 import { ChevronRightIcon } from "./icons";
@@ -41,7 +42,7 @@ export function Filters({ params: p, places }: { params: ListingParams; places: 
       aria-label="Filters"
     >
       {/* Keep the date view, search and sort when filters change. */}
-      {p.view !== "week" && <input type="hidden" name="view" value={p.view} />}
+      {p.view !== DEFAULT_VIEW && <input type="hidden" name="view" value={p.view} />}
       {p.date && <input type="hidden" name="date" value={p.date} />}
       {p.text && <input type="hidden" name="q" value={p.text} />}
       {p.sort !== "soonest" && <input type="hidden" name="sort" value={p.sort} />}

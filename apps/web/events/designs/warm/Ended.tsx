@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { EventOccurrence } from "@bloom/core";
 import { siteUrl } from "@/events/lib/site";
-import { AlsoLike } from "./Detail";
+import { SimilarSection } from "./Detail";
 import { ArrowLeftIcon } from "./icons";
 import { BloomSection, WarmPage } from "./Shell";
 import noResults from "./images/no-results.png";
@@ -32,7 +32,7 @@ export function WarmEnded({ stillOn }: { stillOn: EventOccurrence[] }) {
             See this week&apos;s events
           </Link>
         </div>
-        <AlsoLike occurrences={stillOn} title="Still on this week" />
+        <SimilarSection eyebrow="HAPPENING THIS WEEK" title="Still on this week" occurrences={stillOn} />
       </div>
       <BloomSection />
     </WarmPage>

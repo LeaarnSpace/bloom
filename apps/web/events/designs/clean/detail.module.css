@@ -257,15 +257,7 @@
   font-size: 0.875rem;
 }
 
-.addToCalendar {
-  color: var(--link);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 @media (hover: hover) {
-  .addToCalendar:hover,
   .reportLink:hover {
     text-decoration: underline;
   }

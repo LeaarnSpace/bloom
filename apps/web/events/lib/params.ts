@@ -14,7 +14,7 @@ import {
   type EventType,
   type LocalDate,
 } from "@bloom/core";
-import { isLocalDate, VIEWS, type View } from "./dates";
+import { DEFAULT_VIEW, isLocalDate, VIEWS, type View } from "./dates";
 import { withBase } from "@/events/lib/paths";
 
 // The What's on page keeps every choice in the URL, so results can be shared
@@ -78,7 +78,7 @@ function amount(value: string | undefined): number | undefined {
 }
 
 export function parseParams(sp: SearchParams): ListingParams {
-  const view = allowed([one(sp.view) ?? ""], VIEWS)[0] ?? "week";
+  const view = allowed([one(sp.view) ?? ""], VIEWS)[0] ?? DEFAULT_VIEW;
   const date = one(sp.date);
   const text = one(sp.q)?.trim().slice(0, 100);
   // A ticked genre group means every genre in it.
@@ -162,7 +162,7 @@ const lowest = (...v: (number | undefined)[]) => (defined(v).length ? Math.min(.
 /** The page URL for these params ("?…" or ""), leaving defaults out. */
 export function toSearch(p: ListingParams): string {
   const q = new URLSearchParams();
-  if (p.view !== "week") q.set("view", p.view);
+  if (p.view !== DEFAULT_VIEW) q.set("view", p.view);
   if (p.date) q.set("date", p.date);
   if (p.text) q.set("q", p.text);
   for (const v of p.ageBands) q.append("age", v);
@@ -221,7 +221,7 @@ export function activeChips(p: ListingParams, viewLabel?: string): { label: stri
   for (const v of p.types) chips.push({ label: EVENT_TYPE_LABELS[v], remove: without("types", v) });
   // The date view is only a chip next to other filters (as drawn).
   if (viewLabel && chips.length)
-    chips.unshift({ label: viewLabel, remove: href(p, { view: "week", date: undefined }) });
+    chips.unshift({ label: viewLabel, remove: href(p, { view: DEFAULT_VIEW, date: undefined }) });
   return chips;
 }
 

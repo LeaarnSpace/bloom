@@ -1,20 +1,20 @@
 import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
-import type { EventOccurrence } from "@bloom/core";
+import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
-import { dayOfMonth, runLabel, weekdayShort } from "@/events/lib/dates";
-import { discount, placeLabel, price, priceSummary } from "@/events/lib/format";
+import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
+import { discount, placeLabel, priceSummary, TYPE_PILLS } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
-import { ArrowRightIcon, ExportIcon, HeartIcon, PictureIcon } from "./icons";
+import { ExportIcon, HeartIcon, PictureIcon } from "./icons";
 import s from "./card.module.css";
 import t from "./tokens.module.css";
 
-type Variant = "regular" | "hot" | "compact";
+type Variant = "regular" | "hot";
 
-// "Event card" (Figma 1884:39347): picture with the date, details, and save /
-// share / slots / link on the right. "hot" is the yellow 🔥Hot card; "compact"
-// is the narrower card under "You may also like" (no picture).
+// "Event card" (Figma 1884:41399): picture with the date; tags, title, summary
+// and the facts row; save / share and "View details" on the right (clean's
+// card, in warm's look). "hot" is the yellow 🔥Hot card.
 export function EventCard({ occurrence, variant = "regular" }: { occurrence: EventOccurrence; variant?: Variant }) {
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
@@ -22,37 +22,45 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
   const off = discount(event);
   return (
     <article className={s.card} data-variant={variant} aria-labelledby={titleId}>
-      {variant !== "compact" && (
-        <div className={s.thumb}>
-          {event.imageUrl ? <EventPicture event={event} use="card" /> : <PictureIcon className={s.picture} />}
-          <p className={s.dateTile}>
-            <span className={s.month}>{weekdayShort(date).toUpperCase()}</span>
-            <span className={s.day}>{dayOfMonth(date)}</span>
-          </p>
-        </div>
-      )}
+      <div className={s.thumb}>
+        {event.imageUrl ? <EventPicture event={event} use="card" /> : <PictureIcon className={s.picture} />}
+        <p className={s.dateTile}>
+          <span className={s.month}>{weekdayShort(date).toUpperCase()}</span>
+          <span className={s.day}>{dayOfMonth(date)}</span>
+        </p>
+      </div>
 
       <div className={s.body}>
-        <div className={s.heading}>
-          <h3 id={titleId} className={s.title}>
-            <Link href={href} prefetch={false} className={s.titleLink}>
-              {event.title}
-            </Link>
-          </h3>
-          <p className={s.organiser}>By {event.organiserName}</p>
-        </div>
-        {runLabel(event) && <p className={s.venue}>{runLabel(event)}</p>}
-        <p className={s.venue}>{placeLabel(event)}</p>
-        <p className={s.summary}>{event.summary}</p>
-        <div className={s.price}>
-          <p className={t.priceNow}>{priceSummary(event)}</p>
-          {off && (
-            <p className={t.priceWas}>
-              <s>{price(event.originalPrice!)}</s>
-              <span className={t.discount}>{off.percent}% OFF</span>
-            </p>
+        {/* Clean's tags, in the same order (Figma 1884:41399). */}
+        <p className={s.tags}>
+          {variant === "hot" ? (
+            <span className={`${s.pill} ${s.pillSpotlight}`}>★&nbsp;&nbsp;Spotlight</span>
+          ) : (
+            <span className={s.pill}>{TYPE_PILLS[event.type]}</span>
           )}
-        </div>
+          {off && <span className={`${s.pill} ${s.pillDiscount}`}>Bloom Discount</span>}
+          <span className={s.organiser}>By {event.organiserName}</span>
+        </p>
+        <h3 id={titleId} className={s.title}>
+          <Link href={href} prefetch={false} className={s.titleLink}>
+            {event.title}
+          </Link>
+        </h3>
+        <p className={s.summary}>{event.summary}</p>
+        <dl className={s.facts}>
+          <Fact label="WHEN">
+            {runLabel(event) && (
+              <>
+                {runLabel(event)}
+                <br />
+              </>
+            )}
+            {timeRange(event.startTime, event.endTime)}
+          </Fact>
+          <Fact label="WHERE">{placeLabel(event)}</Fact>
+          <Fact label="AGE BAND">{ageRangeLabel(event.ageMin, event.ageMax)}</Fact>
+          <Fact label="PRICE">{priceSummary(event)}</Fact>
+        </dl>
       </div>
 
       <div className={s.side}>
@@ -64,16 +72,19 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
             <ExportIcon />
           </ShareButton>
         </div>
-        <div className={s.cta}>
-          {event.slotsLeft !== undefined && <p className={s.slots}>{slotsLabel(event.slotsLeft)}</p>}
-          <Link href={href} prefetch={false} className={t.textLink} aria-hidden tabIndex={-1}>
-            View details
-            <ArrowRightIcon />
-          </Link>
-        </div>
+        <Link href={href} prefetch={false} className={`${t.button} ${s.view}`} aria-hidden tabIndex={-1}>
+          View details
+        </Link>
       </div>
     </article>
   );
 }
 
-const slotsLabel = (n: number) => (n === 0 ? "Fully booked" : `${n} ${n === 1 ? "slot" : "slots"} left`);
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className={s.fact}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}

@@ -10,7 +10,7 @@ import { ScrollRow } from "@/events/components/ScrollRow";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
-import { dayOfMonth, weekdayShort, type View } from "@/events/lib/dates";
+import { dayOfMonth, DEFAULT_VIEW, weekdayShort, type View } from "@/events/lib/dates";
 import {
   clearFiltersHref,
   plural,
@@ -34,9 +34,9 @@ import t from "./tokens.module.css";
 // (1847:37362) and search results (1904:33154).
 
 const QUICK_VIEWS: { view: View; label: string }[] = [
+  { view: "month", label: "This month" },
   { view: "week", label: "This week" },
   { view: "weekends", label: "Weekends" },
-  { view: "month", label: "This month" },
 ];
 
 const DAYS_IN_STRIP = 15;
@@ -74,7 +74,7 @@ export function CleanBrowse({
 }
 
 function EventsHero({ params, listing }: { params: ListingParams; listing: Listing }) {
-  const keep = toSearch({ ...params, view: "week", date: undefined }).slice(1);
+  const keep = toSearch({ ...params, view: DEFAULT_VIEW, date: undefined }).slice(1);
   return (
     <section className={s.hero}>
       <div className={`${t.container} ${s.heroColumns}`}>
@@ -181,7 +181,7 @@ function Results({
   ad: ShownAd | null;
 }) {
   const viewChip =
-    params.view === "week"
+    params.view === DEFAULT_VIEW
       ? undefined
       : params.view === "date"
         ? listing.rangeText

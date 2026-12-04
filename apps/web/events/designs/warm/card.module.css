@@ -16,10 +16,6 @@
   background: var(--hot);
 }
 
-.card[data-variant="compact"] {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 /* Picture with the date tile, at the locked thumbnail size (210 × 208,
    EVENT_IMAGE_SHAPES.card), the same as clean's, so it crops the same on both. */
 .thumb {
@@ -81,11 +77,32 @@
   min-width: 0;
 }
 
-.heading {
+/* Type, discount or Spotlight pills, then the organiser (clean's colours). */
+.tags {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.125rem 0.5rem;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: #d1c6f9;
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillDiscount {
+  background: var(--date-tile);
+}
+
+.pillSpotlight {
+  background: var(--butter);
 }
 
 .title {
@@ -118,35 +135,57 @@
   letter-spacing: 0.1em;
 }
 
-.venue {
-  max-width: 10rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-
 .summary {
   font-size: 0.8125rem;
   line-height: 1.125rem;
 }
 
-.price {
+/* "WHEN · WHERE · AGE BAND · PRICE" */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   margin-top: auto;
 }
 
-/* Save, share, places left, link */
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* Save and share, then "View details" */
 .side {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5625rem;
-  min-width: 7.4375rem;
+  gap: 1.5rem;
+}
+
+.view {
+  min-height: 2.6875rem;
+  padding: 0.625rem 1.375rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
 }
 
 /* Above the card-wide link. */
 .icons,
-.cta a {
+.view {
   position: relative;
   z-index: 1;
 }
@@ -154,18 +193,6 @@
 .icons {
   display: flex;
   gap: 0.75rem;
-}
-
-.cta {
-  display: grid;
-  justify-items: end;
-  gap: 0.25rem;
-}
-
-.slots {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 @media (hover: hover) {
@@ -184,13 +211,8 @@
 
 /* Phones: picture beside the details; save, share and the link go underneath. */
 @media (max-width: 47.9375em) {
-  .card,
-  .card[data-variant="compact"] {
+  .card {
     grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .card[data-variant="compact"] .body {
-    grid-column: 1 / -1;
   }
 
   /* Clean's phone picture: 68 wide, as tall as the details beside it. */
@@ -210,11 +232,5 @@
     flex-direction: row-reverse;
     align-items: center;
     min-width: 0;
-  }
-
-  .cta {
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 1rem;
   }
 }
