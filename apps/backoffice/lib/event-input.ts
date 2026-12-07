@@ -3,10 +3,11 @@ import {
   EVENT_DAY_SETS,
   EVENT_PRICE_PER_DEFAULT,
   EVENT_REPEATS,
-  EVENT_STATES,
   EVENT_TIERS,
   EVENT_TYPES,
   eventInputErrors,
+  isNigerianState,
+  tidyAreaName,
   normalizeEmail,
   withTierPrices,
   type EventInput,
@@ -54,7 +55,7 @@ export function parseEventForm(
   const genre = text(formData, "genre");
   if (genre && !GENRES.includes(genre)) errors.genre = "Choose a genre from the list.";
   const state = optional(formData, "state");
-  if (state && !EVENT_STATES.some((s) => s.name === state)) errors.state = "Choose a state from the list.";
+  if (state && !isNigerianState(state)) errors.state = "Choose a state from the list.";
   const online = formData.get("online") === "on";
 
   const ageMin = number(formData, "ageMin");
@@ -93,7 +94,7 @@ export function parseEventForm(
     venueName: online ? undefined : optional(formData, "venueName"),
     venueAddress: online ? undefined : optional(formData, "venueAddress"),
     state: online ? undefined : state,
-    area: online ? undefined : optional(formData, "area"),
+    area: online ? undefined : tidyAreaName(text(formData, "area")) || undefined,
     ageMin: ageMin ?? 0,
     ageMax: ageMax ?? 0,
     price: price ?? 0,

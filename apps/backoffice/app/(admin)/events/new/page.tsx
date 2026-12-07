@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { locations } from "@/services";
 import { PageBody, PageHeader } from "@/ui";
 import { saveEvent } from "../actions";
 import { EventForm } from "../EventForm";
@@ -17,7 +18,7 @@ export default async function NewEventPage() {
         description="It waits in the queue like any other event, unless you approve it now."
       />
       <PageBody>
-        <EventForm action={saveEvent.bind(null, null)} cancelHref="/events" />
+        <EventForm action={saveEvent.bind(null, null)} locations={await locations().all()} cancelHref="/events" />
       </PageBody>
     </>
   );

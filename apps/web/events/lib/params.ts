@@ -3,8 +3,9 @@ import {
   CATEGORIES,
   categoryShortName,
   EVENT_GENRES,
-  EVENT_STATES,
   NIGERIAN_STATES,
+  AREA_NAME_MAX,
+  tidyAreaName,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
   type AgeBand,
@@ -66,7 +67,6 @@ const allowed = <T extends string>(values: string[], known: readonly T[]) =>
 
 const GENRES = EVENT_GENRES.flatMap((g) => g.genres as readonly string[]);
 const STATES: readonly string[] = NIGERIAN_STATES;
-const AREAS = EVENT_STATES.flatMap((s) => s.areas as readonly string[]);
 
 // In the URL a category is its short name ("STEM", "Life Skills").
 const categoryByShort = new Map<string, Category>(CATEGORIES.map((c) => [c.short, c.name]));
@@ -97,7 +97,8 @@ export function parseParams(sp: SearchParams): ListingParams {
     genres: allowed(genres, GENRES),
     categories: [...new Set(all(sp.cat).flatMap((c) => categoryByShort.get(c) ?? []))],
     states: allowed(all(sp.state), STATES),
-    areas: allowed(all(sp.area), AREAS),
+    // Any area name: staff add areas as events arrive (one no event uses matches nothing).
+    areas: [...new Set(all(sp.area).map(tidyAreaName))].filter((a) => a && a.length <= AREA_NAME_MAX).slice(0, 20),
     online: one(sp.online) === "1",
     prices: allowed(
       all(sp.price),

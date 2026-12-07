@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { eventServices } from "@/services";
+import { eventServices, locations } from "@/services";
 import { PageBody, PageHeader, StatusBadge } from "@/ui";
 import { saveEvent } from "../../actions";
 import { EventForm } from "../../EventForm";
@@ -26,7 +26,12 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         description="Changes go live straight away on an approved event. The page link stays the same."
       />
       <PageBody>
-        <EventForm action={saveEvent.bind(null, event.id)} event={event} cancelHref={`/events/${event.id}`} />
+        <EventForm
+          action={saveEvent.bind(null, event.id)}
+          event={event}
+          locations={await locations().all()}
+          cancelHref={`/events/${event.id}`}
+        />
       </PageBody>
     </>
   );

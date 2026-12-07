@@ -20,3 +20,4 @@ export * from "./ad-images";
 export * from "./pictures";
 export * from "./listing-search";
 export * from "./staff";
+export * from "./locations";

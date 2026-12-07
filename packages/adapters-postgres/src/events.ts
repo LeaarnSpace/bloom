@@ -321,6 +321,15 @@ export function createPostgresEvents(db: Database): EventRepository {
       // Reports go with it (on delete cascade).
       await db.delete(events).where(eq(events.id, Number(id)));
     },
+
+    async renameArea(state, from, to) {
+      const rows = await db
+        .update(events)
+        .set({ area: to, updatedAt: new Date() })
+        .where(and(eq(events.state, state), sql`lower(${events.area}) = lower(${from})`))
+        .returning({ id: events.id });
+      return rows.length;
+    },
   };
 }
 

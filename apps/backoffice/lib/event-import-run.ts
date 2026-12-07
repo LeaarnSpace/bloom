@@ -1,4 +1,4 @@
-import { EVENT_STATUSES, type EventInput, type EventRepository } from "@bloom/core";
+import { EVENT_STATUSES, findArea, type EventInput, type EventRepository, type Locations } from "@bloom/core";
 import { parseEventSheet, sameEventKey, type ImportReport } from "./event-import";
 import { readSheet, SheetError } from "./sheet";
 
@@ -26,6 +26,8 @@ export async function importFile(
   file: FormDataEntryValue | null,
   events: Pick<EventRepository, "listByStatus" | "create">,
   findPicture?: (pageUrl: string) => Promise<Pick<EventInput, "imageUrl" | "imageCardCrop" | "imagePageCrop">>,
+  /** Areas are matched to each state's list, and new ones added to it. */
+  locations?: Pick<Locations, "all" | "addArea">,
 ): Promise<ImportState> {
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a spreadsheet to upload first." };
   const fileName = file.name;
@@ -72,8 +74,16 @@ export async function importFile(
       }
     }
 
+    const known = new Map((await locations?.all())?.map((l) => [l.state, l.areas]));
     for (const row of toAdd) {
       const { input, submitterEmail, sourceUrl } = row.form;
+      let newArea: string | undefined;
+      if (locations && input.state && input.area) {
+        const areas = known.get(input.state) ?? [];
+        if (!findArea(areas, input.area)) newArea = `${input.area} (${input.state})`;
+        input.area = await locations.addArea(input.state, input.area);
+        known.set(input.state, [...areas, input.area]);
+      }
       const created = await events.create(input, { source: "import", submitterEmail, sourceUrl });
       report.added.push({
         row: row.row,
@@ -81,6 +91,7 @@ export async function importFile(
         id: created.id,
         picture: !!input.imageUrl,
         pictureNote: input.imageUrl ? undefined : (pictureNotes.get(row.row) ?? "No website to take a picture from."),
+        newArea,
       });
     }
     if (!parsed.rows.length) return { fileName, error: "There are no events under the column names." };

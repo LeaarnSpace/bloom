@@ -1,12 +1,13 @@
-import { createMemoryStaffDirectory } from "@bloom/adapters-memory";
+import { createMemoryLocations, createMemoryStaffDirectory } from "@bloom/adapters-memory";
 import {
   createPostgresAdServices,
   createPostgresEventServices,
+  createPostgresLocations,
   createPostgresStaffDirectory,
   type Database,
 } from "@bloom/adapters-postgres";
 import { r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
-import type { AdServices, EventServices, Services, StaffDirectory } from "@bloom/core";
+import type { AdServices, EventServices, Locations, Services, StaffDirectory } from "@bloom/core";
 import { createAppServices, type AppServices } from "@bloom/services";
 
 // Stores are chosen in one place for every app (packages/services): Postgres
@@ -42,3 +43,12 @@ export const adServices = (): AdServices =>
 const gs = globalThis as { bloomStaff?: StaffDirectory };
 export const staffDirectory = (): StaffDirectory =>
   (gs.bloomStaff ??= app.database ? createPostgresStaffDirectory(app.database) : createMemoryStaffDirectory());
+
+// The areas staff pick for events, one row per state (the Areas page). In
+// memory without a database, starting from Lagos and Abuja's areas.
+const gl = globalThis as { bloomLocations?: Locations };
+export const locations = (): Locations =>
+  (gl.bloomLocations ??= app.database ? createPostgresLocations(app.database) : createMemoryLocations());
+
+/** Events live only in Postgres: without a database there are none to update. */
+export const hasEventStore = (): boolean => !!app.database;

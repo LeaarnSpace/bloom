@@ -89,6 +89,12 @@ export function ImportForm({ action = importEvents }: { action?: ImportAction })
                     <p className={s.muted}>
                       {a.picture ? "Picture from their website" : `No picture: ${a.pictureNote}`}
                     </p>
+                    {a.newArea && (
+                      <p className={s.muted}>
+                        New area added: {a.newArea}. Fix it on the <Link href="/locations">Areas</Link> page if it’s a
+                        typo.
+                      </p>
+                    )}
                   </li>
                 ))}
               </Section>
