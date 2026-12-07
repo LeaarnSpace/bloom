@@ -1,4 +1,5 @@
-import { EVENT_PRICE_TIERS_MAX, EVENT_STATES, isEventImageCrop, type EventInput, type EventPriceTier } from "./events";
+import { EVENT_PRICE_TIERS_MAX, isEventImageCrop, type EventInput, type EventPriceTier } from "./events";
+import { areaNameProblem, isNigerianState } from "./locations";
 
 // Checks shared by every way an event comes in (organiser form, back office,
 // imports). Returns one message per field that's wrong; empty when it's fine.
@@ -34,11 +35,9 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
   if (!input.online) {
     if (!input.venueAddress?.trim()) e.venueAddress = "Add the address, or mark it as online.";
     if (!input.state) e.state = "Choose the state.";
-    else if (input.area) {
-      const state = EVENT_STATES.find((s) => s.name === input.state);
-      if (state && !(state.areas as readonly string[]).includes(input.area))
-        e.area = `Choose an area in ${input.state}.`;
-    }
+    else if (!isNigerianState(input.state)) e.state = "Choose a state from the list.";
+    // Any area: new ones join the state's list when the event is saved.
+    if (input.area && areaNameProblem(input.area)) e.area = areaNameProblem(input.area);
   }
 
   const whole = (n: number) => Number.isInteger(n);

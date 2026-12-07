@@ -19,7 +19,7 @@ import {
   suggestCrop,
 } from "@/lib/event-picture";
 import { isEventImageCrop, type EventImageShape } from "@bloom/core";
-import { eventPictureStores, eventServices } from "@/services";
+import { eventPictureStores, eventServices, locations } from "@/services";
 import { logDecision } from "../_components/decide";
 
 const eventPath = (id: string) => `/events/${encodeURIComponent(id)}`;
@@ -50,6 +50,8 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
   const { events } = eventServices();
   const existing = eventId ? await events.getById(eventId) : null;
   if (eventId && !existing) return failure(state, { error: "This event no longer exists.", values });
+  // A new area joins the state's list; one already there keeps its spelling.
+  if (input.state && input.area) input.area = await locations().addArea(input.state, input.area);
 
   // Two pictures: the main one (cards, and the event page unless it has its
   // own) and an optional one just for the event page. For each, an upload

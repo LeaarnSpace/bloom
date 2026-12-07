@@ -19,6 +19,7 @@ export { createMemoryPlatformStats } from "./platform-stats";
 export { createMemoryProviders } from "./providers";
 export { createMemoryReviewLog } from "./review-log";
 export { createMemoryStaffDirectory } from "./staff";
+export { createMemoryLocations, SEED_LOCATIONS } from "./locations";
 export { createMemoryWaitlist } from "./waitlist";
 export { seedEnquiries, seedEvents, seedFiles, seedLeads, seedListings, seedProviders, seedUsers } from "./seed";
 

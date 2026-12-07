@@ -5,7 +5,9 @@ import {
   EVENT_AGE_MAX,
   EVENT_AGE_MIN,
   EVENT_GENRES,
-  EVENT_STATES,
+  NIGERIAN_STATES,
+  stateLabel,
+  type Location,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
   daySetOf,
@@ -26,6 +28,7 @@ import {
   TextField,
 } from "@/ui";
 import s from "./events.module.css";
+import { AreaField } from "./AreaField";
 import { PriceTiersField, tierRows } from "./PriceTiersField";
 
 // Admin form for adding an event or editing one: everything the What's on
@@ -33,10 +36,13 @@ import { PriceTiersField, tierRows } from "./PriceTiersField";
 export function EventForm({
   action,
   event,
+  locations,
   cancelHref,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   event?: BloomEvent;
+  /** The saved areas of each state (the Areas page). */
+  locations: Location[];
   cancelHref: string;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
@@ -49,7 +55,7 @@ export function EventForm({
   const [repeats, setRepeats] = useState<string>(v?.repeats ?? event?.repeats ?? "none");
   const [tiered, setTiered] = useState(v ? v.tiered === "on" : !!event?.priceTiers);
   const [stateName, setStateName] = useState(value("state", event?.state) ?? "Lagos");
-  const areas = EVENT_STATES.find((st) => st.name === stateName)?.areas ?? [];
+  const areas = locations.find((l) => l.state === stateName)?.areas ?? [];
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
@@ -237,26 +243,21 @@ export function EventForm({
                   onChange={(ev) => setStateName(ev.target.value)}
                   error={e.state}
                 >
-                  {EVENT_STATES.map((st) => (
-                    <option key={st.name} value={st.name}>
-                      {st.name}
+                  {NIGERIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {stateLabel(st)}
                     </option>
                   ))}
                 </SelectField>
-                <SelectField
+                <AreaField
                   key={stateName}
-                  name="area"
-                  label="Area"
-                  defaultValue={value("area", event?.area) ?? ""}
+                  state={stateName}
+                  areas={areas}
+                  defaultValue={
+                    stateName === (value("state", event?.state) ?? "Lagos") ? value("area", event?.area) : undefined
+                  }
                   error={e.area}
-                >
-                  <option value="">Not set</option>
-                  {areas.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </SelectField>
+                />
               </div>
             </>
           )}

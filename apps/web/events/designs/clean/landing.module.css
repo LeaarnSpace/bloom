@@ -122,9 +122,9 @@
 
 /* Search results header (1904:33154) */
 
-.searchHeader {
-  padding: 3rem 0 1.75rem;
-  background: var(--field);
+/* Above the filters and results while searching. */
+.searchHeading {
+  padding-bottom: 1.75rem;
 }
 
 .searchTitle {
@@ -249,10 +249,6 @@
 
 .results {
   padding-bottom: 4rem;
-}
-
-.searchHeader + .results {
-  padding-top: 0;
 }
 
 .columns {

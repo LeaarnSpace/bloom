@@ -78,6 +78,13 @@
       "when": 1796297198532,
       "tag": "0010_event_page_picture",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796634412268,
+      "tag": "0011_locations",
+      "breakpoints": true
     }
   ]
 }

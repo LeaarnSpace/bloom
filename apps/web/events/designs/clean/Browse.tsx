@@ -54,16 +54,13 @@ export function CleanBrowse({
   ad: ShownAd | null;
 }) {
   const { params, listing, groups, more } = useListing(events, today, LAYOUT);
-  const searching = !!params.text;
   return (
     <>
-      {searching ? (
-        <SearchHeader params={params} listing={listing} />
-      ) : (
-        <EventsHero params={params} listing={listing} />
-      )}
-      {!searching && <DayStrip params={params} listing={listing} />}
+      <EventsHero params={params} listing={listing} />
+      <DayStrip params={params} listing={listing} />
       <section className={s.results} aria-label="Events">
+        {/* Only for a search: a heading that came and went with each filter would shift the results. */}
+        {params.text && <SearchHeading params={params} listing={listing} />}
         <div className={`${t.container} ${s.columns}`}>
           <Filters params={params} places={listing.places} />
           <Results params={params} listing={listing} groups={groups} more={more} ad={ad} />
@@ -121,17 +118,15 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
   );
 }
 
-function SearchHeader({ params, listing }: { params: ListingParams; listing: Listing }) {
+function SearchHeading({ params, listing }: { params: ListingParams; listing: Listing }) {
   return (
-    <section className={s.searchHeader}>
-      <div className={t.container}>
-        <p className={t.eyebrow}>SEARCH RESULTS</p>
-        <h1 className={s.searchTitle}>Results for “{params.text}”</h1>
-        <p className={s.searchLead}>
-          {listing.total === 1 ? "1 event matches" : `${listing.total} events match`} your search.
-        </p>
-      </div>
-    </section>
+    <div className={`${t.container} ${s.searchHeading}`}>
+      <p className={t.eyebrow}>SEARCH RESULTS</p>
+      <h2 className={s.searchTitle}>Results for “{params.text}”</h2>
+      <p className={s.searchLead}>
+        {listing.total === 1 ? "1 event matches" : `${listing.total} events match`} your search.
+      </p>
+    </div>
   );
 }
 
@@ -334,7 +329,7 @@ function Empty({ params, listing, ad }: { params: ListingParams; listing: Listin
       {listing.empty && listing.empty.popular.length > 0 && (
         <section className={s.group} aria-labelledby="popular">
           <h2 id="popular" className={s.groupTitle}>
-            Popular {when} in {stateOf(params)}
+            Popular {when} in {stateOf(params, listing.places)}
           </h2>
           {listing.empty.popular.map((o) => (
             <EventCard key={`${o.event.id}-${o.date}`} occurrence={o} />

@@ -53,38 +53,8 @@ export function genreGroup(genre: string): string | undefined {
   return EVENT_GENRES.find((g) => (g.genres as readonly string[]).includes(genre))?.group;
 }
 
-// Where events happen: a state and an area within it. Lagos lists the areas
-// parents search by; other states are added as events arrive there.
-export const EVENT_STATES = [
-  {
-    name: "Lagos",
-    areas: [
-      "Agbado/Oke-Odo",
-      "Agboyi-Ketu",
-      "Ayobo-Ipaja",
-      "Bariga",
-      "Egbe-Idimu",
-      "Ejigbo",
-      "Gbagada",
-      "Ikeja",
-      "Ikoyi",
-      "Lagos Island",
-      "Lekki",
-      "Ojodu",
-      "Surulere",
-      "Victoria Island",
-      "Yaba",
-    ],
-  },
-  {
-    name: "Abuja",
-    areas: ["Abuja Municipal (AMAC)", "Bwari", "Gwagwalada", "Kuje", "Kwali", "Abaji"],
-  },
-] as const;
-
-export type EventStateName = (typeof EVENT_STATES)[number]["name"];
-
-// Every state, for filters that list them all (the FCT is stored as "Abuja").
+// Every state an event can be in (the FCT is stored as "Abuja"). The areas
+// within each are kept in the database (see locations.ts).
 // Ordered as parents look for them: the biggest cities first, then A–Z.
 export const NIGERIAN_STATES = [
   "Lagos",
@@ -128,11 +98,6 @@ export const NIGERIAN_STATES = [
 
 /** "Abuja (FCT)" for Abuja, the name otherwise. */
 export const stateLabel = (state: string) => (state === "Abuja" ? "Abuja (FCT)" : state);
-
-/** The areas Bloom lists for a state (none for most states yet). */
-export function areasOf(state: string): readonly string[] {
-  return EVENT_STATES.find((s) => s.name === state)?.areas ?? [];
-}
 
 // "daily": every day from startDate to repeatUntil (or only on `days`), for
 // holiday funfairs and camps that run for weeks.
@@ -425,6 +390,8 @@ export interface EventRepository {
   remove(id: string, note?: string): Promise<BloomEvent | null>;
   /** Deletes the record and its reports for good. */
   delete(id: string): Promise<void>;
+  /** Renames an area on every event in that state using it; returns how many changed. */
+  renameArea(state: string, from: string, to: string): Promise<number>;
 }
 
 export interface EventReports {

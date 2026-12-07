@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { Button, type ButtonVariant } from "./Button";
+import { useId, useRef, type ReactNode } from "react";
+import { Button, type ButtonSize, type ButtonVariant } from "./Button";
 import { SubmitButton } from "./SubmitButton";
 import s from "./ConfirmDialog.module.css";
 
@@ -10,18 +10,23 @@ import s from "./ConfirmDialog.module.css";
 // focus returns to the trigger when it closes.
 export function ConfirmDialog({
   triggerLabel,
+  triggerAriaLabel,
   title,
   children,
   confirmLabel,
   action,
   variant = "danger",
+  size,
 }: {
   triggerLabel: string;
+  /** For screen readers, when the button's text alone ("Remove") isn't enough. */
+  triggerAriaLabel?: string;
   title: string;
   children: ReactNode;
   confirmLabel: string;
   action: (formData: FormData) => void | Promise<void>;
   variant?: ButtonVariant;
+  size?: ButtonSize;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -30,10 +35,10 @@ export function ConfirmDialog({
     dialog.current?.showModal();
     cancel.current?.focus();
   };
-  const titleId = `${triggerLabel.replace(/\W+/g, "-").toLowerCase()}-title`;
+  const titleId = useId();
   return (
     <>
-      <Button variant={variant} onClick={open}>
+      <Button variant={variant} size={size} onClick={open} aria-label={triggerAriaLabel}>
         {triggerLabel}
       </Button>
       <dialog ref={dialog} className={s.dialog} aria-labelledby={titleId}>

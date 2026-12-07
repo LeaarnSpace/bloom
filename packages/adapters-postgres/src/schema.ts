@@ -429,3 +429,16 @@ export const staffMembers = main.table(
     check("staff_members_role_known", sql`${t.role} is null or ${t.role} in ('super_admin', 'admin')`),
   ],
 );
+
+// The areas staff pick from, one row per state (see Locations in @bloom/core).
+// Only steers the back office's choices: each event keeps its own area text.
+// Kept A–Z and free of repeats (ignoring capitals) by the app.
+export const locations = main.table("locations", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  state: text("state").notNull().unique(),
+  areas: text("areas")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

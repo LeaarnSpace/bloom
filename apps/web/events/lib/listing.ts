@@ -1,11 +1,11 @@
 import {
   addDays,
   daysWithEvents,
-  EVENT_STATES,
   localDate,
   NIGERIAN_STATES,
   PLATFORM_TIME_ZONE,
   searchEvents,
+  sortAreas,
   type BloomEvent,
   type EventOccurrence,
   type EventQuery,
@@ -89,7 +89,7 @@ export function buildListing(events: BloomEvent[], p: ListingParams, layout: Lis
     eventDays: daysWithEvents(events, { from: today, to: calendarEnd }),
     places: placesFor(events, p, plan, query),
   };
-  if (result.total === 0 && hasFilters(p)) listing.empty = emptyHelp(events, p, plan, today);
+  if (result.total === 0 && hasFilters(p)) listing.empty = emptyHelp(events, p, plan, today, listing.places);
   return listing;
 }
 
@@ -109,8 +109,9 @@ function placesFor(events: BloomEvent[], p: ListingParams, plan: ViewPlan, query
     else if (e.state) add(e.state, e.area);
   }
   for (const state of p.states) add(state);
+  // A ticked area stays listed under its state while no event in view uses it.
   for (const area of p.areas) {
-    const state = EVENT_STATES.find((st) => (st.areas as readonly string[]).includes(area))?.name;
+    const state = events.find((e) => e.area?.toLowerCase() === area.toLowerCase())?.state;
     if (state) add(state, area);
   }
 
@@ -131,9 +132,7 @@ function placesFor(events: BloomEvent[], p: ListingParams, plan: ViewPlan, query
   const states = [...present.keys()].sort(order(NIGERIAN_STATES)).map((name) => ({
     name,
     count: count.get(`state:${name}`) ?? 0,
-    areas: [...present.get(name)!]
-      .sort(order(EVENT_STATES.find((st) => st.name === name)?.areas ?? []))
-      .map((area) => ({ name: area, count: count.get(`area:${area}`) ?? 0 })),
+    areas: sortAreas([...present.get(name)!]).map((area) => ({ name: area, count: count.get(`area:${area}`) ?? 0 })),
   }));
   return { states, online: online ? (count.get("online") ?? 0) : undefined };
 }
@@ -165,12 +164,12 @@ function firstOfEach(occurrences: EventOccurrence[]) {
 }
 
 // Ways out of an empty result, each with how many events it would show.
-function emptyHelp(events: BloomEvent[], p: ListingParams, plan: ViewPlan, today: LocalDate) {
+function emptyHelp(events: BloomEvent[], p: ListingParams, plan: ViewPlan, today: LocalDate, places: Places) {
   const weekdays = plan.weekendsOnly ? WEEKEND : undefined;
   const count = (params: ListingParams, from: LocalDate, to: LocalDate, days = weekdays) =>
     onceEach(searchEvents(events, { ...toQuery(params), from, to, weekdays: days })).total;
 
-  const state = stateOf(p);
+  const state = stateOf(p, places);
   const wholeState: ListingParams = { ...p, areas: [], states: [state], online: false };
   const online: ListingParams = { ...p, areas: [], states: [], online: true };
   const month = planView("month", today);
@@ -191,9 +190,9 @@ function emptyHelp(events: BloomEvent[], p: ListingParams, plan: ViewPlan, today
 }
 
 /** The state being looked at: a chosen state, else the state of a chosen area, else Lagos. */
-export function stateOf(p: ListingParams): string {
-  const area = p.areas[0];
-  const fromArea = area && EVENT_STATES.find((s) => (s.areas as readonly string[]).includes(area))?.name;
+export function stateOf(p: ListingParams, places?: Places): string {
+  const area = p.areas[0]?.toLowerCase();
+  const fromArea = area && places?.states.find((st) => st.areas.some((a) => a.name.toLowerCase() === area))?.name;
   return p.states[0] ?? fromArea ?? "Lagos";
 }
 

@@ -1,7 +1,7 @@
 import {
   EVENT_GENRES,
   EVENT_REPEATS,
-  EVENT_STATES,
+  NIGERIAN_STATES,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
   priceTiersFromText,
@@ -33,7 +33,6 @@ const pick = (allowed: readonly string[]) => (cell: string) => allowed.find((a) 
 const yes = (cell: string) => (["yes", "y", "true", "1"].includes(lower(cell)) ? "on" : "");
 
 const GENRES = EVENT_GENRES.flatMap((g) => g.genres as readonly string[]);
-const AREAS = EVENT_STATES.flatMap((s) => s.areas as readonly string[]);
 
 function type(cell: string): string {
   const k = key(cell);
@@ -44,7 +43,7 @@ function type(cell: string): string {
 
 function state(cell: string): string {
   if (["fct", "abujafct", "federalcapitalterritory"].includes(key(cell))) return "Abuja";
-  return pick(EVENT_STATES.map((s) => s.name))(cell);
+  return pick(NIGERIAN_STATES)(cell);
 }
 
 function days(cell: string): string {
@@ -106,7 +105,8 @@ const COLUMNS: Column[] = [
   { header: "End time", also: ["Ends"], field: "endTime", read: time, required: true },
   { header: "Online", field: "online", read: yes },
   { header: "State", field: "state", read: state },
-  { header: "Area", field: "area", read: pick(AREAS) },
+  // Matched to the state's saved areas when imported; a new one joins the list.
+  { header: "Area", field: "area" },
   { header: "Venue", also: ["Venue name"], field: "venueName" },
   { header: "Address", also: ["Venue address"], field: "venueAddress" },
   { header: "Youngest age", also: ["Min age"], field: "ageMin", required: true },
@@ -135,7 +135,7 @@ export interface ImportRow {
 }
 
 export interface ImportReport {
-  added: (ImportRow & { id: string; picture?: boolean; pictureNote?: string })[];
+  added: (ImportRow & { id: string; picture?: boolean; pictureNote?: string; newArea?: string })[];
   /** Already in the back office (any status), or earlier in the same file. */
   duplicates: ImportRow[];
   problems: (ImportRow & { errors: string[] })[];

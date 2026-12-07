@@ -225,7 +225,10 @@ function Empty({ params, listing, ad }: { params: ListingParams; listing: Listin
         </p>
       </div>
       {hot.length > 0 && (
-        <Hot occurrences={hot} title={spotlight ? "Spotlight" : `Popular ${when} in ${stateOf(params)}`} />
+        <Hot
+          occurrences={hot}
+          title={spotlight ? "Spotlight" : `Popular ${when} in ${stateOf(params, listing.places)}`}
+        />
       )}
       {ad && <SponsoredAd ad={ad} />}
     </>
