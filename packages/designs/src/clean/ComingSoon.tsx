@@ -4,6 +4,7 @@ import { SignupForm } from "../shared/SignupForm";
 import { DesignToggle } from "../shared/design-toggle";
 import { Hero, SiteHeader } from "../shared/masthead";
 import { reveal, Words } from "../shared/motion";
+import { TapHover } from "../shared/tap-hover";
 import { copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
 import { interestArt, specialNeedsArt } from "./art";
 import { CategoryCard } from "./CategoryCard";
@@ -96,6 +97,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
         <div className={`${l.container} ${s.footerDivider}`} />
         <p {...reveal("rise", `${l.container} ${s.copyright}`)}>{copyright()}</p>
       </footer>
+      <TapHover />
     </div>
   );
 }

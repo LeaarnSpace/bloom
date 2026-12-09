@@ -47,11 +47,14 @@ export function CleanBrowse({
   events,
   today,
   ad,
+  listEvent,
 }: {
   events: BloomEvent[];
   today: LocalDate;
   /** The sponsored ad for today, if any is live. */
   ad: ShownAd | null;
+  /** Where "List an event" goes (an email to Bloom), read on the server. */
+  listEvent?: string;
 }) {
   const { params, listing, groups, more } = useListing(events, today, LAYOUT);
   return (
@@ -62,7 +65,7 @@ export function CleanBrowse({
         {/* Only for a search: a heading that came and went with each filter would shift the results. */}
         {params.text && <SearchHeading params={params} listing={listing} />}
         <div className={`${t.container} ${s.columns}`}>
-          <Filters params={params} places={listing.places} />
+          <Filters params={params} places={listing.places} listEvent={listEvent} />
           <Results params={params} listing={listing} groups={groups} more={more} ad={ad} />
         </div>
       </section>

@@ -27,17 +27,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.girl) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.girl) {
     animation: sway 1.2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.girl-arm) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.girl-arm) {
     animation: arm-swing 1.2s ease-in-out infinite;
   }
   /* Half a beat behind her. */
-  [data-hover-group]:hover .root :global(.boy) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.boy) {
     animation: sway 1.2s ease-in-out -0.6s infinite;
   }
-  [data-hover-group]:hover .root :global(.boy-arm) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.boy-arm) {
     animation: arm-swing 1.2s ease-in-out -0.6s infinite;
   }
 }
@@ -79,8 +79,6 @@
 .root :global(.gap) path {
   transition: fill 300ms cubic-bezier(0, 0, 0.58, 1);
 }
-@media (hover: hover) {
-  [data-hover-group]:hover .root :global(.gap) path {
-    fill: var(--card-hover, #ffffff);
-  }
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.gap) path {
+  fill: var(--card-hover, #ffffff);
 }

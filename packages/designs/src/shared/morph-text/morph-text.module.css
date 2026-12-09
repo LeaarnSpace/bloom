@@ -54,31 +54,29 @@
     opacity 150ms var(--fade-ease);
 }
 
-/* Only on devices that can hover; touch screens keep the original text. */
-@media (hover: hover) {
-  :global([data-hover-group]):hover .from {
-    opacity: 0;
-    scale: var(--morph-x, 1) var(--morph-y, 1);
-    transition:
-      scale var(--morph-duration) var(--morph-ease),
-      opacity 150ms var(--fade-ease);
-  }
+/* On hover, or a tap on touch screens (TapHover). */
+:global([data-hover-group]):is(:hover, [data-tapped]) .from {
+  opacity: 0;
+  scale: var(--morph-x, 1) var(--morph-y, 1);
+  transition:
+    scale var(--morph-duration) var(--morph-ease),
+    opacity 150ms var(--fade-ease);
+}
 
-  :global([data-hover-group]):hover .to {
-    opacity: 1;
-    scale: 1;
-    transition:
-      scale var(--morph-duration) var(--morph-ease),
-      opacity 250ms var(--fade-ease) 50ms;
-  }
+:global([data-hover-group]):is(:hover, [data-tapped]) .to {
+  opacity: 1;
+  scale: 1;
+  transition:
+    scale var(--morph-duration) var(--morph-ease),
+    opacity 250ms var(--fade-ease) 50ms;
 }
 
 /* Reduced motion: a quick cross-fade, no scaling. */
 @media (prefers-reduced-motion: reduce) {
   .from,
   .to,
-  :global([data-hover-group]):hover .from,
-  :global([data-hover-group]):hover .to {
+  :global([data-hover-group]):is(:hover, [data-tapped]) .from,
+  :global([data-hover-group]):is(:hover, [data-tapped]) .to {
     scale: none;
     transition: opacity 150ms linear;
   }

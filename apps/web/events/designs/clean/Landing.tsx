@@ -1,5 +1,6 @@
 import type { BloomEvent, LocalDate } from "@bloom/core";
 import type { ShownAd } from "@/events/lib/ad-urls";
+import { siteUrl } from "@/events/lib/site";
 import { CleanBrowse } from "./Browse";
 import { BloomHero, CleanPage, ProviderCta } from "./Shell";
 
@@ -19,7 +20,7 @@ export function CleanLanding({
 }) {
   return (
     <CleanPage search={search}>
-      <CleanBrowse events={events} today={today} ad={ad} />
+      <CleanBrowse events={events} today={today} ad={ad} listEvent={siteUrl.listEvent()} />
       <BloomHero />
       <ProviderCta />
     </CleanPage>

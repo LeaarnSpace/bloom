@@ -42,7 +42,15 @@ export function ConfirmDialog({
         {triggerLabel}
       </Button>
       <dialog ref={dialog} className={s.dialog} aria-labelledby={titleId}>
-        <form action={action} className={s.body}>
+        {/* Closes once the action is done, for actions that stay on the page
+            (one that redirects leaves anyway). */}
+        <form
+          action={async (formData) => {
+            await action(formData);
+            dialog.current?.close();
+          }}
+          className={s.body}
+        >
           <h2 id={titleId} className={s.title}>
             {title}
           </h2>

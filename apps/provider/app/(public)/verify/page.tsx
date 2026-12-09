@@ -16,7 +16,6 @@ export default async function VerifyPage() {
   const pending = await readPending();
   if (!pending || pending.intent === "change") redirect("/login");
 
-  const email = pending.to.kind === "email";
   const signup = pending.intent === "signup";
   return (
     <>
@@ -27,20 +26,16 @@ export default async function VerifyPage() {
           <>
             Check your
             <br />
-            {email ? "email" : "phone"}
+            email
           </>
         }
-        lead={
-          email
-            ? `We sent a 6-digit code to ${pending.to.value}. It stays valid for 10 minutes. If you can’t see it, check your spam folder.`
-            : `We sent a 6-digit code by text message to ${pending.to.value}. It stays valid for 10 minutes.`
-        }
+        lead={`We sent a 6-digit code to your email, ${pending.to.value}. It stays valid for 10 minutes. If you can’t see it, check your spam folder.`}
         bullets={signup ? SIGNUP_BULLETS : LOGIN_BULLETS}
       >
         <VerifyForm
           action={verifySignInCode}
           sentAt={pending.sentAt}
-          differentLabel={email ? "Use a different email" : "Use a different number"}
+          differentLabel="Use a different email"
           startOverAction={startOver.bind(null, pending.intent)}
         />
       </AuthLayout>

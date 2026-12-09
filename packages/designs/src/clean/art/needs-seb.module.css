@@ -34,19 +34,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.body) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.body) {
     animation: sway 1.2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.hand-l) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.hand-l) {
     animation: wave-l 0.6s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.hand-r) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.hand-r) {
     animation: wave-r 0.6s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.leg-l) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.leg-l) {
     animation: kick-l 1.2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.leg-r) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.leg-r) {
     animation: kick-r 1.2s ease-in-out infinite;
   }
 }

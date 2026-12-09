@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Listing, Provider, StoredFile } from "@bloom/core";
+import { entitlementFor, entitlementLabel, type Listing, type Provider, type StoredFile } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { firstParam, queueOrder } from "@/lib/data";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -23,7 +23,9 @@ import {
   type Description,
 } from "@/ui";
 import { ReviewPanel } from "../../_components/ReviewPanel";
-import { deleteProvider, reviewProvider } from "../actions";
+import { deleteProvider, reviewProvider, setProviderPlan } from "../actions";
+import { PlanForm } from "./PlanPanel";
+import planStyles from "./plan.module.css";
 import s from "../../lists.module.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -80,15 +82,22 @@ export default async function ProviderPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const decided = parseStatus(firstParam(query.decided));
   const saved = firstParam(query.saved) === "1";
-  const [provider, listings, history, pending] = await Promise.all([
+  const [provider, listings, history, pending, catalog, subscription] = await Promise.all([
     services.providers.getById(id),
     services.listings.listByProvider(id),
     services.reviewLog.history("provider", id),
     services.providers.listByStatus("pending"),
+    services.plans.catalog(),
+    services.plans.subscription(id),
   ]);
   if (!provider) notFound();
   const next = queueOrder(pending, (p) => p.verificationSubmittedAt ?? p.createdAt).find((p) => p.id !== id);
   const hasDocuments = !!(provider.cac || provider.safetyPolicy || provider.qualifications?.length);
+  // The plan they have now (as the provider app works it out), and the one
+  // they're on underneath the preview.
+  const now = new Date();
+  const plan = entitlementFor(catalog, subscription, now);
+  const own = entitlementFor({ ...catalog, previewAllPro: false }, subscription, now);
 
   return (
     <>
@@ -155,7 +164,7 @@ export default async function ProviderPage({ params, searchParams }: Props) {
                       detail:
                         provider.yearsExperience === undefined ? "Not given" : `${provider.yearsExperience} years`,
                     },
-                    { term: "Plan", detail: provider.plan === "pro" ? "Pro" : "Free" },
+                    { term: "Plan", detail: entitlementLabel(plan) },
                     { term: "Created", detail: formatDateTime(provider.createdAt) },
                     {
                       term: "Sent for verification",
@@ -208,13 +217,46 @@ export default async function ProviderPage({ params, searchParams }: Props) {
             </>
           }
           side={
-            <ReviewPanel
-              status={provider.status}
-              note={provider.reviewNote}
-              history={history}
-              action={reviewProvider.bind(null, provider.id)}
-              subjectLabel="provider"
-            />
+            <>
+              <Card aria-labelledby="plan">
+                <CardHeader id="plan" eyebrow="Plan" title={entitlementLabel(plan)} />
+                <div className={planStyles.facts}>
+                  {catalog.previewAllPro && (
+                    <p>
+                      Everyone has Pro while the <Link href="/plans">preview</Link> is on. Their own plan:{" "}
+                      <strong>{entitlementLabel(own)}</strong>.
+                    </p>
+                  )}
+                  {subscription?.status === "trialing" && own.source === "default" && subscription.trialEndsAt && (
+                    <p>Their trial ended on {formatDate(subscription.trialEndsAt)}.</p>
+                  )}
+                  {subscription ? (
+                    <p>
+                      Set by {subscription.setBy} on {formatDate(subscription.setAt)}
+                      {subscription.note && `: “${subscription.note}”`}
+                    </p>
+                  ) : (
+                    <p>On Free since joining.</p>
+                  )}
+                </div>
+                <PlanForm
+                  plans={catalog.plans.filter((pl) => pl.key !== "free")}
+                  current={
+                    subscription
+                      ? `${subscription.plan}:${subscription.status === "trialing" ? "trial" : "active"}`
+                      : "free"
+                  }
+                  save={setProviderPlan.bind(null, provider.id)}
+                />
+              </Card>
+              <ReviewPanel
+                status={provider.status}
+                note={provider.reviewNote}
+                history={history}
+                action={reviewProvider.bind(null, provider.id)}
+                subjectLabel="provider"
+              />
+            </>
           }
         />
       </PageBody>

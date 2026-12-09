@@ -140,31 +140,32 @@
   pointer-events: none;
 }
 
-/* Only on devices that can hover; touch screens keep the plain card. */
-@media (hover: hover) {
-  /* Figma Variant2: hard 4px ink shadow. */
-  .card:hover {
-    box-shadow: 4px 4px 0 var(--ink);
-  }
+/* On hover, or a tap on touch screens (TapHover). Figma Variant2: hard 4px
+   ink shadow. */
+.card:is(:hover, [data-tapped]) {
+  box-shadow: 4px 4px 0 var(--ink);
+}
 
-  /* Neo press: pressing pushes the card into its shadow. */
+.card:is(:hover, [data-tapped]) .cardDot {
+  top: calc(50% - 1.125rem);
+  right: calc(50% - 1.125rem);
+  scale: var(--card-dot-scale);
+}
+
+.card:is(:hover, [data-tapped]) .cardContent {
+  opacity: 0;
+}
+
+.card:is(:hover, [data-tapped]) .cardHoverLabel {
+  opacity: 1;
+}
+
+/* Neo press: pressing pushes the card into its shadow (with a mouse only, so
+   scrolling past cards on a phone doesn't jolt them). */
+@media (hover: hover) {
   .card:active {
     box-shadow: 0 0 0 var(--ink);
     transform: translate(4px, 4px);
-  }
-
-  .card:hover .cardDot {
-    top: calc(50% - 1.125rem);
-    right: calc(50% - 1.125rem);
-    scale: var(--card-dot-scale);
-  }
-
-  .card:hover .cardContent {
-    opacity: 0;
-  }
-
-  .card:hover .cardHoverLabel {
-    opacity: 1;
   }
 }
 

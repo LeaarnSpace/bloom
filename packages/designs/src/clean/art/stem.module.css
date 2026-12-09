@@ -27,16 +27,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.head) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.head) {
     animation: head-tilt 2.4s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.eyes) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.eyes) {
     animation: blink 2.4s infinite;
   }
-  [data-hover-group]:hover .root :global(.arm) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.arm) {
     animation: point 2.4s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.arm-down) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.arm-down) {
     animation: sway 2.4s ease-in-out infinite;
   }
 }

@@ -1,5 +1,7 @@
 import { BulletList, ButtonLink, Eyebrow, Pill, Section } from "@bloom/app-ui";
 import { redirect } from "next/navigation";
+import { trialOffer, type Plan } from "@bloom/core";
+import { findPlan, formatNaira, getPlanCatalog } from "@/lib/plan";
 import { getCurrentUser } from "@/lib/session";
 import s from "./landing.module.css";
 
@@ -52,8 +54,23 @@ function TierIcon({ icon }: { icon: "check" | "star" | null }) {
   );
 }
 
+// "From ₦7,500 / month, with a 30-day free trial", from the plan catalog;
+// either half is left out when the plan has no price or no trial.
+function proPriceLine(plan: Plan | undefined): string | undefined {
+  if (!plan) return undefined;
+  const price = plan.priceMonthly != null ? `From ${formatNaira(plan.priceMonthly)} / month` : undefined;
+  const days = trialOffer(plan);
+  const trial = days ? `${days}-day free trial` : undefined;
+  if (price && trial) return `${price}, with a ${trial}`;
+  return price ?? (trial && `Start with a ${trial}`);
+}
+
 export default async function LandingPage() {
   if (await getCurrentUser()) redirect("/dashboard");
+  const catalog = await getPlanCatalog();
+  const freeName = findPlan(catalog, "free")?.name ?? "Free";
+  const pro = findPlan(catalog, "pro");
+  const proPrice = proPriceLine(pro);
   return (
     <>
       <section className={s.hero}>
@@ -139,7 +156,7 @@ export default async function LandingPage() {
         <div className={s.plans}>
           <div className={s.plan}>
             <span className={`${s.planBar} ${s.planBarFree}`} aria-hidden="true" />
-            <h3 className={s.planName}>Free</h3>
+            <h3 className={s.planName}>{freeName}</h3>
             <p className={s.planLead}>Be found by parents and start conversations.</p>
             <BulletList
               size="md"
@@ -154,9 +171,9 @@ export default async function LandingPage() {
           <div className={s.plan}>
             <span className={`${s.planBar} ${s.planBarPro}`} aria-hidden="true" />
             <h3 className={s.planName}>
-              Pro <Pill tone="pro">Pro</Pill>
+              {pro?.name ?? "Pro"} <Pill tone="pro">{pro?.name ?? "Pro"}</Pill>
             </h3>
-            <p className={s.planPrice}>From ₦7,500 / month, with a 30-day free trial</p>
+            {proPrice && <p className={s.planPrice}>{proPrice}</p>}
             <p className={s.planLead}>Know who is interested and make it easy to choose you.</p>
             <BulletList
               size="md"

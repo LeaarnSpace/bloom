@@ -5,6 +5,7 @@ import { createMemoryEnquiries } from "./enquiries";
 import { createMemoryFiles } from "./files";
 import { createMemoryListings } from "./listings";
 import { createMemoryPlatformStats } from "./platform-stats";
+import { createMemoryPlans } from "./plans";
 import { createMemoryProviders } from "./providers";
 import { createMemoryReviewLog } from "./review-log";
 import { createMemoryWaitlist } from "./waitlist";
@@ -20,6 +21,7 @@ export { createMemoryProviders } from "./providers";
 export { createMemoryReviewLog } from "./review-log";
 export { createMemoryStaffDirectory } from "./staff";
 export { createMemoryLocations, SEED_LOCATIONS } from "./locations";
+export { createMemoryPlans } from "./plans";
 export { createMemoryWaitlist } from "./waitlist";
 export { seedEnquiries, seedEvents, seedFiles, seedLeads, seedListings, seedProviders, seedUsers } from "./seed";
 
@@ -41,5 +43,6 @@ export function createMemoryServices(auth: Partial<MemoryAuthOptions> = {}): Ser
     enquiries: createMemoryEnquiries({ enquiries: seedEnquiries, leads: seedLeads }),
     platformStats: createMemoryPlatformStats({ providers, listings, events }),
     reviewLog: createMemoryReviewLog(),
+    plans: createMemoryPlans(),
   };
 }

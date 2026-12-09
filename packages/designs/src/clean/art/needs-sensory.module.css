@@ -17,16 +17,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.left-hand) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.left-hand) {
     animation: reach 0.9s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.key-left) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.key-left) {
     animation: press 0.9s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.right-hand) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.right-hand) {
     animation: reach 0.9s ease-in-out -0.45s infinite;
   }
-  [data-hover-group]:hover .root :global(.key-right) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.key-right) {
     animation: press 0.9s ease-in-out -0.45s infinite;
   }
 }
@@ -54,6 +54,6 @@
 }
 
 /* The gaps beside the body are drawn in white; they take the card colour. */
-[data-hover-group]:hover .root :global(.gap) path {
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.gap) path {
   fill: var(--card-hover);
 }

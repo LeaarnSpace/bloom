@@ -3,6 +3,7 @@ import { createPostgresAuth } from "./auth";
 import type { Database } from "./client";
 import { createPostgresEnquiries } from "./enquiries";
 import { createPostgresListings } from "./listings";
+import { createPostgresPlans } from "./plans";
 import { createPostgresProviders } from "./providers";
 import { createPostgresAnalytics, createPostgresPlatformStats, createPostgresReviewLog } from "./stats";
 import { createPostgresWaitlist } from "./waitlist";
@@ -33,5 +34,6 @@ export function createPostgresServices(db: Database, options: PostgresServicesOp
     enquiries: createPostgresEnquiries(db),
     platformStats: createPostgresPlatformStats(db),
     reviewLog: createPostgresReviewLog(db),
+    plans: createPostgresPlans(db),
   };
 }

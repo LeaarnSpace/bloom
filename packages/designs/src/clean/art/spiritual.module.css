@@ -22,13 +22,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.upper) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.upper) {
     animation: breathe 3s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.arm-left) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.arm-left) {
     animation: float-left 3s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.arm-right) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.arm-right) {
     animation: float-right 3s ease-in-out infinite;
   }
 }
@@ -69,8 +69,6 @@
 .root :global(.gap) path {
   transition: fill 300ms cubic-bezier(0, 0, 0.58, 1);
 }
-@media (hover: hover) {
-  [data-hover-group]:hover .root :global(.gap) path {
-    fill: var(--card-hover, #ffffff);
-  }
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.gap) path {
+  fill: var(--card-hover, #ffffff);
 }

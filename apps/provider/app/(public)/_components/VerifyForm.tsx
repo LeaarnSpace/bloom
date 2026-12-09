@@ -18,7 +18,7 @@ const ERRORS: Record<VerifyError, { title: string; body: string }> = {
   format: { title: "Enter all 6 digits", body: "The code is the 6-digit number we just sent you." },
   taken: {
     title: "That one is already in use",
-    body: "Another Bloom account signs in with it. Use a different email or number.",
+    body: "Another Bloom account signs in with it. Use a different email.",
   },
   rate: { title: "Please wait a moment", body: "You can ask for a new code 30 seconds after the last one." },
 };

@@ -108,9 +108,11 @@ export function ProviderCta() {
             child.
           </p>
         </div>
-        <Link href={withBase("/list-your-event")} className={s.ctaButton}>
-          List your event
-        </Link>
+        {siteUrl.listEvent() && (
+          <a href={siteUrl.listEvent()} className={s.ctaButton}>
+            List your event
+          </a>
+        )}
       </div>
     </section>
   );
@@ -146,12 +148,8 @@ function Footer() {
             <div className={s.footerColumn}>
               <p className={s.footerHeading}>FOR ORGANISERS</p>
               <ul className={s.footerLinks}>
-                <li>
-                  <Link href={withBase("/list-your-event")}>List your event</Link>
-                </li>
-                <li>
-                  <Link href={withBase("/list-your-event#how-it-works")}>How it works</Link>
-                </li>
+                <li>{siteUrl.listEvent() ? <a href={siteUrl.listEvent()}>List your event</a> : "List your event"}</li>
+                <li>How it works</li>
               </ul>
             </div>
           </nav>

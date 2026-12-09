@@ -1,7 +1,7 @@
 import { Avatar, EmptyState, Pill, Section, TextLink, formatStamp } from "@bloom/app-ui";
 import type { EnquiryStatus } from "@bloom/core";
 import type { Metadata } from "next";
-import { hasPro } from "@/lib/plan";
+import { getEntitlement } from "@/lib/plan";
 import { ENQUIRY_STATUS, enquirySummary, typicalReplyTime } from "@/lib/enquiry-view";
 import { requireProvider } from "@/lib/session";
 import { services } from "@/services";
@@ -21,10 +21,11 @@ const FILTERS: { key: string; label: string; statuses: EnquiryStatus[] }[] = [
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { provider } = await requireProvider();
   const { status } = await searchParams;
-  const [all, leads, listings] = await Promise.all([
+  const [all, leads, listings, entitlement] = await Promise.all([
     services.enquiries.listByProvider(provider.id),
     services.enquiries.listLeads(provider.id),
     services.listings.listByProvider(provider.id),
+    getEntitlement(provider),
   ]);
   const titles = new Map(listings.map((l) => [l.id, l.title]));
   const count = (statuses: EnquiryStatus[]) => all.filter((e) => statuses.includes(e.status)).length;
@@ -37,7 +38,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       <EnquiriesHeader
         view="chats"
         title="Parent enquiries"
-        pro={hasPro(provider)}
+        entitlement={entitlement}
         chats={open}
         leads={leads.length}
         stats={[

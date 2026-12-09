@@ -1,0 +1,107 @@
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+.features {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trial {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.check input {
+  margin-top: 0.2rem;
+}
+
+.listed {
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The features, one ruled row each: name, description, Save. */
+.featureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featureList > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.featureForm {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+
+@media (min-width: 56rem) {
+  .featureForm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .featureForm .buttons {
+    padding-top: 1.6rem;
+  }
+}
+
+.done,
+.error {
+  font-size: 0.8125rem;
+}
+
+.done {
+  color: var(--tile-green-ink);
+}
+
+.error {
+  color: var(--danger);
+}

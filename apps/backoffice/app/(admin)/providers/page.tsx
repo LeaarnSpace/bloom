@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import type { Provider } from "@bloom/core";
+import { entitlementLabel, type Provider } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { allListings, allProviders, countBy, countByStatus, firstParam, matchesQuery, queueOrder } from "@/lib/data";
 import { formatDate } from "@/lib/format";
+import { entitlements } from "@/lib/plans";
 import { parseStatus, REVIEW_STATUSES, STATUS_LABELS } from "@/lib/review";
 import {
   DataTable,
@@ -33,7 +34,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
   const q = firstParam(params.q)?.trim() || undefined;
   const deleted = firstParam(params.deleted);
 
-  const [providers, listings] = await Promise.all([allProviders(), allListings()]);
+  const [providers, listings, plans] = await Promise.all([allProviders(), allListings(), entitlements()]);
   const listingCounts = countBy(listings, (l) => l.providerId);
   const searched = providers.filter((p) => matchesQuery(q, [p.name, p.slug, p.city, p.phone, p.description]));
   const counts = countByStatus(searched);
@@ -49,6 +50,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
     },
     { header: "City", cell: (p) => p.city },
     { header: "Status", cell: (p) => <StatusBadge status={p.status} /> },
+    { header: "Plan", cell: (p) => entitlementLabel(plans.of(p.id)) },
     { header: "Listings", cell: (p) => listingCounts[p.id] ?? 0, align: "end" },
     { header: "Joined", cell: (p) => formatDate(p.createdAt) },
     {

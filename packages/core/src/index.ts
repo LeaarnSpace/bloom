@@ -21,3 +21,4 @@ export * from "./pictures";
 export * from "./listing-search";
 export * from "./staff";
 export * from "./locations";
+export * from "./plans";

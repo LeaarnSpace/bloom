@@ -22,12 +22,12 @@ export default async function LoginPage() {
           provider account
         </>
       }
-      lead="Enter your email or phone number and we will send you a 6-digit code. No password needed."
+      lead="Enter your email address and we will email you a 6-digit code. No password needed."
       bullets={LOGIN_BULLETS}
     >
       <IdentifierForm
         action={requestSignInCode.bind(null, "login")}
-        hint="We will send you a 6-digit code. No password needed."
+        hint="We will email you a 6-digit code. No password needed."
         switchText="New to Bloom?"
         switchLink="Create a provider account"
         switchHref="/signup"

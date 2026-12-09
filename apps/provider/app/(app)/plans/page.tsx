@@ -1,37 +1,31 @@
-import { Alert, Breadcrumbs, BulletList, Card, PageIntro, Pill, Section } from "@bloom/app-ui";
+import { Alert, Breadcrumbs, BulletList, Card, PageIntro, Pill, Section, formatDate, localDay } from "@bloom/app-ui";
+import { trialOffer, type FeatureKey } from "@bloom/core";
 import type { Metadata } from "next";
 import { requireUser, getCurrentProvider } from "@/lib/session";
-import { hasPro, UNLOCK_ALL } from "@/lib/plan";
+import { findPlan, formatNaira, getEntitlement, getPlanCatalog, monthsFreeYearly } from "@/lib/plan";
 import s from "./plans.module.css";
 
 export const metadata: Metadata = { title: "Plans" };
 
-const FREE = [
-  "Public profile and listings",
-  "Verification badges (Listed to Bloom Trusted)",
-  "Parent enquiries and chat",
-  "A count of parents who showed interest",
-  "Reviews from parents who attended",
-];
-
-const PRO = [
-  "Insights: profile views, saves, enquiries, trials and enrolments",
-  "Parent interest and waitlist",
-  "Unmet demand in your area",
-  "Benchmarking against similar providers",
-  "Rich profile: photo and video gallery, fee breakdown, programme outline and an optional banner",
-  "Trial and open-day booking",
-  "WhatsApp handoff with context attached",
-  "Lead inbox with the details parents agree to share",
-];
-
 // A trimmed version of Figma 850:16701 "Provider Plans": the hero and the
-// two plan cards with the frame's copy. Billing isn't built, so there is no
-// upgrade button yet.
+// two plan cards with the frame's copy. Plans, prices, trial length and
+// feature lists come from the catalog the back office edits. Billing isn't
+// built, so there is no upgrade button yet.
 export default async function PlansPage() {
   await requireUser();
   const provider = await getCurrentProvider();
-  const pro = hasPro(provider);
+  const [catalog, entitlement] = await Promise.all([getPlanCatalog(), getEntitlement(provider)]);
+  const free = findPlan(catalog, "free");
+  const pro = findPlan(catalog, "pro");
+  const names = new Map(catalog.features.map((f) => [f.key, f.name]));
+  const namesOf = (keys: readonly FeatureKey[]) => keys.map((k) => names.get(k) ?? k);
+  // The Pro card lists only what Pro adds on top of Free.
+  const proExtras = pro?.features.filter((k) => !free?.features.includes(k)) ?? [];
+  const monthsFree = pro ? monthsFreeYearly(pro) : 0;
+  const trialEnds =
+    entitlement.source === "trial" && entitlement.trialEndsAt
+      ? formatDate(localDay(entitlement.trialEndsAt, provider?.timeZone))
+      : undefined;
 
   return (
     <>
@@ -46,35 +40,49 @@ export default async function PlansPage() {
       <Section spacing="content">
         <div className={s.stack}>
           <Alert tone="info">
-            {UNLOCK_ALL
+            {catalog.previewAllPro
               ? "Every Pro feature is switched on for all providers while Bloom is in preview."
-              : "Pro upgrades are not open yet. We will let you know here as soon as you can start a free trial."}
+              : trialEnds
+                ? `Your ${entitlement.planName} trial ends on ${trialEnds}. After that you are back on Free.`
+                : `Pro upgrades are not open yet. We will let you know here as soon as you can ${
+                    pro && trialOffer(pro) ? "start a free trial" : "upgrade"
+                  }.`}
           </Alert>
           <div className={s.plans}>
-            <Card variant="form">
-              <div className={s.head}>
-                <h2 className={s.name}>Free</h2>
-                {!pro && <Pill tone="info">Your plan</Pill>}
-              </div>
-              <p className={s.price}>Free while Bloom grows</p>
-              <p className={s.lead}>Everything you need to be found by parents and to start conversations.</p>
-              <BulletList size="md" items={FREE} />
-            </Card>
-            <Card variant="form">
-              <div className={s.head}>
-                <h2 className={s.name}>Pro</h2>
-                <Pill tone="pro">{pro ? "Your plan" : "Pro"}</Pill>
-              </div>
-              <div>
-                <p className={s.price}>₦7,500 / month</p>
-                <p className={s.note}>or ₦75,000 / year, which is 2 months free</p>
-                <p className={s.note}>30-day free trial. Cancel any time.</p>
-              </div>
-              <p className={s.lead}>
-                Insights, a richer profile and the full details of every parent who shows interest.
-              </p>
-              <BulletList size="md" items={PRO} />
-            </Card>
+            {free && (
+              <Card variant="form">
+                <div className={s.head}>
+                  <h2 className={s.name}>{free.name}</h2>
+                  {entitlement.plan === "free" && <Pill tone="info">Your plan</Pill>}
+                </div>
+                <p className={s.price}>Free while Bloom grows</p>
+                <p className={s.lead}>Everything you need to be found by parents and to start conversations.</p>
+                <BulletList size="md" items={namesOf(free.features)} />
+              </Card>
+            )}
+            {pro && (
+              <Card variant="form">
+                <div className={s.head}>
+                  <h2 className={s.name}>{pro.name}</h2>
+                  <Pill tone="pro">{entitlement.plan === "pro" ? "Your plan" : pro.name}</Pill>
+                </div>
+                <div>
+                  {pro.priceMonthly != null && <p className={s.price}>{formatNaira(pro.priceMonthly)} / month</p>}
+                  {pro.priceYearly != null && (
+                    <p className={s.note}>
+                      {pro.priceMonthly != null ? "or " : ""}
+                      {formatNaira(pro.priceYearly)} / year
+                      {monthsFree > 0 && `, which is ${monthsFree} month${monthsFree === 1 ? "" : "s"} free`}
+                    </p>
+                  )}
+                  {trialOffer(pro) && <p className={s.note}>{trialOffer(pro)}-day free trial. Cancel any time.</p>}
+                </div>
+                <p className={s.lead}>
+                  Insights, a richer profile and the full details of every parent who shows interest.
+                </p>
+                <BulletList size="md" items={namesOf(proExtras)} />
+              </Card>
+            )}
           </div>
         </div>
       </Section>
