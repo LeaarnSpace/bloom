@@ -5,3 +5,4 @@ pnpm-lock.yaml
 packages/adapters-postgres/drizzle/meta
 *.md
 apps/*/next-env.d.ts
+packages/emails/src/templates.generated.ts

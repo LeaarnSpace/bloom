@@ -1,4 +1,4 @@
-import { CITIES, isCategory, parseIdentifier, type ProviderInput } from "@bloom/core";
+import { CITIES, isCategory, parsePhone, type ProviderInput } from "@bloom/core";
 import { text } from "./form";
 
 // The profile fields an admin may correct. Documents, logo and CAC details
@@ -22,8 +22,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function phone(raw: string): string | undefined | null {
   if (!raw) return undefined;
-  const id = parseIdentifier(raw);
-  return id?.kind === "phone" ? id.value : null;
+  return parsePhone(raw);
 }
 
 export function parseProviderProfile(
@@ -49,8 +48,10 @@ export function parseProviderProfile(
   if (!city) errors.city = "Choose a city.";
   if (area && city && !city.areas.includes(area)) errors.area = `Choose an area in ${city.name}.`;
   if (category && !isCategory(category)) errors.category = "Choose a category.";
-  if (tel === null) errors.phone = "Enter a valid Nigerian mobile number, or leave it empty.";
-  if (whatsapp === null) errors.whatsapp = "Enter a valid Nigerian mobile number, or leave it empty.";
+  if (tel === null)
+    errors.phone = "Enter a valid phone number (with the country code if not Nigerian), or leave it empty.";
+  if (whatsapp === null)
+    errors.whatsapp = "Enter a valid phone number (with the country code if not Nigerian), or leave it empty.";
   if (publicEmail && !EMAIL.test(publicEmail)) errors.publicEmail = "Enter a valid email, or leave it empty.";
   if (website && !/^https?:\/\/\S+$/.test(website)) errors.website = "Enter a full web address, or leave it empty.";
   if (years !== undefined && !(Number.isInteger(years) && years >= 0 && years <= 80))

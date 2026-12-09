@@ -1,7 +1,14 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import type { AuthService, CodeSender, Identifier, Session, User } from "@bloom/core";
+import {
+  SIGN_IN_CODE_MINUTES,
+  type AuthService,
+  type CodeSender,
+  type Identifier,
+  type Session,
+  type User,
+} from "@bloom/core";
 
-const CODE_TTL_MS = 10 * 60 * 1000;
+const CODE_TTL_MS = SIGN_IN_CODE_MINUTES * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const MAX_ATTEMPTS = 5;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -15,13 +22,6 @@ interface PendingCode {
 
 const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 const key = (id: Identifier) => `${id.kind}:${id.value}`;
-
-// Dev sender: prints the code to the server log instead of sending it.
-export const consoleCodeSender: CodeSender = {
-  async send(to, code) {
-    console.log(`[auth] sign-in code for ${to.value}: ${code}`);
-  },
-};
 
 export interface MemoryAuthOptions {
   sender: CodeSender;

@@ -6,3 +6,29 @@ export const BLOOM_ICON_SVG =
 
 /** The icon as an image URL, for <img> and generated icons. */
 export const BLOOM_ICON_SRC = `data:image/svg+xml,${encodeURIComponent(BLOOM_ICON_SVG)}`;
+
+/** The back office's colour (logos/Bloom-Back-Office-*): the icon and word in one red. */
+export const BACK_OFFICE_RED = "#E5484D";
+
+/** The provider app's logo colour (logos/Bloom-Solid-*-Black-*): icon and word in black. */
+export const PROVIDER_BLACK = "#000000";
+
+/**
+ * The icon in one flat colour (the back office's red, or white on red): the
+ * same shapes with every gradient and green filled with `colour`.
+ */
+export function solidIconSvg(colour: string): string {
+  return BLOOM_ICON_SVG.replace(/fill="(url\(#paint\d+_linear_0_4\)|#03AE6B)"/g, `fill="${colour}"`);
+}
+
+/**
+ * Just the artwork, with no margin: the sun's top to the leaves' bottom fills
+ * the height. For placing the icon on its own (see BloomIcon).
+ */
+export function croppedIconSvg(svg: string): string {
+  return svg
+    .replace(/viewBox="[^"]*"/, 'viewBox="0 0 62.7815 54.1722"')
+    .replace(/width="100" height="100"/, 'width="62.7815" height="54.1722"');
+}
+
+export const iconSrc = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;

@@ -1,4 +1,4 @@
-import { parseIdentifier, type Identifier } from "@bloom/core";
+import { parseEmail, parsePhone, type Identifier } from "@bloom/core";
 import { cookies } from "next/headers";
 
 // Remembers who a code was sent to between "Send code" and "Verify", so the
@@ -25,9 +25,9 @@ export type EmailIdentifier = Identifier & { kind: "email" };
 // sign in with one knows what to do instead.
 export function parseSignInEmail(raw: string, emptyMessage: string): { to: EmailIdentifier } | { error: string } {
   if (!raw) return { error: emptyMessage };
-  const to = parseIdentifier(raw);
-  if (to?.kind === "email") return { to: { kind: "email", value: to.value } };
-  if (to) return { error: "Use your email address." };
+  const email = parseEmail(raw);
+  if (email) return { to: { kind: "email", value: email } };
+  if (parsePhone(raw)) return { error: "Use your email address." };
   return { error: "Enter a valid email address." };
 }
 
@@ -43,17 +43,13 @@ export async function readPending(): Promise<PendingLogin | null> {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Partial<PendingLogin>;
-    const to = typeof value.to?.value === "string" ? parseIdentifier(value.to.value) : null;
+    const email = typeof value.to?.value === "string" ? parseEmail(value.to.value) : null;
     // A code sent to a phone before sign-in went email-only is dropped, so the
     // person starts again with their email.
-    if (
-      to?.kind !== "email" ||
-      typeof value.sentAt !== "number" ||
-      !["signup", "login", "change"].includes(value.intent ?? "")
-    )
+    if (!email || typeof value.sentAt !== "number" || !["signup", "login", "change"].includes(value.intent ?? ""))
       return null;
     return {
-      to: { kind: "email", value: to.value },
+      to: { kind: "email", value: email },
       intent: value.intent as PendingIntent,
       sentAt: value.sentAt,
       attempts: Number(value.attempts) || 0,

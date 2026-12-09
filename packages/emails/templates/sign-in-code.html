@@ -1,0 +1,28 @@
+<!--
+  Sent when a provider signs in, signs up or changes their email address.
+  <title> is the subject line; the preheader is the preview text inboxes show
+  after it. Fill-ins: {{code}}, {{minutes}}.
+-->
+<title>{{code}} is your Bloom login code</title>
+<meta name="preheader" content="Enter it to continue. It works for {{minutes}} minutes." />
+
+<h1 style="margin: 0 0 16px; font-size: 24px; line-height: 32px; font-weight: 700">Your login code</h1>
+<p style="margin: 0 0 24px">Enter this code to continue. It works for {{minutes}} minutes.</p>
+<p
+  style="
+    margin: 0 0 24px;
+    padding: 16px 24px;
+    background: #eef3fb;
+    border-radius: 12px;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    text-align: center;
+  "
+>
+  {{code}}
+</p>
+<p style="margin: 0; color: #5b6478; font-size: 14px; line-height: 20px">
+  If you didn’t ask for this code, you can ignore this email.
+</p>

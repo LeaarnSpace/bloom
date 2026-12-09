@@ -34,21 +34,6 @@
   text-decoration: none;
 }
 
-/* The Bloom logo, with the product name tucked under the word. */
-.logo {
-  --bloom-logo-height: 2.75rem;
-}
-
-.product {
-  /* Lines up with "Bloom": the icon square is as wide as the logo is tall. */
-  margin: -0.5rem 0 0 2.75rem;
-  color: var(--sidebar-ink);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .account {
   display: grid;
   gap: 0.25rem;

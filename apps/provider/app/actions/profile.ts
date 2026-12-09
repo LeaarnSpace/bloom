@@ -4,7 +4,7 @@ import {
   BUSINESS_TYPES,
   QUALIFICATION_LIMIT,
   isCategory,
-  parseIdentifier,
+  parsePhone,
   type Provider,
   type ProviderInput,
   type Qualification,
@@ -24,10 +24,8 @@ const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
 function phoneOrError(raw: string): { value?: string; error?: string } {
   if (!raw) return {};
-  const id = parseIdentifier(raw);
-  return id?.kind === "phone"
-    ? { value: id.value }
-    : { error: "Enter a Nigerian mobile number, for example 0801 234 5678." };
+  const value = parsePhone(raw);
+  return value ? { value } : { error: "Enter a phone number, for example 0801 234 5678 or +44 7911 123456." };
 }
 
 // Step 2 (439:9173) and its editing variant (1209:2).

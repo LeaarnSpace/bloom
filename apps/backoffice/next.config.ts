@@ -4,6 +4,8 @@ const config: NextConfig = {
   transpilePackages: [
     "@bloom/core",
     "@bloom/services",
+    "@bloom/emails",
+    "@bloom/adapters-email",
     "@bloom/brand-icon",
     "@bloom/adapters-r2",
     "@bloom/media",
