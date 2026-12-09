@@ -177,6 +177,22 @@ importers:
         specifier: ^5.0.5
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
 
+  packages/adapters-email:
+    dependencies:
+      '@bloom/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.5
+        version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
+
   packages/adapters-memory:
     dependencies:
       '@bloom/core':
@@ -361,6 +377,22 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  packages/emails:
+    dependencies:
+      '@bloom/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.5
+        version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
+
   packages/media:
     dependencies:
       '@bloom/core':
@@ -382,6 +414,9 @@ importers:
 
   packages/services:
     dependencies:
+      '@bloom/adapters-email':
+        specifier: workspace:*
+        version: link:../adapters-email
       '@bloom/adapters-memory':
         specifier: workspace:*
         version: link:../adapters-memory
@@ -394,6 +429,9 @@ importers:
       '@bloom/core':
         specifier: workspace:*
         version: link:../core
+      '@bloom/emails':
+        specifier: workspace:*
+        version: link:../emails
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -401,6 +439,9 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.0.5
+        version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/tracking:
     dependencies:

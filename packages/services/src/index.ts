@@ -1,7 +1,8 @@
-import { consoleCodeSender, createMemoryFiles, createMemoryServices } from "@bloom/adapters-memory";
+import { createMemoryFiles, createMemoryServices } from "@bloom/adapters-memory";
 import { createDatabase, createPostgresServices, type Database } from "@bloom/adapters-postgres";
 import { createR2Files, r2ConfigFromEnv, r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
 import { parseIdentifier, type CodeSender, type FileStorage, type Services } from "@bloom/core";
+import { emailCodeSender, emailContextFromEnv, mailerFromEnv, type AfterResponse } from "./email";
 
 // The one place the web, provider and back-office apps get their stores from,
 // chosen by the environment:
@@ -25,16 +26,9 @@ function adminIdentifiers(env: Env): string[] {
     .filter((v) => v !== undefined);
 }
 
-// Sign-in codes are printed to the server log locally. Deployed, that would put
-// working codes in the logs, so until an email/SMS sender is wired in here,
-// asking for a code fails instead.
-function codeSender(env: Env): CodeSender {
-  if (!onVercel(env)) return consoleCodeSender;
-  return {
-    async send() {
-      throw new Error("No sign-in code sender is set up (email or SMS). See packages/services/src/index.ts.");
-    },
-  };
+// Sign-in codes go out as an email (see email.ts for how it's sent).
+function codeSender(env: Env, options: AppServicesOptions): CodeSender {
+  return emailCodeSender(mailerFromEnv(env), emailContextFromEnv(env), options.afterResponse);
 }
 
 function uploads(env: Env): FileStorage {
@@ -49,7 +43,12 @@ export interface AppServices {
   database?: Database;
 }
 
-export function createAppServices(env: Env = process.env): AppServices {
+export interface AppServicesOptions {
+  /** Next's `after`: emails then go out after the response instead of holding it up. */
+  afterResponse?: AfterResponse;
+}
+
+export function createAppServices(env: Env = process.env, options: AppServicesOptions = {}): AppServices {
   const url = env.DATABASE_POOLED_URL;
   const files = uploads(env);
   // Approved logos and covers are copied here (core pictures.ts).
@@ -60,7 +59,7 @@ export function createAppServices(env: Env = process.env): AppServices {
     return {
       database,
       services: createPostgresServices(database, {
-        sender: codeSender(env),
+        sender: codeSender(env, options),
         adminIdentifiers: adminIdentifiers(env),
         files,
         publicFiles,
@@ -68,8 +67,9 @@ export function createAppServices(env: Env = process.env): AppServices {
     };
   }
   if (onVercel(env)) throw new Error("DATABASE_POOLED_URL is not set. A deployed app needs the database.");
-  const services = createMemoryServices({ adminIdentifiers: adminIdentifiers(env) });
+  const services = createMemoryServices({ sender: codeSender(env, options), adminIdentifiers: adminIdentifiers(env) });
   if (r2ConfigFromEnv(env)) services.files = files;
   services.publicFiles = publicFiles;
   return { services };
 }
+export { emailCodeSender, emailContextFromEnv, mailerFromEnv, type AfterResponse } from "./email";

@@ -22,3 +22,4 @@ export * from "./listing-search";
 export * from "./staff";
 export * from "./locations";
 export * from "./plans";
+export * from "./email";

@@ -22,23 +22,50 @@ export interface Session {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Nigerian mobile numbers in E.164: +234 then 7/8/9, 0/1, then 8 digits.
-const NG_MOBILE = /^\+234[789][01]\d{8}$/;
-
-// Accepts an email, or a Nigerian mobile number written as 0803..., 234803... or +234803...
-export function parseIdentifier(raw: string): Identifier | null {
-  const input = raw.trim();
-  if (input.includes("@")) {
-    const email = input.toLowerCase();
-    return EMAIL.test(email) ? { kind: "email", value: email } : null;
-  }
-  const digits = input.replace(/[\s()-]/g, "");
-  const phone = digits.startsWith("+")
-    ? digits
-    : digits.startsWith("234")
-      ? `+${digits}`
-      : digits.startsWith("0")
-        ? `+234${digits.slice(1)}`
-        : digits;
-  return NG_MOBILE.test(phone) ? { kind: "phone", value: phone } : null;
+/** A valid email address, lowercased, or null. */
+export function parseEmail(raw: string): string | null {
+  const email = raw.trim().toLowerCase();
+  return EMAIL.test(email) ? email : null;
 }
+
+// E.164: "+", a country code that doesn't start with 0, then the number; 8 to
+// 15 digits in all.
+const E164 = /^\+[1-9]\d{7,14}$/;
+// Nigerian numbers have 7 to 10 digits after +234 (mobiles 10, landlines fewer).
+const NIGERIA = /^\+234\d{7,10}$/;
+
+/**
+ * Any phone number, as E.164 (+2348031234567, +447911123456), or null.
+ *
+ * - With a country code: "+44 7911 123456" or "0044 7911 123456".
+ * - Without one, it's taken as Nigerian: "0803 123 4567" or "234 803 123 4567".
+ *
+ * Spaces, dashes, dots and brackets are ignored. Only the shape is checked
+ * (how many digits for the country isn't, except for Nigeria): a full check
+ * per country needs a numbering-plan library, which isn't worth its size here.
+ */
+export function parsePhone(raw: string): string | null {
+  const compact = raw.trim().replace(/[\s().-]/g, "");
+  const phone = compact.startsWith("+")
+    ? compact
+    : compact.startsWith("00")
+      ? `+${compact.slice(2)}`
+      : compact.startsWith("234")
+        ? `+${compact}`
+        : compact.startsWith("0")
+          ? `+234${compact.slice(1)}`
+          : null; // digits with no country code and no leading 0: can't tell where from
+  if (!phone || !E164.test(phone)) return null;
+  return phone.startsWith("+234") && !NIGERIA.test(phone) ? null : phone;
+}
+
+/** An email or a phone number, saying which (for accounts that may have either). */
+export function parseIdentifier(raw: string): Identifier | null {
+  const email = parseEmail(raw);
+  if (email) return { kind: "email", value: email };
+  const phone = parsePhone(raw);
+  return phone ? { kind: "phone", value: phone } : null;
+}
+
+/** How long a sign-in code works. The code email says so. */
+export const SIGN_IN_CODE_MINUTES = 10;

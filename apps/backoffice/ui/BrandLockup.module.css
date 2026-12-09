@@ -1,0 +1,67 @@
+/*
+ * Each line is trimmed to its capital letters (Manrope: caps are 0.72em tall,
+ * sitting 0.165em below the top of a 1em line box and 0.115em above its
+ * bottom), so the icon's height is exactly the B's top to the product name's
+ * baseline. Both lines are pulled left by the B's own side bearing (0.07em) so
+ * the two B's start at the same x.
+ */
+.lockup {
+  /* Sidebar size; the sign-in panel sets its own. */
+  --name-size: 1.5rem;
+  --product-size: 0.6875rem;
+  --line-gap: 0.375rem;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--name-size) * 0.3);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  height: calc(0.72 * var(--name-size) + var(--line-gap) + 0.72 * var(--product-size));
+}
+
+.words {
+  display: grid;
+  justify-items: start;
+  row-gap: var(--line-gap);
+}
+
+.name,
+.product {
+  display: block;
+  line-height: 1;
+  margin: -0.165em 0 -0.115em -0.07em;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--name-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.product {
+  font-size: var(--product-size);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Sidebar: the word in the logo's red, the product name in the sidebar ink. */
+.light-bg .name {
+  color: var(--accent);
+}
+
+.light-bg .product {
+  color: var(--sidebar-ink);
+}
+
+/* Sign-in panel: white word on dark navy. */
+.dark-bg .name {
+  color: #fff;
+}
+
+.dark-bg .product {
+  color: var(--brand-panel-ink);
+}

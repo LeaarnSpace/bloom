@@ -1,11 +1,13 @@
 /* Back-office look on top of @bloom/app-ui/tokens.css (shared with the provider
    app). Only this app's tokens change here, so the provider app is untouched. */
 :root {
-  /* Bloom back-office red: the tab icon's colour. Used for brand marks and
-     "you are here", not for ordinary buttons (red reads as danger there). */
-  --accent: #d92d20;
-  --accent-strong: #b42318;
-  --accent-soft: #fef1ef;
+  /* Bloom back-office red: the logo's colour (BACK_OFFICE_RED in
+     @bloom/brand-icon, logos/Bloom-Back-Office-*). Used for brand marks and
+     "you are here", not for ordinary buttons (red reads as danger there).
+     -strong is the same red darkened for hover and small text; -soft a tint. */
+  --accent: #e5484d;
+  --accent-strong: #c8373c;
+  --accent-soft: #fdeded;
 
   /* Light sidebar: a soft grey-blue (not white), set off from the page by a
      hairline. The current page is a white pill with the red marker. */
@@ -46,8 +48,8 @@
   --tile-amber-ink: #c27a00;
   --tile-green: #e5f7ea;
   --tile-green-ink: #1f9d4c;
-  --tile-red: #fef1ef;
-  --tile-red-ink: #d92d20;
+  --tile-red: var(--accent-soft);
+  --tile-red-ink: var(--accent);
   --tile-purple: #f1ecff;
   --tile-purple-ink: #6d4ce0;
 }

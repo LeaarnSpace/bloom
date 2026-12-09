@@ -61,8 +61,9 @@ export interface ProviderRepository {
   remove(id: string): Promise<void>;
 }
 
-// Delivers one-time codes. Separate from auth so SMS (e.g. Termii) and email
-// (e.g. Resend) providers can be swapped independently.
+// Delivers one-time codes. Separate from auth so how codes travel can change
+// without touching sign-in; today it's an email built from a template and sent
+// through a Mailer (see email.ts).
 export interface CodeSender {
   send(to: Identifier, code: string): Promise<void>;
 }

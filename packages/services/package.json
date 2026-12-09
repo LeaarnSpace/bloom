@@ -7,16 +7,20 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@bloom/adapters-email": "workspace:*",
     "@bloom/adapters-memory": "workspace:*",
     "@bloom/adapters-postgres": "workspace:*",
     "@bloom/adapters-r2": "workspace:*",
-    "@bloom/core": "workspace:*"
+    "@bloom/core": "workspace:*",
+    "@bloom/emails": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   }
 }

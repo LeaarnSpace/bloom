@@ -2,6 +2,7 @@
 // props so each piece can move into @bloom/app-ui once the provider app has its
 // own version (then delete it here and import from app-ui).
 export { AppShell } from "./AppShell";
+export { BrandLockup } from "./BrandLockup";
 export { Badge, StatusBadge, type BadgeTone } from "./Badge";
 export { Button, ButtonLink, type ButtonSize, type ButtonVariant } from "./Button";
 export { Card, CardHeader } from "./Card";

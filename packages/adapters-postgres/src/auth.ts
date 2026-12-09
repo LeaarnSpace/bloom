@@ -1,11 +1,18 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
-import type { AuthService, CodeSender, Identifier, Session, User } from "@bloom/core";
+import {
+  SIGN_IN_CODE_MINUTES,
+  type AuthService,
+  type CodeSender,
+  type Identifier,
+  type Session,
+  type User,
+} from "@bloom/core";
 import type { Database } from "./client";
 import { loginCodes, sessions, users } from "./schema";
 
 // Same rules as the memory store (adapters-memory/src/auth.ts).
-const CODE_TTL_MS = 10 * 60 * 1000;
+const CODE_TTL_MS = SIGN_IN_CODE_MINUTES * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const MAX_ATTEMPTS = 5;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
