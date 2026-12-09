@@ -87,14 +87,17 @@ a.navLink:hover {
 }
 
 .logo {
-  display: block;
+  display: flex;
   width: fit-content;
-  height: 2.5rem;
-  color: var(--ink);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: normal;
   text-decoration: none;
+  /* Figma: 125x47 on desktop, 96x36 on phones. */
+  --bloom-logo-height: 47px;
+}
+
+@media (max-width: 47.9375em) {
+  .logo {
+    --bloom-logo-height: 36px;
+  }
 }
 
 /* Hero: 366px tall, copy and artwork start 67px down. */

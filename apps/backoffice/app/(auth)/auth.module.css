@@ -10,7 +10,6 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 1.25rem;
   overflow: hidden;
   padding: 2.5rem;
   background:
@@ -19,28 +18,13 @@
   color: #fff;
 }
 
-.mark {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 1rem;
-  background: var(--accent);
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1;
+.logo {
+  --bloom-logo-height: 5.5rem;
 }
 
-.brandName {
-  margin: 0;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.brandName span {
-  display: block;
+/* Under "Bloom": the icon square is as wide as the logo is tall. */
+.product {
+  margin: -1.5rem 0 0 5.5rem;
   color: var(--brand-panel-ink);
   font-size: 1rem;
   font-weight: 600;

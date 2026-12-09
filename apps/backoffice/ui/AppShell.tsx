@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BloomLogo } from "@bloom/brand-icon/logo";
 import type { ReactNode } from "react";
 import { NavLinks, type NavItem } from "./NavLinks";
 import s from "./AppShell.module.css";
@@ -21,14 +22,9 @@ export function AppShell({
   return (
     <div className={nav ? s.shell : s.bare}>
       <aside className={s.sidebar}>
-        <Link href="/" className={s.brand}>
-          <span className={s.mark} aria-hidden>
-            B
-          </span>
-          <span className={s.brandText}>
-            <span className={s.wordmark}>Bloom</span>
-            <span className={s.product}>{product}</span>
-          </span>
+        <Link href="/" className={s.brand} aria-label={`Bloom ${product}`}>
+          <BloomLogo className={s.logo} />
+          <span className={s.product}>{product}</span>
         </Link>
         {nav && <NavLinks items={nav} />}
         {account && <div className={s.account}>{account}</div>}

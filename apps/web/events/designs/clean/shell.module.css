@@ -16,9 +16,10 @@
 
 .logo {
   justify-self: start;
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1;
+  display: flex;
+  text-decoration: none;
+  /* Figma: 125x47 on desktop, 96x36 on phones. */
+  --bloom-logo-height: 47px;
 }
 
 .nav {
@@ -97,7 +98,7 @@
   }
 
   .logo {
-    font-size: 1.5rem;
+    --bloom-logo-height: 36px;
   }
 
   .search {
@@ -301,8 +302,7 @@
 
 .lockup {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
 }
 
 .lockupName {

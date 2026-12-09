@@ -1,18 +1,5 @@
-.wordmark {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 2.5rem;
-}
-
 .lockup {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.lockupText {
-  display: flex;
   flex-direction: column;
   white-space: nowrap;
 }

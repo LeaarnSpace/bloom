@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BloomWordmark } from "../brand/Brand";
+import { BloomLogo } from "../brand/Brand";
 import { NavLinks, type NavItem } from "./NavLinks";
 import s from "./Layout.module.css";
 
@@ -19,7 +19,7 @@ export function AppHeader({
     <header className={s.header}>
       <div className={s.headerInner}>
         <Link href={homeHref} className={s.logo} aria-label="Bloom home">
-          <BloomWordmark />
+          <BloomLogo />
         </Link>
         {nav && nav.length > 0 && <NavLinks items={nav} />}
         {actions && <div className={s.headerActions}>{actions}</div>}

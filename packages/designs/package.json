@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@bloom/brand-icon": "workspace:*",
     "@bloom/core": "workspace:*",
     "@bloom/design-kit": "workspace:*",
     "@bloom/tracking": "workspace:*"

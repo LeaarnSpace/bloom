@@ -29,39 +29,19 @@
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--sidebar-ink-strong);
+  display: grid;
+  justify-items: start;
   text-decoration: none;
 }
 
-/* The tab icon's red "B", as a tile. */
-.mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.625rem;
-  background: var(--accent);
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.brandText {
-  display: grid;
-  line-height: 1.15;
-}
-
-.wordmark {
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+/* The Bloom logo, with the product name tucked under the word. */
+.logo {
+  --bloom-logo-height: 2.75rem;
 }
 
 .product {
+  /* Lines up with "Bloom": the icon square is as wide as the logo is tall. */
+  margin: -0.5rem 0 0 2.75rem;
   color: var(--sidebar-ink);
   font-size: 0.6875rem;
   font-weight: 600;

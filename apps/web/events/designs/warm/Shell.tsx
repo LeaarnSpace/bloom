@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BloomLogo } from "@bloom/brand-icon/logo";
 import type { ReactNode } from "react";
 import { copyright } from "@bloom/designs/content";
 import { BrandLockup, FooterColumns, FooterTagline } from "@bloom/designs/footer";
@@ -36,8 +37,8 @@ function Header({ search }: { search?: string }) {
   return (
     <header className={s.header}>
       <div className={`${t.container} ${s.headerInner}`}>
-        <a href={siteUrl.home()} className={s.logo}>
-          Bloom
+        <a href={siteUrl.home()} className={s.logo} aria-label="Bloom home">
+          <BloomLogo />
         </a>
         <nav aria-label="Main" className={s.nav}>
           {NAV.map((item) =>

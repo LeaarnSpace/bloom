@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { adminLabel, getSignedInStaff, LOGIN_PATH } from "@/lib/auth";
 import { SubmitButton } from "@/ui";
 import { signOut } from "../../(admin)/actions";
+import { BrandPanel } from "../_components/BrandPanel";
 import s from "../auth.module.css";
 
 export const metadata: Metadata = { title: "Waiting for access · Bloom back office" };
@@ -16,12 +17,7 @@ export default async function NoAccessPage() {
 
   return (
     <div className={s.screen}>
-      <section className={s.brandPanel} aria-hidden>
-        <span className={s.mark}>B</span>
-        <p className={s.brandName}>
-          Bloom <span>Back office</span>
-        </p>
-      </section>
+      <BrandPanel />
       <section className={s.formPanel}>
         <div className={s.formInner}>
           <h1 className={s.title}>Waiting for access</h1>

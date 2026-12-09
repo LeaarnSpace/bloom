@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { BloomLogo } from "@bloom/brand-icon/logo";
 import type { ReactNode } from "react";
 import { copyright } from "@bloom/designs/content";
 import { HeroIllustration } from "@bloom/designs/illustration";
 import { DesignSwitch } from "@/events/components/DesignSwitch";
-import { BloomMark, SearchIcon } from "@/events/components/icons";
+import { SearchIcon } from "@/events/components/icons";
 import { SITE_NAV } from "@bloom/design-kit";
 import { siteUrl } from "@/events/lib/site";
 import { RoundupForm } from "./RoundupForm";
@@ -35,8 +36,8 @@ function Header({ search }: { search?: string }) {
   return (
     <header className={s.header}>
       <div className={`${t.container} ${s.headerInner}`}>
-        <a href={siteUrl.home()} className={s.logo}>
-          bloom
+        <a href={siteUrl.home()} className={s.logo} aria-label="Bloom home">
+          <BloomLogo />
         </a>
         <nav aria-label="Main" className={s.nav}>
           {NAV.map((item) =>
@@ -124,12 +125,10 @@ function Footer() {
       <div className={t.container}>
         <div className={s.footerTop}>
           <div className={s.footerBrand}>
+            {/* Figma "Lockup / Bloom by Learnspace": the name, no icon. */}
             <div className={s.lockup}>
-              <BloomMark />
-              <div>
-                <p className={s.lockupName}>Bloom</p>
-                <p className={s.lockupEndorsement}>BY LEARNSPACE</p>
-              </div>
+              <p className={s.lockupName}>Bloom</p>
+              <p className={s.lockupEndorsement}>BY LEARNSPACE</p>
             </div>
             <p className={s.tagline}>
               Helping parents in Nigeria find
