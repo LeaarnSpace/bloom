@@ -26,11 +26,10 @@ export function IdentifierForm({
   return (
     <form action={formAction} className={s.form} noValidate>
       <TextField
-        label="Email or phone number"
+        label="Email address"
         name="identifier"
-        type="text"
-        inputMode="email"
-        autoComplete="username"
+        type="email"
+        autoComplete="email"
         placeholder="you@yourprogramme.com"
         defaultValue={state.values?.identifier}
         error={state.errors?.identifier}

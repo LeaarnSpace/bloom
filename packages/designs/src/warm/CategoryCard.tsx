@@ -1,4 +1,5 @@
 import { type CategoryCopy, comingSoonHover, exploreLabel } from "../shared/content";
+import { hoverGroup } from "../shared/hover-group";
 import { reveal } from "../shared/motion";
 import { ArrowUpRight } from "./icons";
 import s from "./styles.module.css";
@@ -11,6 +12,7 @@ const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolea
 // Hover follows Figma's "Coming soon animation" (set 1926:33315): the yellow dot
 // behind the arrow spreads over the card, the content fades out and the hover
 // label fades in at the bottom, with a hard offset shadow (neo press idea).
+// A tap does the same on touch screens (TapHover).
 // `large` reproduces Figma's 26px titles on the first two interest cards.
 export function CategoryCard({
   category,
@@ -26,7 +28,7 @@ export function CategoryCard({
   hoverLabel?: string;
 }) {
   return (
-    <article {...reveal("rise", cx(s.card, tall && s.cardTall))}>
+    <article {...reveal("rise", cx(s.card, tall && s.cardTall))} {...hoverGroup}>
       <span className={s.cardDot} aria-hidden="true" />
       <span className={cx(s.arrowPill, s.cardContent)}>
         <ArrowUpRight />

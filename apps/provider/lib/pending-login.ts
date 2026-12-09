@@ -13,11 +13,26 @@ export const RESEND_COOLDOWN_MS = 30 * 1000;
 export const MAX_ATTEMPTS = 5;
 
 // "signup" and "login" share one flow; the intent only changes the copy.
-// "change" is the account page's change email/phone flow (signed in).
+// "change" is the account page's change email flow (signed in).
 export type PendingIntent = "signup" | "login" | "change";
 
+// Providers sign in with an email address only. The shared parser also reads
+// phone numbers, so this narrows it to the one kind the provider app sends.
+export type EmailIdentifier = Identifier & { kind: "email" };
+
+// Reads the email typed on log in, create account or the account page. A
+// phone number is turned away with its own message, so someone who used to
+// sign in with one knows what to do instead.
+export function parseSignInEmail(raw: string, emptyMessage: string): { to: EmailIdentifier } | { error: string } {
+  if (!raw) return { error: emptyMessage };
+  const to = parseIdentifier(raw);
+  if (to?.kind === "email") return { to: { kind: "email", value: to.value } };
+  if (to) return { error: "Use your email address." };
+  return { error: "Enter a valid email address." };
+}
+
 export interface PendingLogin {
-  to: Identifier;
+  to: EmailIdentifier;
   intent: PendingIntent;
   sentAt: number;
   attempts: number;
@@ -29,9 +44,20 @@ export async function readPending(): Promise<PendingLogin | null> {
   try {
     const value = JSON.parse(raw) as Partial<PendingLogin>;
     const to = typeof value.to?.value === "string" ? parseIdentifier(value.to.value) : null;
-    if (!to || typeof value.sentAt !== "number" || !["signup", "login", "change"].includes(value.intent ?? ""))
+    // A code sent to a phone before sign-in went email-only is dropped, so the
+    // person starts again with their email.
+    if (
+      to?.kind !== "email" ||
+      typeof value.sentAt !== "number" ||
+      !["signup", "login", "change"].includes(value.intent ?? "")
+    )
       return null;
-    return { to, intent: value.intent as PendingIntent, sentAt: value.sentAt, attempts: Number(value.attempts) || 0 };
+    return {
+      to: { kind: "email", value: to.value },
+      intent: value.intent as PendingIntent,
+      sentAt: value.sentAt,
+      attempts: Number(value.attempts) || 0,
+    };
   } catch {
     return null;
   }

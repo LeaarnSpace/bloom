@@ -3,6 +3,7 @@ import type { Identifier, Session, User } from "./auth";
 import type { FileStorage } from "./files";
 import type { PublicFiles } from "./ads";
 import type { EnquiryInbox } from "./messaging";
+import type { PlanStore } from "./plans";
 import type {
   Listing,
   ListingInput,
@@ -119,4 +120,6 @@ export interface Services {
   // Back office: platform-wide numbers and the audit trail of review decisions.
   platformStats: PlatformStats;
   reviewLog: ReviewLog;
+  // Plans, their features and each provider's plan (core plans.ts).
+  plans: PlanStore;
 }

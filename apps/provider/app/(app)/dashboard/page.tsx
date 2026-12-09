@@ -5,16 +5,16 @@ import {
   ChipMenu,
   LockedCard,
   PageIntro,
-  Pill,
   PromoBanner,
   Section,
   Sparkline,
   TextLink,
 } from "@bloom/app-ui";
-import { lastLocalDays } from "@bloom/core";
+import { hasFeature, lastLocalDays } from "@bloom/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { hasPro } from "@/lib/plan";
+import { PlanPill } from "@/app/_components/PlanPill";
+import { getEntitlement } from "@/lib/plan";
 import { profileChecklist, trustBadge } from "@/lib/provider-view";
 import { homePathFor, requireProvider } from "@/lib/session";
 import { services } from "@/services";
@@ -37,8 +37,8 @@ function href(days: number, listing: string): string {
   return qs ? `/dashboard?${qs}` : "/dashboard";
 }
 
-// Figma 851:17042 "Provider Dashboard (Free)". On Free the Pro blocks are
-// shown locked; on Pro (or with the unlock switch in lib/plan.ts) they open.
+// Figma 851:17042 "Provider Dashboard (Free)". Each Pro block opens when the
+// provider's plan includes its feature (see lib/plan.ts) and is shown locked otherwise.
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -51,14 +51,22 @@ export default async function DashboardPage({
   }
   const params = await searchParams;
   const range = RANGES.find((r) => String(r.days) === params.days) ?? RANGES[1]!;
-  const pro = hasPro(provider);
+  const entitlement = await getEntitlement(provider);
+  const can = {
+    leads: hasFeature(entitlement, "lead_inbox"),
+    insights: hasFeature(entitlement, "insights"),
+    richProfile: hasFeature(entitlement, "rich_profile"),
+    trials: hasFeature(entitlement, "trials_open_days"),
+    whatsapp: hasFeature(entitlement, "whatsapp_handoff"),
+  };
   // Days are calendar days in the provider's zone; the port turns them into UTC bounds.
   const period = lastLocalDays(range.days, provider.timeZone);
   const [allListings, stats, enquiries, leads] = await Promise.all([
     services.listings.listByProvider(provider.id),
     services.providerStats.summary(provider.id, period),
-    pro ? services.enquiries.listByProvider(provider.id) : [],
-    pro ? services.enquiries.listLeads(provider.id) : [],
+    // Only the insights blocks read these.
+    can.insights ? services.enquiries.listByProvider(provider.id) : [],
+    can.insights ? services.enquiries.listLeads(provider.id) : [],
   ]);
   const listings = allListings.filter((l) => l.status !== "draft");
   const listing = listings.find((l) => l.id === params.listing);
@@ -76,7 +84,7 @@ export default async function DashboardPage({
       <Section tone="subtle" spacing="intro">
         <PageIntro
           eyebrow="DASHBOARD"
-          eyebrowExtra={<Pill tone={pro ? "pro" : "info"}>{pro ? "Pro plan" : "Free plan"}</Pill>}
+          eyebrowExtra={<PlanPill entitlement={entitlement} />}
           title={provider.name}
           aside={
             <div className={s.filters}>
@@ -99,7 +107,7 @@ export default async function DashboardPage({
       </Section>
       <Section spacing="content">
         <div className={s.content}>
-          {!pro && (
+          {entitlement.plan === "free" && (
             <PromoBanner
               title="See who is interested, and why"
               action={<ButtonLink href="/plans">Upgrade to Pro</ButtonLink>}
@@ -117,7 +125,7 @@ export default async function DashboardPage({
                 {listing && ` · ${listing.title}`}
               </p>
               {!listing && <Sparkline values={stats.daily.map((d) => d.counts.contact_click)} className={s.spark} />}
-              {pro ? (
+              {can.leads ? (
                 <>
                   <p className={s.tileBody}>See who they are, what they asked for, and reply from your leads inbox.</p>
                   <TextLink href="/enquiries/leads" size="sm" weight="semibold" arrow="forward">
@@ -156,7 +164,7 @@ export default async function DashboardPage({
             </h2>
             <div className={s.three}>
               <LockedCard
-                locked={!pro}
+                locked={!can.richProfile}
                 eyebrow="PROFILE"
                 title="Make your profile stand out"
                 action={
@@ -168,7 +176,7 @@ export default async function DashboardPage({
                 Gallery, fee breakdown and programme outline.
               </LockedCard>
               <LockedCard
-                locked={!pro}
+                locked={!can.trials}
                 eyebrow="TRIALS"
                 title="Trials and open days"
                 action={
@@ -180,7 +188,7 @@ export default async function DashboardPage({
                 Let parents book a slot straight from your listing.
               </LockedCard>
               <LockedCard
-                locked={!pro}
+                locked={!can.whatsapp}
                 eyebrow="WHATSAPP"
                 title="WhatsApp handoff"
                 action={<p className={s.note}>Not built yet: leads arrive in your Bloom inbox for now.</p>}
@@ -189,7 +197,7 @@ export default async function DashboardPage({
               </LockedCard>
             </div>
           </section>
-          {pro ? (
+          {can.insights ? (
             <Insights
               stats={stats}
               range={period}

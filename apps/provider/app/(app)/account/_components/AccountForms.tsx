@@ -9,19 +9,20 @@ import s from "./account.module.css";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
-// New email or phone; a code is sent to it before anything changes.
-export function ChangeIdentifierForm({ action }: { action: Action }) {
+// New sign-in email; a code is sent to it before anything changes. "Add"
+// is for an older account that signed in with a phone and has no email yet.
+export function ChangeIdentifierForm({ action, adding = false }: { action: Action; adding?: boolean }) {
   const [state, formAction] = useActionState(action, initialFormState);
   return (
     <form action={formAction} noValidate className={s.form}>
       <TextField
-        label="New email or phone number"
+        label={adding ? "Email address" : "New email address"}
         name="identifier"
+        type="email"
         defaultValue={state.values?.identifier}
         error={state.errors?.identifier}
-        hint="We will send a 6-digit code to confirm it is yours."
-        autoComplete="off"
-        inputMode="email"
+        hint="We will email you a 6-digit code to confirm it is yours."
+        autoComplete="email"
       />
       {state.message && <Alert title={state.message} />}
       <div>

@@ -442,3 +442,80 @@ export const locations = main.table("locations", {
     .default(sql`'{}'::text[]`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Provider plans (Free, Pro) and what each includes; see plans.ts in
+// @bloom/core. Staff edit them in the back office; every app reads them here.
+export const plans = main.table(
+  "plans",
+  {
+    key: text("key").primaryKey(),
+    name: text("name").notNull(),
+    // Whole naira; null is free.
+    priceMonthly: integer("price_monthly"),
+    priceYearly: integer("price_yearly"),
+    // Whether the plan has a free trial at all, and its usual length.
+    trialsOffered: boolean("trials_offered").notNull().default(false),
+    trialDays: integer("trial_days").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("plans_key_known", sql`${t.key} in ('free', 'pro')`),
+    check("plans_trial_days_range", sql`${t.trialDays} between 0 and 365`),
+  ],
+);
+
+// The features a plan can include. Keys are fixed by the app (FEATURES in
+// @bloom/core), which checks them; names and descriptions are edited here.
+export const features = main.table("features", {
+  key: text("key").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+});
+
+// Which plan includes which feature.
+export const planFeatures = main.table(
+  "plan_features",
+  {
+    planKey: text("plan_key")
+      .notNull()
+      .references(() => plans.key, { onDelete: "cascade" }),
+    featureKey: text("feature_key")
+      .notNull()
+      .references(() => features.key, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.planKey, t.featureKey] })],
+);
+
+// The plan staff put each provider on. No row: Free. A trial counts until
+// trial_ends_at, then the provider is back on Free.
+export const providerSubscriptions = main.table(
+  "provider_subscriptions",
+  {
+    providerId: text("provider_id")
+      .primaryKey()
+      .references(() => providers.id, { onDelete: "cascade" }),
+    planKey: text("plan_key")
+      .notNull()
+      .references(() => plans.key),
+    // "active" | "trialing"
+    status: text("status").notNull(),
+    trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+    // The staff email that set it, and when.
+    setBy: text("set_by").notNull(),
+    setAt: timestamp("set_at", { withTimezone: true }).notNull().defaultNow(),
+    note: text("note"),
+  },
+  (t) => [
+    check("provider_subscriptions_status_known", sql`${t.status} in ('active', 'trialing')`),
+    check("provider_subscriptions_trial_has_end", sql`${t.status} <> 'trialing' or ${t.trialEndsAt} is not null`),
+  ],
+);
+
+// Platform-wide switches set in the back office, one row each, read by every
+// app. "preview_all_pro" (boolean): every provider gets Pro during the preview.
+export const appSettings = main.table("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: text("updated_by"),
+});

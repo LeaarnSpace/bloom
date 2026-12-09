@@ -17,10 +17,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.arm) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.arm) {
     animation: present 2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.head) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.head) {
     animation: sing 1s ease-in-out infinite;
   }
 }

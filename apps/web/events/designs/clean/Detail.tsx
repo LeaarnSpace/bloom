@@ -53,7 +53,6 @@ export function CleanDetail({ page }: { page: EventPage }) {
             <li>
               <Link href={withBase("/")}>Events</Link>
             </li>
-            <li>{longDate(date)}</li>
             <li aria-current="page">{event.title}</li>
           </ol>
         </div>

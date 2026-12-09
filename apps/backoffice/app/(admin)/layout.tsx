@@ -8,6 +8,7 @@ import s from "./admin.module.css";
 const NAV: NavItem[] = [
   { href: "/", label: "Overview", icon: "home" },
   { href: "/providers", label: "Providers", icon: "providers" },
+  { href: "/plans", label: "Plans", icon: "plans" },
   { href: "/listings", label: "Listings", icon: "listings" },
   { href: "/events", label: "Events", icon: "events" },
   { href: "/locations", label: "Areas", icon: "areas" },

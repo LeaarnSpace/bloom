@@ -9,8 +9,8 @@ import { IdentifierForm } from "../_components/IdentifierForm";
 
 export const metadata: Metadata = { title: "Create a provider account" };
 
-// Figma 439:9120 "Provider Create account". Email or phone: the design shows
-// email only; Bloom also signs in with Nigerian mobile numbers.
+// Figma 439:9120 "Provider Create account". Providers sign in with an email
+// address only, as the design shows.
 export default async function SignUpPage() {
   if (await getCurrentUser()) redirect("/dashboard");
   return (
@@ -26,12 +26,12 @@ export default async function SignUpPage() {
             provider account
           </>
         }
-        lead="Start with your email or phone number. We will send a 6-digit code to confirm it, so there is no password to set. Next, you will add your profile and credentials."
+        lead="Start with your email address. We will send a 6-digit code to confirm it, so there is no password to set. Next, you will add your profile and credentials."
         bullets={SIGNUP_BULLETS}
       >
         <IdentifierForm
           action={requestSignInCode.bind(null, "signup")}
-          hint="We will send you a 6-digit code to confirm it. No password needed."
+          hint="We will email you a 6-digit code to confirm it. No password needed."
           terms="By continuing you agree to Bloom’s Terms and Provider Guidelines."
           switchText="Already have an account?"
           switchLink="Log in"

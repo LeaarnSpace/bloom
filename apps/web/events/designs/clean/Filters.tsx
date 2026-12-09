@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AGE_BANDS, EVENT_GENRES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { Disclosure } from "@/events/components/Disclosure";
 import { FilterForm } from "@/events/components/FilterForm";
@@ -11,7 +10,6 @@ import { clearFiltersHref, type PlaceCount, type Places } from "@/events/lib/lis
 import { hasFilters, PRICE_BANDS, toSearch, type ListingParams } from "@/events/lib/params";
 import s from "./filters.module.css";
 import t from "./tokens.module.css";
-import { withBase } from "@/events/lib/paths";
 
 // Areas shown before "Show all".
 const AREAS_SHOWN = 8;
@@ -31,7 +29,7 @@ export function FiltersButton({ active }: { active: number }) {
 }
 
 // The filter sidebar: a GET form that applies on every change.
-export function Filters({ params, places }: { params: ListingParams; places: Places }) {
+export function Filters({ params, places, listEvent }: { params: ListingParams; places: Places; listEvent?: string }) {
   const p = params;
   return (
     <aside className={s.aside} aria-label="Filters">
@@ -174,9 +172,11 @@ export function Filters({ params, places }: { params: ListingParams; places: Pla
         <p className={s.organisersLead}>
           List your events on Bloom for free and reach parents looking for something to do this week.
         </p>
-        <Link href={withBase("/list-your-event")} className={t.buttonSecondary}>
-          List an event
-        </Link>
+        {listEvent && (
+          <a href={listEvent} className={t.buttonSecondary}>
+            List an event
+          </a>
+        )}
       </section>
     </aside>
   );

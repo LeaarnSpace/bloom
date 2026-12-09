@@ -10,9 +10,9 @@ import {
   formatStamp,
   localDay,
 } from "@bloom/app-ui";
-import { addDays, type LeadIntent } from "@bloom/core";
+import { addDays, hasFeature, type LeadIntent } from "@bloom/core";
 import type { Metadata } from "next";
-import { hasPro } from "@/lib/plan";
+import { getEntitlement } from "@/lib/plan";
 import { LEAD_INTENT, leadDetails } from "@/lib/enquiry-view";
 import { requireProvider } from "@/lib/session";
 import { services } from "@/services";
@@ -33,12 +33,14 @@ const INTENTS: { key: string; intent: LeadIntent }[] = [
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ intent?: string }> }) {
   const { provider } = await requireProvider();
   const { intent } = await searchParams;
-  const pro = hasPro(provider);
-  const [enquiries, leads, listings] = await Promise.all([
+  const [enquiries, leads, listings, entitlement] = await Promise.all([
     services.enquiries.listByProvider(provider.id),
     services.enquiries.listLeads(provider.id),
     services.listings.listByProvider(provider.id),
+    getEntitlement(provider),
   ]);
+  // Parent details are the lead inbox feature; the counts and intents are on every plan.
+  const details = hasFeature(entitlement, "lead_inbox");
   const titles = new Map(listings.map((l) => [l.id, l.title]));
   const count = (i: LeadIntent) => leads.filter((l) => l.intent === i).length;
   const filter = INTENTS.find((f) => f.key === intent);
@@ -53,7 +55,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <EnquiriesHeader
         view="leads"
         title="Parent leads"
-        pro={pro}
+        entitlement={entitlement}
         chats={open}
         leads={leads.length}
         stats={[
@@ -74,7 +76,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       />
       <Section spacing="content">
         <div className={s.stack}>
-          {!pro && (
+          {entitlement.plan === "free" && (
             <PromoBanner
               title={`${recent} parent${recent === 1 ? "" : "s"} showed interest this month`}
               action={<ButtonLink href="/plans">Upgrade to Pro</ButtonLink>}
@@ -94,7 +96,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 const kind = LEAD_INTENT[l.intent];
                 return (
                   <li key={l.id} className={s.row}>
-                    {pro ? (
+                    {details ? (
                       <Avatar name={l.parent.name} size={48} />
                     ) : (
                       <span className={s.lockTile}>
@@ -103,7 +105,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     )}
                     <div className={s.rowText}>
                       <div className={s.rowTop}>
-                        {pro ? (
+                        {details ? (
                           <span className={s.rowName}>{l.parent.name}</span>
                         ) : (
                           <span className={s.rowHidden}>Parent details hidden</span>
@@ -112,14 +114,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                         <span className={s.rowAbout}>about {titles.get(l.listingId) ?? "a removed listing"}</span>
                       </div>
                       <span className={s.rowSummary}>
-                        {pro
+                        {details
                           ? leadDetails(l) || "No extra details shared"
                           : "Area, age band and preferred days are shared with Pro providers"}
                       </span>
                     </div>
                     <div className={s.rowEnd}>
                       <span className={s.stamp}>{formatStamp(l.at, provider.timeZone)}</span>
-                      {!pro && (
+                      {!details && (
                         <TextLink href="/plans" size="sm" arrow="forward">
                           Upgrade to see
                         </TextLink>

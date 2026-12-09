@@ -9,5 +9,6 @@ export { createPostgresListings } from "./listings";
 export { createPostgresProviders } from "./providers";
 export { createPostgresStaffDirectory } from "./staff";
 export { createPostgresLocations } from "./locations";
+export { createPostgresPlans } from "./plans";
 export { createPostgresServices, type PostgresServicesOptions } from "./services";
 export { createPostgresAnalytics, createPostgresPlatformStats, createPostgresReviewLog } from "./stats";

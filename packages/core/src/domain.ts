@@ -49,9 +49,6 @@ export interface CacDetails {
   certificate?: StoredFile;
 }
 
-// Billing is not built; everyone without a plan on record is on "free".
-export type ProviderPlan = "free" | "pro";
-
 // New providers wait for admin approval ("pending") before they are public.
 // Approval is set in the back office; the provider app shows it as verification status.
 export type ProviderStatus = "pending" | "approved" | "rejected";
@@ -61,7 +58,6 @@ export interface Provider extends ProviderInput {
   slug: string;
   status: ProviderStatus;
   reviewNote?: string;
-  plan?: ProviderPlan;
   // UTC instants (ISO 8601 with "Z").
   createdAt: string;
   // Set when the provider submits their details for verification (onboarding step 3).

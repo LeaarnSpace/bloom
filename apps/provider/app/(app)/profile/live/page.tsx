@@ -1,7 +1,7 @@
 import { ButtonLink, ButtonRow, PageTitle, Lead, PromoBanner, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { hasPro } from "@/lib/plan";
+import { getEntitlement } from "@/lib/plan";
 import { locationLine, sideBadgeLabel } from "@/lib/provider-view";
 import { requireProvider } from "@/lib/session";
 import { publicProfileUrl } from "@/lib/site";
@@ -21,6 +21,7 @@ const NEXT_STEPS = [
 export default async function ProfileLivePage() {
   const { provider } = await requireProvider();
   if (!provider.publishedAt) redirect("/profile/preview");
+  const entitlement = await getEntitlement(provider);
   const steps = provider.status === "approved" ? NEXT_STEPS.slice(0, 2) : NEXT_STEPS;
 
   return (
@@ -60,7 +61,7 @@ export default async function ProfileLivePage() {
             View public profile
           </ButtonLink>
         </ButtonRow>
-        {!hasPro(provider) && (
+        {entitlement.plan === "free" && (
           <div className={page.promo}>
             <PromoBanner
               title="Free gets you found. Pro helps you grow."

@@ -1,16 +1,9 @@
-import {
-  AccountMenu,
-  AccountMenuAction,
-  AccountMenuItem,
-  AppHeader,
-  HeaderLink,
-  Pill,
-  SiteFooter,
-} from "@bloom/app-ui";
+import { AccountMenu, AccountMenuAction, AccountMenuItem, AppHeader, HeaderLink, SiteFooter } from "@bloom/app-ui";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/actions/auth";
 import { getCurrentProvider, requireUser } from "@/lib/session";
-import { hasPro } from "@/lib/plan";
+import { PlanPill } from "@/app/_components/PlanPill";
+import { getEntitlement } from "@/lib/plan";
 import { PUBLIC_SITE_URL, publicProfileUrl } from "@/lib/site";
 
 // Signed-in pages: Figma "Header / Provider" (436:5) with the account menu
@@ -20,7 +13,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
   const provider = await getCurrentProvider();
   const name = provider?.name ?? user.email ?? user.phone ?? "Your account";
-  const pro = hasPro(provider);
+  const entitlement = await getEntitlement(provider);
 
   return (
     <>
@@ -57,15 +50,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 <AccountMenuItem
                   href="/plans"
                   title="Plans"
-                  extra={<Pill tone={pro ? "pro" : "info"}>{pro ? "Pro plan" : "Free plan"}</Pill>}
-                  description={pro ? "You are on the Pro plan" : "You are on the Free plan"}
-                  footer={pro ? undefined : "See what Pro adds  →"}
+                  extra={<PlanPill entitlement={entitlement} />}
+                  description={`You are on the ${entitlement.planName} plan`}
+                  footer={entitlement.plan === "free" ? "See what Pro adds  →" : undefined}
                 />
               )}
               <AccountMenuItem
                 href="/account"
                 title="Account"
-                description="Change your email or phone, or delete your account"
+                description="Change your email, or delete your account"
               />
               <AccountMenuAction>
                 <form action={signOut}>

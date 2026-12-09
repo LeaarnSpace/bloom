@@ -22,13 +22,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.head) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.head) {
     animation: tilt 2.2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.card) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.card) {
     animation: lift 2.2s ease-in-out infinite;
   }
-  [data-hover-group]:hover .root :global(.teacher-head) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.teacher-head) {
     animation: nod 2.2s ease-in-out infinite;
   }
 }

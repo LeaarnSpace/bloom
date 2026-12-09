@@ -6,9 +6,11 @@ import { providers } from "./schema";
 
 type Row = typeof providers.$inferSelect;
 
-// Columns win over `data` for the fields they hold.
+// Columns win over `data` for the fields they hold. A provider's plan used to
+// be kept in `data` too; it's in provider_subscriptions now, so any old copy is
+// dropped (and goes from the row on the next save).
 const toProvider = (r: Row): Provider => ({
-  ...(r.data as Omit<Provider, "id" | "slug" | "name" | "status" | "createdAt">),
+  ...withoutPlan(r.data as Omit<Provider, "id" | "slug" | "name" | "status" | "createdAt">),
   id: r.id,
   slug: r.slug,
   name: r.name,
@@ -16,9 +18,14 @@ const toProvider = (r: Row): Provider => ({
   createdAt: r.createdAt.toISOString(),
 });
 
+const withoutPlan = <T extends object>(data: T): T => {
+  const { plan: _plan, ...rest } = data as T & { plan?: unknown };
+  return rest as T;
+};
+
 // Stored as JSON: drop undefined so "cleared" fields really disappear.
 const dataOf = ({ id: _i, slug: _s, name: _n, status: _st, createdAt: _c, ...rest }: Provider) =>
-  JSON.parse(JSON.stringify(rest)) as Record<string, unknown>;
+  JSON.parse(JSON.stringify(withoutPlan(rest))) as Record<string, unknown>;
 
 export function createPostgresProviders(db: Executor): ProviderRepository {
   const one = async (id: string) => (await db.select().from(providers).where(eq(providers.id, id)))[0];

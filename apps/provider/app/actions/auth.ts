@@ -1,13 +1,17 @@
 "use server";
 
-import { parseIdentifier } from "@bloom/core";
 import { redirect } from "next/navigation";
 import { text, type FormState } from "@/lib/forms";
-import { clearPending, isExpired, readPending, writePending, type PendingIntent } from "@/lib/pending-login";
+import {
+  clearPending,
+  isExpired,
+  parseSignInEmail,
+  readPending,
+  writePending,
+  type PendingIntent,
+} from "@/lib/pending-login";
 import { endSession, homePathFor, startSession } from "@/lib/session";
 import { services } from "@/services";
-
-const INVALID_IDENTIFIER = "Enter a valid email address or Nigerian mobile number.";
 
 // "Send code" on create account and log in. Both flows are the same
 // passwordless sign-in; the intent only changes the copy on the next page.
@@ -17,12 +21,9 @@ export async function requestSignInCode(
   form: FormData,
 ): Promise<FormState> {
   const raw = text(form, "identifier");
-  const to = parseIdentifier(raw);
-  if (!to)
-    return {
-      errors: { identifier: raw ? INVALID_IDENTIFIER : "Enter your email address or phone number." },
-      values: { identifier: raw },
-    };
+  const parsed = parseSignInEmail(raw, "Enter your email address.");
+  if ("error" in parsed) return { errors: { identifier: parsed.error }, values: { identifier: raw } };
+  const { to } = parsed;
 
   const result = await services.auth.requestCode(to);
   if (!result.ok) {

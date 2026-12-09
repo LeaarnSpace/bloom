@@ -26,9 +26,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </Section>
       <Section spacing="content">
         <div className={s.column}>
-          {(changed === "email" || changed === "phone") && (
-            <Alert tone="success" title={changed === "email" ? "Email updated" : "Phone number updated"}>
+          {changed === "email" && (
+            <Alert tone="success" title="Email updated">
               Use it the next time you log in.
+            </Alert>
+          )}
+          {/* Older accounts could sign in with a phone. Bloom now signs
+              providers in by email only, so ask them to add one. */}
+          {!user.email && (
+            <Alert tone="info" title="Add an email address">
+              You now log in to Bloom with your email. Add one below so you can log in next time.
             </Alert>
           )}
           <Card variant="form">
@@ -38,12 +45,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <dt>Email</dt>
                 <dd>{user.email ?? "Not added"}</dd>
               </div>
-              <div>
-                <dt>Phone</dt>
-                <dd>{user.phone ? displayPhone(user.phone) : "Not added"}</dd>
-              </div>
+              {!user.email && user.phone && (
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{displayPhone(user.phone)}</dd>
+                </div>
+              )}
             </dl>
-            <ChangeIdentifierForm action={requestChangeCode} />
+            <ChangeIdentifierForm action={requestChangeCode} adding={!user.email} />
           </Card>
           <Card variant="form">
             <h2 className={s.cardTitle}>Log out</h2>

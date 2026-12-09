@@ -10,7 +10,9 @@ import {
   type ChartTone,
   type TabItem,
 } from "@bloom/app-ui";
+import type { Entitlement } from "@bloom/core";
 import type { ReactNode } from "react";
+import { PlanPill } from "@/app/_components/PlanPill";
 import s from "./enquiries.module.css";
 
 // Shared top of the Chats (439:9493) and Leads (852:17196) pages: eyebrow,
@@ -18,7 +20,7 @@ import s from "./enquiries.module.css";
 export function EnquiriesHeader({
   view,
   title,
-  pro,
+  entitlement,
   chats,
   leads,
   stats,
@@ -27,7 +29,7 @@ export function EnquiriesHeader({
 }: {
   view: "chats" | "leads";
   title: string;
-  pro: boolean;
+  entitlement: Entitlement;
   chats: number;
   leads: number;
   stats: { value: ReactNode; label: string; tone?: ChartTone }[];
@@ -38,7 +40,7 @@ export function EnquiriesHeader({
     <Section tone="subtle" spacing="intro" className={s.header}>
       <div className={s.eyebrowRow}>
         <Eyebrow>ENQUIRIES</Eyebrow>
-        {view === "leads" && <Pill tone={pro ? "pro" : "info"}>{pro ? "Pro plan" : "Free plan"}</Pill>}
+        {view === "leads" && <PlanPill entitlement={entitlement} />}
       </div>
       <PageTitle>{title}</PageTitle>
       <div className={s.switch}>

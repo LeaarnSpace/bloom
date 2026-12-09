@@ -8,7 +8,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.pestle) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.pestle) {
     animation: grind 1.4s ease-in-out infinite;
   }
 }

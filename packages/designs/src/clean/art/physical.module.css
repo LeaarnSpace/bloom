@@ -21,13 +21,13 @@
   transform-origin: 64px 136px;
 }
 
-[data-hover-group]:hover .root :global(.racket) {
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.racket) {
   animation: swing 1.1s ease-in-out infinite;
 }
-[data-hover-group]:hover .root :global(.ball) {
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.ball) {
   animation: bounce 1.1s infinite;
 }
-[data-hover-group]:hover .root :global(.ball-shadow) {
+[data-hover-group]:is(:hover, [data-tapped]) .root :global(.ball-shadow) {
   animation: shadow 1.1s infinite;
 }
 

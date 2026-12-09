@@ -27,6 +27,10 @@
   font-weight: 500;
 }
 
+.path li {
+  white-space: nowrap;
+}
+
 .path li + li::before {
   margin-right: 0.5rem;
   content: "/";
@@ -35,7 +39,6 @@
 .path li:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (hover: hover) {

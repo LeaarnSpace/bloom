@@ -1,31 +1,24 @@
 "use server";
 
-import { listingUploads, parseIdentifier, providerUploads } from "@bloom/core";
+import { listingUploads, providerUploads } from "@bloom/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { VerifyState } from "@/app/actions/auth";
 import { text, type FormState } from "@/lib/forms";
-import { clearPending, isExpired, readPending, writePending } from "@/lib/pending-login";
+import { clearPending, isExpired, parseSignInEmail, readPending, writePending } from "@/lib/pending-login";
 import { endSession, requireUser } from "@/lib/session";
 import { removeUploads } from "@/lib/uploads";
 import { services } from "@/services";
 
-// Account page: sends a code to the new email or phone. Nothing changes
-// until that code is confirmed on /account/verify.
+// Account page: sends a code to the new email. Nothing changes until that
+// code is confirmed on /account/verify.
 export async function requestChangeCode(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const raw = text(form, "identifier");
-  const to = parseIdentifier(raw);
-  if (!to)
-    return {
-      errors: {
-        identifier: raw
-          ? "Enter a valid email address or Nigerian mobile number."
-          : "Enter your new email address or phone number.",
-      },
-      values: { identifier: raw },
-    };
-  if (user[to.kind] === to.value)
+  const parsed = parseSignInEmail(raw, "Enter your new email address.");
+  if ("error" in parsed) return { errors: { identifier: parsed.error }, values: { identifier: raw } };
+  const { to } = parsed;
+  if (user.email === to.value)
     return { errors: { identifier: "That is already on your account." }, values: { identifier: raw } };
 
   const result = await services.auth.requestCode(to);
@@ -66,7 +59,7 @@ export async function verifyChangeCode(_prev: VerifyState, form: FormData): Prom
   }
   await clearPending();
   revalidatePath("/", "layout");
-  redirect(`/account?changed=${pending.to.kind}`);
+  redirect("/account?changed=email");
 }
 
 export async function cancelChange() {

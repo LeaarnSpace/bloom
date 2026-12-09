@@ -6,7 +6,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-hover-group]:hover .root :global(.land) {
+  [data-hover-group]:is(:hover, [data-tapped]) .root :global(.land) {
     animation: turn 3.2s ease-in-out infinite;
   }
 }
