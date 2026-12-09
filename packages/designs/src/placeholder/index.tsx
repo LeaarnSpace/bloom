@@ -8,6 +8,7 @@ import {
   type SearchBarProps,
   type ShellProps,
 } from "@bloom/design-kit";
+import { BloomLogo } from "@bloom/brand-icon/logo";
 import { trackAttrs } from "@bloom/tracking";
 import { formatMoney } from "../format";
 import s from "./styles.module.css";
@@ -19,8 +20,8 @@ function Shell({ children, designSwitcher }: ShellProps) {
   return (
     <div className={s.root}>
       <header className={s.header}>
-        <a href={routes.home()} className={s.logo}>
-          bloom
+        <a href={routes.home()} className={s.logo} aria-label="Bloom home">
+          <BloomLogo />
         </a>
         {designSwitcher}
       </header>

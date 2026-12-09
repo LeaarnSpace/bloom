@@ -21,6 +21,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@bloom/brand-icon": "workspace:*",
     "@bloom/core": "workspace:*"
   }
 }

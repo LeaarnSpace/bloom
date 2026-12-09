@@ -248,6 +248,9 @@ importers:
 
   packages/app-ui:
     dependencies:
+      '@bloom/brand-icon':
+        specifier: workspace:*
+        version: link:../brand-icon
       '@bloom/core':
         specifier: workspace:*
         version: link:../core
@@ -332,6 +335,9 @@ importers:
 
   packages/designs:
     dependencies:
+      '@bloom/brand-icon':
+        specifier: workspace:*
+        version: link:../brand-icon
       '@bloom/core':
         specifier: workspace:*
         version: link:../core

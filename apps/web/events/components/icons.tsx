@@ -113,18 +113,3 @@ export const TagIcon = (p: IconProps) => (
     <circle cx="6.25" cy="6.25" r="0.42" fill="currentColor" />
   </svg>
 );
-
-/** The Bloom flower from "Lockup / Bloom by Learnspace". */
-export const BloomMark = (p: IconProps) => (
-  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden {...p}>
-    <g fill="#fef5e3" stroke="#0e1b34" strokeWidth="0.95">
-      <ellipse cx="28.5" cy="19" rx="7.6" ry="3.93" />
-      <ellipse cx="9.5" cy="19" rx="7.6" ry="3.93" />
-      <ellipse cx="23.75" cy="27.23" rx="7.6" ry="3.93" transform="rotate(60 23.75 27.23)" />
-      <ellipse cx="14.25" cy="27.23" rx="7.6" ry="3.93" transform="rotate(-60 14.25 27.23)" />
-      <ellipse cx="14.25" cy="10.77" rx="7.6" ry="3.93" transform="rotate(60 14.25 10.77)" />
-      <ellipse cx="23.75" cy="10.77" rx="7.6" ry="3.93" transform="rotate(-60 23.75 10.77)" />
-      <circle cx="19" cy="19" r="4.43" fill="#eaf1fb" />
-    </g>
-  </svg>
-);

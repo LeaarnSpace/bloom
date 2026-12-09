@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BloomLogo } from "@bloom/brand-icon/logo";
 import { routes, SITE_NAV, type SiteNavId } from "@bloom/design-kit";
 import { HeroIllustration } from "../HeroIllustration";
 import { heroLead } from "../content";
@@ -26,8 +27,8 @@ export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; con
   return (
     <header className={s.header}>
       <div className={`${l.container} ${s.headerInner}`}>
-        <a href={routes.home()} {...intro("drop", s.logo, 40)}>
-          Bloom
+        <a href={routes.home()} aria-label="Bloom home" {...intro("drop", s.logo, 40)}>
+          <BloomLogo />
         </a>
         <nav aria-label="Main" {...intro("drop", s.nav, 80)}>
           {SITE_NAV.map(({ id, label }) => {

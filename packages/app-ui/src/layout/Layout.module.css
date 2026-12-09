@@ -20,7 +20,16 @@
 
 .logo {
   justify-self: start;
+  display: flex;
   border-radius: 4px;
+  /* Figma: 125x47 on desktop, 96x36 on phones. */
+  --bloom-logo-height: 47px;
+}
+
+@media (max-width: 47.9375em) {
+  .logo {
+    --bloom-logo-height: 36px;
+  }
 }
 
 .nav {

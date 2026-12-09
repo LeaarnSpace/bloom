@@ -5,6 +5,7 @@ import { firstParam } from "@/lib/data";
 import { env } from "@/lib/env";
 import { Notice } from "@/ui";
 import s from "../auth.module.css";
+import { BrandPanel } from "../_components/BrandPanel";
 import { GoogleSignIn } from "./GoogleSignIn";
 
 export const metadata: Metadata = { title: "Sign in · Bloom back office" };
@@ -27,12 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className={s.screen}>
-      <section className={s.brandPanel} aria-hidden>
-        <span className={s.mark}>B</span>
-        <p className={s.brandName}>
-          Bloom <span>Back office</span>
-        </p>
-      </section>
+      <BrandPanel />
       <section className={s.formPanel}>
         <div className={s.formInner}>
           <h1 className={s.title}>Sign in</h1>

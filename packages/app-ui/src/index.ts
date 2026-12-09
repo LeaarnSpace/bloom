@@ -7,7 +7,7 @@ export type { ButtonProps, ButtonLinkProps, ButtonStyleProps, ButtonVariant, But
 export { TextLink, TextButton } from "./actions/TextLink";
 export type { TextLinkStyle } from "./actions/TextLink";
 
-export { BloomMark, BloomLockup, BloomWordmark } from "./brand/Brand";
+export { BloomLockup, BloomLogo } from "./brand/Brand";
 
 export { ActivityCard } from "./display/ActivityCard";
 export type { ActivityCardProps } from "./display/ActivityCard";
@@ -64,7 +64,7 @@ export * from "./format";
 // Prop types for every component, so apps can wrap or re-type them.
 import type { ComponentProps } from "react";
 import type { TextButton, TextLink } from "./actions/TextLink";
-import type { BloomLockup, BloomMark, BloomWordmark } from "./brand/Brand";
+import type { BloomLockup, BloomLogo } from "./brand/Brand";
 import type { Avatar } from "./display/Avatar";
 import type { BulletList, Card, SideCard } from "./display/Card";
 import type { Checklist, ChecklistRow } from "./display/ChecklistRow";
@@ -99,8 +99,7 @@ export type AlertProps = ComponentProps<typeof Alert>;
 export type AppHeaderProps = ComponentProps<typeof AppHeader>;
 export type AvatarProps = ComponentProps<typeof Avatar>;
 export type BloomLockupProps = ComponentProps<typeof BloomLockup>;
-export type BloomMarkProps = ComponentProps<typeof BloomMark>;
-export type BloomWordmarkProps = ComponentProps<typeof BloomWordmark>;
+export type BloomLogoProps = ComponentProps<typeof BloomLogo>;
 export type BulletListProps = ComponentProps<typeof BulletList>;
 export type ButtonRowProps = ComponentProps<typeof ButtonRow>;
 export type CardProps = ComponentProps<typeof Card>;

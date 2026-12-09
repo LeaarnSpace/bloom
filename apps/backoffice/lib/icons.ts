@@ -1,4 +1,4 @@
-import { brandIcons, ICON_COLOURS } from "@bloom/brand-icon";
+import { brandIcons } from "@bloom/brand-icon";
 
-// The tab and home-screen "B" for this app (red).
-export const icons = brandIcons(ICON_COLOURS.backoffice);
+// The tab and home-screen icon: the Bloom icon, the same in every app.
+export const icons = brandIcons();
