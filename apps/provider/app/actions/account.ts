@@ -12,6 +12,7 @@ import { services } from "@/services";
 
 // Account page: sends a code to the new email. Nothing changes until that
 // code is confirmed on /account/verify.
+//test this feature
 export async function requestChangeCode(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const raw = text(form, "identifier");
