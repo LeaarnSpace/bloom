@@ -8,3 +8,6 @@ export const withBase = (path: string) =>
   path === "/" || path.startsWith("/?") || path.startsWith("/#")
     ? `${BASE_PATH}${path.slice(1)}`
     : `${BASE_PATH}${path}`;
+
+/** The upcoming events (card fields) from a Lagos day, as a cached JSON file, for views the page wasn't built with. */
+export const catalogueUrl = (today: string) => `/api/events/upcoming/${today}`;

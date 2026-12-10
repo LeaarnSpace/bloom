@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FileStorage, FileUpload, StoredFile } from "./files";
-import { pictureSrcSet, removeUpload, syncListingPictures, syncProviderPictures } from "./pictures";
+import { removeUpload, syncListingPictures, syncProviderPictures } from "./pictures";
 
 function bucket() {
   const store = new Map<string, Uint8Array>();
@@ -73,12 +73,5 @@ describe("provider pictures", () => {
     await removeUpload(services, cover);
     expect(priv.size).toBe(0);
     expect(pub.size).toBe(0);
-  });
-
-  it("builds a srcset from the public address", async () => {
-    const { cover } = await setup();
-    expect(pictureSrcSet("https://media.example", cover)).toBe(
-      "https://media.example/documents/c/w640.webp 640w, https://media.example/documents/c/w1280.webp 1280w",
-    );
   });
 });

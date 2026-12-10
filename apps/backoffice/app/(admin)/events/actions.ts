@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { parseEventForm } from "@/lib/event-input";
-import { failure, formValues, text, type FormState } from "@/lib/form";
 import { alreadyDecided, NOTE_MAX, parseDecision } from "@/lib/review";
 import { refreshSiteEvents } from "@/lib/site-refresh";
 import {
@@ -18,7 +17,14 @@ import {
   storeEventPicture,
   suggestCrop,
 } from "@/lib/event-picture";
-import { isEventImageCrop, type EventImageShape } from "@bloom/core";
+import {
+  isEventImageCrop,
+  type EventImageShape,
+  formFailure,
+  formValues,
+  formText as text,
+  type FormState,
+} from "@bloom/core";
 import { eventPictureStores, eventServices, locations } from "@/services";
 import { logDecision } from "../_components/decide";
 
@@ -27,13 +33,13 @@ const eventPath = (id: string) => `/events/${encodeURIComponent(id)}`;
 export async function reviewEvent(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData, "organiser");
-  if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  if (!parsed.ok) return formFailure(state, { errors: { note: parsed.error }, values: formValues(formData) });
   const current = await eventServices().events.getById(id);
-  if (!current) return failure(state, { error: "This event no longer exists." });
+  if (!current) return formFailure(state, { message: "This event no longer exists." });
   const repeat = alreadyDecided(current.status, parsed.decision);
-  if (repeat) return failure(state, { error: repeat });
+  if (repeat) return formFailure(state, { message: repeat });
   const saved = await eventServices().events.review(id, parsed.decision);
-  if (!saved) return failure(state, { error: "This event no longer exists." });
+  if (!saved) return formFailure(state, { message: "This event no longer exists." });
   await logDecision(admin, "event", id, parsed.decision);
   await refreshSiteEvents();
   redirect(`${eventPath(id)}?decided=${parsed.decision.status}`);
@@ -45,11 +51,12 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
   const admin = await requireAdmin();
   const values = formValues(formData);
   const parsed = parseEventForm(formData);
-  if (!parsed.ok) return failure(state, { error: "Check the highlighted fields.", fieldErrors: parsed.errors, values });
+  if (!parsed.ok)
+    return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const { input, submitterEmail, sourceUrl } = parsed.form;
   const { events } = eventServices();
   const existing = eventId ? await events.getById(eventId) : null;
-  if (eventId && !existing) return failure(state, { error: "This event no longer exists.", values });
+  if (eventId && !existing) return formFailure(state, { message: "This event no longer exists.", values });
   // A new area joins the state's list; one already there keeps its spelling.
   if (input.state && input.area) input.area = await locations().addArea(input.state, input.area);
 
@@ -69,7 +76,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
     existing && pageSource(existing) && pageSource(existing) === pageSource(input) ? existing.imagePageCrop : undefined;
 
   const pictureFailed = (field: string, message: string) =>
-    failure(state, { error: "Check the highlighted fields.", fieldErrors: { [field]: message }, values });
+    formFailure(state, { message: "Check the highlighted fields.", errors: { [field]: message }, values });
   const pageUpload = uploaded(formData, "pagePicture");
   if (pageUpload) {
     const problem = uploadProblem(pageUpload);
@@ -108,7 +115,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
   if (eventId && existing) {
     // Fields the form doesn't show are kept as they are.
     const saved = await events.update(eventId, { ...input, category: existing.category, language: existing.language });
-    if (!saved) return failure(state, { error: "This event no longer exists.", values });
+    if (!saved) return formFailure(state, { message: "This event no longer exists.", values });
     id = saved.id;
     // Pictures replaced or removed, and the main picture's page copy once the page has its own.
     if (existing.imageUrl !== input.imageUrl) await quietly(removePicture(stores, existing.imageUrl, existing));

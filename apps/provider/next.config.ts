@@ -1,9 +1,6 @@
-import type { NextConfig } from "next";
+import { nextAppConfig } from "@bloom/next-app";
 
-const config: NextConfig = {
-  // Lets a second dev server run beside the main one (e.g. for automated
-  // browser checks) without sharing build output.
-  distDir: process.env.NEXT_DIST_DIR || ".next",
+export default nextAppConfig({
   transpilePackages: [
     "@bloom/core",
     "@bloom/services",
@@ -14,27 +11,9 @@ const config: NextConfig = {
     "@bloom/adapters-memory",
     "@bloom/app-ui",
     "@bloom/media",
+    "@bloom/next-app",
   ],
-  experimental: {
-    // Document and image uploads go through server actions (core MAX_UPLOAD_BYTES
-    // is 5 MB; the rest is form overhead).
-    serverActions: { bodySizeLimit: "6mb" },
-  },
-  // Basic hardening on every response: no framing by other sites, no MIME
-  // sniffing, HTTPS only, and only the origin sent to other sites.
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-        ],
-      },
-    ];
-  },
-};
-
-export default config;
+  // Document and image uploads go through server actions (core MAX_UPLOAD_BYTES
+  // is 5 MB; the rest is form overhead).
+  serverActionsBodyLimit: "6mb",
+});

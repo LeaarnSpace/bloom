@@ -1,11 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { areaNameProblem, findArea, isNigerianState, stateLabel, tidyAreaName } from "@bloom/core";
+import { areaNameProblem, findArea, isNigerianState, stateLabel, tidyAreaName, formText as text } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { text } from "@/lib/form";
 import { refreshSiteEvents } from "@/lib/site-refresh";
-import { eventServices, hasEventStore, locations } from "@/services";
+import { eventServices, locations } from "@/services";
 
 export interface AreaFormState {
   error?: string;
@@ -54,7 +53,7 @@ export async function renameArea(
   if (clash && clash.toLowerCase() !== from.toLowerCase())
     return { error: `${clash} is already listed. Remove this one instead.` };
   if (!(await locations().renameArea(state, from, to))) return { error: "This area is no longer listed." };
-  const changed = hasEventStore() ? await eventServices().events.renameArea(state, from, to) : 0;
+  const changed = await eventServices().events.renameArea(state, from, to);
   if (changed) await refreshSiteEvents();
   revalidatePath("/locations");
   return { done: changed ? `Renamed, and ${changed === 1 ? "1 event" : `${changed} events`} updated.` : "Renamed." };

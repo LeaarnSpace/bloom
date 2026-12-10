@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { Listing } from "@bloom/core";
+import { firstParam, type Listing } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { allListings, allProviders, countByStatus, firstParam, matchesQuery, queueOrder } from "@/lib/data";
+import { allListings, allProviders, countByStatus, matchesQuery, queueOrder } from "@/lib/data";
 import { formatDate, formatMoney } from "@/lib/format";
-import { LISTING_STATUSES, parseListingStatus, STATUS_LABELS } from "@/lib/review";
+import { LISTING_STATUS_TABS, parseListingStatus, STATUS_LABELS } from "@/lib/review";
 import {
   Badge,
   ButtonLink,
@@ -97,7 +97,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
       >
         <FilterTabs
           label="Filter by status"
-          tabs={[...LISTING_STATUSES, "all" as const].map((st) => ({
+          tabs={[...LISTING_STATUS_TABS, "all" as const].map((st) => ({
             href: href(st),
             label: st === "all" ? "All" : STATUS_LABELS[st],
             count: counts[st] ?? 0,

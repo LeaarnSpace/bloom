@@ -3,11 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { failure, formValues, type FormState } from "@/lib/form";
 import { parseProviderPlanForm } from "@/lib/plan-forms";
-import { parseProviderProfile } from "@/lib/provider-input";
+import { parseProviderChanges } from "@/lib/provider-input";
 import { alreadyDecided, parseDecision } from "@/lib/review";
-import { listingUploads, providerUploads, removeUpload, syncProviderPictures, trialEnd, trialOffer } from "@bloom/core";
+import { parseDeactivation, parseRetentionForm, parseRiskChange } from "@/lib/account-input";
+import {
+  anonymiseDueAccounts,
+  changeRiskStatus,
+  deactivateAccount,
+  reactivateAccount,
+  findPlan,
+  syncProviderPictures,
+  trialEnd,
+  trialOffer,
+  formFailure,
+  formValues,
+  type FormState,
+} from "@bloom/core";
 import { services } from "@/services";
 import { logDecision } from "../_components/decide";
 import type { PlanFormState } from "../plans/actions";
@@ -17,14 +29,14 @@ const providerPath = (id: string) => `/providers/${encodeURIComponent(id)}`;
 export async function reviewProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData);
-  if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  if (!parsed.ok) return formFailure(state, { errors: { note: parsed.error }, values: formValues(formData) });
   const current = await services.providers.getById(id);
-  if (!current) return failure(state, { error: "This provider no longer exists." });
+  if (!current) return formFailure(state, { message: "This provider no longer exists." });
   const repeat = alreadyDecided(current.status, parsed.decision);
-  if (repeat) return failure(state, { error: repeat });
+  if (repeat) return formFailure(state, { message: repeat });
 
   const provider = await services.providers.review(id, parsed.decision);
-  if (!provider) return failure(state, { error: "This provider no longer exists." });
+  if (!provider) return formFailure(state, { message: "This provider no longer exists." });
   await syncProviderPictures(services, provider);
   await logDecision(admin, "provider", id, parsed.decision);
   redirect(`${providerPath(id)}?decided=${parsed.decision.status}`);
@@ -34,25 +46,104 @@ export async function reviewProvider(id: string, state: FormState, formData: For
 export async function updateProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const values = formValues(formData);
-  const parsed = parseProviderProfile(formData);
-  if (!parsed.ok) return failure(state, { error: "Check the highlighted fields.", fieldErrors: parsed.errors, values });
+  const parsed = parseProviderChanges(formData);
+  if (!parsed.ok)
+    return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const provider = await services.providers.update(id, parsed.changes);
-  if (!provider) return failure(state, { error: "This provider no longer exists.", values });
+  if (!provider) return formFailure(state, { message: "This provider no longer exists.", values });
   redirect(`${providerPath(id)}?saved=1`);
 }
 
-// Deletes the provider and their listings, so no listing is left without an owner.
-export async function deleteProvider(id: string) {
-  await requireAdmin();
+// "Delete provider": deactivates the provider and its accounts with a reason
+// and a risk status (core deactivateAccount). Nothing is deleted.
+export async function deactivateProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = parseDeactivation(formData);
+  if (!parsed.ok) return formFailure(state, { errors: parsed.errors, values: formValues(formData) });
   const provider = await services.providers.getById(id);
-  if (provider) {
-    const listings = await services.listings.listByProvider(id);
-    await Promise.all(listings.map((l) => services.listings.remove(l.id)));
-    await services.providers.remove(id);
-    const files = [...providerUploads(provider), ...listings.flatMap(listingUploads)];
-    await Promise.all(files.map((f) => removeUpload(services, f)));
+  if (!provider) return formFailure(state, { message: "This provider no longer exists." });
+  if (provider.deletedAt) return formFailure(state, { message: "This provider is already deactivated." });
+  await deactivateAccount(services, { providerId: id }, { ...parsed.value, by: admin.email });
+  revalidatePath("/providers");
+  redirect(`${providerPath(id)}?deactivated=1`);
+}
+
+/** What the account risk panel shows after a save. */
+export interface RiskFormState extends FormState {
+  // A newer account signs in with this deactivated account's old email.
+  emailInUse?: { email?: string; providerId?: string };
+}
+
+// Changes the risk status of the provider's accounts, with a note for the log.
+export async function setProviderRisk(id: string, state: RiskFormState, formData: FormData): Promise<RiskFormState> {
+  const admin = await requireAdmin();
+  const parsed = parseRiskChange(formData);
+  if (!parsed.ok) return formFailure(state, { errors: parsed.errors, values: formValues(formData) });
+  const result = await changeRiskStatus(services, id, { ...parsed.value, by: admin.email });
+  if (!result.ok)
+    return formFailure(state, {
+      message:
+        result.reason === "unchanged"
+          ? "The account already has that status."
+          : "This provider has no sign-in account.",
+      values: formValues(formData),
+    });
+  revalidatePath(providerPath(id));
+  revalidatePath("/providers");
+  const holder = result.emailInUse;
+  return {
+    savedAt: Date.now(),
+    emailInUse: holder && { email: holder.email, providerId: holder.providerId },
+  };
+}
+
+// Brings a deactivated provider back, unless its email is now someone else's.
+export async function reactivateProvider(id: string, state: RiskFormState): Promise<RiskFormState> {
+  const admin = await requireAdmin();
+  const result = await reactivateAccount(services, id, admin.email);
+  if (result.ok) {
+    revalidatePath("/providers");
+    redirect(`${providerPath(id)}?reactivated=1`);
   }
-  redirect(`/providers?status=all&deleted=${encodeURIComponent(provider?.name ?? "Provider")}`);
+  if (result.reason === "email_taken")
+    return {
+      ...formFailure(state, {
+        message: `Can’t reactivate: a newer account now signs in with ${result.holder.email}. Each email can only be on one account.`,
+      }),
+      emailInUse: { email: result.holder.email, providerId: result.holder.providerId },
+    };
+  return formFailure(state, {
+    message:
+      result.reason === "anonymised"
+        ? "Can’t reactivate: this account’s personal details were removed after the retention period."
+        : "This provider isn’t deactivated.",
+  });
+}
+
+export interface RetentionFormState extends FormState {
+  done?: string;
+}
+
+// How many days deactivated CLEAR accounts keep their personal details.
+export async function saveRetentionDays(state: RetentionFormState, formData: FormData): Promise<RetentionFormState> {
+  const admin = await requireAdmin();
+  const parsed = parseRetentionForm(formData);
+  if (!parsed.ok) return formFailure(state, { errors: parsed.errors, values: formValues(formData) });
+  await services.accounts.setRetentionDays(parsed.value, admin.email);
+  revalidatePath("/providers");
+  return { done: "Saved", values: { days: String(parsed.value) } };
+}
+
+// "Run clean-up now": the same job as the daily cron.
+export async function runRetentionNow(): Promise<RetentionFormState> {
+  await requireAdmin();
+  const count = await anonymiseDueAccounts(services);
+  revalidatePath("/providers");
+  return {
+    done: count
+      ? `Removed personal details from ${count} account${count === 1 ? "" : "s"}.`
+      : "Nothing to clean up: no accounts are due.",
+  };
 }
 
 // Puts a provider on Free, a plan, or a trial of one. The provider app reads
@@ -64,7 +155,7 @@ export async function setProviderPlan(id: string, _state: PlanFormState, formDat
   if (!parsed.ok) return { error: parsed.error };
   const choice = parsed.value;
   if (choice.kind === "plan" && choice.change.status === "trialing") {
-    const plan = (await services.plans.catalog()).plans.find((p) => p.key === choice.change.plan);
+    const plan = findPlan(await services.plans.catalog(), choice.change.plan);
     if (!plan || !trialOffer(plan)) return { error: "This plan has no free trial. Turn trials on in Plans first." };
   }
   if (choice.kind === "free") await services.plans.clearSubscription(id);

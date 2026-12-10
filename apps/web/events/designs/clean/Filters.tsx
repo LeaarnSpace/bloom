@@ -1,72 +1,58 @@
 import { AGE_BANDS, EVENT_GENRES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { Disclosure } from "@/events/components/Disclosure";
 import { FilterForm } from "@/events/components/FilterForm";
-import { ListingLink } from "@/events/components/ListingLink";
 import { CountBubble } from "@/events/components/CountBubble";
-import { CloseIcon, ToggleIcon } from "@/events/components/icons";
+import { ApplyBar, FiltersButton as SheetButton, KeepParams, SheetHead, WIDE } from "@/events/components/FilterSheet";
+import { ToggleIcon } from "@/events/components/icons";
 import { Checkbox } from "@/events/components/Indeterminate";
-import { DEFAULT_VIEW } from "@/events/lib/dates";
-import { clearFiltersHref, type PlaceCount, type Places } from "@/events/lib/listing";
-import { hasFilters, PRICE_BANDS, toSearch, type ListingParams } from "@/events/lib/params";
+import type { PlaceCount, Places } from "@/events/lib/listing";
+import { PRICE_BANDS, toSearch, type ListingParams } from "@/events/lib/params";
 import s from "./filters.module.css";
 import t from "./tokens.module.css";
+
+// The choices this panel has fields for.
+const SHOWN: (keyof ListingParams)[] = ["ageBands", "genres", "states", "areas", "online", "prices", "types"];
 
 // Areas shown before "Show all".
 const AREAS_SHOWN = 8;
 
-// On phones the card is a full-screen sheet (Figma "Filters", 1947:33380),
-// opened by <FiltersButton>. Changes apply with its "Show events" button
-// there, and straight away on wider screens.
-export const FILTERS_SHEET_ID = "filters-sheet";
-const WIDE = "(min-width: 64em)";
+// On phones the card is a full-screen sheet (Figma "Filters sidebar (Full
+// screen)", 2987:47553), opened by <FiltersButton>. Changes apply with its
+// "Show results" button there, and straight away on wider screens.
+const SHEET_ID = "filters-sheet";
 
-export function FiltersButton({ active }: { active: number }) {
-  return (
-    <button type="button" popoverTarget={FILTERS_SHEET_ID} className={`${t.buttonSecondary} ${s.openSheet}`}>
-      Filters{active > 0 && ` (${active})`}
-    </button>
-  );
-}
+export const FiltersButton = ({ active }: { active: number }) => (
+  <SheetButton sheetId={SHEET_ID} active={active} className={`${t.buttonSecondary} ${s.openSheet}`} />
+);
 
 // The filter sidebar: a GET form that applies on every change.
 export function Filters({ params, places, listEvent }: { params: ListingParams; places: Places; listEvent?: string }) {
   const p = params;
   return (
     <aside className={s.aside} aria-label="Filters">
-      <FilterForm state={toSearch(p)} auto={WIDE} id={FILTERS_SHEET_ID} popover="auto" className={s.card}>
-        {/* Keep the date view, search and sort when filters change. */}
-        {p.view !== DEFAULT_VIEW && <input type="hidden" name="view" value={p.view} />}
-        {p.date && <input type="hidden" name="date" value={p.date} />}
-        {p.text && <input type="hidden" name="q" value={p.text} />}
-        {p.sort !== "soonest" && <input type="hidden" name="sort" value={p.sort} />}
+      <FilterForm state={toSearch(p)} auto={WIDE} id={SHEET_ID} popover="auto" className={s.card}>
+        {/* Keep the date view, search, sort and warm's price range when filters change. */}
+        <KeepParams params={p} omit={SHOWN} />
+        <SheetHead
+          sheetId={SHEET_ID}
+          params={p}
+          alwaysClear
+          classes={{ root: s.head, close: s.closeSheet, title: s.title, clear: s.clear }}
+        />
 
-        <div className={s.head}>
-          <button
-            type="button"
-            popoverTarget={FILTERS_SHEET_ID}
-            popoverTargetAction="hide"
-            className={s.closeSheet}
-            aria-label="Close filters"
-          >
-            <CloseIcon width={16} height={16} />
-          </button>
-          <h2 className={s.title}>Filters</h2>
-          {hasFilters(p) && (
-            <ListingLink href={clearFiltersHref(p)} className={s.clear}>
-              Clear all
-            </ListingLink>
-          )}
-        </div>
-
-        <Group title="Age band" open={p.ageBands.length > 0}>
+        <Group
+          title="Age band"
+          note={summary(AGE_BANDS.filter((b) => p.ageBands.includes(b.id)).map(ageLabel), "All age bands")}
+          open={p.ageBands.length > 0}
+        >
           {AGE_BANDS.map((b) => (
             <Option key={b.id} name="age" value={b.id} checked={p.ageBands.includes(b.id)} top>
-              {b.min}–{b.max} years
+              {ageLabel(b)}
             </Option>
           ))}
         </Group>
 
-        <Group title="Genre" open>
+        <Group title="Genre" note="Choose one or more event types" open>
           {EVENT_GENRES.map((g) => {
             const ticked = g.genres.filter((genre) => p.genres.includes(genre)).length;
             return (
@@ -90,7 +76,7 @@ export function Filters({ params, places, listEvent }: { params: ListingParams; 
 
         {/* Only places with upcoming events, each with how many it would show here. */}
         {(places.states.length > 0 || places.online !== undefined) && (
-          <Group title="Location" open>
+          <Group title="Location" note="Choose a location" open>
             {places.states.map((state) => {
               const hidden = state.areas.slice(AREAS_SHOWN);
               const fold = hidden.length > 2;
@@ -128,7 +114,14 @@ export function Filters({ params, places, listEvent }: { params: ListingParams; 
           </Group>
         )}
 
-        <Group title="Price" open={p.prices.length > 0}>
+        <Group
+          title="Price"
+          note={summary(
+            PRICE_BANDS.filter((b) => p.prices.includes(b.id)).map((b) => b.label),
+            "Any price",
+          )}
+          open={p.prices.length > 0}
+        >
           {PRICE_BANDS.map((b) => (
             <Option key={b.id} name="price" value={b.id} checked={p.prices.includes(b.id)} top>
               {b.label}
@@ -145,11 +138,7 @@ export function Filters({ params, places, listEvent }: { params: ListingParams; 
           ))}
         </Disclosure>
 
-        <div className={s.applyBar}>
-          <button type="submit" className={`${t.button} ${s.apply}`}>
-            Show events
-          </button>
-        </div>
+        <ApplyBar clear={p} classes={{ root: s.applyBar, button: `${t.button} ${s.apply}`, clear: s.applyClear }} />
       </FilterForm>
 
       <section className={`${s.good} ${s.extras}`} aria-labelledby="good-to-know">
@@ -182,11 +171,30 @@ export function Filters({ params, places, listEvent }: { params: ListingParams; 
   );
 }
 
-function Group({ title, open, children }: { title: string; open: boolean; children: React.ReactNode }) {
+const ageLabel = (b: { min: number; max: number }) => `${b.min}–${b.max} years`;
+
+// What a group's choices come to, or `none` when nothing is ticked.
+const summary = (labels: string[], none: string) => (labels.length ? labels.join(", ") : none);
+
+// `note`: the line under the title in the phone sheet.
+function Group({
+  title,
+  note,
+  open,
+  children,
+}: {
+  title: string;
+  note?: string;
+  open: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Disclosure className={s.group} defaultOpen={open}>
       <summary>
-        {title}
+        <span className={s.groupTitle}>
+          {title}
+          {note && <span className={s.groupNote}>{note}</span>}
+        </span>
         <ToggleIcon className={s.toggle} />
       </summary>
       {children}

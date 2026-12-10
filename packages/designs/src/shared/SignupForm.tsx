@@ -1,4 +1,5 @@
 import { SIGNUP_CONFIRMATION, type ComingSoonProps } from "@bloom/design-kit";
+import { Honeypot } from "./Honeypot";
 import s from "./signup.module.css";
 
 export interface SignupFormClasses {
@@ -40,13 +41,7 @@ export function SignupForm({ signup, classes, placeholder, buttonLabel }: Signup
         autoComplete="email"
         placeholder={placeholder}
       />
-      {/* Honeypot: hidden from people and screen readers; bots that fill it are ignored. */}
-      <div className={s.visuallyHidden} aria-hidden="true">
-        <label>
-          Website
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
-        </label>
-      </div>
+      <Honeypot />
       <button className={classes.button} type="submit">
         {buttonLabel}
       </button>

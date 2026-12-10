@@ -1,25 +1,16 @@
+import Link from "next/link";
+import { ChosenDateText, ChosenDateTile, DateChips, ShareChosenDate } from "@/events/components/ChosenDate";
 import { EventMap } from "@/events/components/EventMap";
 import { EventPicture, hasEventPicture } from "@/events/components/EventPicture";
-import Link from "next/link";
-import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
+import { EventFacts } from "@/events/components/Fact";
 import { PriceTiers } from "@/events/components/PriceTiers";
 import { SaveButton } from "@/events/components/SaveButton";
-import { ShareButton } from "@/events/components/ShareButton";
+import { SimilarSection as Similar } from "@/events/components/SimilarSection";
 import { pastelFor } from "@/events/lib/art";
-import {
-  dayOfMonth,
-  longDate,
-  monthShort,
-  runLabel,
-  shortDate,
-  timeRange,
-  weekdayLong,
-  weekdayShort,
-} from "@/events/lib/dates";
+import type { CardOccurrence } from "@/events/lib/card-event";
+import { shortDate } from "@/events/lib/dates";
+import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import type { EventPage } from "@/events/lib/event";
-import { discount, fullAddress, initials, mapsUrl, price, priceSummary, TYPE_PILLS } from "@/events/lib/format";
-import { eventHref } from "@/events/lib/links";
-import { withBase } from "@/events/lib/paths";
 import {
   ArrowLeftIcon,
   BookmarkIcon,
@@ -37,148 +28,82 @@ import { WarmPage } from "./Shell";
 import s from "./detail.module.css";
 import t from "./tokens.module.css";
 
-// "Bloom What's on Event detail — Desktop" (Figma 1884:43439): clean's layout
-// (and words) in warm's look.
+// "Bloom What's on Event detail — Desktop" (Figma 1884:43439; phones 2931:45180):
+// clean's layout (and words) in warm's look.
 export function WarmDetail({ page }: { page: EventPage }) {
-  const { event, date, dates, similar } = page;
-  const weekly = event.repeats === "weekly";
-  const off = discount(event);
-  const address = fullAddress(event);
-  const path = withBase(`/${event.slug}?date=${date}`);
-  const time = timeRange(event.startTime, event.endTime);
+  const { event, dates, similar } = page;
+  const m = eventDetailModel(event);
+  const choice = { dates, today: page.today };
 
   return (
     <WarmPage>
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <div className={`${t.container} ${s.crumbsInner}`}>
-          <Link href={withBase("/")} className={s.back}>
+          <Link href={m.backHref} className={s.back}>
             <ArrowLeftIcon />
-            Back
+            <span>
+              Back<span className={s.backMore}> to events</span>
+            </span>
           </Link>
           <ol className={s.path}>
             <li>
-              <Link href={withBase("/")}>Events</Link>
+              <Link href={m.backHref}>Events</Link>
             </li>
-            <li>{longDate(date)}</li>
+            <li>
+              <ChosenDateText choice={choice} format="long" />
+            </li>
             <li aria-current="page">{event.title}</li>
           </ol>
         </div>
       </nav>
 
-      <div className={`${t.container} ${s.columns}`}>
-        <article className={s.main} aria-labelledby="event-title">
+      {/* Picture and title, then the price card, then the rest: side by side
+          on wide screens (the card in its own column), stacked on phones. */}
+      <article className={`${t.container} ${s.columns}`} aria-labelledby="event-title">
+        <div className={s.head}>
           <div className={s.media} style={{ background: pastelFor(event.id) }}>
             {hasEventPicture(event, "page") ? (
               <EventPicture event={event} use="page" />
             ) : (
               <PictureIcon className={s.mediaPlaceholder} />
             )}
-            <p className={s.dateTile}>
-              <span className={s.tileSmall}>{weekdayShort(date)}</span>
-              <span className={s.tileNumber}>{dayOfMonth(date)}</span>
-              <span className={s.tileSmall}>{monthShort(date).toUpperCase()}</span>
-            </p>
+            <ChosenDateTile
+              choice={choice}
+              classes={{ root: s.dateTile, day: s.tileSmall, number: s.tileNumber, month: s.tileSmall }}
+              upperDay={false}
+            />
           </div>
 
           <div className={s.intro}>
             <p className={s.tags}>
-              <span className={s.typePill}>{TYPE_PILLS[event.type]}</span>
-              {weekly && <span className={s.every}>Every {weekdayLong(date)}</span>}
-              {runLabel(event) && <span className={s.every}>{runLabel(event)}</span>}
+              <span className={s.frequencyPill}>{m.frequencyPill}</span>
+              {m.weekly && (
+                <span className={s.every}>
+                  <ChosenDateText choice={choice} format="every" />
+                </span>
+              )}
+              {m.runs && <span className={s.every}>{m.runs}</span>}
             </p>
             <h1 id="event-title" className={s.title}>
               {event.title}
             </h1>
             <p className={s.host}>
               <span className={s.avatar} aria-hidden>
-                {initials(event.organiserName)}
+                {m.initials}
               </span>
               Hosted by {event.organiserName}
             </p>
-
-            <ul className={s.facts}>
-              <Fact
-                icon={<FactCalendarIcon />}
-                main={`${longDate(date)}  ·  ${time}`}
-                sub={weekly ? `Repeats every ${weekdayLong(date)}` : undefined}
-              />
-              <Fact
-                icon={<FactPinIcon />}
-                main={event.online ? "Online" : address}
-                sub={event.online ? "The organiser shares the link" : "Address as provided by the organiser"}
-              />
-              <Fact
-                icon={<FactPeopleIcon />}
-                main={ageRangeLabel(event.ageMin, event.ageMax)}
-                sub={event.attendanceNote}
-              />
-              <Fact
-                icon={<FactPriceIcon />}
-                main={
-                  event.priceTiers
-                    ? priceSummary(event)
-                    : event.price === 0
-                      ? "Free"
-                      : `${price(event.price)} per child`
-                }
-                sub="Entry fee is set by the organiser. Bloom does not take payment"
-              />
-            </ul>
-
-            {event.description && (
-              <section className={s.about} aria-labelledby="about">
-                <h2 id="about" className={s.sectionTitle}>
-                  About this {weekly ? "session" : "event"}
-                </h2>
-                <p className={s.prose}>{event.description}</p>
-              </section>
-            )}
           </div>
-
-          <AdditionalDetails page={page} />
-
-          <section className={s.block} aria-labelledby="dates">
-            <h2 id="dates" className={s.sectionTitle}>
-              Upcoming dates
-            </h2>
-            <ul className={s.dates}>
-              {dates.map((d) => (
-                <li key={d} className={s.dateRow}>
-                  <span className={s.dateDay}>{shortDate(d)}</span>
-                  <span className={s.dateTime}>{time}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {!event.online && (
-            <section className={s.box} aria-labelledby="location">
-              <h2 id="location" className={s.sectionTitle}>
-                Where it happens
-              </h2>
-              <div className={s.location}>
-                <EventMap address={address} />
-                <div className={s.locationText}>
-                  <p className={s.address}>{address}</p>
-                  <p className={s.addressSub}>Address as provided by the organiser.</p>
-                  <a href={mapsUrl(address)} target="_blank" rel="noreferrer" className={s.directions}>
-                    Get directions
-                    <ExternalIcon />
-                  </a>
-                </div>
-              </div>
-            </section>
-          )}
-        </article>
+        </div>
 
         <aside className={s.side} aria-label="Price and dates">
           <div className={s.priceCard}>
             <div className={s.priceHead}>
-              <p className={s.label}>{off && !event.priceTiers ? "BLOOM DISCOUNT" : "ENTRY"}</p>
+              <p className={s.label}>{m.priceBox.label}</p>
               <div className={s.actions}>
-                <ShareButton path={path} title={event.title} className={s.roundButton}>
+                <ShareChosenDate slug={event.slug} choice={choice} title={event.title} className={s.roundButton}>
                   <ShareIcon />
-                </ShareButton>
+                </ShareChosenDate>
                 <SaveButton id={event.id} title={event.title} className={s.roundButton}>
                   <BookmarkIcon />
                 </SaveButton>
@@ -187,40 +112,17 @@ export function WarmDetail({ page }: { page: EventPage }) {
             {event.priceTiers ? (
               <PriceTiers tiers={event.priceTiers} className={s.tiers} />
             ) : (
-              <div className={s.priceRow}>
-                <div className={s.priceText}>
-                  <p className={s.priceNow}>
-                    {price(event.price)}
-                    {event.price > 0 && <span className={s.unit}>per child</span>}
-                  </p>
-                  {off && (
-                    <p className={s.was}>
-                      <s className={s.wasPrice}>{price(event.originalPrice!)}</s>
-                      <span>Save {price(off.saving)}</span>
-                    </p>
-                  )}
-                </div>
-                {off && <span className={s.offPill}>{off.percent}% OFF</span>}
-              </div>
+              <PriceBox box={m.priceBox} />
             )}
             <div className={s.sessionDates}>
-              <p className={s.label}>UPCOMING DATES</p>
-              <ul className={s.chips}>
-                {dates.map((d) => (
-                  <li key={d}>
-                    <Link
-                      href={withBase(`/${event.slug}?date=${d}`)}
-                      className={s.dateChip}
-                      aria-current={d === date ? "date" : undefined}
-                      scroll={false}
-                      replace
-                    >
-                      {d === date && <TickIcon />}
-                      {shortDate(d)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <p className={`${s.label} ${s.datesLabel}`}>UPCOMING DATES</p>
+              <DateChips
+                slug={event.slug}
+                choice={choice}
+                className={s.chips}
+                chipClassName={s.dateChip}
+                mark={<TickIcon />}
+              />
             </div>
             <p className={s.disclaimer}>
               Bloom lists events for information only. We do not take bookings or payment, so check details with the
@@ -234,7 +136,64 @@ export function WarmDetail({ page }: { page: EventPage }) {
             )}
           </div>
         </aside>
-      </div>
+
+        <div className={s.body}>
+          <div className={s.intro}>
+            <EventFacts
+              model={m}
+              choice={choice}
+              attendanceNote={event.attendanceNote}
+              icons={FACT_ICONS}
+              className={s.facts}
+              classes={FACT}
+            />
+
+            {event.description && (
+              <section className={s.about} aria-labelledby="about">
+                <h2 id="about" className={s.sectionTitle}>
+                  About this {m.kind}
+                </h2>
+                <p className={s.prose}>{event.description}</p>
+              </section>
+            )}
+          </div>
+
+          <AdditionalDetails event={page.event} reportHref={m.reportHref} />
+
+          <section className={s.block} aria-labelledby="dates">
+            <h2 id="dates" className={s.sectionTitle}>
+              Upcoming dates
+            </h2>
+            <ul className={s.dates}>
+              {dates.map((d) => (
+                <li key={d} className={s.dateRow}>
+                  <span className={s.dateDay}>{shortDate(d)}</span>
+                  <span className={s.dateTime}>{m.time}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {!event.online && (
+            <section className={`${s.box} ${s.where}`} aria-labelledby="location">
+              <h2 id="location" className={s.sectionTitle}>
+                Where it happens
+              </h2>
+              <div className={s.location}>
+                <EventMap address={m.address} className={s.map} />
+                <div className={s.locationText}>
+                  <p className={s.address}>{m.address}</p>
+                  <p className={s.addressSub}>Address as provided by the organiser.</p>
+                  <a href={m.directions} target="_blank" rel="noreferrer" className={s.directions}>
+                    Get directions
+                    <ExternalIcon />
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      </article>
 
       {similar.length > 0 && (
         <div className={`${t.container} ${s.similarBand}`}>
@@ -245,21 +204,44 @@ export function WarmDetail({ page }: { page: EventPage }) {
   );
 }
 
-function Fact({ icon, main, sub }: { icon: React.ReactNode; main: string; sub?: string }) {
+const FACT = {
+  root: s.fact,
+  tile: s.factTile,
+  text: s.factText,
+  label: s.factLabel,
+  main: s.factMain,
+  sub: s.factSub,
+};
+const FACT_ICONS = {
+  when: <FactCalendarIcon />,
+  where: <FactPinIcon />,
+  ages: <FactPeopleIcon />,
+  price: <FactPriceIcon />,
+};
+
+function PriceBox({ box }: { box: EventDetailModel["priceBox"] }) {
   return (
-    <li className={s.fact}>
-      <span className={s.factTile}>{icon}</span>
-      <span className={s.factText}>
-        <span className={s.factMain}>{main}</span>
-        {sub && <span className={s.factSub}>{sub}</span>}
-      </span>
-    </li>
+    <div className={s.priceRow}>
+      <div className={s.priceText}>
+        <p className={s.priceNow}>
+          {box.amount}
+          {box.per && <span className={s.unit}>{box.per}</span>}
+        </p>
+        {box.discount && (
+          <p className={s.was}>
+            <s className={s.wasPrice}>{box.discount.was}</s>
+            <span>{box.discount.saving}</span>
+          </p>
+        )}
+      </div>
+      {box.discount && <span className={s.offPill}>{box.discount.percent}% OFF</span>}
+    </div>
   );
 }
 
 // "Additional details": what to bring, arrival, and safety, with the report
 // link always there.
-function AdditionalDetails({ page: { event } }: { page: EventPage }) {
+function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; reportHref: string }) {
   return (
     <section className={s.box} aria-labelledby="details">
       <h2 id="details" className={`${s.sectionTitle} ${s.boxTitle}`}>
@@ -295,7 +277,7 @@ function AdditionalDetails({ page: { event } }: { page: EventPage }) {
         <p className={s.report}>
           <FlagIcon />
           Something not right about this event?
-          <Link href={withBase(`/${event.slug}/report`)} className={s.reportLink}>
+          <Link href={reportHref} className={s.reportLink}>
             Report a concern
           </Link>
         </p>
@@ -304,54 +286,23 @@ function AdditionalDetails({ page: { event } }: { page: EventPage }) {
   );
 }
 
-// "Similar events" and the ended page's "Still on this week": compact cards.
-export function SimilarSection({
-  eyebrow,
-  title,
-  occurrences,
-}: {
-  eyebrow: string;
-  title: string;
-  occurrences: EventOccurrence[];
-}) {
-  if (occurrences.length === 0) return null;
-  return (
-    <section className={s.similar} aria-labelledby="similar-title">
-      <p className={s.eyebrow}>{eyebrow}</p>
-      <h2 id="similar-title" className={s.sectionTitle}>
-        {title}
-      </h2>
-      <ul className={s.similarRow}>
-        {occurrences.map((o) => (
-          <li key={`${o.event.id}-${o.date}`}>
-            <SimilarCard occurrence={o} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+const SIMILAR = {
+  section: s.similar,
+  eyebrow: s.eyebrow,
+  title: `${s.sectionTitle} ${s.similarTitle}`,
+  row: s.similarRow,
+  card: s.similarCard,
+  tile: s.similarTile,
+  tileDay: s.tileSmall,
+  tileNumber: s.similarDay,
+  text: s.similarText,
+  time: s.similarTime,
+  name: s.similarName,
+  meta: s.similarMeta,
+  price: s.similarPrice,
+};
 
-// "Event card / Compact".
-function SimilarCard({ occurrence }: { occurrence: EventOccurrence }) {
-  const { event, date } = occurrence;
-  return (
-    <Link href={eventHref(occurrence)} prefetch={false} className={s.similarCard}>
-      <span className={s.similarTile}>
-        <span className={s.tileSmall}>{weekdayShort(date).toUpperCase()}</span>
-        <span className={s.similarDay}>{dayOfMonth(date)}</span>
-      </span>
-      <span className={s.similarText}>
-        <span className={s.similarTime}>{timeRange(event.startTime, event.endTime)}</span>
-        <span className={s.similarName}>{event.title}</span>
-        <span className={s.similarMeta}>
-          <span>
-            {event.online ? "Online" : (event.area ?? event.state)}&nbsp;&nbsp;·&nbsp;&nbsp;
-            {ageRangeLabel(event.ageMin, event.ageMax)}
-          </span>
-          <span className={s.similarPrice}>{priceSummary(event)}</span>
-        </span>
-      </span>
-    </Link>
-  );
+// "Similar events" and the ended page's "Still on this week", in warm's look.
+export function SimilarSection(props: { eyebrow: string; title: string; occurrences: CardOccurrence[] }) {
+  return <Similar {...props} classes={SIMILAR} />;
 }

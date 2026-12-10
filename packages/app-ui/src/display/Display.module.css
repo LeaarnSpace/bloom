@@ -31,6 +31,12 @@
   background: var(--surface-subtle);
   color: var(--muted);
 }
+.pill_danger-soft {
+  background: var(--tone-danger);
+}
+.pill_neutral-soft {
+  background: var(--tone-neutral);
+}
 .pill_selected {
   background: var(--surface-selected);
   color: var(--link);
@@ -40,6 +46,13 @@
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--ink);
   font-size: 0.625rem;
+}
+.pill_compact {
+  padding: 0.125rem 0.5rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 /* Cards */
@@ -66,6 +79,18 @@
   gap: 0.875rem;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
+}
+
+.card_content,
+.card_compact {
+  display: block;
+  padding: 1.5rem;
+  border-radius: var(--card-radius, var(--radius-lg));
+  box-shadow: var(--card-shadow, none);
+}
+
+.card_compact {
+  padding: 1rem;
 }
 
 .sideTitle {
@@ -335,6 +360,23 @@
   color: var(--muted);
 }
 
+.emptyCompact {
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.emptyCompact .emptyTitle {
+  font-size: 1rem;
+}
+
+.emptyCompact .emptyBody {
+  max-width: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* Promo banner */
 .promo {
   display: flex;
@@ -502,7 +544,87 @@
   }
 }
 
-.statHint {
+.statHint,
+.statChange {
   font-size: 0.8125rem;
+}
+
+.statHint {
   color: var(--muted);
+}
+
+/* Compact (back office): flat tile, label on top, the trend line beside the
+   figure, then the change and the hint across both columns. */
+.statRowCompact {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
+}
+
+.statCompact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: end;
+  gap: 0.375rem;
+  min-width: auto;
+  padding: 1rem 1.125rem;
+  border-radius: var(--card-radius, var(--radius-lg));
+  box-shadow: var(--card-shadow, none);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    box-shadow 150ms,
+    border-color 150ms;
+}
+
+a.statCompact:hover {
+  border-color: var(--card-line-hover, var(--line));
+  box-shadow: var(--card-shadow-hover, none);
+}
+
+a.statCompact:focus-visible {
+  outline: 2px solid var(--accent, var(--primary));
+  outline-offset: 2px;
+}
+
+.statCompact .statLabel,
+.statCompact .statChange,
+.statCompact .statHint {
+  grid-column: 1 / -1;
+}
+
+.statCompact .statLabel {
+  font-size: 0.875rem;
+}
+
+.statCompact .statValue {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.statCompact .statTrend {
+  justify-self: end;
+  max-width: 9rem;
+  height: 2rem;
+}
+
+.statCompact .statHint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+@media (max-width: 30em) {
+  .statCompact {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statCompact {
+    transition: none;
+  }
 }

@@ -1,21 +1,16 @@
-import type { ReactNode } from "react";
-import s from "./Feedback.module.css";
+import { Alert, EmptyState as KitEmptyState } from "@bloom/app-ui";
+import type { ComponentProps, ReactNode } from "react";
 
-// Errors are announced immediately (role=alert); success and info politely.
+// The shared Alert as a bar. Errors are announced immediately (role=alert); success and info politely.
 export function Notice({ tone = "info", children }: { tone?: "info" | "success" | "error"; children: ReactNode }) {
   return (
-    <div className={`${s.notice} ${s[tone]}`} role={tone === "error" ? "alert" : "status"}>
+    <Alert tone={tone} variant="bar">
       {children}
-    </div>
+    </Alert>
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
-  return (
-    <div className={s.empty}>
-      <p className={s.emptyTitle}>{title}</p>
-      {children && <p className={s.emptyBody}>{children}</p>}
-      {action}
-    </div>
-  );
+// The shared empty state in its compact look.
+export function EmptyState(props: Omit<ComponentProps<typeof KitEmptyState>, "density">) {
+  return <KitEmptyState density="compact" {...props} />;
 }

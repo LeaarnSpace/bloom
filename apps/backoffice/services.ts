@@ -1,10 +1,14 @@
-import { createMemoryLocations, createMemoryStaffDirectory } from "@bloom/adapters-memory";
+import {
+  createMemoryAdServices,
+  createMemoryEventServices,
+  createMemoryLocations,
+  createMemoryStaffDirectory,
+} from "@bloom/adapters-memory";
 import {
   createPostgresAdServices,
   createPostgresEventServices,
   createPostgresLocations,
   createPostgresStaffDirectory,
-  type Database,
 } from "@bloom/adapters-postgres";
 import { r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
 import type { AdServices, EventServices, Locations, Services, StaffDirectory } from "@bloom/core";
@@ -19,16 +23,21 @@ const g = globalThis as { bloomApp?: AppServices };
 const app = (g.bloomApp ??= createAppServices());
 export const services: Services = app.services;
 
-// Events ("What's on") and ads live only in Postgres, shared with the events
-// app, on the same pool as everything else.
+// Events ("What's on") and ads live in Postgres, shared with the web app.
+// Without a database (local development only) they are demo data in memory,
+// per process: the web app keeps its own copy, so changes here don't show there.
 const gd = globalThis as { bloomEventServices?: EventServices; bloomAdServices?: AdServices };
 
-function database(): Database {
-  if (app.database) return app.database;
-  throw new Error("DATABASE_POOLED_URL is not set. Events and ads are stored in Postgres (see .env.example).");
+function withoutDatabase<T>(memory: () => T): T {
+  if (process.env.VERCEL_ENV) throw new Error("DATABASE_POOLED_URL is not set. Events and ads are stored in Postgres.");
+  return memory();
 }
 
-export const eventServices = (): EventServices => (gd.bloomEventServices ??= createPostgresEventServices(database()));
+export const eventServices = (): EventServices =>
+  (gd.bloomEventServices ??= app.database
+    ? createPostgresEventServices(app.database)
+    : withoutDatabase(() => createMemoryEventServices()));
+
 // Event pictures: Bloom's own copies, kept under "events/" (see lib/event-picture.ts).
 export const eventPictureStores = () => ({
   files: r2FilesFromEnv("events"),
@@ -36,7 +45,9 @@ export const eventPictureStores = () => ({
 });
 
 export const adServices = (): AdServices =>
-  (gd.bloomAdServices ??= createPostgresAdServices(database(), r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads")));
+  (gd.bloomAdServices ??= app.database
+    ? createPostgresAdServices(app.database, r2FilesFromEnv("ads"), r2PublicFilesFromEnv("ads"))
+    : withoutDatabase(() => createMemoryAdServices()));
 
 // Back-office staff and their roles (lib/auth.ts). In memory without a
 // database, so local sign-in still works (only SUPER_ADMIN_EMAILS get in).
@@ -50,5 +61,3 @@ const gl = globalThis as { bloomLocations?: Locations };
 export const locations = (): Locations =>
   (gl.bloomLocations ??= app.database ? createPostgresLocations(app.database) : createMemoryLocations());
 
-/** Events live only in Postgres: without a database there are none to update. */
-export const hasEventStore = (): boolean => !!app.database;

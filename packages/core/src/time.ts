@@ -5,6 +5,12 @@
 // Used for platform-wide things like design seasons.
 export const PLATFORM_TIME_ZONE = "Africa/Lagos";
 
+/** Today in the platform's zone (Lagos): what "upcoming" and "past" are measured from. */
+export const platformToday = (now = new Date()): LocalDate => localDate(now, PLATFORM_TIME_ZONE);
+
+/** A year in seconds: how long Bloom's own cookies (design, visitor id) last. */
+export const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
 // "YYYY-MM-DD" calendar date in a time zone.
 export type LocalDate = string;
 
@@ -15,15 +21,6 @@ function memo(cache: Map<string, Intl.DateTimeFormat>, timeZone: string, make: (
   let f = cache.get(timeZone);
   if (!f) cache.set(timeZone, (f = make()));
   return f;
-}
-
-export function isTimeZone(timeZone: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 // The calendar date an instant falls on in a time zone (en-CA formats as YYYY-MM-DD).
@@ -90,13 +87,4 @@ export function eachLocalDate({ from, to }: Pick<LocalDateRange, "from" | "to">)
   const dates: LocalDate[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) dates.push(d);
   return dates;
-}
-
-// The last `lookback` calendar days that have fully ended in a zone as of `now`.
-// For the daily stats roll-up: it can run at any fixed UTC time (ideally when the
-// database is already awake) and still uses each zone's own day boundaries.
-// Recomputing a few days each run picks up late events and recovers missed runs.
-export function completedLocalDays(timeZone: string, lookback: number, now = new Date()): LocalDateRange {
-  const to = addDays(localDate(now, timeZone), -1);
-  return { from: addDays(to, -(lookback - 1)), to, timeZone };
 }

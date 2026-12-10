@@ -55,20 +55,31 @@
   }
 }
 
+/* Head (picture, title) and body (facts and the rest) in the left column, the
+   price card beside them; on narrower screens the card sits between the two. */
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 50rem) 24.5rem;
+  grid-template: "head side" auto "body side" 1fr / minmax(0, 50rem) 24.5rem;
   justify-content: space-between;
-  align-items: start;
-  gap: 3rem;
+  column-gap: 3rem;
   padding-bottom: 2.5rem;
 }
 
-.main {
+.head,
+.body {
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
   min-width: 0;
+}
+
+.head {
+  grid-area: head;
+}
+
+.body {
+  grid-area: body;
+  padding-top: 1.5rem;
 }
 
 /* "Event media": the cover's locked shape (800 × 260, EVENT_IMAGE_SHAPES.page),
@@ -134,7 +145,7 @@
   gap: 0.625rem;
 }
 
-.typePill {
+.frequencyPill {
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
   background: var(--date-tile);
@@ -385,6 +396,8 @@
 .side {
   position: sticky;
   top: 1.5rem;
+  grid-area: side;
+  align-self: start;
 }
 
 .priceCard {
@@ -686,23 +699,57 @@
 
 .endedText {
   max-width: 43rem;
-  margin-bottom: 0.5rem;
   color: var(--muted);
   font-size: 1.125rem;
   font-weight: 500;
 }
 
-.endedText a {
+.endedActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* The outlined second button (warm's tokens draw only the filled one). */
+.buttonSecondary {
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+}
+
+.buttonSecondary:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.endedNote {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.endedLink {
+  color: var(--ink);
+  font-weight: 600;
   text-decoration: underline;
+}
+
+/* Drawn only on phones: the back link's "to events" and the fact labels (in
+   place of the icon tiles). */
+.backMore,
+.factLabel {
+  display: none;
 }
 
 @media (max-width: 63.9375em) {
   .columns {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: "head" "side" "body" / minmax(0, 1fr);
   }
 
   .side {
     position: static;
+    margin-top: 1.5rem;
   }
 
   .similarRow {
@@ -711,31 +758,434 @@
   }
 }
 
+/* Phones (2931:45180): every part in its own ink-ruled box, labelled facts,
+   the price card under the title and the map before the dates. */
 @media (max-width: 47.9375em) {
-  .page {
-    gap: 1.5rem;
-    padding-block: 1.5rem;
+  .crumbs {
+    padding-block: 0.5625rem;
   }
 
-  .main {
-    gap: 2rem;
+  .crumbsInner {
+    justify-content: center;
   }
 
-  .path li:not(:last-child, :first-child) {
+  .path {
     display: none;
   }
 
-  .fact,
-  .dateRow {
-    padding: 0.875rem 1rem;
+  .back {
+    align-self: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
   }
 
-  .box,
+  .back svg {
+    width: 0.875rem;
+    height: auto;
+  }
+
+  .mediaPlaceholder {
+    width: 4.5rem;
+  }
+
+  .backMore {
+    display: inline;
+  }
+
+  .columns {
+    padding-bottom: 0.5rem;
+  }
+
+  .head {
+    gap: 0.5625rem;
+  }
+
+  .dateTile {
+    top: 1.1875rem;
+    left: 0.75rem;
+  }
+
+  .intro {
+    gap: 0.75rem;
+  }
+
+  .frequencyPill {
+    padding-block: 0.25rem;
+  }
+
+  .title {
+    margin-top: 0.9375rem;
+    color: #0e172e;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .host {
+    gap: 0.5rem;
+  }
+
+  /* The price card */
+  .side {
+    margin-top: 0.5625rem;
+  }
+
   .priceCard {
-    padding: 1.25rem;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-color: #0e172e;
+    border-radius: 0.875rem;
   }
 
+  .label {
+    color: #52596e;
+    font-size: 0.5625rem;
+    letter-spacing: 0;
+  }
+
+  .datesLabel {
+    color: var(--soft-text);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+  }
+
+  .roundButton {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .roundButton svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .priceText {
+    gap: 0.25rem;
+  }
+
+  .priceNow {
+    font-size: 1.875rem;
+    font-weight: 300;
+    line-height: normal;
+    letter-spacing: -0.015em;
+  }
+
+  .unit {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .wasPrice {
+    color: #4a4d6a;
+    font-size: 0.875rem;
+  }
+
+  .offPill {
+    font-size: 0.75rem;
+  }
+
+  .disclaimer {
+    color: #52596e;
+    font-size: 0.5625rem;
+    line-height: normal;
+  }
+
+  /* The rest, one box after another */
+  .body {
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  .body .intro {
+    gap: 1rem;
+  }
+
+  .facts,
+  .about,
+  .box,
+  .block {
+    padding: 1rem 0.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.875rem;
+    background: none;
+  }
+
+  .facts {
+    padding-inline: 0;
+  }
+
+  .fact {
+    padding: 0.1875rem 0.75rem;
+  }
+
+  .fact:first-child {
+    padding-top: 0;
+  }
+
+  .fact:last-child {
+    padding-bottom: 0;
+  }
+
+  .factTile {
+    display: none;
+  }
+
+  .factText {
+    gap: 0.1875rem;
+  }
+
+  .factLabel {
+    display: block;
+    color: #52596e;
+    font-size: 0.5625rem;
+    font-weight: 500;
+  }
+
+  .factMain {
+    color: #0e172e;
+    font-size: 0.625rem;
+  }
+
+  .factSub {
+    font-size: 0.5625rem;
+  }
+
+  .about,
+  .box,
+  .block {
+    gap: 0.5rem;
+  }
+
+  .sectionTitle {
+    color: #0e172e;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .prose {
+    color: #52596e;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  /* Additional details */
+  .box {
+    gap: 0.75rem;
+  }
+
+  .boxTitle {
+    padding-bottom: 0.25rem;
+    border-bottom-color: var(--ink);
+  }
+
+  .detail {
+    gap: 0.5625rem;
+    font-size: 0.625rem;
+    line-height: normal;
+  }
+
+  .detail:not(:last-child) {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .detailTitle {
+    color: #0e172e;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .bullets {
+    padding-left: 0;
+    color: #52596e;
+    list-style: none;
+  }
+
+  .bullets li::before {
+    white-space: pre;
+    content: "•  ";
+  }
+
+  .safety {
+    gap: 0.5625rem;
+  }
+
+  .safety li {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 1.75rem;
+    padding: 0 0.5625rem;
+    border: 1px solid #0e172e;
+    font-size: 0.625rem;
+    font-weight: 500;
+  }
+
+  .report {
+    gap: 0.25rem 0.5rem;
+    color: #52596e;
+    font-size: 0.5625rem;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .report svg {
+    width: 0.625rem;
+    height: auto;
+    margin-right: 0;
+  }
+
+  .reportLink {
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  /* Where it happens: the address above the map */
+  .where {
+    gap: 0.6875rem;
+    padding: 0.75rem 0.875rem;
+  }
+
+  .location {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6875rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .locationText {
+    display: contents;
+  }
+
+  .address {
+    order: -1;
+    color: #0e172e;
+    font-size: 0.6875rem;
+  }
+
+  .map {
+    height: 13.875rem;
+    border-radius: 0.5rem;
+  }
+
+  .addressSub {
+    color: #52596e;
+    font-size: 0.5625rem;
+  }
+
+  .directions {
+    margin-top: 0;
+    font-size: 0.6875rem;
+  }
+
+  .directions svg {
+    width: 0.875rem;
+    height: auto;
+  }
+
+  /* Upcoming dates, after the map */
+  .block {
+    order: 1;
+    gap: 0.75rem;
+    padding-inline: 0;
+  }
+
+  .block .sectionTitle {
+    padding-inline: 0.75rem;
+  }
+
+  .dates {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dateRow {
+    gap: 0.875rem;
+    padding: 0.75rem 0.75rem;
+    font-size: 0.625rem;
+  }
+
+  .dateRow:first-child {
+    padding-top: 0;
+  }
+
+  .dateRow:last-child {
+    padding-bottom: 0;
+  }
+
+  .dateDay {
+    width: 5.625rem;
+    color: #0e172e;
+    font-size: inherit;
+  }
+
+  .dateTime {
+    color: #52596e;
+    font-size: inherit;
+  }
+
+  /* Similar events */
   .similarBand {
-    padding-block: 2.5rem 3rem;
+    padding-block: 1.125rem;
+    border-top: 0;
+  }
+
+  .similar {
+    gap: 0.9375rem;
+  }
+
+  .eyebrow {
+    color: #52596e;
+    font-size: 0.5625rem;
+  }
+
+  .similarTitle {
+    font-size: 1.1875rem;
+  }
+
+  .similarRow {
+    gap: 1.5rem;
+  }
+
+  .similarTime {
+    font-size: 0.5625rem;
+  }
+
+  .similarMeta {
+    font-size: 0.625rem;
+  }
+
+  /* Ended or removed: clean's phone layout in warm's look */
+  .page {
+    gap: 1rem;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .ended {
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .endedArt,
+  .wideOnly {
+    display: none;
+  }
+
+  .endedTitle {
+    font-size: 2rem;
+  }
+
+  .endedText {
+    font-size: 0.9375rem;
+  }
+
+  .endedActions {
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 0;
   }
 }

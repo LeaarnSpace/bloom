@@ -1,24 +1,29 @@
-import Link from "next/link";
-import type { ComponentProps } from "react";
-import s from "./Button.module.css";
+import {
+  Button as KitButton,
+  ButtonLink as KitButtonLink,
+  type ButtonLinkProps,
+  type ButtonProps,
+  type ButtonVariant as KitVariant,
+} from "@bloom/app-ui";
 
+// The shared kit's buttons in their compact (back-office) density. Danger is
+// a red outline here, since red fills read as alarming on dense admin pages.
 export type ButtonVariant = "primary" | "secondary" | "danger" | "link";
-export type ButtonSize = "md" | "sm";
+export type { ButtonSize } from "@bloom/app-ui";
 
-interface Look {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+export const VARIANT: Record<ButtonVariant, KitVariant> = {
+  primary: "primary",
+  secondary: "secondary",
+  danger: "danger-outline",
+  link: "link",
+};
+
+type Look = { variant?: ButtonVariant };
+
+export function Button({ variant = "primary", ...props }: Look & Omit<ButtonProps, "variant" | "density">) {
+  return <KitButton density="compact" variant={VARIANT[variant]} {...props} />;
 }
 
-function classes({ variant = "primary", size = "md" }: Look, extra?: string) {
-  return [s.button, s[variant], size === "sm" && s.sm, extra].filter(Boolean).join(" ");
-}
-
-// React 19 passes `ref` through as a prop.
-export function Button({ variant, size, className, type = "button", ...props }: Look & ComponentProps<"button">) {
-  return <button type={type} className={classes({ variant, size }, className)} {...props} />;
-}
-
-export function ButtonLink({ variant, size, className, ...props }: Look & ComponentProps<typeof Link>) {
-  return <Link className={classes({ variant, size }, className)} {...props} />;
+export function ButtonLink({ variant = "primary", ...props }: Look & Omit<ButtonLinkProps, "variant" | "density">) {
+  return <KitButtonLink density="compact" variant={VARIANT[variant]} {...props} />;
 }

@@ -110,3 +110,66 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Phones (2974:48029): taller cards, a square tile, the price on its own line. */
+@media (max-width: 47.9375em) {
+  .section {
+    gap: 0.75rem;
+  }
+
+  .title {
+    margin-top: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .row {
+    gap: 0.75rem;
+  }
+
+  .card {
+    min-height: 0;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    border-radius: 1rem;
+  }
+
+  .tile {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .tileNumber {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: normal;
+  }
+
+  .text {
+    gap: 0.25rem;
+    padding: 0;
+  }
+
+  .time {
+    font-weight: 700;
+  }
+
+  .name {
+    font-size: 1.0625rem;
+    line-height: normal;
+  }
+
+  .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .price {
+    font-size: 0.875rem;
+  }
+}

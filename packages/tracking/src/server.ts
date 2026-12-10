@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
-import { isEventName, type ClientEvent, type Services, type TrackedEvent } from "@bloom/core";
+import { isEventName, ONE_YEAR_SECONDS, type ClientEvent, type Services, type TrackedEvent } from "@bloom/core";
+import { isBotUserAgent } from "./index";
 
 const VISITOR_COOKIE = "bloom-vid";
 const MAX_EVENTS = 50;
-const BOT_UA = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp/i;
 
 function parse(raw: string): ClientEvent[] {
   try {
@@ -33,7 +33,7 @@ async function visitorId(): Promise<string> {
   const id = crypto.randomUUID();
   jar.set(VISITOR_COOKIE, id, {
     path: "/",
-    maxAge: 60 * 60 * 24 * 365,
+    maxAge: ONE_YEAR_SECONDS,
     sameSite: "lax",
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -70,7 +70,7 @@ export interface EventsHandlerOptions {
 
 export function createEventsHandler(services: Services, { currentProviderId }: EventsHandlerOptions = {}) {
   return async function POST(request: Request): Promise<Response> {
-    if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
+    if (isBotUserAgent(request.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
     const events = parse(await request.text());
     if (events.length > 0) {
       const [tracked, ownProvider] = await Promise.all([

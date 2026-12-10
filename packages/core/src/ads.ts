@@ -52,8 +52,9 @@ export interface Ad extends AdInput {
   reviewedAt?: string;
 }
 
-/** Where an ad stands today, for lists and badges. */
-export type AdState = "pending" | "rejected" | "paused" | "scheduled" | "live" | "ended";
+/** Where an ad stands today, for lists and badges (in the order lists show them). */
+export const AD_STATES = ["live", "pending", "scheduled", "paused", "ended", "rejected"] as const;
+export type AdState = (typeof AD_STATES)[number];
 
 export function adState(ad: Pick<Ad, "status" | "startsOn" | "endsOn">, today: LocalDate): AdState {
   if (ad.status !== "approved") return ad.status;

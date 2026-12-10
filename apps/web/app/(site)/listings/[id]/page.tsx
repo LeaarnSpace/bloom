@@ -9,7 +9,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = await services.listings.getById(id);
   // Unapproved listings are visible only to their provider and admins, as a preview.
   if (!listing || (listing.status !== "approved" && !canManageListing(await getCurrentUser(), listing))) notFound();
-  const [{ ui }, provider] = await Promise.all([getActiveDesign(), services.providers.getById(listing.providerId)]);
+  // Null for a deactivated or hidden provider: their listings go with them.
+  const [{ ui }, provider] = await Promise.all([
+    getActiveDesign(),
+    services.providers.getPublicById(listing.providerId),
+  ]);
   if (!provider) notFound();
 
   return (

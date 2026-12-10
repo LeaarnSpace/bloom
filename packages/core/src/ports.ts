@@ -1,4 +1,5 @@
 import type { ProviderStatsSummary, TrackedEvent } from "./analytics";
+import type { AccountStore } from "./accounts";
 import type { Identifier, Session, User } from "./auth";
 import type { FileStorage } from "./files";
 import type { PublicFiles } from "./ads";
@@ -29,6 +30,7 @@ import type { WaitlistSignup } from "./waitlist";
 export interface ListingRepository {
   getById(id: string): Promise<Listing | null>;
   listByProvider(providerId: string): Promise<Listing[]>;
+  // Leaves out listings of deactivated providers (back-office lists).
   listByStatus(status: ListingStatus): Promise<Listing[]>;
   create(providerId: string, input: ListingInput): Promise<Listing>;
   // Edits send the listing back to "pending" for review; a draft stays a draft.
@@ -41,15 +43,24 @@ export interface ListingRepository {
   remove(id: string): Promise<void>;
 }
 
-// Only ever returns approved listings.
+// Only ever returns approved listings, never from a provider hidden from the
+// site (isHiddenFromSite).
 export interface ListingSearch {
   search(query: ListingQuery): Promise<SearchResult<Listing>>;
 }
 
+// getById and getBySlug return any provider, deactivated too; the public site
+// reads with the getPublic* ones.
 export interface ProviderRepository {
   getById(id: string): Promise<Provider | null>;
   getBySlug(slug: string): Promise<Provider | null>;
+  // Null when the provider is hidden from the site (isHiddenFromSite), whatever its status.
+  getPublicById(id: string): Promise<Provider | null>;
+  getPublicBySlug(slug: string): Promise<Provider | null>;
+  // Leaves out deactivated providers.
   listByStatus(status: ProviderStatus): Promise<Provider[]>;
+  // Deactivated providers, newest first.
+  listDeactivated(): Promise<Provider[]>;
   // New providers start "pending".
   create(input: ProviderInput): Promise<Provider>;
   review(id: string, decision: ReviewDecision): Promise<Provider | null>;
@@ -58,7 +69,10 @@ export interface ProviderRepository {
   // Sends the profile (back) to "pending" so admins check the new details.
   submitForVerification(id: string): Promise<Provider | null>;
   publish(id: string): Promise<Provider | null>;
-  remove(id: string): Promise<void>;
+  // Deactivates (a UTC instant) or brings back (null). Accounts are never deleted.
+  setDeleted(id: string, deletedAt: string | null): Promise<void>;
+  // Removes contact details, documents, name and slug (account-rules anonymisedProvider).
+  anonymise(id: string): Promise<void>;
 }
 
 // Delivers one-time codes. Separate from auth so how codes travel can change
@@ -70,21 +84,24 @@ export interface CodeSender {
 
 export type RequestCodeResult = { ok: true } | { ok: false; reason: "rate_limited" };
 
+// "closed": the code was right, but the account can't sign in (canSignIn).
+export type VerifyCodeResult = { ok: true; session: Session } | { ok: false; reason: "invalid_code" | "closed" };
+
 export type ChangeIdentifierResult = { ok: true } | { ok: false; reason: "invalid_code" | "taken" };
 
 // Passwordless sign-in with a one-time code sent by email or SMS.
-// First successful sign-in with a new identifier creates the user.
+// First successful sign-in with a new identifier creates the user. Accounts
+// that can't sign in (account-rules canSignIn) get "closed", and getUser
+// returns null for them.
 export interface AuthService {
   requestCode(to: Identifier): Promise<RequestCodeResult>;
-  verifyCode(to: Identifier, code: string): Promise<Session | null>;
+  verifyCode(to: Identifier, code: string): Promise<VerifyCodeResult>;
   getUser(sessionToken: string): Promise<User | null>;
   signOut(sessionToken: string): Promise<void>;
   linkProvider(userId: string, providerId: string): Promise<void>;
   // Moves the user to a new email or phone after a code sent to it (requestCode)
   // is confirmed. Never signs anyone in.
   changeIdentifier(userId: string, to: Identifier, code: string): Promise<ChangeIdentifierResult>;
-  // Removes the user and ends all their sessions.
-  deleteUser(userId: string): Promise<void>;
 }
 
 // Write side of analytics. A production setup might fan out to our own event
@@ -123,4 +140,6 @@ export interface Services {
   reviewLog: ReviewLog;
   // Plans, their features and each provider's plan (core plans.ts).
   plans: PlanStore;
+  // Deactivation, risk status and retention of sign-in accounts (core accounts.ts).
+  accounts: AccountStore;
 }

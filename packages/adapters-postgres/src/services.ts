@@ -1,4 +1,5 @@
 import type { CodeSender, FileStorage, PublicFiles, Services } from "@bloom/core";
+import { createPostgresAccounts } from "./accounts";
 import { createPostgresAuth } from "./auth";
 import type { Database } from "./client";
 import { createPostgresEnquiries } from "./enquiries";
@@ -35,5 +36,6 @@ export function createPostgresServices(db: Database, options: PostgresServicesOp
     platformStats: createPostgresPlatformStats(db),
     reviewLog: createPostgresReviewLog(db),
     plans: createPostgresPlans(db),
+    accounts: createPostgresAccounts(db),
   };
 }

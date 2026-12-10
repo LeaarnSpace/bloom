@@ -4,7 +4,8 @@
    into a queen on the way. It stays a queen while the card is hovered; when
    the mouse leaves it turns back into a pawn and slides home. No hops:
    pieces are pushed along the board. Coordinates are the drawing's own (191 x 102). The queen
-   is drawn in cognitive.svg in the pieces' own navy. */
+   is drawn in cognitive.svg in the pieces' own navy, hidden there too
+   (opacity="0") so the <img> shown before it goes inline matches (LiveArt). */
 .root :global(.pawn),
 .root :global(.pawn-piece),
 .root :global(.queen) {

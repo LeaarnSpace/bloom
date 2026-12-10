@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CATEGORIES, CITIES, type Provider } from "@bloom/core";
-import { initialFormState, type FormState } from "@/lib/form";
+import { CATEGORIES, CITIES, PROVIDER_LIMITS, type Provider, initialFormState, type FormState } from "@bloom/core";
 import { ButtonLink, Card, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
 import s from "../listings/listing.module.css";
 
@@ -16,22 +15,28 @@ export function ProviderForm({
   cancelHref: string;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
-  const e = state.fieldErrors ?? {};
+  const e = state.errors ?? {};
   const value = (name: keyof Provider) =>
     state.values ? state.values[name] : (provider[name] as string | number | undefined)?.toString();
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.message && <Notice tone="error">{state.message}</Notice>}
       <Card>
         <div className={s.fields}>
-          <TextField name="name" label="Business name" defaultValue={value("name")} maxLength={80} error={e.name} />
+          <TextField
+            name="name"
+            label="Business name"
+            defaultValue={value("name")}
+            maxLength={PROVIDER_LIMITS.name.max}
+            error={e.name}
+          />
           <TextArea
             name="description"
             label="Description"
             defaultValue={value("description")}
             rows={4}
-            maxLength={2000}
+            maxLength={PROVIDER_LIMITS.description.max}
             error={e.description}
           />
           <div className={s.row}>
@@ -102,6 +107,8 @@ export function ProviderForm({
             label="Experience summary (optional)"
             defaultValue={value("experienceSummary")}
             rows={3}
+            maxLength={PROVIDER_LIMITS.experienceSummary.max}
+            error={e.experienceSummary}
           />
         </div>
       </Card>

@@ -17,12 +17,6 @@ export const pictureSizeKey = (key: string, width: number) => `${key}/w${width}.
 export const pictureUrl = (baseUrl: string, file: StoredFile, width: number) =>
   `${baseUrl.replace(/\/$/, "")}/${pictureSizeKey(file.key, width)}`;
 
-/** `srcset` for a picture on the public site, or undefined if it has no sizes. */
-export function pictureSrcSet(baseUrl: string, file: StoredFile): string | undefined {
-  if (!file.sizes?.length) return undefined;
-  return file.sizes.map((w) => `${pictureUrl(baseUrl, file, w)} ${w}w`).join(", ");
-}
-
 interface PictureServices {
   files: FileStorage;
   publicFiles?: PublicFiles;

@@ -48,22 +48,29 @@
   }
 }
 
-.section {
-  padding: 3rem 0 5rem;
-}
-
+/* Head (picture, title) and body (facts and the rest) in the left column, the
+   price card beside them; on narrower screens the card sits between the two. */
 .columns {
-  display: flex;
-  align-items: flex-start;
-  gap: 3rem;
+  display: grid;
+  grid-template: "head side" auto "body side" 1fr / minmax(0, 50rem) 24.5rem;
+  justify-content: space-between;
+  column-gap: 3rem;
+  padding-block: 3rem 5rem;
 }
 
-.main {
+.head,
+.body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
-  max-width: 50rem;
+}
+
+.head {
+  grid-area: head;
+}
+
+.body {
+  grid-area: body;
 }
 
 /* Locked to the cover's shape, 800 × 260 at full width (EVENT_IMAGE_SHAPES.page),
@@ -73,6 +80,16 @@
   aspect-ratio: 800 / 260;
   overflow: hidden;
   border-radius: 0.5rem;
+}
+
+/* No picture: the placeholder mark, as on the cards. */
+.coverPlaceholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--ink);
+  opacity: 0.3;
+  transform: translate(-50%, -50%);
 }
 
 .dateTile {
@@ -343,8 +360,8 @@
 .sidebar {
   position: sticky;
   top: 1.5rem;
-  flex: none;
-  width: 24.5rem;
+  grid-area: side;
+  align-self: start;
 }
 
 .rsvp {
@@ -452,38 +469,323 @@
   background: var(--field);
 }
 
+/* A tiered event's prices (components/PriceTiers), in place of the one price. */
+.tiers {
+  margin-top: 0.25rem;
+}
+
+/* Drawn only on phones: the back link's "to events", the fact labels (in
+   place of the icon tiles) and the tick on the chosen date. */
+.backMore,
+.factLabel,
+.tick {
+  display: none;
+}
+
 @media (max-width: 63.9375em) {
   .columns {
-    flex-direction: column-reverse;
-    align-items: stretch;
+    grid-template: "head" "side" "body" / minmax(0, 1fr);
   }
 
   .sidebar {
     position: static;
-    width: auto;
+    margin-top: 1.75rem;
   }
 }
 
+/* Phones (2974:47931): one 16px-gapped column, labelled facts, the price card
+   under the title. */
 @media (max-width: 47.9375em) {
-  .section {
-    padding-top: 1.5rem;
+  .crumbs {
+    padding: 1rem 0 0;
+    background: none;
   }
 
-  .fact,
-  .dateRow {
+  .path {
+    display: none;
+  }
+
+  .back {
+    font-size: 0.875rem;
+  }
+
+  .backMore {
+    display: inline;
+  }
+
+  .columns {
+    padding-block: 1rem 1.5rem;
+  }
+
+  .cover {
+    border-radius: 1rem;
+  }
+
+  .dateTile {
+    top: 1rem;
+    left: 1rem;
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.625rem;
+  }
+
+  .tileDay,
+  .tileMonth {
+    color: var(--ink);
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .tileNumber {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: normal;
+  }
+
+  .tags {
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .frequencyPill {
+    padding-block: 0.1875rem;
+    font-weight: 500;
+  }
+
+  .every {
+    font-weight: 500;
+  }
+
+  .title {
+    margin-top: 1rem;
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .host {
+    gap: 0.625rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    background: #e8f0fa;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* The price card */
+  .sidebar {
+    margin-top: 1rem;
+  }
+
+  .rsvp {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .rsvpHead {
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .rsvpLabel {
+    letter-spacing: 0;
+  }
+
+  .priceRow {
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .price {
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .offPill {
+    padding-block: 0.1875rem;
+    font-weight: 500;
+  }
+
+  .was {
+    gap: 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  /* "₦10,000  ·  Save ₦6,500" */
+  .wasPrice {
+    font-size: inherit;
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .wasPrice::after {
+    white-space: pre;
+    content: "  ·  ";
+  }
+
+  .saving {
+    font-size: inherit;
+  }
+
+  .rule {
+    margin: 0;
+  }
+
+  .chips {
+    margin-top: 0;
+  }
+
+  .tick {
+    display: inline;
+    margin-right: 0.25rem;
+  }
+
+  .disclaimer {
+    margin-top: 0;
+    font-size: 0.8125rem;
+    line-height: normal;
+  }
+
+  .visit {
+    margin-top: 0;
+  }
+
+  /* Facts: label, fact and note, split by inset rules */
+  .facts {
+    margin-top: 1rem;
+    padding: 0.25rem 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .fact {
+    min-height: 0;
+    padding: 0.875rem 0;
+  }
+
+  .factTile {
+    display: none;
+  }
+
+  .factText {
+    gap: 0.1875rem;
+  }
+
+  .factLabel {
+    display: block;
+    color: var(--muted);
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .factMain {
+    font-size: 0.9375rem;
+  }
+
+  .heading {
+    margin-block: 1rem;
+    font-size: 1.375rem;
+    line-height: normal;
+  }
+
+  .prose {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: normal;
+  }
+
+  .bullets {
+    gap: 1rem;
+    font-size: 0.9375rem;
+    line-height: normal;
+  }
+
+  .bullets li::before {
+    margin-left: 0.25rem;
+    color: var(--muted);
+    font-size: inherit;
+    line-height: inherit;
+    content: "•";
+  }
+
+  .dates {
     padding-inline: 1rem;
+    border-radius: 1rem;
   }
 
   .dateRow {
     flex-wrap: wrap;
+    padding: 0.875rem 0;
+    font-size: 0.875rem;
   }
 
   .dateName {
     width: auto;
+    font-size: inherit;
   }
-}
 
-/* A tiered event's prices (components/PriceTiers), in place of the one price. */
-.tiers {
-  margin-top: 0.25rem;
+  .dateTime {
+    flex: none;
+  }
+
+  /* Map, then the address under it, no box */
+  .location {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .address {
+    gap: 1rem;
+    padding: 1rem 0 0;
+  }
+
+  .addressMain {
+    font-size: 0.9375rem;
+  }
+
+  .directions {
+    margin-top: 0;
+  }
+
+  .safety {
+    gap: 0.5rem;
+  }
+
+  .safety li {
+    padding: 0.1875rem 0.625rem;
+    font-weight: 500;
+  }
+
+  .report {
+    display: block;
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  .report > span {
+    margin-right: 0.5rem;
+  }
+
+  .reportLink {
+    margin-left: 0.5rem;
+  }
+
+  .similar {
+    padding: 2rem 0 2.5rem;
+  }
 }

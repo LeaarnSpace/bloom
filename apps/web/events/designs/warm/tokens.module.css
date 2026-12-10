@@ -66,12 +66,7 @@
 }
 
 .visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  composes: visuallyHidden from "../../components/a11y.module.css";
 }
 
 /* Round chips ("Chip", 999 radius). Pressed or ticked: filled ink. */
@@ -144,19 +139,6 @@
   cursor: progress;
 }
 
-/* Text link with an arrow ("Learn more →"). */
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.textLink:hover {
-  text-decoration: underline;
-}
-
 /* Round icon button (share, save). */
 .iconButton {
   display: inline-grid;
@@ -179,31 +161,4 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-/* "₦3,500" then "₦25,000" struck through and "-10%". */
-.priceNow {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5625;
-}
-
-.priceWas {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.priceWas s {
-  text-decoration-thickness: 1px;
-}
-
-.discount {
-  padding: 0.25rem;
-  border-radius: 0.375rem;
-  background: var(--discount);
-  color: var(--discount-text);
-  font-size: 0.8125rem;
 }

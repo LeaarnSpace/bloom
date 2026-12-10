@@ -2,6 +2,8 @@
 // Dates are formatted in the given IANA time zone (a provider's local day);
 // stored instants are UTC ISO strings.
 
+import { formatNaira } from "@bloom/core";
+
 const DEFAULT_TZ = "Africa/Lagos";
 
 export interface MoneyLike {
@@ -9,10 +11,9 @@ export interface MoneyLike {
   currency: string;
 }
 
-// "₦45,000". Whole naira only; Bloom prices are not quoted in kobo.
+// "₦45,000" (core formatNaira). Whole units only; Bloom prices are not quoted in kobo.
 export function formatMoney({ amount, currency }: MoneyLike): string {
-  const symbol = currency === "NGN" ? "₦" : `${currency} `;
-  return symbol + Math.round(amount).toLocaleString("en-NG");
+  return currency === "NGN" ? formatNaira(amount) : `${currency} ${Math.round(amount).toLocaleString("en-NG")}`;
 }
 
 // "7 – 9" from age-band ids like "7-9"; several bands become one span.

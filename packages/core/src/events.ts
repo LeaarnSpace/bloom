@@ -2,7 +2,7 @@ import type { AgeBand, Category } from "./catalog";
 import type { ReviewDecision } from "./domain";
 import { addDays, type LocalDate } from "./time";
 
-export { slugify } from "./slug";
+export { slugify, uniqueSlug } from "./slug";
 
 // "What's on": dated things for children to do (weekly sessions, open days,
 // family events), browsed by date at bloom.ng/events. Bloom lists them for
@@ -141,6 +141,27 @@ export const EVENT_DAY_SETS = {
   weekends: [6, 7],
 } as const;
 export type EventDaySet = keyof typeof EVENT_DAY_SETS;
+
+/**
+ * How often an event happens, read from its dates (never typed in), so the
+ * pill parents see always matches the schedule.
+ */
+export const EVENT_FREQUENCIES = ["one_off", "weekly", "weekdays", "weekends", "daily"] as const;
+export type EventFrequency = (typeof EVENT_FREQUENCIES)[number];
+
+export const EVENT_FREQUENCY_LABELS: Record<EventFrequency, string> = {
+  one_off: "One-off",
+  weekly: "Weekly",
+  weekdays: "Weekdays",
+  weekends: "Weekends",
+  daily: "Daily",
+};
+
+export function eventFrequency(schedule: Pick<EventSchedule, "repeats" | "days">): EventFrequency {
+  if (schedule.repeats === "weekly") return "weekly";
+  if (schedule.repeats === "daily") return daySetOf(schedule.days) ?? "daily";
+  return "one_off";
+}
 
 /** "weekdays" / "weekends" for those day lists, undefined for every day (or anything else). */
 export function daySetOf(days: readonly number[] | undefined): EventDaySet | undefined {
@@ -416,9 +437,25 @@ export function ageRangeLabel(min: number, max: number): string {
 const DAY_MS = 86_400_000;
 const dayNumber = (date: LocalDate) => Date.parse(`${date}T00:00:00Z`) / DAY_MS;
 /** 1 = Monday … 7 = Sunday. */
-const isoWeekday = (date: LocalDate) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+export const isoWeekday = (date: LocalDate) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
 
 type Repeating = Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil" | "days">;
+
+/**
+ * True once an event has no days left on or after `today`: a one-off after its
+ * day, a repeating event after its last one. The site only shows events that
+ * haven't ended; the records are kept (the back office lists them as "Past").
+ */
+export function hasEnded(schedule: Repeating, today: LocalDate): boolean {
+  return nextOccurrences(schedule, today, 1).length === 0;
+}
+
+/** The event's last day, when it has one (repeating events may run on with no end date). */
+export function lastDate(
+  schedule: Pick<EventSchedule, "startDate" | "repeats" | "repeatUntil">,
+): LocalDate | undefined {
+  return schedule.repeats === "none" ? schedule.startDate : schedule.repeatUntil;
+}
 
 /** The next days an event happens on, starting at `from` (at most `count`). */
 export function nextOccurrences(schedule: Repeating, from: LocalDate, count: number): LocalDate[] {

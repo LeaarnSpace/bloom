@@ -13,7 +13,3 @@ export function SplitLayout({ main, side }: { main: ReactNode; side: ReactNode }
     </div>
   );
 }
-
-export function Stack({ children }: { children: ReactNode }) {
-  return <div className={s.stack}>{children}</div>;
-}

@@ -1,5 +1,6 @@
 import type { EventPriceTier } from "@bloom/core";
 import { discount, perLabel, price } from "../lib/format";
+import a11y from "./a11y.module.css";
 import s from "./PriceTiers.module.css";
 
 // A tiered event's prices on its page, in both designs (same words; each
@@ -17,7 +18,7 @@ export function PriceTiers({ tiers, className }: { tiers: EventPriceTier[]; clas
             <span className={s.amount}>
               {off && (
                 <s className={s.was}>
-                  <span className={s.hidden}>usually </span>
+                  <span className={a11y.visuallyHidden}>usually </span>
                   {price(tier.originalPrice!)}
                 </s>
               )}

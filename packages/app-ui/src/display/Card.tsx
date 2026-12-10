@@ -3,8 +3,9 @@ import s from "./Display.module.css";
 
 // White bordered surface. "form" is the onboarding/listing form card (radius
 // 10, padding 32, gap 22); "panel" the dashboard tiles (radius 6, padding 28);
-// "side" the guidance cards beside forms (padding 24, gap 14).
-export type CardVariant = "form" | "panel" | "side";
+// "side" the guidance cards beside forms (padding 24, gap 14). "content" and
+// "compact" are the back office's plain cards (padding 24 / 16, normal flow).
+export type CardVariant = "form" | "panel" | "side" | "content" | "compact";
 
 export function Card({
   variant = "panel",

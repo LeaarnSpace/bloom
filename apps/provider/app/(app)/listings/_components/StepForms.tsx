@@ -21,7 +21,7 @@ import {
 import { useActionState, useRef, type ChangeEvent, type ReactNode, type RefObject } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { LISTING_LIMITS, initialFormState, type FormState } from "@bloom/core";
 import f from "@/app/_components/formParts.module.css";
 import s from "./listings.module.css";
 
@@ -162,7 +162,7 @@ export function BasicsForm({
         name="title"
         defaultValue={v.title}
         error={e.title}
-        maxLength={80}
+        maxLength={LISTING_LIMITS.title.max}
         placeholder="December Swim Camp"
       />
       <FieldRow>
@@ -179,7 +179,7 @@ export function BasicsForm({
           name="tags"
           defaultValue={v.tags}
           error={e.tags}
-          hint="Separate tags with commas"
+          hint={`Up to ${LISTING_LIMITS.tags.count} tags, separated with commas`}
           placeholder="Swimming, water safety"
         />
       </FieldRow>
@@ -188,7 +188,7 @@ export function BasicsForm({
         name="description"
         defaultValue={v.description}
         error={e.description}
-        maxLength={1000}
+        maxLength={LISTING_LIMITS.description.max}
         placeholder="What children will do, what they will gain, and how sessions run."
       />
       <TextField
@@ -308,7 +308,7 @@ export function AudienceForm({
           name="address"
           defaultValue={v.address}
           error={e.address}
-          maxLength={160}
+          maxLength={LISTING_LIMITS.address.max}
           placeholder="14 Pool Lane, Gbagada Phase 2, Lagos"
         />
       </div>
@@ -361,7 +361,7 @@ export function ScheduleForm({
   action: Action;
   initial: ScheduleValues;
   draft: boolean;
-  options: { days: Option[]; times: SelectOptions; frequencies: SelectOptions; durations: SelectOptions };
+  options: { days: Option[]; frequencies: SelectOptions; durations: SelectOptions };
 }) {
   const { state, formAction, version, stay, v, e } = useStepForm(action, initial);
   const days = list(v.days);
@@ -393,22 +393,8 @@ export function ScheduleForm({
           ))}
         </ChoiceGroup>
         <FieldRow columns={3}>
-          <SelectField
-            label="Start time"
-            name="startTime"
-            defaultValue={v.startTime}
-            error={e.startTime}
-            options={options.times}
-            placeholder="Choose"
-          />
-          <SelectField
-            label="End time"
-            name="endTime"
-            defaultValue={v.endTime}
-            error={e.endTime}
-            options={options.times}
-            placeholder="Choose"
-          />
+          <TextField label="Start time" name="startTime" type="time" defaultValue={v.startTime} error={e.startTime} />
+          <TextField label="End time" name="endTime" type="time" defaultValue={v.endTime} error={e.endTime} />
           <SelectField
             label="Frequency"
             name="frequency"
@@ -438,13 +424,12 @@ export function ScheduleForm({
       <div className={`${s.panel} ${s.oneOff}`}>
         <FieldRow columns={3}>
           <TextField label="Date" name="date" type="date" defaultValue={v.date} error={e.date} />
-          <SelectField
+          <TextField
             label="Start time"
             name="oneOffStart"
+            type="time"
             defaultValue={v.oneOffStart}
             error={e.oneOffStart}
-            options={options.times}
-            placeholder="Choose"
           />
           <SelectField
             label="Duration"
@@ -518,7 +503,7 @@ export function PriceForm({
               label="Item"
               name="newInclusion"
               defaultValue={state.values?.newInclusion}
-              maxLength={60}
+              maxLength={LISTING_LIMITS.inclusions.length}
               placeholder="Swim cap"
             />
             <SubmitButton name="intent" value="add-inclusion" variant="secondary" size="sm">
@@ -546,7 +531,7 @@ export function PriceForm({
                 label="What it is for"
                 name="extraLabel"
                 defaultValue={state.values?.extraLabel}
-                maxLength={80}
+                maxLength={LISTING_LIMITS.extraCosts.label}
                 placeholder="Swimwear and towel — bring your own"
               />
               <TextField

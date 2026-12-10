@@ -1,5 +1,15 @@
 import { randomUUID } from "node:crypto";
-import type { Enquiry, EnquiryInbox, EnquiryMessage, Lead, NewMessage } from "@bloom/core";
+import {
+  enquiryFollowedUp,
+  enquiryReplied,
+  enquiryStatusSet,
+  enquiryTrialAgreed,
+  providerMessage,
+  type Enquiry,
+  type EnquiryInbox,
+  type Lead,
+  type NewMessage,
+} from "@bloom/core";
 
 export function createMemoryEnquiries(seed: { enquiries: Enquiry[]; leads: Lead[] }): EnquiryInbox {
   const enquiries = [...seed.enquiries];
@@ -12,13 +22,8 @@ export function createMemoryEnquiries(seed: { enquiries: Enquiry[]; leads: Lead[
     return enquiries[i]!;
   }
 
-  function providerMessage({ body, kind = "message", attachment }: NewMessage): EnquiryMessage {
-    return { id: randomUUID(), from: "provider", kind, body, attachment, at: new Date().toISOString() };
-  }
-
-  function post(e: Enquiry, message: EnquiryMessage, status: Enquiry["status"]): Enquiry {
-    return { ...e, status, messages: [...e.messages, message], updatedAt: message.at };
-  }
+  // A provider message stamped now.
+  const newMessage = (message: NewMessage) => providerMessage(randomUUID(), message, new Date().toISOString());
 
   return {
     async listByProvider(providerId) {
@@ -32,36 +37,28 @@ export function createMemoryEnquiries(seed: { enquiries: Enquiry[]; leads: Lead[
     },
 
     async reply(id, message) {
-      return replace(id, (e) =>
-        post(e, providerMessage(message), e.status === "trial_agreed" ? "trial_agreed" : "awaiting_parent"),
-      );
+      return replace(id, (e) => enquiryReplied(e, newMessage(message)));
     },
 
     async agreeTrial(id, trial, body) {
-      return replace(id, (e) => ({ ...post(e, providerMessage({ body, kind: "trial" }), "trial_agreed"), trial }));
+      return replace(id, (e) => enquiryTrialAgreed(e, trial, newMessage({ body, kind: "trial" })));
     },
 
     async followUp(id, body) {
       const current = enquiries.find((e) => e.id === id);
       if (!current) return { ok: false, reason: "not_found" };
-      if (current.followUpSentAt) return { ok: false, reason: "already_sent" };
-      const message = providerMessage({ body, kind: "follow_up" });
-      const enquiry = replace(id, (e) => ({ ...post(e, message, "awaiting_parent"), followUpSentAt: message.at }))!;
+      const enquiry = enquiryFollowedUp(current, newMessage({ body, kind: "follow_up" }));
+      if (!enquiry) return { ok: false, reason: "already_sent" };
+      replace(id, () => enquiry);
       return { ok: true, enquiry };
     },
 
     async setStatus(id, status) {
-      return replace(id, (e) => ({ ...e, status, updatedAt: new Date().toISOString() }));
+      return replace(id, (e) => enquiryStatusSet(e, status, new Date().toISOString()));
     },
 
     async listLeads(providerId) {
       return leads.filter((l) => l.providerId === providerId).sort((a, b) => b.at.localeCompare(a.at));
-    },
-
-    async removeByProvider(providerId) {
-      for (const list of [enquiries, leads] as { providerId: string }[][]) {
-        for (let i = list.length - 1; i >= 0; i--) if (list[i]!.providerId === providerId) list.splice(i, 1);
-      }
     },
   };
 }

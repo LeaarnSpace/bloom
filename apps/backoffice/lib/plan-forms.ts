@@ -4,6 +4,8 @@ import {
   isPlanKey,
   PLAN_NAME_MAX,
   TRIAL_DAYS_MAX,
+  formText as text,
+  parseNaira,
   type PlanChanges,
   type PlanKey,
   type SubscriptionChange,
@@ -14,14 +16,11 @@ import {
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const text = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
-
-/** Whole naira: "7,500" or "₦7500". Blank is no price. */
+/** Whole naira under ₦100M: "7,500" or "₦7500". Blank is no price. */
 function naira(raw: string): number | null | "bad" {
-  const digits = raw.replace(/[₦,\s]/g, "");
-  if (!digits) return null;
-  if (!/^\d{1,8}$/.test(digits)) return "bad";
-  return Number(digits);
+  const amount = parseNaira(raw);
+  if (amount === undefined) return null;
+  return amount === null || amount >= 100_000_000 ? "bad" : amount;
 }
 
 function days(raw: string): number | "bad" {

@@ -1,8 +1,8 @@
 import { env } from "./env";
 
 /**
- * Tells bloom.ng an event changed, so What's on drops its cached copy and
- * shows the change straight away. Never fails the action: if the site can't
+ * Tells bloom.ng an event or ad changed, so What's on drops its cached copies
+ * and shows the change straight away. Never fails the action: if the site can't
  * be reached, its copy runs out by itself within 12 hours.
  */
 export async function refreshSiteEvents(): Promise<void> {

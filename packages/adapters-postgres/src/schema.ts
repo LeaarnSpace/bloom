@@ -259,6 +259,9 @@ export const providers = main.table(
     // "pending" | "approved" | "rejected"
     status: text("status").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // Set while the account is deactivated (core accounts.ts): off the site and
+    // the back office's lists, nothing deleted.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     // Everything else on Provider (core domain.ts). Personal data (NDPA 2023):
     // phone, emails, CAC details.
     data: jsonb("data").notNull(),
@@ -310,11 +313,47 @@ export const users = main.table(
     role: text("role").notNull().default("provider"),
     providerId: text("provider_id").references(() => providers.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // Core account-rules RISK_STATUSES. Applies to active and deactivated accounts.
+    riskStatus: text("risk_status").notNull().default("CLEAR"),
+    // Deactivation (core accounts.ts). Accounts are never deleted.
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    // "self", or the email of the member of staff.
+    deletedBy: text("deleted_by"),
+    deletionReason: text("deletion_reason"),
+    // The email before it was freed ("a@b.com#deleted-…"), for reactivating.
+    originalEmail: text("original_email"),
+    // When personal details were removed after the retention period.
+    anonymisedAt: timestamp("anonymised_at", { withTimezone: true }),
   },
   (t) => [
     check("users_role_check", sql`${t.role} in ('provider', 'admin')`),
     check("users_identifier_check", sql`${t.email} is not null or ${t.phone} is not null`),
+    check(
+      "users_risk_status_check",
+      sql`${t.riskStatus} in ('CLEAR', 'UNDER_REVIEW', 'RESTRICTED', 'SUSPECTED_FRAUD', 'CONFIRMED_FRAUD')`,
+    ),
+    index("users_provider_id_idx").on(t.providerId),
+    index("users_deleted_at_idx").on(t.deletedAt),
   ],
+);
+
+// Every risk status change, deactivation and reactivation of an account.
+// Kept when personal details are removed.
+export const userRiskLog = main.table(
+  "user_risk_log",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status").notNull(),
+    toStatus: text("to_status").notNull(),
+    note: text("note"),
+    // "self", "retention", or a staff email.
+    changedBy: text("changed_by").notNull(),
+    changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("user_risk_log_user_id_idx").on(t.userId, t.changedAt)],
 );
 
 // Signed-in sessions. Only a hash of the token is stored, so a copy of the
@@ -513,6 +552,8 @@ export const providerSubscriptions = main.table(
 
 // Platform-wide switches set in the back office, one row each, read by every
 // app. "preview_all_pro" (boolean): every provider gets Pro during the preview.
+// "deleted_account_retention_days" (number): how long a deactivated CLEAR
+// account keeps its personal details (core account-rules).
 export const appSettings = main.table("app_settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),

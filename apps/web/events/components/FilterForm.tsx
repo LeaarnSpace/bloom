@@ -82,6 +82,7 @@ export function FilterForm({ state, auto = false, children, ...props }: Props) {
       ref={ref}
       action={withBase("/")}
       method="get"
+      data-listing=""
       onSubmit={(e) => {
         props.onSubmit?.(e);
         if (e.defaultPrevented) return;

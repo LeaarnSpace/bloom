@@ -18,7 +18,7 @@ import {
 import { useActionState, useRef, type ChangeEvent, type ReactNode } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { PROVIDER_LIMITS, initialFormState, type FormState } from "@bloom/core";
 import s from "./profile.module.css";
 
 export interface StoredDoc {
@@ -128,7 +128,7 @@ export function CredentialsForm({
         name="experienceSummary"
         defaultValue={v.experienceSummary}
         error={e.experienceSummary}
-        maxLength={600}
+        maxLength={PROVIDER_LIMITS.experienceSummary.max}
         placeholder="Your coaching or teaching background, in a sentence or two."
       />
 

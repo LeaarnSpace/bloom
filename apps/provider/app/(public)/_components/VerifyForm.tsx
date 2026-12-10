@@ -21,6 +21,8 @@ const ERRORS: Record<VerifyError, { title: string; body: string }> = {
     body: "Another Bloom account signs in with it. Use a different email.",
   },
   rate: { title: "Please wait a moment", body: "You can ask for a new code 30 seconds after the last one." },
+  // The server sends the whole message (it names the support email).
+  closed: { title: "This account is closed.", body: "" },
 };
 
 function useSecondsLeft(sentAt: number) {
@@ -48,6 +50,8 @@ export function VerifyForm({
   const sentAt = state.sentAt ?? initialSentAt;
   const secondsLeft = useSecondsLeft(sentAt);
   const error = state.error ? ERRORS[state.error] : null;
+  // Not a problem with the code: the boxes don't turn red.
+  const codeProblem = !!error && state.error !== "rate" && state.error !== "closed";
   const expired = state.error === "expired";
   // A fresh code clears the boxes (and their red state).
   const resetKey = `${sentAt}`;
@@ -69,7 +73,7 @@ export function VerifyForm({
         </p>
         <CodeInput
           key={resetKey}
-          invalid={!!error && state.error !== "rate"}
+          invalid={codeProblem}
           describedBy={error ? "code-error" : undefined}
           autoFocus
           onComplete={verifyNow}
@@ -88,7 +92,7 @@ export function VerifyForm({
         )}
         {error && (
           <div className={s.alert} id="code-error">
-            <Alert title={error.title}>{error.body}</Alert>
+            {state.message ? <Alert title={state.message} /> : <Alert title={error.title}>{error.body}</Alert>}
           </div>
         )}
         {!error && state.sentAt !== initialSentAt && (

@@ -1,24 +1,11 @@
-import {
-  addDays,
-  daysWithEvents,
-  localDate,
-  NIGERIAN_STATES,
-  PLATFORM_TIME_ZONE,
-  searchEvents,
-  sortAreas,
-  type BloomEvent,
-  type EventOccurrence,
-  type EventQuery,
-  type LocalDate,
-} from "@bloom/core";
-import { endOfMonth, groupOccurrences, planView, rangeLabel, type DateGroup, type ViewPlan } from "./dates";
-import { hasFilters, href, NO_FILTERS, toQuery, type ListingParams } from "./params";
+import { addDays, NIGERIAN_STATES, sortAreas, type EventQuery, type LocalDate } from "@bloom/core";
+import { daysWithCards, searchCards, type CardEvent, type CardOccurrence } from "./card-event";
+import { endOfMonth, groupOccurrences, planView, rangeLabel, WEEKEND, type DateGroup, type ViewPlan } from "./dates";
+import { DEFAULT_PARAMS, hasFilters, href, NO_FILTERS, toQuery, type ListingParams } from "./params";
 
 // Everything the What's on page shows, worked out from the upcoming events
-// (loaded once, see catalogue.ts). Pure, so the page can rework it in the
-// browser on every click without asking the server.
-
-const WEEKEND = [6, 7];
+// (card fields, see catalogue.ts). Pure, so the server can build the first
+// view and the browser every other one, without asking the server again.
 
 // How a design lays the results out.
 export interface ListingLayout {
@@ -39,14 +26,14 @@ export interface Listing {
   /** "Sat 7 – Fri 13 Nov". */
   rangeText: string;
   total: number;
-  spotlight: EventOccurrence[];
+  spotlight: CardOccurrence[];
   groups: ResultGroup[];
   /** Days from today to the end of next month that have something on. */
   eventDays: LocalDate[];
   /** The places to filter by, with how many results each would give. */
   places: Places;
   /** Only when nothing matched. */
-  empty?: { suggestions: Suggestion[]; popular: EventOccurrence[] };
+  empty?: { suggestions: Suggestion[]; popular: CardOccurrence[] };
 }
 
 export interface PlaceCount {
@@ -64,19 +51,19 @@ export interface Places {
 
 export interface ResultGroup {
   group: DateGroup;
-  occurrences: EventOccurrence[];
+  occurrences: CardOccurrence[];
 }
 
-export const lagosToday = () => localDate(new Date(), PLATFORM_TIME_ZONE);
+export { platformToday as lagosToday } from "@bloom/core";
 
-export function buildListing(events: BloomEvent[], p: ListingParams, layout: ListingLayout, today: LocalDate): Listing {
+export function buildListing(events: CardEvent[], p: ListingParams, layout: ListingLayout, today: LocalDate): Listing {
   const plan = planView(p.view, today, p.date);
   const query = { ...toQuery(p), from: plan.from, to: plan.to, weekdays: plan.weekendsOnly ? WEEKEND : undefined };
-  const found = searchEvents(events, query);
+  const found = searchCards(events, query);
   // A daily event shows once in a view of several days (on its first day in
   // the view, labelled with how long it runs), not on every one of them.
   const result = plan.view === "date" ? found : onceEach(found);
-  const spotlight = searchEvents(events, { ...query, tier: "spotlight", sort: "soonest" });
+  const spotlight = searchCards(events, { ...query, tier: "spotlight", sort: "soonest" });
   const calendarEnd = endOfMonth(addDays(endOfMonth(today), 1));
 
   const listing: Listing = {
@@ -86,7 +73,7 @@ export function buildListing(events: BloomEvent[], p: ListingParams, layout: Lis
     total: result.total,
     spotlight: firstOfEach(spotlight.occurrences).slice(0, layout.spotlight),
     groups: groupOccurrences(plan, result.occurrences),
-    eventDays: daysWithEvents(events, { from: today, to: calendarEnd }),
+    eventDays: daysWithCards(events, { from: today, to: calendarEnd }),
     places: placesFor(events, p, plan, query),
   };
   if (result.total === 0 && hasFilters(p)) listing.empty = emptyHelp(events, p, plan, today, listing.places);
@@ -97,7 +84,7 @@ export function buildListing(events: BloomEvent[], p: ListingParams, layout: Lis
 // the list doesn't change as dates and filters do; only the counts do. Each
 // count is what ticking that place alone would show: this view's results with
 // every filter but the place ones.
-function placesFor(events: BloomEvent[], p: ListingParams, plan: ViewPlan, query: EventQuery): Places {
+function placesFor(events: CardEvent[], p: ListingParams, plan: ViewPlan, query: EventQuery): Places {
   const present = new Map<string, Set<string>>();
   const add = (state: string, area?: string) => {
     const areas = present.get(state) ?? present.set(state, new Set()).get(state)!;
@@ -115,7 +102,7 @@ function placesFor(events: BloomEvent[], p: ListingParams, plan: ViewPlan, query
     if (state) add(state, area);
   }
 
-  const found = searchEvents(events, { ...query, states: undefined, areas: undefined, online: undefined });
+  const found = searchCards(events, { ...query, states: undefined, areas: undefined, online: undefined });
   const results = plan.view === "date" ? found : onceEach(found);
   const count = new Map<string, number>();
   const bump = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
@@ -137,6 +124,12 @@ function placesFor(events: BloomEvent[], p: ListingParams, plan: ViewPlan, query
   return { states, online: online ? (count.get("online") ?? 0) : undefined };
 }
 
+/** The bare URL's listing as the server sends it: only the results shown at first. */
+export function firstView(events: CardEvent[], layout: ListingLayout, today: LocalDate): Listing {
+  const listing = buildListing(events, DEFAULT_PARAMS, layout, today);
+  return { ...listing, groups: firstOccurrences(listing.groups, layout.step) };
+}
+
 /** The first `count` occurrences, still under their headings. */
 export function firstOccurrences(groups: ResultGroup[], count: number): ResultGroup[] {
   const shown: ResultGroup[] = [];
@@ -149,7 +142,7 @@ export function firstOccurrences(groups: ResultGroup[], count: number): ResultGr
   return shown;
 }
 
-function onceEach({ occurrences }: { occurrences: EventOccurrence[] }) {
+function onceEach({ occurrences }: { occurrences: CardOccurrence[] }) {
   const seen = new Set<string>();
   const kept = occurrences.filter(
     (o) => o.event.repeats !== "daily" || (!seen.has(o.event.id) && seen.add(o.event.id)),
@@ -158,16 +151,16 @@ function onceEach({ occurrences }: { occurrences: EventOccurrence[] }) {
 }
 
 // A weekly event shows once in the spotlight, on its next date.
-function firstOfEach(occurrences: EventOccurrence[]) {
+function firstOfEach(occurrences: CardOccurrence[]) {
   const seen = new Set<string>();
   return occurrences.filter((o) => !seen.has(o.event.id) && seen.add(o.event.id));
 }
 
 // Ways out of an empty result, each with how many events it would show.
-function emptyHelp(events: BloomEvent[], p: ListingParams, plan: ViewPlan, today: LocalDate, places: Places) {
+function emptyHelp(events: CardEvent[], p: ListingParams, plan: ViewPlan, today: LocalDate, places: Places) {
   const weekdays = plan.weekendsOnly ? WEEKEND : undefined;
   const count = (params: ListingParams, from: LocalDate, to: LocalDate, days = weekdays) =>
-    onceEach(searchEvents(events, { ...toQuery(params), from, to, weekdays: days })).total;
+    onceEach(searchCards(events, { ...toQuery(params), from, to, weekdays: days })).total;
 
   const state = stateOf(p, places);
   const wholeState: ListingParams = { ...p, areas: [], states: [state], online: false };
@@ -177,7 +170,7 @@ function emptyHelp(events: BloomEvent[], p: ListingParams, plan: ViewPlan, today
   const inState = count(wholeState, plan.from, plan.to);
   const thisMonth = count(p, month.from, month.to, undefined);
   const popular = firstOfEach(
-    searchEvents(events, { from: plan.from, to: plan.to, weekdays, states: [state] }).occurrences,
+    searchCards(events, { from: plan.from, to: plan.to, weekdays, states: [state] }).occurrences,
   ).slice(0, 3);
 
   const suggestions: Suggestion[] = [];

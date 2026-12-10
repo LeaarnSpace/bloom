@@ -3,40 +3,44 @@
 import {
   CITIES,
   FREQUENCIES,
-  GROUP_SIZES,
   LISTING_FORMATS,
   LISTING_STEPS,
   PRICE_BASES,
-  SEASONS,
   WEEKDAYS,
+  formFile,
+  formText as text,
+  formTexts as texts,
+  formValues,
   isAgeBand,
-  isCategory,
+  listingInputErrors,
+  listingPriceProblem,
+  listingScheduleErrors,
   missingListingSteps,
+  oneOf,
+  parseNaira,
   type ExtraCost,
-  type Frequency,
+  type FormState,
   type Listing,
-  type ListingFormat,
   type ListingInput,
+  type ListingInputErrors,
   type ListingSchedule,
+  type ListingScheduleDraft,
   type ListingStep,
-  type PriceBasis,
   type Provider,
   type StoredFile,
   type Weekday,
   syncListingPictures,
+  canPublish,
+  restrictedAccountMessage,
 } from "@bloom/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { file, normaliseUrl, text, texts, valuesOf, type FormState } from "@/lib/forms";
-import { DURATIONS, parseArea } from "@/lib/options";
+import { parseArea } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
 import { requireProvider } from "@/lib/session";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { removeUploads, storeUpload, type UploadKind } from "@/lib/uploads";
 import { services } from "@/services";
-
-const MAX_INCLUSIONS = 12;
-const MAX_EXTRAS = 8;
-const MAX_PRICE = 10_000_000;
 
 type Errors = Record<string, string>;
 
@@ -71,13 +75,22 @@ function inputOf(l: Listing): ListingInput {
   return input;
 }
 
+// A naira amount as typed; blank is no amount. The limit is core's.
 function money(raw: string): { amount?: number; error?: string } {
-  if (!raw) return {};
-  const cleaned = raw.replace(/[₦,\s]/g, "");
-  if (!/^\d+$/.test(cleaned)) return { error: "Enter the price in naira, numbers only." };
-  const amount = Number(cleaned);
-  if (amount > MAX_PRICE) return { error: "That price looks too high. Check the number." };
-  return { amount };
+  const amount = parseNaira(raw);
+  if (amount === null) return { error: "Enter the price in naira, numbers only." };
+  return amount === undefined ? {} : { amount, error: listingPriceProblem(amount) };
+}
+
+// Core's format checks for what this step sets. `rename` maps core's field
+// names to this form's where they differ.
+function check(
+  patch: Partial<ListingInput>,
+  errors: Errors,
+  rename: Partial<Record<keyof ListingInputErrors, string>> = {},
+) {
+  for (const [key, message] of Object.entries(listingInputErrors(patch)) as [keyof ListingInputErrors, string][])
+    errors[rename[key] ?? key] ??= message;
 }
 
 async function fileField(
@@ -87,7 +100,7 @@ async function fileField(
   errors: Errors,
   errorKey = name,
 ): Promise<StoredFile | undefined> {
-  const upload = file(form, name);
+  const upload = formFile(form, name);
   if (!upload) return undefined;
   const stored = await storeUpload(upload, kind);
   if (!stored.ok) {
@@ -101,38 +114,26 @@ async function fileField(
 async function parseBasics(form: FormData, current: ListingInput, intent: string): Promise<Parsed> {
   const errors: Errors = {};
   const required: Errors = {};
-  const patch: Partial<ListingInput> = {};
   const discard: StoredFile[] = [];
+  const patch: Partial<ListingInput> = {
+    tags: text(form, "tags")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    websiteUrl: text(form, "websiteUrl") || undefined,
+  };
 
+  // Blank required answers are reported as missing, not as a format problem.
   const title = text(form, "title");
-  if (title.length > 80) errors.title = "Keep the title under 80 characters.";
-  else if (!title) required.title = "Give the activity a title parents would search for.";
-  else patch.title = title;
-
+  if (title) patch.title = title;
+  else required.title = "Give the activity a title parents would search for.";
   const category = text(form, "category");
-  if (category && !isCategory(category)) errors.category = "Choose a category from the list.";
-  else if (!category) required.category = "Choose the category that fits best.";
-  else patch.category = category;
-
-  const tags = text(form, "tags")
-    .split(",")
-    .map((t) => t.trim())
-    .filter(Boolean);
-  if (tags.length > 5) errors.tags = "Use up to 5 tags.";
-  else if (tags.some((t) => t.length > 30)) errors.tags = "Keep each tag under 30 characters.";
-  else patch.tags = tags;
-
+  if (category) patch.category = category;
+  else required.category = "Choose the category that fits best.";
   const description = text(form, "description");
-  if (description.length > 1000) errors.description = "Keep the description under 1,000 characters.";
-  else if (!description) required.description = "Describe what a child will do and gain.";
-  else patch.description = description;
-
-  const site = text(form, "websiteUrl");
-  if (site) {
-    const url = normaliseUrl(site);
-    if (!url) errors.websiteUrl = "Enter a full web address, like https://yourprogramme.com/camp.";
-    else patch.websiteUrl = url;
-  } else patch.websiteUrl = undefined;
+  if (description) patch.description = description;
+  else required.description = "Describe what a child will do and gain.";
+  check(patch, errors);
 
   const cover = await fileField(form, "cover", "cover", errors);
   if (cover) {
@@ -149,25 +150,16 @@ async function parseBasics(form: FormData, current: ListingInput, intent: string
 async function parseAudience(form: FormData, provider: Provider): Promise<Parsed> {
   const errors: Errors = {};
   const required: Errors = {};
-  const patch: Partial<ListingInput> = {};
 
   const ageBands = texts(form, "ageBands").filter(isAgeBand);
   if (!ageBands.length) required.ageBands = "Choose at least one age band.";
-  patch.ageBands = ageBands;
 
-  const groupSize = text(form, "groupSize");
-  if (groupSize && !GROUP_SIZES.includes(groupSize)) errors.groupSize = "Choose a group size from the list.";
-  else patch.groupSize = groupSize || undefined;
-
-  const format = text(form, "format") as ListingFormat;
-  if (!LISTING_FORMATS.includes(format)) required.format = "Choose how the activity is delivered.";
-  else patch.format = format;
+  const format = oneOf(LISTING_FORMATS, text(form, "format"));
+  if (!format) required.format = "Choose how the activity is delivered.";
 
   const address = text(form, "address");
-  if (address.length > 160) errors.address = "Keep the address under 160 characters.";
-  else if (format === "venue" && !address)
+  if (format === "venue" && !address)
     required.address = "Enter the venue address. Parents see it once you agree a trial.";
-  patch.address = format === "venue" ? address || undefined : undefined;
 
   const areaRaw = text(form, "area");
   const area = areaRaw ? parseArea(areaRaw) : null;
@@ -175,72 +167,68 @@ async function parseAudience(form: FormData, provider: Provider): Promise<Parsed
   else if (!area && format !== "online")
     required.area = format === "home" ? "Choose the area you cover." : "Choose the area the venue is in.";
   const city = area?.city ?? provider.city ?? CITIES[0]!.name;
-  patch.city = city;
-  patch.area = area?.area;
-  patch.location = CITIES.find((c) => c.name === city)?.centre ?? CITIES[0]!.centre;
 
-  const season = text(form, "season");
-  if (season && !SEASONS.includes(season)) errors.season = "Choose a season from the list.";
-  else patch.season = season || undefined;
-
+  const patch: Partial<ListingInput> = {
+    ageBands,
+    groupSize: text(form, "groupSize") || undefined,
+    format,
+    address: format === "venue" ? address || undefined : undefined,
+    city,
+    area: area?.area,
+    location: CITIES.find((c) => c.name === city)?.centre ?? CITIES[0]!.centre,
+    season: text(form, "season") || undefined,
+  };
+  check(patch, errors);
   return { patch, errors, required, discard: [] };
 }
 
-const TIME = /^([01]\d|2[0-3]):[03]0$/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function isDay(v: string): boolean {
-  return DAY.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
-}
-
-// Step 3 (439:9952 recurring / 439:10038 one-off).
+// Step 3 (439:9952 recurring / 439:10038 one-off). Any minute is allowed.
 async function parseSchedule(form: FormData): Promise<Parsed> {
-  const errors: Errors = {};
   const required: Errors = {};
   const kind = text(form, "scheduleKind");
-  let schedule: ListingSchedule | undefined;
+  let draft: ListingScheduleDraft | undefined;
 
   if (kind === "recurring") {
-    const days = texts(form, "days").filter((d): d is Weekday => (WEEKDAYS as readonly string[]).includes(d));
-    const startTime = text(form, "startTime");
-    const endTime = text(form, "endTime");
-    const frequency = text(form, "frequency") as Frequency;
-    const firstSession = text(form, "firstSession");
-    const lastSession = text(form, "lastSession");
-    if (!days.length) required.days = "Choose the days it runs.";
-    if (!startTime) required.startTime = "Choose a start time.";
-    else if (!TIME.test(startTime)) errors.startTime = "Choose a start time from the list.";
-    if (!endTime) required.endTime = "Choose an end time.";
-    else if (!TIME.test(endTime)) errors.endTime = "Choose an end time from the list.";
-    else if (startTime && endTime <= startTime) errors.endTime = "End after the start time.";
-    if (!frequency) required.frequency = "Choose how often it runs.";
-    else if (!FREQUENCIES.includes(frequency)) errors.frequency = "Choose a frequency from the list.";
-    if (!firstSession) required.firstSession = "Choose the first session date.";
-    else if (!isDay(firstSession)) errors.firstSession = "Enter a valid date.";
-    if (lastSession && !isDay(lastSession)) errors.lastSession = "Enter a valid date.";
-    else if (lastSession && firstSession && lastSession < firstSession)
-      errors.lastSession = "The last session can’t be before the first.";
-    if (!Object.keys(errors).length && !Object.keys(required).length) {
-      schedule = { kind, days, startTime, endTime, frequency, firstSession, lastSession: lastSession || undefined };
-    }
+    const s = {
+      kind,
+      days: texts(form, "days").filter((d): d is Weekday => !!oneOf(WEEKDAYS, d)),
+      startTime: text(form, "startTime") || undefined,
+      endTime: text(form, "endTime") || undefined,
+      frequency: oneOf(FREQUENCIES, text(form, "frequency")),
+      firstSession: text(form, "firstSession") || undefined,
+      lastSession: text(form, "lastSession") || undefined,
+    } satisfies ListingScheduleDraft;
+    if (!s.days.length) required.days = "Choose the days it runs.";
+    if (!s.startTime) required.startTime = "Choose a start time.";
+    if (!s.endTime) required.endTime = "Choose an end time.";
+    if (!s.frequency) required.frequency = "Choose how often it runs.";
+    if (!s.firstSession) required.firstSession = "Choose the first session date.";
+    draft = s;
   } else if (kind === "one_off") {
-    const date = text(form, "date");
-    const startTime = text(form, "oneOffStart");
-    const duration = Number(text(form, "durationMinutes"));
-    if (!date) required.date = "Choose the date.";
-    else if (!isDay(date)) errors.date = "Enter a valid date.";
-    if (!startTime) required.oneOffStart = "Choose a start time.";
-    else if (!TIME.test(startTime)) errors.oneOffStart = "Choose a start time from the list.";
-    if (!text(form, "durationMinutes")) required.durationMinutes = "Choose how long it lasts.";
-    else if (!DURATIONS.includes(duration)) errors.durationMinutes = "Choose a duration from the list.";
-    if (!Object.keys(errors).length && !Object.keys(required).length) {
-      schedule = { kind, date, startTime, durationMinutes: duration };
-    }
+    const duration = text(form, "durationMinutes");
+    const s = {
+      kind,
+      date: text(form, "date") || undefined,
+      startTime: text(form, "oneOffStart") || undefined,
+      durationMinutes: duration ? Number(duration) : undefined,
+    } satisfies ListingScheduleDraft;
+    if (!s.date) required.date = "Choose the date.";
+    if (!s.startTime) required.oneOffStart = "Choose a start time.";
+    if (s.durationMinutes === undefined) required.durationMinutes = "Choose how long it lasts.";
+    draft = s;
   } else {
     required.scheduleKind = "Choose recurring or one-off.";
   }
+
+  const errors: Errors = {};
+  if (draft) {
+    const problems = listingScheduleErrors(draft);
+    for (const [key, message] of Object.entries(problems))
+      errors[draft.kind === "one_off" && key === "startTime" ? "oneOffStart" : key] = message;
+  }
   // A half-finished schedule isn't stored; the form keeps what was typed.
-  return { patch: schedule ? { schedule } : {}, errors, required, discard: [] };
+  const complete = draft && !Object.keys(errors).length && !Object.keys(required).length;
+  return { patch: complete ? { schedule: draft as ListingSchedule } : {}, errors, required, discard: [] };
 }
 
 // Step 4 (439:10112): price, inclusions, extra costs, price list.
@@ -249,9 +237,10 @@ async function parsePrice(form: FormData, current: ListingInput, intent: string)
   const required: Errors = {};
   const patch: Partial<ListingInput> = {};
 
-  const basis = text(form, "priceBasis") as PriceBasis;
-  if (!basis) required.priceBasis = "Choose what the price covers.";
-  else if (!PRICE_BASES.includes(basis)) errors.priceBasis = "Choose a price basis from the list.";
+  const basisRaw = text(form, "priceBasis");
+  const basis = oneOf(PRICE_BASES, basisRaw);
+  if (!basisRaw) required.priceBasis = "Choose what the price covers.";
+  else if (!basis) errors.priceBasis = "Choose a price basis from the list.";
   else patch.priceBasis = basis;
 
   const price = money(text(form, "price"));
@@ -262,10 +251,8 @@ async function parsePrice(form: FormData, current: ListingInput, intent: string)
   // Selected chips are checkboxes; unticking one removes it.
   const inclusions = texts(form, "inclusions");
   const added = text(form, "newInclusion");
-  if (added.length > 60) errors.newInclusion = "Keep each item under 60 characters.";
-  else if (added && !inclusions.includes(added)) inclusions.push(added);
-  if (inclusions.length > MAX_INCLUSIONS) errors.newInclusion = `List up to ${MAX_INCLUSIONS} items.`;
-  else patch.inclusions = inclusions;
+  if (added && !inclusions.includes(added)) inclusions.push(added);
+  patch.inclusions = inclusions;
 
   const removeExtra = intent.startsWith("remove-extra:") ? Number(intent.slice("remove-extra:".length)) : -1;
   const extras: ExtraCost[] = (current.extraCosts ?? []).filter((_, i) => i !== removeExtra);
@@ -273,12 +260,11 @@ async function parsePrice(form: FormData, current: ListingInput, intent: string)
   const extraAmount = money(text(form, "extraAmount"));
   if (extraLabel || text(form, "extraAmount")) {
     if (!extraLabel) errors.extra = "Say what the extra cost is for.";
-    else if (extraLabel.length > 80) errors.extra = "Keep the description under 80 characters.";
     else if (extraAmount.error) errors.extra = extraAmount.error;
-    else if (extras.length >= MAX_EXTRAS) errors.extra = `List up to ${MAX_EXTRAS} extra costs.`;
     else extras.push({ label: extraLabel, amount: { amount: extraAmount.amount ?? 0, currency: "NGN" } });
   }
   patch.extraCosts = extras;
+  check(patch, errors, { inclusions: "newInclusion", extraCosts: "extra" });
 
   // Old price lists are kept: they may already be attached in enquiry chats.
   const priceList = await fileField(form, "priceList", "document", errors);
@@ -302,9 +288,12 @@ export async function saveListingStep(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
   const existing = id ? await ownListing(provider, id) : null;
   if (id && !existing) redirect("/listings");
+  // Saving a submitted listing sends it back for review, which restricted accounts can't do.
+  if (existing && existing.status !== "draft" && !canPublish(user))
+    return { message: restrictedAccountMessage(CONTACT_EMAIL), values: formValues(form) };
   const intent = text(form, "intent") || "stay";
 
   const current = existing ? inputOf(existing) : blankListing(provider);
@@ -321,7 +310,7 @@ export async function saveListingStep(
   const errors = intent === "continue" ? { ...parsed.required, ...parsed.errors } : parsed.errors;
   if (Object.keys(errors).length) {
     // Keep anything that uploaded fine before reporting the rest.
-    return { errors, message: "Check the highlighted fields.", values: valuesOf(form) };
+    return { errors, message: "Check the highlighted fields.", values: formValues(form) };
   }
 
   const input: ListingInput = { ...current, ...parsed.patch };
@@ -344,9 +333,11 @@ export async function saveListingStep(
 // "Publish listing" (439:10260): sends a finished draft (or a rejected
 // listing) to the review queue. Admins approve it before parents see it.
 export async function submitListing(id: string): Promise<void> {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
   const listing = await ownListing(provider, id);
   if (!listing) redirect("/listings");
+  // Restricted accounts can't send listings for review (the layout says why).
+  if (!canPublish(user)) redirect(`/listings/${id}/preview`);
   const missing = missingListingSteps(listing);
   if (missing.length) redirect(`/listings/${id}/${missing[0]}`);
   await services.listings.submit(id);

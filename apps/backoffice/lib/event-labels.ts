@@ -1,14 +1,17 @@
-import { daySetOf, type BloomEvent, type EventSource, type EventStatus } from "@bloom/core";
+import {
+  EVENT_STATUSES,
+  daySetOf,
+  formatNaira,
+  hasEnded,
+  type BloomEvent,
+  type EventSource,
+  type EventStatus,
+  type LocalDate,
+} from "@bloom/core";
 import { formatLocalDay } from "./format";
+import { STATUS_LABELS } from "./review";
 
-export const EVENT_STATUS_TABS: EventStatus[] = ["pending", "approved", "rejected", "removed"];
-
-export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
-  removed: "Removed",
-};
+export const EVENT_STATUS_LABELS: Record<EventStatus, string> = STATUS_LABELS;
 
 export const EVENT_SOURCE_LABELS: Record<EventSource, string> = {
   organiser: "Organiser form",
@@ -18,22 +21,41 @@ export const EVENT_SOURCE_LABELS: Record<EventSource, string> = {
 };
 
 export function parseEventStatus(value: unknown): EventStatus | undefined {
-  return EVENT_STATUS_TABS.find((s) => s === value);
+  return EVENT_STATUSES.find((s) => s === value);
 }
 
-const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
-export const formatNaira = (amount: number) => (amount === 0 ? "Free" : naira.format(amount));
+// The events list's tabs: each status shows only events still to happen;
+// "Past" holds every event whose last day has gone (whatever its status), so
+// the queue and counts are about what's current but nothing is lost.
+export type EventView = EventStatus | "past" | "all";
+export const EVENT_VIEW_TABS: EventView[] = [...EVENT_STATUSES, "past", "all"];
+export const EVENT_VIEW_LABELS: Record<EventView, string> = { ...EVENT_STATUS_LABELS, past: "Past", all: "All" };
+
+export function parseEventView(value: unknown): EventView | undefined {
+  return EVENT_VIEW_TABS.find((v) => v === value);
+}
+
+/** Events still to happen, and those whose last day has gone (core hasEnded). */
+export function splitPast<T extends BloomEvent>(events: T[], today: LocalDate): { current: T[]; past: T[] } {
+  const current: T[] = [];
+  const past: T[] = [];
+  for (const e of events) (hasEnded(e, today) ? past : current).push(e);
+  return { current, past };
+}
+
+/** "₦5,000", or "Free" for 0. */
+export const formatEventPrice = (amount: number) => (amount === 0 ? "Free" : formatNaira(amount));
 
 /** "₦5,000 (usually ₦6,000)"; per who, when it isn't a child. */
 export function formatPrice(p: { price: number; originalPrice?: number; per?: string }): string {
-  const usual = p.originalPrice ? ` (usually ${formatNaira(p.originalPrice)})` : "";
+  const usual = p.originalPrice ? ` (usually ${formatEventPrice(p.originalPrice)})` : "";
   const per = p.per && p.price > 0 ? ` per ${p.per}` : "";
-  return `${formatNaira(p.price)}${per}${usual}`;
+  return `${formatEventPrice(p.price)}${per}${usual}`;
 }
 
 /** The events list's price: the one price, or "From ₦5,000" for tiers. */
 export const formatPriceShort = (event: { price: number; priceTiers?: unknown[] }) =>
-  event.priceTiers?.length ? `From ${formatNaira(event.price)}` : formatNaira(event.price);
+  event.priceTiers?.length ? `From ${formatEventPrice(event.price)}` : formatEventPrice(event.price);
 
 /** "9:00–10:30" (24-hour, as staff type it). */
 export const timeSpan = (start: string, end: string) => `${start}–${end}`;

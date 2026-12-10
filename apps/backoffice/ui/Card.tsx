@@ -1,6 +1,8 @@
+import { Card as KitCard } from "@bloom/app-ui";
 import type { ReactNode } from "react";
 import s from "./Card.module.css";
 
+// The shared plain card; `compact` pads it less.
 export function Card({
   children,
   compact,
@@ -15,9 +17,9 @@ export function Card({
   "aria-labelledby"?: string;
 }) {
   return (
-    <Tag className={[s.card, compact && s.compact, className].filter(Boolean).join(" ")} {...aria}>
+    <KitCard variant={compact ? "compact" : "content"} as={Tag} className={className} {...aria}>
       {children}
-    </Tag>
+    </KitCard>
   );
 }
 

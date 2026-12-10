@@ -1,4 +1,5 @@
-import { addDays, daySetOf, type EventOccurrence, type EventSchedule, type LocalDate } from "@bloom/core";
+import { addDays, daySetOf, EVENT_DAY_SETS, isoWeekday, type EventSchedule, type LocalDate } from "@bloom/core";
+import type { CardOccurrence } from "./card-event";
 
 // Date views of the What's on page. Everything here works on calendar dates
 // ("YYYY-MM-DD") in Lagos time; "today" is passed in, so it is testable and
@@ -47,11 +48,11 @@ export function rangeLabel(from: LocalDate, to: LocalDate): string {
   return `${sameMonth ? `${weekdayShort(from)} ${dayOfMonth(from)}` : shortDate(from)} – ${shortDate(to)}`;
 }
 
-/** 0 = Monday … 6 = Sunday. */
-export const weekdayIndex = (date: LocalDate) => (utc(date).getUTCDay() + 6) % 7;
-export const sundayOf = (date: LocalDate) => addDays(date, 6 - weekdayIndex(date));
-export const mondayOf = (date: LocalDate) => addDays(date, -weekdayIndex(date));
-export const isWeekend = (date: LocalDate) => weekdayIndex(date) >= 5;
+/** Saturday and Sunday, as ISO weekdays (core's day sets). */
+export const WEEKEND: number[] = [...EVENT_DAY_SETS.weekends];
+export const sundayOf = (date: LocalDate) => addDays(date, 7 - isoWeekday(date));
+export const mondayOf = (date: LocalDate) => addDays(date, 1 - isoWeekday(date));
+export const isWeekend = (date: LocalDate) => WEEKEND.includes(isoWeekday(date));
 
 export function endOfMonth(date: LocalDate): LocalDate {
   const d = utc(date);
@@ -125,7 +126,7 @@ export function planView(view: View, today: LocalDate, anchor?: LocalDate): View
   if (view === "weekends") {
     // From this weekend's first remaining day through the next few Sundays.
     const firstSunday = sundayOf(start);
-    const first = weekdayIndex(start) === 6 ? start : addDays(firstSunday, -1);
+    const first = isoWeekday(start) === 7 ? start : addDays(firstSunday, -1);
     const groups = Array.from({ length: WEEKENDS_SHOWN }, (_, i): DateGroup => {
       const sunday = addDays(firstSunday, i * 7);
       const from = i === 0 ? first : addDays(sunday, -1);
@@ -202,27 +203,12 @@ export function planView(view: View, today: LocalDate, anchor?: LocalDate): View
   };
 }
 
-/** "24th", "1st", "22nd". */
-export function ordinal(date: LocalDate): string {
-  const n = Number(date.slice(8));
-  const suffix =
-    n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
-  return `${n}${suffix}`;
-}
-
-/** "24th-30th of November", or "29th of November-6th of December" across months. */
-export function ordinalRange(from: LocalDate, to: LocalDate): string {
-  return from.slice(0, 7) === to.slice(0, 7)
-    ? `${ordinal(from)}-${ordinal(to)} of ${monthLong(to)}`
-    : `${ordinal(from)} of ${monthLong(from)}-${ordinal(to)} of ${monthLong(to)}`;
-}
-
 function dayTitle(date: LocalDate, today: LocalDate): string {
   return date === today ? `Today · ${longDate(date)}` : longDate(date);
 }
 
 /** Puts each occurrence under its heading; headings with nothing on are dropped. */
-export function groupOccurrences(plan: ViewPlan, occurrences: EventOccurrence[]) {
+export function groupOccurrences<O extends CardOccurrence>(plan: ViewPlan, occurrences: O[]) {
   const shown = plan.weekendsOnly ? occurrences.filter((o) => isWeekend(o.date)) : occurrences;
   return plan.groups
     .map((group) => ({ group, occurrences: shown.filter((o) => o.date >= group.from && o.date <= group.to) }))

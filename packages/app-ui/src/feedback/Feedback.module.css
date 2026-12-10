@@ -55,3 +55,37 @@
   font-size: 0.8125rem;
   line-height: 1.1875rem;
 }
+
+/* Bar: hairline border with a 4px coloured left edge. */
+.bar {
+  display: block;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-left-width: 0.25rem;
+  background: var(--surface);
+}
+
+.bar.info {
+  border-left-color: var(--brand-learnspace);
+  background: var(--surface-highlight);
+}
+
+.bar.success {
+  border-left-color: #2f8f46;
+  background: var(--surface);
+}
+
+.bar.error {
+  border-left-color: var(--danger);
+  background: var(--danger-surface);
+}
+
+.bar .text {
+  display: block;
+}
+
+.bar .body {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}

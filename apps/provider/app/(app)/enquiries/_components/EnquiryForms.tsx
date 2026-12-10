@@ -17,7 +17,7 @@ import { useActionState } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
 import f from "@/app/_components/formParts.module.css";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { initialFormState, type FormState } from "@bloom/core";
 import s from "./enquiries.module.css";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;

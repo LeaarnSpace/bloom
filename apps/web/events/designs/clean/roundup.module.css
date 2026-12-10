@@ -129,8 +129,76 @@
   line-height: 1.3125rem;
 }
 
+/* The ✓ in the chosen channel chip: phones only. */
+.chip {
+  gap: 0.25rem;
+}
+
+.check {
+  display: none;
+  flex: none;
+}
+
+/* "You’re on the list" (1939:33567): a round green ✓ over the title. */
+.doneMark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.875rem;
+  border-radius: 50%;
+  background: var(--pill-discount);
+}
+
+.doneMark svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.card:has(.doneMark) .title {
+  margin-top: 0.875rem;
+  font-size: 1.875rem;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.card:has(.doneMark) .lead {
+  margin-top: 0.875rem;
+}
+
 @media (max-width: 63.9375em) {
   .card {
     width: 100%;
+  }
+}
+
+/* Phones (1905:33154): 20 in, 14 between parts. */
+@media (max-width: 47.9375em) {
+  .card {
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .card > :first-child:not(.doneMark) {
+    color: var(--muted);
+  }
+
+  .title {
+    margin-top: 0.875rem;
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .lead {
+    margin-top: 0.875rem;
+    line-height: normal;
+  }
+
+  .channels {
+    margin: 0.875rem 0;
+  }
+
+  .chip[aria-pressed="true"] .check {
+    display: block;
   }
 }

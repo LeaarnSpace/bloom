@@ -1,4 +1,5 @@
 import { EVENT_PRICE_TIERS_MAX, isEventImageCrop, type EventInput, type EventPriceTier } from "./events";
+import { isClockTime } from "./field-rules";
 import { areaNameProblem, isNigerianState } from "./locations";
 
 // Checks shared by every way an event comes in (organiser form, back office,
@@ -7,7 +8,6 @@ import { areaNameProblem, isNigerianState } from "./locations";
 
 export const EVENT_AGE_MIN = 0;
 export const EVENT_AGE_MAX = 18;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type EventInputErrors = Partial<Record<keyof EventInput, string>>;
@@ -21,9 +21,10 @@ export function eventInputErrors(input: EventInput): EventInputErrors {
   else if (input.summary.length > 300) e.summary = "Keep the summary under 300 characters.";
 
   if (!DATE.test(input.startDate)) e.startDate = "Choose the date.";
-  if (!TIME.test(input.startTime)) e.startTime = "Enter a start time.";
-  if (!TIME.test(input.endTime)) e.endTime = "Enter an end time.";
-  else if (TIME.test(input.startTime) && input.endTime <= input.startTime) e.endTime = "It has to end after it starts.";
+  if (!isClockTime(input.startTime)) e.startTime = "Enter a start time.";
+  if (!isClockTime(input.endTime)) e.endTime = "Enter an end time.";
+  else if (isClockTime(input.startTime) && input.endTime <= input.startTime)
+    e.endTime = "It has to end after it starts.";
   if (input.repeats === "daily" && !input.repeatUntil) e.repeatUntil = "Add the last day.";
   else if (input.repeats !== "none" && input.repeatUntil) {
     if (!DATE.test(input.repeatUntil)) e.repeatUntil = "Choose the last date.";

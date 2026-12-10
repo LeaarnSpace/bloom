@@ -3,6 +3,7 @@ export { createDatabase, type Database, type Executor } from "./client";
 export { createPostgresEventReports, createPostgresEvents, createPostgresEventServices } from "./events";
 export { createPostgresWaitlist } from "./waitlist";
 export * as schema from "./schema";
+export { createPostgresAccounts } from "./accounts";
 export { createPostgresAuth, type PostgresAuthOptions } from "./auth";
 export { createPostgresEnquiries } from "./enquiries";
 export { createPostgresListings } from "./listings";

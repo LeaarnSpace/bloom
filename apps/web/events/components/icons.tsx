@@ -113,3 +113,44 @@ export const TagIcon = (p: IconProps) => (
     <circle cx="6.25" cy="6.25" r="0.42" fill="currentColor" />
   </svg>
 );
+
+// The phone header and its search and menu panels (Figma 1948:33420, 1948:33462).
+const panelBase = { ...base, width: 18, height: 18, viewBox: "0 0 18 18", strokeWidth: 1.5 } as const;
+
+export const MenuIcon = (p: IconProps) => (
+  <svg {...panelBase} {...p}>
+    <path d="M3 4.5h12M3 9h12M3 13.5h12" />
+  </svg>
+);
+
+export const BackIcon = (p: IconProps) => (
+  <svg {...panelBase} {...p}>
+    <path d="M14.25 9H3.75M8.25 4.5 3.75 9l4.5 4.5" />
+  </svg>
+);
+
+export const ClockIcon = (p: IconProps) => (
+  <svg {...panelBase} {...p}>
+    <circle cx="9" cy="9" r="6.75" />
+    <path d="M9 5.25V9l2.25 1.5" />
+  </svg>
+);
+
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <svg {...panelBase} {...p}>
+    <path d="M5.25 12.75 12.75 5.25M6 5.25h6.75V12" />
+  </svg>
+);
+
+export const NextIcon = (p: IconProps) => (
+  <svg {...panelBase} {...p}>
+    <path d="m6.75 4.5 4.5 4.5-4.5 4.5" />
+  </svg>
+);
+
+/** ✓ before a chosen chip ("✓ This week"). */
+export const CheckIcon = (p: IconProps) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.6" {...base} {...p}>
+    <path d="m3.5 8.5 3 3 6-7" />
+  </svg>
+);

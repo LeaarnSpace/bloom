@@ -1,6 +1,8 @@
-import { and, count, countDistinct, desc, eq, gte, lt, sql, type SQL } from "drizzle-orm";
+import { and, count, countDistinct, desc, eq, gte, isNull, lt, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
+  LISTING_STATUSES,
+  PROVIDER_STATUSES,
   EVENT_NAMES,
   eachLocalDate,
   emptyCounts,
@@ -8,12 +10,10 @@ import {
   utcBounds,
   type AnalyticsSink,
   type EventCounts,
-  type ListingStatus,
   type PlatformOverview,
   type PlatformStats,
   type ProviderStats,
   type ProviderStatsSummary,
-  type ProviderStatus,
   type ReviewEntry,
   type ReviewLog,
 } from "@bloom/core";
@@ -29,9 +29,6 @@ const localDay = (at: AnyPgColumn, timeZone: string): SQL<string> =>
 // would send the zone as a second parameter, which Postgres treats as a
 // different expression.
 const firstColumns = (n: number) => Array.from({ length: n }, (_, i) => sql.raw(String(i + 1)));
-
-const PROVIDER_STATUSES: ProviderStatus[] = ["pending", "approved", "rejected"];
-const LISTING_STATUSES: ListingStatus[] = ["draft", "pending", "approved", "rejected"];
 
 export function createPostgresAnalytics(db: Executor): AnalyticsSink & ProviderStats {
   return {
@@ -109,18 +106,26 @@ export function createPostgresPlatformStats(db: Executor): PlatformStats {
       const eventDay = localDay(trackedEvents.at, range.timeZone);
       const eventsInRange = and(gte(trackedEvents.at, start), lt(trackedEvents.at, end));
 
+      // Deactivated providers and their listings aren't counted (as the memory store).
+      const live = isNull(providers.deletedAt);
       const [providerStatuses, listingStatuses, newProviders, newListings, events, visitors] = await Promise.all([
-        db.select({ status: providers.status, n: count() }).from(providers).groupBy(providers.status),
-        db.select({ status: listings.status, n: count() }).from(listings).groupBy(listings.status),
+        db.select({ status: providers.status, n: count() }).from(providers).where(live).groupBy(providers.status),
+        db
+          .select({ status: listings.status, n: count() })
+          .from(listings)
+          .innerJoin(providers, eq(providers.id, listings.providerId))
+          .where(live)
+          .groupBy(listings.status),
         db
           .select({ day: providerDay, n: count() })
           .from(providers)
-          .where(and(gte(providers.createdAt, start), lt(providers.createdAt, end)))
+          .where(and(live, gte(providers.createdAt, start), lt(providers.createdAt, end)))
           .groupBy(...firstColumns(1)),
         db
           .select({ day: listingDay, n: count() })
           .from(listings)
-          .where(and(gte(listings.createdAt, start), lt(listings.createdAt, end)))
+          .innerJoin(providers, eq(providers.id, listings.providerId))
+          .where(and(live, gte(listings.createdAt, start), lt(listings.createdAt, end)))
           .groupBy(...firstColumns(1)),
         db
           .select({ day: eventDay, name: trackedEvents.name, n: count() })
@@ -155,7 +160,7 @@ export function createPostgresPlatformStats(db: Executor): PlatformStats {
         days.get(r.day)!.events[r.name] = r.n;
         totals.events[r.name] += r.n;
       }
-      const byStatus = <S extends string>(statuses: S[], rows: { status: string; n: number }[]) =>
+      const byStatus = <S extends string>(statuses: readonly S[], rows: { status: string; n: number }[]) =>
         Object.fromEntries(statuses.map((s) => [s, rows.find((r) => r.status === s)?.n ?? 0])) as Record<S, number>;
 
       return {

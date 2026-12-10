@@ -1,3 +1,4 @@
+import { isEmail } from "./auth";
 // Email sign-ups, on one list per purpose. Emails are personal data (NDPA
 // 2023): collect only what is needed, and only after the visitor has seen the
 // privacy notice.
@@ -17,10 +18,8 @@ export interface WaitlistSignup {
   createdAt: string;
 }
 
-// Loose on purpose: the browser's type="email" check does the strict part.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+// Loose on purpose (core isEmail): the browser's type="email" check does the strict part.
 export function normalizeEmail(raw: string): string | null {
   const email = raw.trim().toLowerCase();
-  return email.length <= 254 && EMAIL.test(email) ? email : null;
+  return email.length <= 254 && isEmail(email) ? email : null;
 }

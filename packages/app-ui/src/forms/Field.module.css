@@ -106,3 +106,71 @@
     row-gap: 1.375rem;
   }
 }
+
+/* Compact (back office): ink label, 44px control on the same fill, a focus
+   ring, a drawn chevron, and smaller hint text. */
+.compact {
+  display: grid;
+}
+
+.compact .label {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: inherit;
+}
+
+.compact .control {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  transition: none;
+}
+
+.compact .control::placeholder {
+  color: revert;
+  opacity: revert;
+}
+
+.compact .control:hover {
+  border-color: var(--line);
+}
+
+.compact .control:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.compact .control[aria-invalid="true"] {
+  border-color: var(--danger);
+  background-color: var(--surface-subtle);
+}
+
+.compact .textarea {
+  min-height: 7rem;
+  line-height: inherit;
+}
+
+.compact .select {
+  display: block;
+  padding-right: 2.25rem;
+  text-overflow: clip;
+  cursor: default;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.125rem) 50%,
+    calc(100% - 0.8125rem) 50%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.compact .hint {
+  font-size: 0.75rem;
+  line-height: inherit;
+}
+
+.compact .error {
+  font-weight: 500;
+}

@@ -2,79 +2,80 @@ import {
   AGE_BANDS,
   CITIES,
   FREQUENCIES,
-  GROUP_SIZES,
   LISTING_FORMATS,
   PRICE_BASES,
-  SEASONS,
   WEEKDAYS,
+  formText as text,
+  formTexts,
   isAgeBand,
   isCategory,
+  listingInputErrors,
+  listingScheduleErrors,
+  oneOf,
+  parseNaira,
   type Listing,
   type ListingInput,
   type ListingSchedule,
+  type ListingScheduleDraft,
   type Weekday,
 } from "@bloom/core";
-import { text } from "./form";
 
 // Builds a ListingInput from the admin listing form (all of the provider app's
-// add-listing steps on one page). Error keys are the form field names.
+// add-listing steps on one page). Error keys are the form field names. The
+// rules themselves are core's, shared with the provider app.
 export type ListingFieldErrors = Record<string, string>;
 
-export const LISTING_LIMITS = {
-  title: { min: 3, max: 120 },
-  description: { min: 10, max: 2000 },
-  price: { max: 100_000_000_000 },
-} as const;
+const SCHEDULE_FIELDS = new Set([
+  "days",
+  "startTime",
+  "endTime",
+  "frequency",
+  "firstSession",
+  "lastSession",
+  "date",
+  "oneOffStartTime",
+  "durationMinutes",
+]);
 
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-const oneOf = <T extends string>(options: readonly T[], value: string): T | undefined =>
-  options.find((o) => o === value);
 const list = (raw: string) =>
   raw
     .split(/[\n,]/)
     .map((s) => s.trim())
     .filter(Boolean);
 
-function lengthError(value: string, label: string, { min, max }: { min: number; max: number }) {
-  return value.length < min || value.length > max ? `Enter ${label} (${min}–${max} characters).` : undefined;
-}
-
-function parseSchedule(formData: FormData, errors: ListingFieldErrors): ListingSchedule | undefined {
+// The schedule as typed, or undefined when no kind is chosen. Blank fields are
+// required here; their format is checked with the rest of the listing.
+function readSchedule(formData: FormData, errors: ListingFieldErrors): ListingScheduleDraft | undefined {
   const kind = text(formData, "scheduleKind");
   if (kind === "recurring") {
-    const days = formData
-      .getAll("days")
-      .map(String)
-      .filter((d): d is Weekday => !!oneOf(WEEKDAYS, d));
-    const startTime = text(formData, "startTime");
-    const endTime = text(formData, "endTime");
-    const frequency = oneOf(FREQUENCIES, text(formData, "frequency"));
-    const firstSession = text(formData, "firstSession");
-    const lastSession = text(formData, "lastSession");
-    if (days.length === 0) errors.days = "Choose at least one day.";
-    if (!TIME.test(startTime) || !TIME.test(endTime) || endTime <= startTime)
-      errors.startTime = "Enter a start and a later end time.";
-    if (!frequency) errors.frequency = "Choose how often it runs.";
-    if (!DATE.test(firstSession)) errors.firstSession = "Enter the first session date.";
-    if (lastSession && (!DATE.test(lastSession) || lastSession < firstSession))
-      errors.lastSession = "The last session must be on or after the first.";
-    if (errors.days || errors.startTime || errors.frequency || errors.firstSession || errors.lastSession || !frequency)
-      return undefined;
-    return { kind, days, startTime, endTime, frequency, firstSession, lastSession: lastSession || undefined };
+    const s = {
+      kind,
+      days: formTexts(formData, "days").filter((d): d is Weekday => !!oneOf(WEEKDAYS, d)),
+      startTime: text(formData, "startTime"),
+      endTime: text(formData, "endTime"),
+      frequency: oneOf(FREQUENCIES, text(formData, "frequency")),
+      firstSession: text(formData, "firstSession"),
+      lastSession: text(formData, "lastSession") || undefined,
+    } satisfies ListingScheduleDraft;
+    if (!s.days.length) errors.days = "Choose at least one day.";
+    if (!s.startTime) errors.startTime = "Enter the start time.";
+    if (!s.endTime) errors.endTime = "Enter the end time.";
+    if (!s.frequency) errors.frequency = "Choose how often it runs.";
+    if (!s.firstSession) errors.firstSession = "Enter the first session date.";
+    return s;
   }
   if (kind === "one_off") {
-    const date = text(formData, "date");
-    const startTime = text(formData, "oneOffStartTime");
-    const durationMinutes = Number(text(formData, "durationMinutes"));
-    if (!DATE.test(date)) errors.date = "Enter the date.";
-    if (!TIME.test(startTime)) errors.oneOffStartTime = "Enter the start time.";
-    if (!(Number.isInteger(durationMinutes) && durationMinutes > 0 && durationMinutes <= 24 * 60)) {
-      errors.durationMinutes = "Enter the length in minutes.";
-    }
-    if (errors.date || errors.oneOffStartTime || errors.durationMinutes) return undefined;
-    return { kind, date, startTime, durationMinutes };
+    const rawDuration = text(formData, "durationMinutes");
+    const s = {
+      kind,
+      date: text(formData, "date"),
+      startTime: text(formData, "oneOffStartTime"),
+      durationMinutes: rawDuration ? Number(rawDuration) : undefined,
+    } satisfies ListingScheduleDraft;
+    if (!s.date) errors.date = "Enter the date.";
+    if (!s.startTime) errors.oneOffStartTime = "Enter the start time.";
+    if (s.durationMinutes === undefined) errors.durationMinutes = "Enter the length in minutes.";
+    return s;
   }
   return undefined;
 }
@@ -86,76 +87,61 @@ export function parseListingInput(
   existing?: Listing,
 ): { ok: true; input: ListingInput } | { ok: false; errors: ListingFieldErrors } {
   const errors: ListingFieldErrors = {};
-  const set = (key: string, message: string | undefined) => {
-    if (message) errors[key] = message;
-  };
-
-  const title = text(formData, "title");
-  const description = text(formData, "description");
-  const category = text(formData, "category");
   const city = CITIES.find((c) => c.name === text(formData, "city"));
-  set("title", lengthError(title, "a title", LISTING_LIMITS.title));
-  set("description", lengthError(description, "a description", LISTING_LIMITS.description));
-  set("category", isCategory(category) ? undefined : "Choose a category.");
-  set("city", city ? undefined : "Choose a city.");
-
+  if (!city) errors.city = "Choose a city.";
+  const category = text(formData, "category");
+  if (!isCategory(category)) errors.category = "Choose a category.";
   const area = text(formData, "area");
   if (area && city && !city.areas.includes(area)) errors.area = `Choose an area in ${city.name}.`;
 
-  const websiteUrl = text(formData, "websiteUrl");
-  const imageUrl = text(formData, "imageUrl");
-  if (websiteUrl && !/^https?:\/\/\S+$/.test(websiteUrl))
-    errors.websiteUrl = "Enter a full web address, or leave it empty.";
-  if (imageUrl && !/^https:\/\/\S+$/.test(imageUrl))
-    errors.imageUrl = "Enter a full https:// image address, or leave it empty.";
-
-  const ageBands = formData.getAll("ageBands").map(String).filter(isAgeBand);
   const format = oneOf(LISTING_FORMATS, text(formData, "format"));
   const address = text(formData, "address");
   if (format === "venue" && !address) errors.address = "Enter the venue address.";
-  const groupSize = text(formData, "groupSize");
-  if (groupSize && !GROUP_SIZES.includes(groupSize)) errors.groupSize = "Choose a group size.";
-  const season = text(formData, "season");
-  if (season && !SEASONS.includes(season)) errors.season = "Choose a season.";
 
-  const schedule = parseSchedule(formData, errors);
-
-  const rawPrice = text(formData, "price").replace(/[,\s₦]/g, "");
-  const amount = rawPrice ? Number(rawPrice) : undefined;
-  if (amount !== undefined && !(Number.isInteger(amount) && amount >= 0 && amount <= LISTING_LIMITS.price.max)) {
-    errors.price = "Enter the price as a whole number of naira, or leave it empty.";
+  const draft = readSchedule(formData, errors);
+  const scheduleErrors: ListingFieldErrors = draft ? { ...listingScheduleErrors(draft) } : {};
+  // The one-off start time has its own field name on this form.
+  if (draft?.kind === "one_off" && scheduleErrors.startTime) {
+    scheduleErrors.oneOffStartTime = scheduleErrors.startTime;
+    delete scheduleErrors.startTime;
   }
-  const priceBasis = oneOf(PRICE_BASES, text(formData, "priceBasis"));
-  if (amount !== undefined && !priceBasis) errors.priceBasis = "Say what the price covers.";
+  const complete = draft && !Object.keys({ ...errors, ...scheduleErrors }).some((k) => SCHEDULE_FIELDS.has(k));
 
-  if (Object.keys(errors).length > 0 || !city) return { ok: false, errors };
-  return {
-    ok: true,
-    input: {
-      // Fields this form doesn't edit are kept as they were.
-      cover: existing?.cover,
-      priceList: existing?.priceList,
-      extraCosts: existing?.extraCosts,
-      title,
-      description,
-      category,
-      city: city.name,
-      area: area || undefined,
-      // Keep the listing's own location unless its city changed; otherwise use
-      // the city centre until there is a map picker / geocoder.
-      location: existing && existing.city === city.name ? existing.location : city.centre,
-      tags: list(text(formData, "tags")),
-      websiteUrl: websiteUrl || undefined,
-      imageUrl: imageUrl || undefined,
-      ageBands: AGE_BANDS.map((b) => b.id).filter((id) => ageBands.includes(id)),
-      groupSize: groupSize || undefined,
-      format,
-      address: address || undefined,
-      season: season || undefined,
-      schedule,
-      price: amount === undefined ? undefined : { amount, currency: "NGN" },
-      priceBasis,
-      inclusions: list(text(formData, "inclusions")),
-    },
+  const amount = parseNaira(text(formData, "price"));
+  if (amount === null) errors.price = "Enter the price as a whole number of naira, or leave it empty.";
+  const priceBasis = oneOf(PRICE_BASES, text(formData, "priceBasis"));
+  if (amount !== undefined && amount !== null && !priceBasis) errors.priceBasis = "Say what the price covers.";
+
+  const ageBands = formTexts(formData, "ageBands").filter(isAgeBand);
+  const input: ListingInput = {
+    // Fields this form doesn't edit are kept as they were.
+    cover: existing?.cover,
+    priceList: existing?.priceList,
+    extraCosts: existing?.extraCosts,
+    title: text(formData, "title"),
+    description: text(formData, "description"),
+    category,
+    city: city?.name ?? "",
+    area: area || undefined,
+    // Keep the listing's own location unless its city changed; otherwise use
+    // the city centre until there is a map picker / geocoder.
+    location: existing && existing.city === city?.name ? existing.location : (city ?? CITIES[0]!).centre,
+    tags: list(text(formData, "tags")),
+    websiteUrl: text(formData, "websiteUrl") || undefined,
+    imageUrl: text(formData, "imageUrl") || undefined,
+    ageBands: AGE_BANDS.map((b) => b.id).filter((id) => ageBands.includes(id)),
+    groupSize: text(formData, "groupSize") || undefined,
+    format,
+    address: address || undefined,
+    season: text(formData, "season") || undefined,
+    schedule: complete ? (draft as ListingSchedule) : undefined,
+    price: typeof amount === "number" ? { amount, currency: "NGN" } : undefined,
+    priceBasis,
+    inclusions: list(text(formData, "inclusions")),
   };
+
+  // Required answers above win over core's format messages.
+  Object.assign(errors, { ...listingInputErrors(input), ...scheduleErrors, ...errors });
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, input };
 }

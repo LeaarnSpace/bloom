@@ -1,12 +1,11 @@
-import type { Listing, Provider } from "@bloom/core";
+import { LISTING_STATUSES, PROVIDER_STATUSES, type Listing, type Provider } from "@bloom/core";
 import { services } from "@/services";
-import { LISTING_STATUSES, REVIEW_STATUSES } from "./review";
 
 // Admin lists show every status. The ports list by status, so this is one call
 // per status, never one per row.
 
 export async function allProviders(): Promise<Provider[]> {
-  const groups = await Promise.all(REVIEW_STATUSES.map((s) => services.providers.listByStatus(s)));
+  const groups = await Promise.all(PROVIDER_STATUSES.map((s) => services.providers.listByStatus(s)));
   return groups.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -41,6 +40,4 @@ export function matchesQuery(query: string | undefined, fields: (string | undefi
   return words.every((w) => haystack.includes(w));
 }
 
-export function firstParam(value: string | string[] | undefined): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
+// Kept for pages outside (admin) that still import it from here.

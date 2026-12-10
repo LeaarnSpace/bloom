@@ -37,10 +37,6 @@
   --primary-hover: #24345a;
   --radius-sm: 0.5rem;
 
-  /* Status chips the V5 frames don't have: rejected and draft. */
-  --tone-danger: #fdd9d5;
-  --tone-neutral: #e9ecf2;
-
   /* Stat tile colours (icon chip background, icon, chart line). */
   --tile-blue: #e8f0ff;
   --tile-blue-ink: #2f5bd3;

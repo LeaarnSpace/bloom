@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { AD_IMAGE_MAX_BYTES, AD_IMAGE_TYPES, AD_SLOTS, type Ad } from "@bloom/core";
-import { initialFormState, type FormState } from "@/lib/form";
+import { AD_IMAGE_MAX_BYTES, AD_IMAGE_TYPES, AD_SLOTS, type Ad, initialFormState, type FormState } from "@bloom/core";
 import { ButtonLink, Card, CardHeader, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
 import s from "./ads.module.css";
 
@@ -24,7 +23,7 @@ export function AdForm({
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
   const v = state.values;
-  const e = state.fieldErrors ?? {};
+  const e = state.errors ?? {};
   // After a failed submit show what was typed; otherwise the saved ad.
   const value = (name: string, saved?: string) => (v ? v[name] : saved);
   const [preview, setPreview] = useState<string>();
@@ -34,7 +33,7 @@ export function AdForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.message && <Notice tone="error">{state.message}</Notice>}
 
       <Card aria-labelledby="creative">
         <CardHeader id="creative" eyebrow="1" title="The ad" />

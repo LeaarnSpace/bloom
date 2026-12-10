@@ -1,10 +1,17 @@
+/** A static image import (Next's StaticImageData). */
+export interface Drawing {
+  src: string;
+  width: number;
+  height: number;
+}
+
 /**
- * A card illustration (Figma node 2576:53971), drawn inline so its parts can
- * move: `motion` is the class whose keyframes animate them while the card is
- * hovered, and `hover` the card colour that suits the picture.
+ * A card illustration (Figma node 2576:53971): `drawing` is its optimised SVG
+ * file (<key>.min.svg, from build.mjs), `motion` the class whose keyframes move
+ * its parts while the card is hovered, and `hover` the card colour that suits it.
  */
 export interface CardArt {
-  markup: string;
+  drawing: Drawing;
   motion?: string;
   hover?: string;
 }

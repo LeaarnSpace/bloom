@@ -92,6 +92,4 @@ export interface EnquiryInbox {
   setStatus(id: string, status: "closed" | "inactive"): Promise<Enquiry | null>;
   // Newest first.
   listLeads(providerId: string): Promise<Lead[]>;
-  // Account deletion removes the provider's conversations and leads.
-  removeByProvider(providerId: string): Promise<void>;
 }

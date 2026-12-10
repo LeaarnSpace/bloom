@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BloomLogo } from "@bloom/brand-icon/logo";
-import { routes, SITE_NAV, type SiteNavId } from "@bloom/design-kit";
+import { routes, SITE_NAV, siteNavHref } from "@bloom/design-kit";
 import { HeroIllustration } from "../HeroIllustration";
 import { heroLead } from "../content";
 import { intro, Word } from "../motion";
@@ -16,13 +16,6 @@ import s from "./masthead.module.css";
 // them as the first children of the page and of <main>, so React keeps them
 // across a design switch and the entrance never replays.
 
-// Pages not built yet (About) show as plain text, like the footer links.
-function navHref(id: SiteNavId, contactEmail?: string): string | undefined {
-  if (id === "events") return routes.events();
-  if (id === "contact") return contactEmail ? `mailto:${contactEmail}` : undefined;
-  return undefined;
-}
-
 export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; contactEmail?: string }) {
   return (
     <header className={s.header}>
@@ -32,7 +25,7 @@ export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; con
         </a>
         <nav aria-label="Main" {...intro("drop", s.nav, 80)}>
           {SITE_NAV.map(({ id, label }) => {
-            const href = navHref(id, contactEmail);
+            const href = siteNavHref(id, contactEmail);
             // Plain <a>: a full page load, so each page gets its own design and fonts.
             return href ? (
               <a key={id} href={href} className={s.navLink}>

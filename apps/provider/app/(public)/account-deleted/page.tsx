@@ -10,7 +10,10 @@ export default function AccountDeletedPage() {
     <Section tone="subtle" spacing="auth">
       <div className={s.stack}>
         <PageTitle size="hero">Account deleted</PageTitle>
-        <Lead>Your profile, listings and enquiries have been removed from Bloom. You are welcome back any time.</Lead>
+        <Lead>
+          Your profile and listings are no longer on Bloom. You are welcome back any time: sign up with the same email
+          to start a new account.
+        </Lead>
         <ButtonRow>
           <ButtonLink href="/">Back to Bloom for providers</ButtonLink>
         </ButtonRow>

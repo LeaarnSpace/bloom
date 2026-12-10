@@ -1,54 +1,10 @@
-/* Form fields from "Add listing - Activity basics": small uppercase label,
-   44px control on the band fill with a subtle border, 4px radius. */
-.field {
-  display: grid;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
+/* Checkboxes and radio groups (back office only); text styles match the
+   shared compact fields. */
 .label {
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.control {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-}
-.control:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-color: var(--primary);
-}
-.control[aria-invalid="true"] {
-  border-color: var(--danger);
-}
-
-textarea.control {
-  min-height: 7rem;
-  resize: vertical;
-}
-
-select.control {
-  appearance: none;
-  padding-right: 2.25rem;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 1.125rem) 50%,
-    calc(100% - 0.8125rem) 50%;
-  background-size: 0.3125rem 0.3125rem;
-  background-repeat: no-repeat;
 }
 
 .hint {

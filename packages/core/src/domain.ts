@@ -64,6 +64,8 @@ export interface Provider extends ProviderInput {
   verificationSubmittedAt?: string;
   // Set when the provider publishes their profile (onboarding step 4).
   publishedAt?: string;
+  // Set while the account is deactivated (core accounts.ts). Nothing is deleted.
+  deletedAt?: string;
 }
 
 // Only "approved" listings are public. Drafts are private to the provider and

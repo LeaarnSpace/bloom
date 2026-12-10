@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
 import {
   SIGN_IN_CODE_MINUTES,
+  canSignIn,
   type AuthService,
   type CodeSender,
   type Identifier,
@@ -27,7 +28,12 @@ const toUser = (r: UserRow): User => ({
   ...(r.phone && { phone: r.phone }),
   role: r.role as User["role"],
   ...(r.providerId && { providerId: r.providerId }),
+  riskStatus: r.riskStatus as User["riskStatus"],
 });
+
+// Deactivated and fraud-suspected accounts can't sign in (core canSignIn).
+const signsIn = (r: UserRow) =>
+  canSignIn({ riskStatus: r.riskStatus as User["riskStatus"], deletedAt: r.deletedAt?.toISOString() });
 
 export interface PostgresAuthOptions {
   sender: CodeSender;
@@ -54,12 +60,12 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
     return used.length === 1;
   }
 
-  async function findOrCreateUser(to: Identifier): Promise<User> {
+  async function findOrCreateUser(to: Identifier): Promise<UserRow> {
     const [existing] = await db
       .select()
       .from(users)
       .where(eq(column(to.kind), to.value));
-    if (existing) return toUser(existing);
+    if (existing) return existing;
     const [created] = await db
       .insert(users)
       .values({
@@ -69,13 +75,13 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
       })
       .onConflictDoNothing()
       .returning();
-    if (created) return toUser(created);
+    if (created) return created;
     // Created at the same moment by another request.
     const [raced] = await db
       .select()
       .from(users)
       .where(eq(column(to.kind), to.value));
-    return toUser(raced!);
+    return raced!;
   }
 
   return {
@@ -110,8 +116,9 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
     },
 
     async verifyCode(to, code) {
-      if (!(await consumeCode(to, code))) return null;
+      if (!(await consumeCode(to, code))) return { ok: false, reason: "invalid_code" };
       const user = await findOrCreateUser(to);
+      if (!signsIn(user)) return { ok: false, reason: "closed" };
       const session: Session = {
         token: randomBytes(32).toString("hex"),
         userId: user.id,
@@ -122,7 +129,7 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
         userId: user.id,
         expiresAt: new Date(session.expiresAt),
       });
-      return session;
+      return { ok: true, session };
     },
 
     async getUser(token) {
@@ -136,7 +143,7 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
         await db.delete(sessions).where(eq(sessions.tokenHash, sha256(token)));
         return null;
       }
-      return toUser(row.user);
+      return signsIn(row.user) ? toUser(row.user) : null;
     },
 
     async signOut(token) {
@@ -166,11 +173,6 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
         throw error;
       }
       return { ok: true };
-    },
-
-    async deleteUser(userId) {
-      // Sessions go with it (on delete cascade).
-      await db.delete(users).where(eq(users.id, userId));
     },
   };
 }

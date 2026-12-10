@@ -3,7 +3,7 @@
 import { Alert, TextField, TextLink } from "@bloom/app-ui";
 import { useActionState } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { initialFormState, type FormState } from "@bloom/core";
 import s from "./AuthForms.module.css";
 
 // The auth card for create account (439:9165) and log in (754:13165).

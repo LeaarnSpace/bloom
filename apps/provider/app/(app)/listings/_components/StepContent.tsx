@@ -1,7 +1,9 @@
 import {
   AGE_BANDS,
+  LISTING_STEP_LABELS,
   LISTING_STEPS,
   WEEKDAYS,
+  WEEKDAY_SHORT_LABELS,
   type Listing,
   type ListingInput,
   type ListingStep,
@@ -13,22 +15,20 @@ import { saveListingStep } from "@/app/actions/listings";
 import {
   AREA_OPTIONS,
   CATEGORY_OPTIONS,
-  DURATION_OPTIONS,
   FREQUENCY_OPTIONS,
   GROUP_SIZE_OPTIONS,
   PRICE_BASIS_OPTIONS,
   SEASON_OPTIONS,
-  TIME_OPTIONS,
   areaValue,
+  durationOptions,
 } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
 import { AudienceForm, BasicsForm, PriceForm, ScheduleForm } from "./StepForms";
 import { StepFrame } from "./StepFrame";
 
-// Copy for each step, from the frames.
-const COPY: Record<ListingStep, { title: string; lead: string; tips: string[] }> = {
+// Copy for each step, from the frames. The heading is the step's name unless set here.
+const COPY: Record<ListingStep, { title?: string; lead: string; tips: string[] }> = {
   basics: {
-    title: "Activity basics",
     lead: "Give parents the essentials first. A clear title, useful tags and a specific description help the right families find you.",
     tips: [
       "Use a clear name parents would search for",
@@ -37,7 +37,6 @@ const COPY: Record<ListingStep, { title: string; lead: string; tips: string[] }>
     ],
   },
   audience: {
-    title: "Audience and format",
     lead: "Tell parents who it suits and how the activity works.",
     tips: [
       "Select every age band the programme suits so parents see the right fit",
@@ -50,7 +49,6 @@ const COPY: Record<ListingStep, { title: string; lead: string; tips: string[] }>
     tips: ["Recurring listings show days, times and frequency", "One-off listings show a single date and duration"],
   },
   price: {
-    title: "Price and inclusions",
     lead: "State the full price and spell out what families get. Be upfront about anything they need to pay for separately.",
     tips: [
       "Say what is and is not included",
@@ -60,7 +58,7 @@ const COPY: Record<ListingStep, { title: string; lead: string; tips: string[] }>
   },
 };
 
-const DAY_LABELS = WEEKDAYS.map((d) => ({ value: d, label: d[0]!.toUpperCase() + d.slice(1) }));
+const DAY_LABELS = WEEKDAYS.map((d) => ({ value: d, label: WEEKDAY_SHORT_LABELS[d] }));
 const AGE_OPTIONS = AGE_BANDS.map((b) => ({ value: b.id, label: `${b.min}–${b.max} years` }));
 
 function form(step: ListingStep, listing: Listing | null, input: ListingInput): ReactNode {
@@ -112,9 +110,8 @@ function form(step: ListingStep, listing: Listing | null, input: ListingInput): 
           draft={draft}
           options={{
             days: DAY_LABELS,
-            times: TIME_OPTIONS,
             frequencies: FREQUENCY_OPTIONS,
-            durations: DURATION_OPTIONS,
+            durations: durationOptions(sch?.kind === "one_off" ? sch.durationMinutes : undefined),
           }}
           initial={{
             scheduleKind: sch?.kind ?? "",
@@ -167,7 +164,7 @@ export function StepContent({
   return (
     <StepFrame
       step={LISTING_STEPS.indexOf(step)}
-      title={copy.title}
+      title={copy.title ?? LISTING_STEP_LABELS[step]}
       lead={lead}
       tips={copy.tips}
       listing={listing}

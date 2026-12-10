@@ -1,8 +1,8 @@
-import { isListingStepComplete, LISTING_STEPS, type ListingInput } from "@bloom/core";
+import { isListingStepComplete, LISTING_STEP_LABELS, LISTING_STEPS, type ListingInput } from "@bloom/core";
 import { Section, Stepper } from "@bloom/app-ui";
 
 // Figma "Section — Progress" on the add-listing frames (439:9799).
-const LABELS = ["Activity basics", "Audience and format", "Schedule", "Price and inclusions", "Preview listing"];
+const LABELS = [...LISTING_STEPS.map((step) => LISTING_STEP_LABELS[step]), "Preview listing"];
 const PATHS = [...LISTING_STEPS, "preview"];
 
 // Steps link back once the listing exists; ticks show finished steps, so

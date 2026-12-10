@@ -1,7 +1,8 @@
+import { firstParam } from "@bloom/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { allProviders, firstParam } from "@/lib/data";
+import { allProviders } from "@/lib/data";
 import { ButtonLink, EmptyState, PageBody, PageHeader } from "@/ui";
 import { saveListing } from "../actions";
 import { ListingForm } from "../ListingForm";

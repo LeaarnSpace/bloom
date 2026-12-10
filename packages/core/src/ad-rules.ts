@@ -1,4 +1,5 @@
 import { isAdSlot, type AdInput } from "./ads";
+import { isEmail } from "./auth";
 import { IMAGE_TYPES } from "./files";
 
 export type AdInputErrors = Partial<Record<keyof AdInput | "image", string>>;
@@ -23,7 +24,6 @@ export function adInputErrors(input: Partial<AdInput>): AdInputErrors {
   if (!input.startsOn || !isDate(input.startsOn)) e.startsOn = "Choose the first day.";
   if (!input.endsOn || !isDate(input.endsOn)) e.endsOn = "Choose the last day.";
   else if (input.startsOn && input.endsOn < input.startsOn) e.endsOn = "The last day can’t be before the first.";
-  if (input.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.contactEmail))
-    e.contactEmail = "Enter a valid email address.";
+  if (input.contactEmail && !isEmail(input.contactEmail)) e.contactEmail = "Enter a valid email address.";
   return e;
 }

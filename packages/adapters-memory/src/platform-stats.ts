@@ -1,20 +1,17 @@
 import {
+  LISTING_STATUSES,
+  PROVIDER_STATUSES,
   eachLocalDate,
   emptyCounts,
   localDate,
   utcBounds,
   type ListingRepository,
-  type ListingStatus,
   type PlatformDay,
   type PlatformOverview,
   type PlatformStats,
   type ProviderRepository,
-  type ProviderStatus,
   type TrackedEvent,
 } from "@bloom/core";
-
-const PROVIDER_STATUSES: ProviderStatus[] = ["pending", "approved", "rejected"];
-const LISTING_STATUSES: ListingStatus[] = ["draft", "pending", "approved", "rejected"];
 
 export interface MemoryPlatformStatsSources {
   providers: ProviderRepository;

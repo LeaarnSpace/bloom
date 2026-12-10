@@ -1,12 +1,6 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import {
-  SIGN_IN_CODE_MINUTES,
-  type AuthService,
-  type CodeSender,
-  type Identifier,
-  type Session,
-  type User,
-} from "@bloom/core";
+import { SIGN_IN_CODE_MINUTES, type AuthService, type CodeSender, type Identifier, type Session } from "@bloom/core";
+import { createMemoryUserStore, toUser, type MemoryUser, type MemoryUserStore, type SeedUser } from "./users";
 
 const CODE_TTL_MS = SIGN_IN_CODE_MINUTES * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
@@ -28,23 +22,30 @@ export interface MemoryAuthOptions {
   // Emails / E.164 phone numbers that become admins on first sign-in.
   adminIdentifiers?: string[];
   // Accounts that exist from the start (demo data), e.g. linked to seed providers.
-  seedUsers?: Omit<User, "id" | "role">[];
+  seedUsers?: SeedUser[];
+  // Shared with the account store (createMemoryServices passes one).
+  store?: MemoryUserStore;
 }
 
-export function createMemoryAuth({ sender, adminIdentifiers = [], seedUsers = [] }: MemoryAuthOptions): AuthService {
+export function createMemoryAuth({
+  sender,
+  adminIdentifiers = [],
+  seedUsers = [],
+  store = createMemoryUserStore(seedUsers),
+}: MemoryAuthOptions): AuthService {
   const codes = new Map<string, PendingCode>();
-  const users: User[] = seedUsers.map((u, i) => ({ ...u, id: `u${i + 1}`, role: "provider" }));
-  // Ids keep counting past deleted users so an id is never reused.
-  let nextUserId = users.length + 1;
-  const sessions = new Map<string, Session>();
+  const { users, sessions } = store;
+  const byId = (id: string) => users.find((u) => u.userId === id);
 
-  function findOrCreateUser(id: Identifier): User {
+  function findOrCreateUser(id: Identifier): MemoryUser {
     const existing = users.find((u) => u[id.kind] === id.value);
     if (existing) return existing;
-    const user: User = {
-      id: `u${nextUserId++}`,
+    const user: MemoryUser = {
+      userId: store.nextId(),
       [id.kind]: id.value,
       role: adminIdentifiers.includes(id.value) ? "admin" : "provider",
+      riskStatus: "CLEAR",
+      createdAt: new Date().toISOString(),
     };
     users.push(user);
     return user;
@@ -72,16 +73,17 @@ export function createMemoryAuth({ sender, adminIdentifiers = [], seedUsers = []
     },
 
     async verifyCode(to, code) {
-      if (!consumeCode(to, code)) return null;
+      if (!consumeCode(to, code)) return { ok: false, reason: "invalid_code" };
 
       const user = findOrCreateUser(to);
+      if (!toUser(user)) return { ok: false, reason: "closed" };
       const session: Session = {
         token: randomBytes(32).toString("hex"),
-        userId: user.id,
+        userId: user.userId,
         expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
       };
       sessions.set(session.token, session);
-      return session;
+      return { ok: true, session };
     },
 
     async getUser(token) {
@@ -91,7 +93,8 @@ export function createMemoryAuth({ sender, adminIdentifiers = [], seedUsers = []
         sessions.delete(token);
         return null;
       }
-      return users.find((u) => u.id === session.userId) ?? null;
+      const user = byId(session.userId);
+      return user ? toUser(user) : null;
     },
 
     async signOut(token) {
@@ -99,22 +102,16 @@ export function createMemoryAuth({ sender, adminIdentifiers = [], seedUsers = []
     },
 
     async linkProvider(userId, providerId) {
-      const user = users.find((u) => u.id === userId);
+      const user = byId(userId);
       if (user) user.providerId = providerId;
     },
 
     async changeIdentifier(userId, to, code) {
-      const user = users.find((u) => u.id === userId);
+      const user = byId(userId);
       if (!user || !consumeCode(to, code)) return { ok: false, reason: "invalid_code" };
-      if (users.some((u) => u.id !== userId && u[to.kind] === to.value)) return { ok: false, reason: "taken" };
+      if (users.some((u) => u.userId !== userId && u[to.kind] === to.value)) return { ok: false, reason: "taken" };
       user[to.kind] = to.value;
       return { ok: true };
-    },
-
-    async deleteUser(userId) {
-      const i = users.findIndex((u) => u.id === userId);
-      if (i !== -1) users.splice(i, 1);
-      for (const [token, session] of sessions) if (session.userId === userId) sessions.delete(token);
     },
   };
 }

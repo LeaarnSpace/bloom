@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ageRangeLabel, EVENT_TYPE_LABELS, genreGroup, REPORT_CONCERN_LABELS } from "@bloom/core";
+import {
+  ageRangeLabel,
+  EVENT_TYPE_LABELS,
+  genreGroup,
+  hasEnded,
+  lastDate,
+  platformToday,
+  REPORT_CONCERN_LABELS,
+  firstParam,
+} from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { firstParam } from "@/lib/data";
 import { env } from "@/lib/env";
 import { EVENT_SOURCE_LABELS, formatPrice, repeatLabel } from "@/lib/event-labels";
 import { formatDateTime, formatLocalDay } from "@/lib/format";
@@ -70,7 +78,11 @@ export default async function EventPage({ params, searchParams }: Props) {
     events.listByStatus("pending"),
   ]);
   if (!event) notFound();
-  const next = pending.find((e) => e.id !== id);
+  const today = platformToday();
+  // The next current event in the queue: ended ones wait under Past instead.
+  const next = pending.find((e) => e.id !== id && !hasEnded(e, today));
+  const ended = hasEnded(event, today);
+  const last = lastDate(event);
   const open = reports.filter((r) => !r.resolvedAt);
   const place = event.online
     ? "Online"
@@ -134,6 +146,15 @@ export default async function EventPage({ params, searchParams }: Props) {
       />
       <PageBody>
         {saved && <Notice tone="success">Event saved. {STATUS_SENTENCE[event.status]}</Notice>}
+        {ended && (
+          <Notice>
+            <strong>This event has ended{last ? ` (its last day was ${formatLocalDay(last)})` : ""}.</strong> It isn’t
+            shown on the site whatever its status, and it’s listed under Past.
+            {event.status === "pending" || event.status === "removed"
+              ? " Approving it won’t put it back on the site unless you edit it to a date that hasn’t passed."
+              : ""}
+          </Notice>
+        )}
         {noPicture && (
           <Notice tone="error">
             <strong>No picture from the organiser’s page.</strong> {noPicture.slice(0, 200)}

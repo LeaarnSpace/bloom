@@ -1,18 +1,19 @@
 import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
-import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
+import { ageRangeLabel } from "@bloom/core";
+import type { CardOccurrence } from "@/events/lib/card-event";
 import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/events/components/icons";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { pastelFor } from "@/events/lib/art";
 import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
-import { discount, placeLabel, priceSummary, TYPE_PILLS } from "@/events/lib/format";
+import { discount, placeLabel, priceSummary, frequencyPill } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import s from "./card.module.css";
 import t from "./tokens.module.css";
 
 // One event on one day: "Event — …" (190 high) and "Spotlight — …" (210 high).
-export function EventCard({ occurrence, spotlight = false }: { occurrence: EventOccurrence; spotlight?: boolean }) {
+export function EventCard({ occurrence, spotlight = false }: { occurrence: CardOccurrence; spotlight?: boolean }) {
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
   const titleId = `event-${event.id}-${date}${spotlight ? "-spotlight" : ""}`;
@@ -48,7 +49,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: Event
             <span className={`${t.pill} ${t.pillSpotlight}`}>★&nbsp;&nbsp;Spotlight</span>
           ) : (
             <>
-              <span className={t.pill}>{TYPE_PILLS[event.type]}</span>
+              <span className={t.pill}>{frequencyPill(event)}</span>
               {discount(event) && <span className={`${t.pill} ${t.pillDiscount}`}>Bloom Discount</span>}
               <span className={s.organiser}>By {event.organiserName}</span>
             </>

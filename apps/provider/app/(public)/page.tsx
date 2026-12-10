@@ -1,7 +1,7 @@
 import { BulletList, ButtonLink, Eyebrow, Pill, Section } from "@bloom/app-ui";
 import { redirect } from "next/navigation";
-import { trialOffer, type Plan } from "@bloom/core";
-import { findPlan, formatNaira, getPlanCatalog } from "@/lib/plan";
+import { findPlan, formatNaira, trialOffer, type Plan } from "@bloom/core";
+import { getPlanCatalog } from "@/lib/plan";
 import { getCurrentUser } from "@/lib/session";
 import s from "./landing.module.css";
 

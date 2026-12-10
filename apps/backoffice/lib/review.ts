@@ -1,16 +1,24 @@
-import type { ListingStatus, ProviderStatus, ReviewDecision } from "@bloom/core";
+import {
+  PROVIDER_STATUSES,
+  type EventStatus,
+  type ListingStatus,
+  type ProviderStatus,
+  type ReviewDecision,
+} from "@bloom/core";
 
 // The states an admin decision moves between, shared by providers and listings.
 export type ReviewStatus = ProviderStatus & ListingStatus;
-export const REVIEW_STATUSES: ReviewStatus[] = ["pending", "approved", "rejected"];
-// Listings can also be drafts: private to the provider, never in the queue.
-export const LISTING_STATUSES: ListingStatus[] = ["pending", "approved", "rejected", "draft"];
+export const REVIEW_STATUSES: readonly ReviewStatus[] = PROVIDER_STATUSES;
+// Listings can also be drafts: private to the provider, never in the queue, so last.
+export const LISTING_STATUS_TABS: readonly ListingStatus[] = [...REVIEW_STATUSES, "draft"];
 
-export const STATUS_LABELS: Record<ListingStatus, string> = {
+// Tab and heading words for every reviewed record (providers, listings, events).
+export const STATUS_LABELS: Record<ListingStatus | EventStatus, string> = {
   draft: "Drafts",
   pending: "Pending",
   approved: "Approved",
   rejected: "Rejected",
+  removed: "Removed",
 };
 
 export function parseStatus(value: unknown): ReviewStatus | undefined {
@@ -18,7 +26,7 @@ export function parseStatus(value: unknown): ReviewStatus | undefined {
 }
 
 export function parseListingStatus(value: unknown): ListingStatus | undefined {
-  return LISTING_STATUSES.find((s) => s === value);
+  return LISTING_STATUS_TABS.find((s) => s === value);
 }
 
 export const NOTE_MAX = 500;

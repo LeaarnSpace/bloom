@@ -8,6 +8,8 @@ import {
   tidyAreaName,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
+  firstParam,
+  formatNaira,
   type AgeBand,
   type Category,
   type EventQuery,
@@ -61,7 +63,6 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 const all = (value: string | string[] | undefined) =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
-const one = (value: string | string[] | undefined) => all(value)[0];
 const allowed = <T extends string>(values: string[], known: readonly T[]) =>
   [...new Set(values)].filter((v): v is T => (known as readonly string[]).includes(v));
 
@@ -78,14 +79,14 @@ function amount(value: string | undefined): number | undefined {
 }
 
 export function parseParams(sp: SearchParams): ListingParams {
-  const view = allowed([one(sp.view) ?? ""], VIEWS)[0] ?? DEFAULT_VIEW;
-  const date = one(sp.date);
-  const text = one(sp.q)?.trim().slice(0, 100);
+  const view = allowed([firstParam(sp.view) ?? ""], VIEWS)[0] ?? DEFAULT_VIEW;
+  const date = firstParam(sp.date);
+  const text = firstParam(sp.q)?.trim().slice(0, 100);
   // A ticked genre group means every genre in it.
   const groups = all(sp.group);
   const genres = [...all(sp.genre), ...EVENT_GENRES.filter((g) => groups.includes(g.group)).flatMap((g) => g.genres)];
-  const priceMin = amount(one(sp.min));
-  const priceMax = amount(one(sp.max));
+  const priceMin = amount(firstParam(sp.min));
+  const priceMax = amount(firstParam(sp.max));
   return {
     view,
     date: isLocalDate(date) ? date : undefined,
@@ -99,7 +100,7 @@ export function parseParams(sp: SearchParams): ListingParams {
     states: allowed(all(sp.state), STATES),
     // Any area name: staff add areas as events arrive (one no event uses matches nothing).
     areas: [...new Set(all(sp.area).map(tidyAreaName))].filter((a) => a && a.length <= AREA_NAME_MAX).slice(0, 20),
-    online: one(sp.online) === "1",
+    online: firstParam(sp.online) === "1",
     prices: allowed(
       all(sp.price),
       PRICE_BANDS.map((b) => b.id),
@@ -110,7 +111,7 @@ export function parseParams(sp: SearchParams): ListingParams {
     types: allowed(all(sp.type), EVENT_TYPES),
     sort:
       allowed(
-        [one(sp.sort) ?? ""],
+        [firstParam(sp.sort) ?? ""],
         SORTS.map((s) => s.id),
       )[0] ?? "soonest",
   };
@@ -226,10 +227,20 @@ export function activeChips(p: ListingParams, viewLabel?: string): { label: stri
   return chips;
 }
 
-const naira = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
-
 /** "₦0 — ₦60,000+", as the slider shows it. */
 export function priceRangeLabel(p: Pick<ListingParams, "priceMin" | "priceMax">): string {
-  const max = p.priceMax === undefined ? `₦${naira.format(PRICE_RANGE.max)}+` : `₦${naira.format(p.priceMax)}`;
-  return `₦${naira.format(p.priceMin ?? 0)} — ${max}`;
+  const max = p.priceMax === undefined ? `${formatNaira(PRICE_RANGE.max)}+` : formatNaira(p.priceMax);
+  return `${formatNaira(p.priceMin ?? 0)} — ${max}`;
+}
+
+/** How many filters are ticked, for "Filters (n)": one per chip; the search and date view don't count. */
+export const activeFilterCount = (p: ListingParams) => activeChips({ ...p, text: undefined }).length;
+
+/** The bare URL's choices: what the static page is drawn for. */
+export const DEFAULT_PARAMS: ListingParams = parseParams({});
+
+/** The hidden fields a filter form sends so the choices it doesn't show are kept. */
+export function keptFields(p: ListingParams, omit: (keyof ListingParams)[]): [string, string][] {
+  const cleared = Object.fromEntries(omit.map((key) => [key, DEFAULT_PARAMS[key]]));
+  return [...new URLSearchParams(toSearch({ ...p, ...cleared }))];
 }

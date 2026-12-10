@@ -1,6 +1,6 @@
-import { categoryShortName, type Listing, type Provider } from "@bloom/core";
+import { LISTING_FORMAT_LABELS, PRICE_BASIS_LABELS, categoryShortName, type Listing, type Provider } from "@bloom/core";
 import { formatMoney } from "@/lib/format";
-import { describeSchedule, FORMAT_LABELS, PRICE_BASIS_LABELS } from "@/lib/listing-labels";
+import { describeSchedule } from "@/lib/listing-labels";
 import s from "./listing.module.css";
 
 // Roughly the listing card parents will see (My listings frame), so the
@@ -40,14 +40,14 @@ export function ListingPreview({ listing, provider }: { listing: Listing; provid
           </div>
           <div>
             <dt>Format</dt>
-            <dd>{listing.format ? FORMAT_LABELS[listing.format] : "—"}</dd>
+            <dd>{listing.format ? LISTING_FORMAT_LABELS[listing.format] : "—"}</dd>
           </div>
         </dl>
         <p className={s.description}>{listing.description}</p>
         <p className={s.price}>
           {formatMoney(listing.price)}
           {listing.price && listing.priceBasis && (
-            <span className={s.basis}> / {PRICE_BASIS_LABELS[listing.priceBasis].toLowerCase()}</span>
+            <span className={s.basis}> {PRICE_BASIS_LABELS[listing.priceBasis].toLowerCase()}</span>
           )}
         </p>
       </div>

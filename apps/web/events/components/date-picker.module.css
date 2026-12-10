@@ -178,17 +178,63 @@
   cursor: default;
 }
 
+/* Phones (1947:33558): a calendar card in the page, the whole row wide. A day
+   opens straight away, so there are no quick picks, legend or footer. */
 @media (max-width: 47.9375em) {
+  .root:has(.popover) {
+    flex-basis: 100%;
+  }
+
   .popover {
-    position: fixed;
-    top: auto;
-    right: 1rem;
-    bottom: 1rem;
-    left: 1rem;
-    width: auto;
+    position: static;
+    gap: 0.625rem;
+    width: 100%;
+    margin-top: 0.875rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    box-shadow: none;
+  }
+
+  .monthTitle {
+    font-size: 1.0625rem;
+  }
+
+  .monthButton {
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 0;
+  }
+
+  .quick,
+  .legend,
+  .footer {
+    display: none;
+  }
+
+  .grid {
+    border-spacing: 0 0.625rem;
+    margin-block: -0.625rem;
+  }
+
+  .grid th {
+    height: 0.9375rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
   }
 
   .day {
     width: 100%;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    font-weight: 400;
+  }
+
+  /* Only this month's days, as drawn (and no week of only next month's). */
+  .day[data-outside] {
+    visibility: hidden;
+  }
+
+  .grid tbody tr:not(:has(.day:not([data-outside]))) {
+    display: none;
   }
 }

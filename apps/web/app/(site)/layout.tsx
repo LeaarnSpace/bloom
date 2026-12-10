@@ -5,7 +5,7 @@ import { getActiveDesign } from "@bloom/designs/server";
 import { Tracker } from "@bloom/tracking/client";
 import { iconLinks } from "@bloom/brand-icon";
 import { siteMode } from "@/lib/site-mode";
-import { setDesign } from "./actions";
+import { setDesign } from "@/lib/design-actions";
 import { manrope } from "./fonts";
 
 export const metadata: Metadata = {

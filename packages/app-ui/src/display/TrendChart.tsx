@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId } from "react";
+import { ChartTable, count, tipPlace, useChartCursor, ValueGrid, yLabelChars } from "./chart-parts";
 import { labelIndexes, niceTicks, smoothPath } from "./chart-scale";
+import c from "./Chart.module.css";
 import s from "./TrendChart.module.css";
 
 export type ChartTone = "blue" | "green" | "amber" | "red" | "purple";
@@ -16,18 +18,6 @@ export interface TrendDatum {
 const AREA_FROM = 32; // More days than this read better as an area than as columns.
 const VIEW_W = 1000;
 const VIEW_H = 100;
-
-const count = (n: number) => n.toLocaleString("en-NG");
-
-// Beside the active day, never over it: to its right, or to its left in the
-// right part of the plot. `half` is half a column, as a fraction of the plot.
-function tipPlace(x: number, half: number) {
-  const gap = "0.625rem";
-  return x > 0.6
-    ? { right: `calc(${((1 - x + half) * 100).toFixed(3)}% + ${gap})` }
-    : { left: `calc(${((x + half) * 100).toFixed(3)}% + ${gap})` };
-}
-const compact = new Intl.NumberFormat("en-NG", { notation: "compact", maximumFractionDigits: 1 });
 
 // One daily series as a card-ready chart: headline total, rounded columns (or
 // a smooth area for long ranges), light value gridlines, sparse dates and a
@@ -51,7 +41,6 @@ export function TrendChart({
   /** Shown over the empty plot when every value is 0. */
   emptyText?: string;
 }) {
-  const [active, setActive] = useState<number | null>(null);
   const id = useId().replace(/[^\w-]/g, "");
   const n = data.length;
   const total = data.reduce((sum, d) => sum + d.value, 0);
@@ -63,7 +52,6 @@ export function TrendChart({
   // Horizontal position of day i, as a fraction of the plot width.
   const xAt = (i: number) => (area ? (n > 1 ? i / (n - 1) : 0.5) : (i + 0.5) / n);
   const yAt = (v: number) => v / top;
-  const yLabelChars = Math.max(1, ...ticks.map((t) => compact.format(t).length));
   const first = data[0];
   const last = data[n - 1];
   const summary =
@@ -71,38 +59,16 @@ export function TrendChart({
       ? `${title}: ${count(total)} ${valueName} from ${first.label} to ${last.label}` +
         (empty ? "." : `. Highest ${count(max)} on ${data.find((d) => d.value === max)!.label}.`)
       : `${title}: no data.`;
+  const { active, plotProps } = useChartCursor(n, empty, (f) =>
+    area ? Math.round(f * (n - 1)) : Math.min(n - 1, Math.floor(f * n)),
+  );
   const current = active === null ? undefined : data[active];
-
-  function pick(e: PointerEvent<HTMLDivElement>) {
-    const box = e.currentTarget.getBoundingClientRect();
-    const f = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1);
-    setActive(area ? Math.round(f * (n - 1)) : Math.min(n - 1, Math.floor(f * n)));
-  }
-
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    const at = active ?? n - 1;
-    const next =
-      e.key === "ArrowLeft"
-        ? at - 1
-        : e.key === "ArrowRight"
-          ? at + 1
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? n - 1
-              : e.key === "Escape"
-                ? null
-                : undefined;
-    if (next === undefined) return;
-    e.preventDefault();
-    setActive(next === null ? null : Math.min(Math.max(next, 0), n - 1));
-  }
 
   const points = data.map((d, i): [number, number] => [xAt(i) * VIEW_W, VIEW_H - yAt(d.value) * VIEW_H]);
   const line = smoothPath(points);
 
   return (
-    <figure className={`${s.figure} ${s[tone]}`} style={{ ["--y-chars" as string]: yLabelChars }}>
+    <figure className={`${s.figure} ${s[tone]}`} style={{ ["--y-chars" as string]: yLabelChars(ticks) }}>
       <figcaption className={s.head}>
         <span className={s.title}>{title}</span>
         <span className={s.total}>
@@ -111,27 +77,17 @@ export function TrendChart({
         </span>
       </figcaption>
 
-      <div className={s.chart}>
+      <div className={c.chart}>
         <div
           className={`${s.plot} ${active !== null ? s.hasActive : ""}`}
           role="img"
           aria-label={empty ? summary : `${summary} Use the arrow keys to read each day.`}
-          tabIndex={empty || n === 0 ? undefined : 0}
-          onPointerMove={empty ? undefined : pick}
-          onPointerDown={empty ? undefined : pick}
-          onPointerLeave={() => setActive(null)}
-          onKeyDown={empty ? undefined : onKey}
-          onFocus={() => !empty && setActive((a) => a ?? n - 1)}
-          onBlur={() => setActive(null)}
+          {...plotProps}
         >
-          {(empty ? [0] : ticks).map((t) => (
-            <div key={t} className={s.grid} style={{ bottom: `${yAt(t) * 100}%` }}>
-              {!empty && <span className={s.yLabel}>{compact.format(t)}</span>}
-            </div>
-          ))}
+          <ValueGrid ticks={ticks} empty={empty} yAt={yAt} />
 
           {empty ? (
-            <p className={s.empty}>{emptyText ?? `No ${valueName} in this period`}</p>
+            <p className={c.empty}>{emptyText ?? `No ${valueName} in this period`}</p>
           ) : area ? (
             <svg className={s.area} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="none" aria-hidden>
               <defs>
@@ -157,15 +113,15 @@ export function TrendChart({
             <>
               {area && (
                 <>
-                  <span className={s.cross} style={{ left: `${xAt(active) * 100}%` }} />
+                  <span className={c.cross} style={{ left: `${xAt(active) * 100}%` }} />
                   <span
-                    className={s.dot}
+                    className={c.dot}
                     style={{ left: `${xAt(active) * 100}%`, bottom: `${yAt(current.value) * 100}%` }}
                   />
                 </>
               )}
-              <span className={s.tip} style={tipPlace(xAt(active), area ? 0 : 0.5 / n)}>
-                <span className={s.tipDay}>{current.label}</span>
+              <span className={c.tip} style={tipPlace(xAt(active), area ? 0 : 0.5 / n)}>
+                <span className={c.tipDay}>{current.label}</span>
                 <span className={s.tipValue}>
                   <span className={s.swatch} />
                   {valueName.charAt(0).toUpperCase() + valueName.slice(1)}
@@ -177,12 +133,12 @@ export function TrendChart({
         </div>
 
         {n > 0 && (
-          <div className={s.xAxis} aria-hidden>
+          <div className={c.xAxis} aria-hidden>
             {labelIndexes(n).map((i, j, all) => (
               <span
                 key={data[i]!.key}
                 className={
-                  n > 7 && j === 0 ? s.xStart : n > 7 && j === all.length - 1 ? s.xEnd : j % 2 ? s.xOdd : undefined
+                  n > 7 && j === 0 ? c.xStart : n > 7 && j === all.length - 1 ? c.xEnd : j % 2 ? c.xOdd : undefined
                 }
                 style={{ left: `${xAt(i) * 100}%` }}
               >
@@ -198,28 +154,11 @@ export function TrendChart({
       </span>
 
       {!empty && (
-        <details className={s.details}>
-          <summary>Show as table</summary>
-          <div className={s.tableWrap}>
-            <table>
-              <caption className="visually-hidden">{title}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Day</th>
-                  <th scope="col">{valueName}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((d) => (
-                  <tr key={d.key}>
-                    <td>{d.label}</td>
-                    <td>{count(d.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <ChartTable
+          title={title}
+          days={data}
+          columns={[{ key: "value", label: valueName, values: data.map((d) => d.value) }]}
+        />
       )}
     </figure>
   );

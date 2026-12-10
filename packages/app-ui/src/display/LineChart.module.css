@@ -1,0 +1,121 @@
+/* Several daily series on one axis (shared parts in Chart.module.css). Each
+   series' tone sets --chart (its mark colour); text stays in ink / muted. */
+.blue {
+  --chart: var(--tile-blue-ink);
+}
+.purple {
+  --chart: var(--tile-purple-ink);
+}
+.amber {
+  --chart: var(--tile-amber-ink);
+}
+.green {
+  --chart: var(--tile-green-ink);
+}
+.red {
+  --chart: var(--tile-red-ink);
+}
+
+.figure {
+  --table-max: 14rem;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Legend: a short line per series, its name and its total for the period. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legend strong {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.key {
+  display: inline-block;
+  width: 0.875rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--chart);
+}
+
+.plot {
+  position: relative;
+  height: 9.5rem;
+  margin-top: 0.375rem;
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The hatching sits over the 0 line here (under it in TrendChart). */
+.empty {
+  border-radius: 0.5rem;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(from var(--line) r g b / 0.45) 6px 7px);
+}
+.empty::before {
+  content: none;
+}
+
+.tipRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.tipRow strong {
+  margin-left: auto;
+  padding-left: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lines {
+    animation: fade 400ms ease-out both;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
-import type { Enquiry, EnquiryInbox, EnquiryMessage, Lead, NewMessage } from "@bloom/core";
+import {
+  enquiryFollowedUp,
+  enquiryReplied,
+  enquiryStatusSet,
+  enquiryTrialAgreed,
+  providerMessage,
+  type Enquiry,
+  type EnquiryInbox,
+  type Lead,
+  type NewMessage,
+} from "@bloom/core";
 import type { Database } from "./client";
 import { enquiries, leads } from "./schema";
 
@@ -60,16 +70,8 @@ export function createPostgresEnquiries(db: Database): EnquiryInbox {
     });
   }
 
-  function providerMessage({ body, kind = "message", attachment }: NewMessage): EnquiryMessage {
-    return { id: randomUUID(), from: "provider", kind, body, attachment, at: new Date().toISOString() };
-  }
-
-  const post = (e: Enquiry, message: EnquiryMessage, status: Enquiry["status"]): Enquiry => ({
-    ...e,
-    status,
-    messages: [...e.messages, message],
-    updatedAt: message.at,
-  });
+  // A provider message stamped now.
+  const newMessage = (message: NewMessage) => providerMessage(randomUUID(), message, new Date().toISOString());
 
   return {
     async listByProvider(providerId) {
@@ -85,37 +87,28 @@ export function createPostgresEnquiries(db: Database): EnquiryInbox {
       return row ? toEnquiry(row) : null;
     },
     reply(id, message) {
-      return change(id, (e) =>
-        post(e, providerMessage(message), e.status === "trial_agreed" ? "trial_agreed" : "awaiting_parent"),
-      );
+      return change(id, (e) => enquiryReplied(e, newMessage(message)));
     },
     agreeTrial(id, trial, body) {
-      return change(id, (e) => ({ ...post(e, providerMessage({ body, kind: "trial" }), "trial_agreed"), trial }));
+      return change(id, (e) => enquiryTrialAgreed(e, trial, newMessage({ body, kind: "trial" })));
     },
     async followUp(id, body) {
       let alreadySent = false;
       const enquiry = await change(id, (e) => {
-        if (e.followUpSentAt) {
-          alreadySent = true;
-          return null;
-        }
-        const message = providerMessage({ body, kind: "follow_up" });
-        return { ...post(e, message, "awaiting_parent"), followUpSentAt: message.at };
+        const next = enquiryFollowedUp(e, newMessage({ body, kind: "follow_up" }));
+        alreadySent = !next;
+        return next;
       });
       if (alreadySent) return { ok: false, reason: "already_sent" };
       return enquiry ? { ok: true, enquiry } : { ok: false, reason: "not_found" };
     },
     setStatus(id, status) {
-      return change(id, (e) => ({ ...e, status, updatedAt: new Date().toISOString() }));
+      return change(id, (e) => enquiryStatusSet(e, status, new Date().toISOString()));
     },
     async listLeads(providerId) {
       return (await db.select().from(leads).where(eq(leads.providerId, providerId)).orderBy(desc(leads.at))).map(
         toLead,
       );
-    },
-    async removeByProvider(providerId) {
-      await db.delete(enquiries).where(eq(enquiries.providerId, providerId));
-      await db.delete(leads).where(eq(leads.providerId, providerId));
     },
   };
 }

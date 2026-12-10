@@ -38,6 +38,20 @@
 }
 
 /* A group ("Age band", "Genre", …) */
+.groupTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* The phone sheet's line under the title ("All age bands"). */
+.groupNote {
+  display: none;
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
 .group > summary {
   display: flex;
   align-items: center;
@@ -191,6 +205,11 @@ details[open] > summary .toggle [data-plus] {
   margin-top: 1rem;
 }
 
+/* The sheet's own "Clear all" beside "Show results" (phones). */
+.applyClear {
+  display: none;
+}
+
 .openSheet,
 .closeSheet {
   display: none;
@@ -212,16 +231,20 @@ details[open] > summary .toggle [data-plus] {
   .card[data-auto] .applyBar {
     display: none;
   }
+
+  /* Nothing to clear: the sidebar shows no "Clear all". */
+  .clear[aria-disabled] {
+    display: none;
+  }
 }
 
+/* Phones and tablets: the full-screen sheet (2987:47553). */
 @media (max-width: 63.9375em) {
+  /* "Filters" beside "Sort" in the bar above the results (1905:33154). */
   .openSheet {
     display: inline-flex;
     flex: 1;
-    height: 2.375rem;
-    border-color: var(--line);
-    border-radius: 999px;
-    font-size: 0.8125rem;
+    font-weight: 500;
   }
 
   .card[popover] {
@@ -243,47 +266,204 @@ details[open] > summary .toggle [data-plus] {
     background: rgb(14 27 51 / 0.3);
   }
 
+  /* A column, so the buttons sit at the bottom even when the groups are short. */
+  .card[popover]:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card[popover]:popover-open > * {
+    flex-shrink: 0;
+  }
+
+  /* "Filters" on the left; "Clear all" and the close cross on the right. */
   .head {
     position: sticky;
     top: 0;
     z-index: 1;
-    display: grid;
-    grid-template-columns: 2.5rem 1fr auto;
+    display: flex;
     align-items: center;
+    gap: 1.25rem;
+    box-sizing: border-box;
+    height: 4.5rem;
     margin: 0 -1.25rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
+    padding: 0 0.625rem 0 1.25rem;
+    border-bottom: 1px solid var(--soft-line);
     background: #ffffff;
   }
 
   .title {
-    font-size: 1.125rem;
-    text-align: center;
+    flex: 1;
+    order: -1;
+    font-size: 1.25rem;
+    font-weight: 700;
   }
 
   .clear {
     padding: 0;
+    color: var(--ink);
+    font-size: 0.75rem;
+  }
+
+  .closeSheet {
+    order: 1;
+  }
+
+  .clear[aria-disabled],
+  .applyClear[aria-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
   }
 
   .closeSheet {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.625rem;
+    height: 1.625rem;
     padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
+    border: 0;
+    border-radius: 50%;
     background: #ffffff;
     cursor: pointer;
   }
 
+  .closeSheet svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 1.2;
+  }
+
+  /* Groups: title with its note, a plain + or − on the right, a rule under. */
+  .group > summary,
+  .more > summary {
+    padding: 0.75rem 0 0.6875rem;
+    border-bottom-color: var(--soft-line);
+    font-size: 0.875rem;
+  }
+
+  .groupNote {
+    display: block;
+  }
+
+  .toggle {
+    --toggle-bg: transparent;
+    --toggle-ink: var(--ink);
+  }
+
+  /* Sub-groups ("Watch", "Lagos"): a chevron that turns when open. */
+  .sub > summary .toggle {
+    display: none;
+  }
+
+  .sub > summary .option::after {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin: 0 0.5rem 0.25rem auto;
+    border: solid var(--ink);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    transition: transform 150ms ease-out;
+    content: "";
+  }
+
+  .sub > summary .option:has(.count)::after {
+    margin-left: 0.75rem;
+  }
+
+  .sub[open] > summary .option::after {
+    margin-bottom: -0.25rem;
+    transform: rotate(-135deg);
+  }
+
+  .option {
+    gap: 0.625rem;
+    min-height: 1.75rem;
+    padding: 0.375rem 0 0.375rem 0.75rem;
+    border-bottom: 0;
+    font-size: 0.75rem;
+  }
+
+  .optionTop {
+    min-height: 2.25rem;
+    padding-left: 0;
+    font-size: 0.75rem;
+  }
+
+  .box {
+    width: 1rem;
+    height: 1rem;
+    border-width: 1px;
+    border-radius: 0.1875rem;
+  }
+
+  .showAll > summary {
+    padding: 0.375rem 0 0.375rem 1.75rem;
+    border-bottom: 0;
+    font-size: 0.625rem;
+  }
+
+  /* The open group's options end with a rule, as each group does. */
+  .group[open] {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--soft-line);
+  }
+
+  .group[open] > summary {
+    border-bottom: 0;
+  }
+
+  .more > summary {
+    align-items: center;
+    border-bottom: 1px solid var(--soft-line);
+    font-weight: 600;
+  }
+
+  .more > summary::after {
+    width: 1.75rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-align: center;
+    content: "+";
+  }
+
+  .more[open] > summary::after {
+    content: "−";
+  }
+
+  /* "Clear all" and "Show results", kept at the bottom. */
   .applyBar {
     position: sticky;
     bottom: 0;
-    margin: 1rem -1.25rem 0;
+    display: flex;
+    gap: 0.75rem;
+    margin: auto -1.25rem 0;
     padding: 1rem 1.25rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--soft-line);
     background: #ffffff;
+  }
+
+  .applyClear,
+  .apply {
+    height: 2.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .applyClear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 6.5rem;
+    border: 1px solid #404a5e;
+    font-weight: 600;
+  }
+
+  .apply {
+    flex: 1;
+    background: var(--ink);
   }
 }
 

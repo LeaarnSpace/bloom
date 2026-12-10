@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./Layout.module.css";
+import { isCurrentPath } from "./nav-current";
 
 export interface NavItem {
   href: string;
@@ -16,7 +17,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav className={s.nav} aria-label="Primary">
       {items.map((item) => {
-        const current = pathname === item.href || pathname.startsWith(item.href + "/");
+        const current = isCurrentPath(pathname, item.href);
         return (
           <Link key={item.href} href={item.href} className={s.navLink} aria-current={current ? "page" : undefined}>
             {item.label}

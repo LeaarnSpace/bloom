@@ -2,9 +2,13 @@
 
 import {
   BUSINESS_TYPES,
+  canPublish,
   QUALIFICATION_LIMIT,
-  isCategory,
-  parsePhone,
+  formFile as file,
+  formText as text,
+  formValues,
+  parseProviderProfile,
+  type FormState,
   type Provider,
   type ProviderInput,
   type Qualification,
@@ -14,7 +18,6 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
-import { EMAIL, file, normaliseUrl, text, valuesOf, type FormState } from "@/lib/forms";
 import { parseArea } from "@/lib/options";
 import { requireProvider, requireUser } from "@/lib/session";
 import { removeUploads, storeUpload } from "@/lib/uploads";
@@ -22,66 +25,47 @@ import { services } from "@/services";
 
 const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
-function phoneOrError(raw: string): { value?: string; error?: string } {
-  if (!raw) return {};
-  const value = parsePhone(raw);
-  return value ? { value } : { error: "Enter a phone number, for example 0801 234 5678 or +44 7911 123456." };
-}
-
-// Step 2 (439:9173) and its editing variant (1209:2).
+// Step 2 (439:9173) and its editing variant (1209:2). The field rules are
+// core's, shared with the back office.
 export async function saveProfileDetails(edit: boolean, _prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const existing = user.providerId ? await services.providers.getById(user.providerId) : null;
   const intent = text(form, "intent");
   // "Save and finish later" keeps whatever is valid; the rest is checked on continue.
   const strict = intent !== "later";
-  const errors: Record<string, string> = {};
-
-  const name = text(form, "name");
-  if (!name) errors.name = "Enter the name parents will see.";
-  else if (name.length > 80) errors.name = "Keep the name under 80 characters.";
-
-  const category = text(form, "category");
-  if (category && !isCategory(category)) errors.category = "Choose a category from the list.";
-  else if (!category && strict) errors.category = "Choose the category that fits best.";
-
-  const description = text(form, "description");
-  if (!description && strict) errors.description = "Tell parents a little about what you offer.";
-  else if (description.length > 600) errors.description = "Keep this under 600 characters.";
-
-  const phone = phoneOrError(text(form, "phone"));
-  if (phone.error) errors.phone = phone.error;
 
   const whatsappMode = text(form, "whatsappMode");
-  const whatsapp = whatsappMode === "other" ? phoneOrError(text(form, "whatsapp")) : {};
-  if (whatsapp.error) errors.whatsapp = whatsapp.error;
-  else if (whatsappMode === "other" && !whatsapp.value && strict) errors.whatsapp = "Enter your WhatsApp number.";
+  const raw = {
+    name: text(form, "name"),
+    category: text(form, "category"),
+    description: text(form, "description"),
+    phone: text(form, "phone"),
+    whatsapp: whatsappMode === "other" ? text(form, "whatsapp") : "",
+    publicEmail: text(form, "publicEmail"),
+    website: text(form, "website"),
+  };
+  const parsed = parseProviderProfile(raw);
+  const values = parsed.values;
+  const errors: Record<string, string> = { ...parsed.errors };
 
-  const publicEmail = text(form, "publicEmail").toLowerCase();
-  if (publicEmail && !EMAIL.test(publicEmail)) errors.publicEmail = "Enter a valid email address.";
-  if (strict && !phone.value && !publicEmail && !phone.error && !errors.publicEmail) {
-    errors.phone = "Give a phone number or email parents can reach.";
-  }
-
-  const websiteRaw = text(form, "website");
-  const website = websiteRaw ? normaliseUrl(websiteRaw) : null;
-  if (websiteRaw && !website) errors.website = "Enter a web address, for example bluewaveswim.ng.";
+  // Missing answers; name is always needed, the rest only to continue.
+  if (!raw.name) errors.name = "Enter the name parents will see.";
+  if (strict) {
+    if (!raw.category) errors.category = "Choose the category that fits best.";
+    if (!raw.description) errors.description = "Tell parents a little about what you offer.";
+    if (whatsappMode === "other" && !raw.whatsapp) errors.whatsapp = "Enter your WhatsApp number.";
+    if (!raw.phone && !raw.publicEmail) errors.phone = "Give a phone number or email parents can reach.";
+  } else if (!raw.description) delete errors.description;
 
   const areaRaw = text(form, "area");
   const place = areaRaw ? parseArea(areaRaw) : null;
   if (areaRaw && !place) errors.area = "Choose an area from the list.";
   else if (!place && strict) errors.area = "Choose the area you work in.";
 
-  if (Object.keys(errors).length) return { errors, values: valuesOf(form), message: "Check the highlighted fields." };
+  if (Object.keys(errors).length) return { errors, values: formValues(form), message: "Check the highlighted fields." };
 
   const changes: Partial<ProviderInput> = {
-    name,
-    description,
-    category: category || undefined,
-    phone: phone.value,
-    whatsapp: whatsapp.value,
-    publicEmail: publicEmail || undefined,
-    website: website ?? undefined,
+    ...values,
     area: place?.area,
     city: place?.city ?? existing?.city ?? "Lagos",
   };
@@ -91,8 +75,8 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
   } else {
     const created = await services.providers.create({
       ...changes,
-      name,
-      description,
+      name: raw.name,
+      description: raw.description,
       city: changes.city!,
       timeZone: PROVIDER_TIME_ZONE,
     });
@@ -118,16 +102,13 @@ function cacChanged(before: Provider["cac"], after: Provider["cac"]): boolean {
 export async function saveCredentials(edit: boolean, _prev: FormState, form: FormData): Promise<FormState> {
   const { provider } = await requireProvider();
   const intent = text(form, "intent");
-  const errors: Record<string, string> = {};
   const discarded: StoredFile[] = [];
 
-  const yearsRaw = text(form, "yearsExperience");
-  const years = yearsRaw === "" ? undefined : Number(yearsRaw);
-  if (years !== undefined && (!Number.isInteger(years) || years < 0 || years > 60))
-    errors.yearsExperience = "Choose from the list.";
-
-  const experienceSummary = text(form, "experienceSummary");
-  if (experienceSummary.length > 600) errors.experienceSummary = "Keep this under 600 characters.";
+  const experience = parseProviderProfile({
+    yearsExperience: text(form, "yearsExperience"),
+    experienceSummary: text(form, "experienceSummary"),
+  });
+  const errors: Record<string, string> = { ...experience.errors };
 
   // Qualifications: replace, remove, add.
   let qualifications: Qualification[] = [...(provider.qualifications ?? [])];
@@ -220,8 +201,8 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
   // Save everything valid even when something else failed, so nothing typed or
   // uploaded is lost.
   const updated = await services.providers.update(provider.id, {
-    yearsExperience: errors.yearsExperience ? provider.yearsExperience : years,
-    experienceSummary: experienceSummary || undefined,
+    yearsExperience: errors.yearsExperience ? provider.yearsExperience : experience.values.yearsExperience,
+    experienceSummary: errors.experienceSummary ? provider.experienceSummary : experience.values.experienceSummary,
     qualifications,
     logo,
     cac: errors.cacNumber || errors.businessType ? provider.cac : cac,
@@ -231,7 +212,7 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
   revalidatePath("/", "layout");
 
   if (Object.keys(errors).length)
-    return { errors, values: valuesOf(form), message: finishing ? "Check the highlighted fields." : undefined };
+    return { errors, values: formValues(form), message: finishing ? "Check the highlighted fields." : undefined };
 
   if (finishing) {
     // Only a change to the CAC details needs a new check ("nothing else is reset").
@@ -248,7 +229,9 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
 
 // Step 4 (439:9345) → 439:9444.
 export async function publishProfile() {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
+  // Restricted accounts can't publish (the layout says why).
+  if (!canPublish(user)) redirect("/profile/preview");
   await services.providers.publish(provider.id);
   revalidatePath("/", "layout");
   redirect("/profile/live");

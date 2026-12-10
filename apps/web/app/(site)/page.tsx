@@ -1,17 +1,14 @@
+import { firstParam } from "@bloom/core";
 import { getActiveDesign } from "@bloom/designs/server";
 import { TrackView } from "@bloom/tracking/client";
 import { contactEmail } from "@/lib/contact";
+import { providerAppUrl } from "@/lib/provider-app";
 import { siteMode } from "@/lib/site-mode";
 import { services } from "@/services";
-import { setDesign } from "./actions";
+import { setDesign } from "@/lib/design-actions";
 import { joinWaitlist } from "./waitlist";
 
 type Params = Record<string, string | string[] | undefined>;
-
-function first(value: string | string[] | undefined): string | undefined {
-  const v = Array.isArray(value) ? value[0] : value;
-  return v || undefined;
-}
 
 export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
@@ -20,15 +17,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     const { id, selected, options, ui } = await getActiveDesign();
     return (
       <ui.ComingSoon
-        signup={{ action: joinWaitlist, joined: first(params.joined) === "1" }}
+        signup={{ action: joinWaitlist, joined: firstParam(params.joined) === "1" }}
         designSwitcher={{ options, selected, activeId: id, action: setDesign }}
         contactEmail={contactEmail()}
+        providerAppUrl={providerAppUrl()}
       />
     );
   }
 
-  const text = first(params.q);
-  const city = first(params.city);
+  const text = firstParam(params.q);
+  const city = firstParam(params.city);
 
   const [{ ui }, result] = await Promise.all([
     getActiveDesign(),

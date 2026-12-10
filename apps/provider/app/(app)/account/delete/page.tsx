@@ -12,7 +12,7 @@ export default async function DeleteAccountPage() {
   await requireUser();
   const provider = await getCurrentProvider();
   const listings = provider ? (await services.listings.listByProvider(provider.id)).length : 0;
-  const enquiries = provider ? (await services.enquiries.listByProvider(provider.id)).length : 0;
+  const retentionDays = await services.accounts.retentionDays();
 
   return (
     <>
@@ -20,7 +20,7 @@ export default async function DeleteAccountPage() {
         <PageIntro
           eyebrow="ACCOUNT"
           title="Delete your account?"
-          lead="This removes everything below from Bloom straight away. It can’t be undone."
+          lead="Your profile and listings come off Bloom straight away and you won’t be able to log in to this account. You can sign up again with the same email, as a new account."
         />
       </Section>
       <Section spacing="content">
@@ -32,16 +32,12 @@ export default async function DeleteAccountPage() {
                 <dd>{provider ? provider.name : "None"}</dd>
               </div>
               <div>
-                <dt>Listings</dt>
+                <dt>Listings taken off Bloom</dt>
                 <dd>{listings}</dd>
               </div>
               <div>
-                <dt>Enquiries</dt>
-                <dd>{enquiries}</dd>
-              </div>
-              <div>
-                <dt>Uploaded documents</dt>
-                <dd>All removed</dd>
+                <dt>Your details and documents</dt>
+                <dd>Kept privately for {retentionDays} days, then removed</dd>
               </div>
             </dl>
             <DeleteAccountForm action={deleteAccount} />

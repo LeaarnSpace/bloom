@@ -23,11 +23,16 @@ interface Props {
 }
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+/** Phones draw the calendar in the page, not as a popover (date-picker.module.css). */
+const PHONE = "(max-width: 47.9375em)";
+const onPhone = () => window.matchMedia(PHONE).matches;
 const monthTitle = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 // "▦ Pick a date" and its popover (Figma "Date picker popover", 1847:37217).
 // Only the clean design draws the popover, so it keeps those colours in both;
-// each design passes its own trigger label, chips and button.
+// each design passes its own trigger label, chips and button. On phones the
+// calendar is a card in the page instead (1947:33558): a day opens straight
+// away and the calendar stays, open from the start on a picked day.
 export function DatePicker({
   today,
   selected,
@@ -44,10 +49,19 @@ export function DatePicker({
   const popoverId = useId();
   const hasEvents = new Set(eventDays);
 
+  // On a picked day, phones show the calendar it came from.
+  useEffect(() => {
+    setChosen(selected);
+    if (selected && onPhone()) setOpen(true);
+  }, [selected]);
+
   useEffect(() => {
     if (!open) return;
+    // In the page (phones), scrolling past it leaves it open; another link or button closes it.
     const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Element;
+      if (root.current?.contains(target)) return;
+      if (!onPhone() || target.closest("a, button")) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onPointer);
@@ -59,7 +73,7 @@ export function DatePicker({
   }, [open]);
 
   const go = (search: string) => {
-    setOpen(false);
+    if (!onPhone()) setOpen(false);
     goTo(withBase(`/?${[search, keep].filter(Boolean).join("&")}`));
   };
 
@@ -71,12 +85,13 @@ export function DatePicker({
   const firstMonth = today.slice(0, 7);
 
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} className={s.root} data-listing="">
       <button
         type="button"
         className={className}
         aria-expanded={open}
         aria-controls={popoverId}
+        data-selected={selected ? "" : undefined}
         onClick={() => setOpen((o) => !o)}
       >
         {label}
@@ -139,7 +154,10 @@ export function DatePicker({
                           aria-pressed={date === chosen}
                           disabled={past}
                           aria-label={`${date}${hasEvents.has(date) ? ", has events" : ""}`}
-                          onClick={() => setChosen(date)}
+                          onClick={() => {
+                            setChosen(date);
+                            if (onPhone()) go(`view=date&date=${date}`);
+                          }}
                         >
                           {Number(date.slice(8))}
                           {hasEvents.has(date) && <span className={s.dot} aria-hidden />}

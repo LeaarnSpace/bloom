@@ -16,7 +16,7 @@ import {
 import { useActionState } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { PROVIDER_LIMITS, initialFormState, type FormState } from "@bloom/core";
 import s from "./profile.module.css";
 
 export interface ProfileFormValues {
@@ -65,7 +65,7 @@ export function ProfileForm({
         error={e.name}
         autoComplete="organization"
         required
-        maxLength={80}
+        maxLength={PROVIDER_LIMITS.name.max}
       />
       <SelectField
         label="Service category"
@@ -80,7 +80,7 @@ export function ProfileForm({
         name="description"
         defaultValue={v.description}
         error={e.description}
-        maxLength={600}
+        maxLength={PROVIDER_LIMITS.description.max}
         placeholder="Who you teach, what children will gain, and how sessions run."
       />
       <hr className={s.divider} />
