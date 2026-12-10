@@ -1,15 +1,15 @@
 import Link from "next/link";
-import type { EventOccurrence } from "@bloom/core";
-import { siteUrl } from "@/events/lib/site";
+import { EndedNote } from "@/events/components/EndedNote";
+import type { CardOccurrence } from "@/events/lib/card-event";
+import { ENDED_COPY as COPY } from "@/events/lib/detail";
+import { withBase } from "@/events/lib/paths";
 import s from "./ended.module.css";
 import { BloomHero, CleanPage, ProviderCta } from "./Shell";
-import { SimilarSection } from "./SimilarCard";
+import { SimilarSection } from "./Similar";
 import t from "./tokens.module.css";
-import { withBase } from "@/events/lib/paths";
 
-// "Event ended or removed" (1901:33114). Also the app's not-found page.
-export function CleanEnded({ stillOn }: { stillOn: EventOccurrence[] }) {
-  const contact = siteUrl.contact();
+// "Event ended or removed" (1901:33114; phones 1905:33409). Also the app's not-found page.
+export function CleanEnded({ stillOn }: { stillOn: CardOccurrence[] }) {
   return (
     <CleanPage>
       <section className={s.section}>
@@ -18,37 +18,27 @@ export function CleanEnded({ stillOn }: { stillOn: EventOccurrence[] }) {
             ←&nbsp;&nbsp;Back to What&apos;s on
           </Link>
           <div className={s.titleBlock}>
-            <p className={t.eyebrow}>EVENT UNAVAILABLE</p>
-            <h1 className={s.title}>This event has ended or been removed</h1>
-            <p className={s.lead}>
-              The date may have passed, or the organiser may have asked us to take it down. Here is what is on this
-              week.
-            </p>
+            <p className={t.eyebrow}>{COPY.eyebrow}</p>
+            <h1 className={s.title}>{COPY.title}</h1>
+            <p className={s.lead}>{COPY.lead}</p>
           </div>
           <div className={s.actions}>
             <Link href={withBase("/")} className={t.button}>
-              See this week&apos;s events
+              {COPY.thisWeek}
             </Link>
             <Link href={withBase("/?view=weekends")} className={t.buttonSecondary}>
-              See this weekend
+              {COPY.thisWeekend}
             </Link>
           </div>
-          <SimilarSection eyebrow="HAPPENING THIS WEEK" title="Still on this week" occurrences={stillOn} />
-          <p className={s.note}>
-            Think this is a mistake?{" "}
-            {contact ? (
-              <a href={contact} className={s.contact}>
-                Contact us
-              </a>
-            ) : (
-              "Contact us"
-            )}{" "}
-            and we will check.
-          </p>
+          <SimilarSection eyebrow={COPY.stillOnEyebrow} title={COPY.stillOnTitle} occurrences={stillOn} />
+          <EndedNote className={s.note} linkClassName={s.contact} />
         </div>
       </section>
-      <BloomHero />
-      <ProviderCta />
+      {/* Phones go straight to the footer (1905:33409). */}
+      <div className={s.wideOnly}>
+        <BloomHero />
+        <ProviderCta />
+      </div>
     </CleanPage>
   );
 }

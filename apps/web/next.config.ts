@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
+import { nextAppConfig } from "@bloom/next-app";
 
-const config: NextConfig = {
+export default nextAppConfig({
   transpilePackages: [
     "@bloom/core",
     "@bloom/services",
@@ -11,23 +11,7 @@ const config: NextConfig = {
     "@bloom/adapters-r2",
     "@bloom/design-kit",
     "@bloom/designs",
+    "@bloom/next-app",
     "@bloom/tracking",
   ],
-  // Basic hardening on every response: no framing by other sites, no MIME
-  // sniffing, HTTPS only, and only the origin sent to other sites.
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-        ],
-      },
-    ];
-  },
-};
-
-export default config;
+});

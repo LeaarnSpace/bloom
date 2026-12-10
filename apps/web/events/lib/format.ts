@@ -1,15 +1,15 @@
 import {
+  EVENT_FREQUENCY_LABELS,
   EVENT_PRICE_PER_DEFAULT,
+  eventFrequency,
   eventPrices,
+  formatNaira,
   type BloomEvent,
   type EventPriceTier,
-  type EventType,
 } from "@bloom/core";
 
-const naira = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
-
 /** "₦3,500", or "Free". */
-export const price = (amount: number) => (amount === 0 ? "Free" : `₦${naira.format(amount)}`);
+export const price = (amount: number) => (amount === 0 ? "Free" : formatNaira(amount));
 
 /**
  * An event's price in a line: "₦3,500" or "Free"; with tiers, "From ₦5,000",
@@ -26,15 +26,12 @@ export function priceSummary(event: Pick<BloomEvent, "price" | "priceTiers">): s
 export const perLabel = (tier: Pick<EventPriceTier, "price" | "per">) =>
   tier.price === 0 ? "" : `per ${tier.per ?? EVENT_PRICE_PER_DEFAULT}`;
 
-export const TYPE_PILLS: Record<EventType, string> = {
-  weekly: "Weekly",
-  open_day: "Open day",
-  family: "Family",
-  one_off: "One-off",
-};
+/** The card and page pill: how often it happens, from its dates ("Weekly", "Weekends"…). */
+export const frequencyPill = (event: Pick<BloomEvent, "repeats" | "days">) =>
+  EVENT_FREQUENCY_LABELS[eventFrequency(event)];
 
 /** "Gbagada, Lagos", "Online", or the state alone. */
-export function placeLabel(event: BloomEvent): string {
+export function placeLabel(event: Pick<BloomEvent, "online" | "area" | "state" | "venueName">): string {
   if (event.online) return "Online";
   return [event.area, event.state].filter(Boolean).join(", ") || event.venueName || "";
 }

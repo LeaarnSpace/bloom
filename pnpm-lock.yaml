@@ -44,6 +44,9 @@ importers:
       '@bloom/media':
         specifier: workspace:*
         version: link:../../packages/media
+      '@bloom/next-app':
+        specifier: workspace:*
+        version: link:../../packages/next-app
       '@bloom/services':
         specifier: workspace:*
         version: link:../../packages/services
@@ -96,6 +99,9 @@ importers:
       '@bloom/media':
         specifier: workspace:*
         version: link:../../packages/media
+      '@bloom/next-app':
+        specifier: workspace:*
+        version: link:../../packages/next-app
       '@bloom/services':
         specifier: workspace:*
         version: link:../../packages/services
@@ -145,6 +151,9 @@ importers:
       '@bloom/designs':
         specifier: workspace:*
         version: link:../../packages/designs
+      '@bloom/next-app':
+        specifier: workspace:*
+        version: link:../../packages/next-app
       '@bloom/services':
         specifier: workspace:*
         version: link:../../packages/services
@@ -274,12 +283,18 @@ importers:
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.0)
       next:
         specifier: ^16.4.6
         version: 16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -411,6 +426,18 @@ importers:
       vitest:
         specifier: ^5.0.5
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15))
+
+  packages/next-app:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      next:
+        specifier: ^16.4.6
+        version: 16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
   packages/services:
     dependencies:

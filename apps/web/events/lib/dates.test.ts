@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordinalRange, planView, rangeLabel, timeRange } from "./dates";
+import { planView, rangeLabel, timeRange } from "./dates";
 
 // Tuesday 3 November 2026, "today" in the Figma frames.
 const today = "2026-11-03";
@@ -58,14 +58,5 @@ describe("planView", () => {
       ["Week of 30 November", "Mon 30 Nov"],
     ]);
     expect(plan.next).toEqual({ label: "Show December events", view: "month", from: "2026-12-01" });
-  });
-});
-
-describe("ordinalRange", () => {
-  it("writes the week as drawn in the warm design", () => {
-    expect(ordinalRange("2026-11-24", "2026-11-30")).toBe("24th-30th of November");
-    expect(ordinalRange("2026-12-01", "2026-12-03")).toBe("1st-3rd of December");
-    expect(ordinalRange("2026-12-11", "2026-12-13")).toBe("11th-13th of December");
-    expect(ordinalRange("2026-11-29", "2026-12-02")).toBe("29th of November-2nd of December");
   });
 });

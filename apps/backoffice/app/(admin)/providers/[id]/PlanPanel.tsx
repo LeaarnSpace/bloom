@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { trialOffer, TRIAL_DAYS_MAX, type Plan, type PlanKey } from "@bloom/core";
+import { findPlan, trialOffer, TRIAL_DAYS_MAX, type Plan, type PlanKey } from "@bloom/core";
 import { SubmitButton, TextArea } from "@/ui";
 import type { PlanFormState } from "../../plans/actions";
 import s from "./plan.module.css";
@@ -36,7 +36,7 @@ export function PlanForm({
   }, {});
   const shown = state.choice ?? current;
   const [plan, mode] = choice.split(":") as [PlanKey, string | undefined];
-  const usualDays = trialOffer(plans.find((p) => p.key === plan) ?? { trialsOffered: false, trialDays: 0 }) ?? 7;
+  const usualDays = trialOffer(findPlan({ plans }, plan) ?? { trialsOffered: false, trialDays: 0 }) ?? 7;
   return (
     <form key={state.saves ?? 0} action={action} className={s.form}>
       <fieldset className={s.choices}>

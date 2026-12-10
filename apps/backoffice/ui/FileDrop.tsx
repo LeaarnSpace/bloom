@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import s from "./FileDrop.module.css";
 import { NavIcon } from "./NavIcon";
-import { Spinner } from "./Spinner";
+import { Spinner } from "@bloom/app-ui";
 
 // A file field shown as a drop area: drag a file onto it, or click (or Tab +
 // Enter) to choose one. The real <input type="file"> stays inside it, so the

@@ -10,3 +10,64 @@
 .link:focus-visible {
   text-decoration: underline;
 }
+
+/* Lockup and link columns as both coming-soon designs draw them. Each design
+   adds its own layout around them (styles.module.css). */
+
+.lockupName {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+}
+
+.lockupEndorsement {
+  color: var(--endorsement);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0.12em;
+}
+
+.columns {
+  display: flex;
+  gap: 4.6875rem;
+  padding-top: 0.625rem;
+}
+
+.column {
+  width: 11.25rem;
+}
+
+.heading {
+  margin-bottom: 1.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 0.875rem;
+  letter-spacing: 0.1em;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: normal;
+}
+
+.links li {
+  height: 1.25rem;
+}
+
+@media (max-width: 47.9375em) {
+  .columns {
+    gap: 2rem;
+  }
+
+  .column {
+    width: auto;
+  }
+}

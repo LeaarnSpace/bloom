@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@bloom/backoffice"
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@bloom/backoffice",
+  "crons": [{ "path": "/api/cron/account-retention", "schedule": "0 2 * * *" }]
 }

@@ -37,12 +37,6 @@ export const ExportIcon = (p: IconProps) => (
   </svg>
 );
 
-export const ArrowRightIcon = (p: IconProps) => (
-  <svg {...icon(20, p)}>
-    <path d="M5 10h10M11.67 6.66 15 10l-3.33 3.33" stroke="currentColor" />
-  </svg>
-);
-
 export const ArrowLeftIcon = (p: IconProps) => (
   <svg {...icon(20, p)}>
     <path d="M15.83 10H3.33M8.33 5l-5 5 5 5" strokeWidth="2" stroke="currentColor" />
@@ -63,14 +57,6 @@ export const CalendarIcon = (p: IconProps) => (
       <path d="M6.5 17.5h7c1.89 0 2.83 0 3.41-.59.59-.58.59-1.52.59-3.41V9c0-1.89 0-2.83-.59-3.41C16.33 5 15.39 5 13.5 5h-7c-1.89 0-2.83 0-3.41.59C2.5 6.17 2.5 7.11 2.5 9v4.5c0 1.89 0 2.83.59 3.41.58.59 1.52.59 3.41.59Z" />
       <path d="M5 12.5h3.33M11.67 12.5H15M5 15h3.33M11.67 15H15" strokeOpacity=".25" />
     </g>
-  </svg>
-);
-
-export const InfoIcon = (p: IconProps) => (
-  <svg {...icon(16, p)}>
-    <circle cx="8" cy="8" r="6" stroke="currentColor" />
-    <circle cx="8" cy="5" r=".33" fill="currentColor" stroke="currentColor" />
-    <path d="M8 11.33V6.66" stroke="currentColor" />
   </svg>
 );
 
@@ -208,5 +194,31 @@ export const FactPriceIcon = (p: IconProps) => (
 export const TickIcon = (p: IconProps) => (
   <svg {...icon(16, p)}>
     <path d="M3.33 9.33 6 11.33 12 4" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+
+// "Filter" (2914:45017): three sliders.
+export const FilterIcon = (p: IconProps) => (
+  <svg {...icon(24, p)} width={p.width ?? 18} height={p.height ?? 18}>
+    <g stroke="currentColor" strokeLinecap="round">
+      <path d="M5 12V4M19 20v-3M5 20v-4M19 13V4M12 7V4M12 20v-9" />
+      <circle cx="5" cy="14" r="2" />
+      <circle cx="12" cy="9" r="2" />
+      <circle cx="19" cy="15" r="2" />
+    </g>
+  </svg>
+);
+
+// "Sort" (281:4226): three shortening lines.
+export const SortIcon = (p: IconProps) => (
+  <svg {...icon(24, p)}>
+    <path d="M5 7h14M5 12h10M5 17h6" stroke="currentColor" strokeLinecap="round" />
+  </svg>
+);
+
+// "Close_round_light" on an active filter chip.
+export const SmallCloseIcon = (p: IconProps) => (
+  <svg {...icon(14, p)}>
+    <path d="M10.5 3.5l-7 7M3.5 3.5l7 7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );

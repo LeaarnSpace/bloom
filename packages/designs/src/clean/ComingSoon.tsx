@@ -8,6 +8,7 @@ import { TapHover } from "../shared/tap-hover";
 import { copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
 import { interestArt, specialNeedsArt } from "./art";
 import { CategoryCard } from "./CategoryCard";
+import f from "../shared/footer.module.css";
 import l from "../shared/layout.module.css";
 import s from "./styles.module.css";
 
@@ -21,7 +22,7 @@ import s from "./styles.module.css";
 const cardHoverColors = ["#fef5e3", "#e3edf7", "#e7bfe2", "#c4f2c8", "#e4f7ee", "#fcf0dc", "#d2c5be", "#fcf8d4"];
 const hoverColor = (index: number) => cardHoverColors[index % cardHoverColors.length];
 
-export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonProps) {
+export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl }: ComingSoonProps) {
   return (
     <div className={s.page}>
       <SiteHeader
@@ -86,12 +87,13 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
         <div className={s.footerRule} />
         <div {...reveal("rise", `${l.container} ${s.footerContent}`)}>
           <div className={s.footerBrand}>
-            <BrandLockup classes={{ name: s.lockupName, endorsement: s.lockupEndorsement }} />
+            <BrandLockup classes={{ name: f.lockupName, endorsement: f.lockupEndorsement }} />
             <FooterTagline className={s.footerTagline} />
           </div>
           <FooterColumns
-            classes={{ root: s.footerNav, column: s.footerColumn, heading: s.footerHeading, links: s.footerLinks }}
+            classes={{ root: s.footerNav, column: f.column, heading: f.heading, links: f.links }}
             contactEmail={contactEmail}
+            providerAppUrl={providerAppUrl}
           />
         </div>
         <div className={`${l.container} ${s.footerDivider}`} />

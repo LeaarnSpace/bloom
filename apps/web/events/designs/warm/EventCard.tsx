@@ -1,10 +1,11 @@
 import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
-import { ageRangeLabel, type EventOccurrence } from "@bloom/core";
+import { ageRangeLabel } from "@bloom/core";
+import type { CardOccurrence } from "@/events/lib/card-event";
 import { SaveButton } from "@/events/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
 import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
-import { discount, placeLabel, priceSummary, TYPE_PILLS } from "@/events/lib/format";
+import { discount, placeLabel, priceSummary, frequencyPill } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import { ExportIcon, HeartIcon, PictureIcon } from "./icons";
 import s from "./card.module.css";
@@ -15,7 +16,7 @@ type Variant = "regular" | "hot";
 // "Event card" (Figma 1884:41399): picture with the date; tags, title, summary
 // and the facts row; save / share and "View details" on the right (clean's
 // card, in warm's look). "hot" is the yellow 🔥Hot card.
-export function EventCard({ occurrence, variant = "regular" }: { occurrence: EventOccurrence; variant?: Variant }) {
+export function EventCard({ occurrence, variant = "regular" }: { occurrence: CardOccurrence; variant?: Variant }) {
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
   const titleId = `warm-event-${event.id}-${date}-${variant}`;
@@ -36,7 +37,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Eve
           {variant === "hot" ? (
             <span className={`${s.pill} ${s.pillSpotlight}`}>★&nbsp;&nbsp;Spotlight</span>
           ) : (
-            <span className={s.pill}>{TYPE_PILLS[event.type]}</span>
+            <span className={s.pill}>{frequencyPill(event)}</span>
           )}
           {off && <span className={`${s.pill} ${s.pillDiscount}`}>Bloom Discount</span>}
           <span className={s.organiser}>By {event.organiserName}</span>

@@ -1,9 +1,17 @@
 // Shared UI for the signed-in apps, built from Figma "Bloom Version 2 -
 // Provider" (section 676:14621, "V5 system"). Import "@bloom/app-ui/tokens.css"
-// once in the app's root layout. No dependency on react-dom or @bloom/core.
+// once in the app's root layout.
 
 export { Button, ButtonLink, buttonClass } from "./actions/Button";
-export type { ButtonProps, ButtonLinkProps, ButtonStyleProps, ButtonVariant, ButtonSize } from "./actions/Button";
+export type {
+  ButtonProps,
+  ButtonLinkProps,
+  ButtonStyleProps,
+  ButtonVariant,
+  ButtonSize,
+  ButtonDensity,
+} from "./actions/Button";
+export { SubmitButton } from "./actions/SubmitButton";
 export { TextLink, TextButton } from "./actions/TextLink";
 export type { TextLinkStyle } from "./actions/TextLink";
 
@@ -21,16 +29,19 @@ export { CardHeading, Eyebrow, Lead, PageIntro, PageTitle } from "./display/Head
 export { LockedCard } from "./display/LockedCard";
 export { Pill } from "./display/Pill";
 export { PromoBanner } from "./display/PromoBanner";
-export type { PillTone } from "./display/Pill";
+export type { PillTone, PillDensity } from "./display/Pill";
 export { StatRow, StatTile } from "./display/StatTile";
 export { Sparkline } from "./display/Sparkline";
 export { TrendChart } from "./display/TrendChart";
 export { labelIndexes, niceTicks, smoothPath } from "./display/chart-scale";
 export type { ChartTone, TrendDatum } from "./display/TrendChart";
+export { LineChart } from "./display/LineChart";
+export type { ChartDay, LineSeries } from "./display/LineChart";
 export { BarList } from "./display/BarList";
 export type { BarListItem } from "./display/BarList";
 
 export { Alert } from "./feedback/Alert";
+export { Spinner } from "./feedback/Spinner";
 
 export { ChipOption, ChoiceGroup, FileRow, OptionCard, UploadZone } from "./forms/Choice";
 export { CodeInput } from "./forms/CodeInput";
@@ -45,6 +56,8 @@ export { AppHeader, HeaderLink } from "./layout/AppHeader";
 export { Menu } from "./layout/Menu";
 export { NavLinks } from "./layout/NavLinks";
 export type { NavItem } from "./layout/NavLinks";
+export { SideNav } from "./layout/SideNav";
+export type { SideNavItem } from "./layout/SideNav";
 export { ButtonRow, Section, SplitLayout, Stack } from "./layout/Section";
 export type { SectionSpacing } from "./layout/Section";
 export { SiteFooter } from "./layout/SiteFooter";
@@ -54,7 +67,7 @@ export type { Crumb } from "./navigation/Breadcrumbs";
 export { UnderlineTabs } from "./navigation/UnderlineTabs";
 export { ChipMenu } from "./navigation/ChipMenu";
 export type { ChipMenuOption } from "./navigation/ChipMenu";
-export { ChipLink, ChipTabs } from "./navigation/Tabs";
+export { ChipTabs } from "./navigation/Tabs";
 export type { TabItem } from "./navigation/Tabs";
 export { Stepper } from "./navigation/Stepper";
 export type { Step } from "./navigation/Stepper";
@@ -91,7 +104,7 @@ import type { NavLinks } from "./layout/NavLinks";
 import type { ButtonRow, Section, SplitLayout, Stack } from "./layout/Section";
 import type { SiteFooter } from "./layout/SiteFooter";
 import type { Stepper } from "./navigation/Stepper";
-import type { ChipLink, ChipTabs } from "./navigation/Tabs";
+import type { ChipTabs } from "./navigation/Tabs";
 export type AccountMenuProps = ComponentProps<typeof AccountMenu>;
 export type AccountMenuActionProps = ComponentProps<typeof AccountMenuAction>;
 export type AccountMenuItemProps = ComponentProps<typeof AccountMenuItem>;
@@ -106,7 +119,6 @@ export type CardProps = ComponentProps<typeof Card>;
 export type CardHeadingProps = ComponentProps<typeof CardHeading>;
 export type ChecklistProps = ComponentProps<typeof Checklist>;
 export type ChecklistRowProps = ComponentProps<typeof ChecklistRow>;
-export type ChipLinkProps = ComponentProps<typeof ChipLink>;
 export type ChipOptionProps = ComponentProps<typeof ChipOption>;
 export type ChipTabsProps = ComponentProps<typeof ChipTabs>;
 export type ChoiceGroupProps = ComponentProps<typeof ChoiceGroup>;
@@ -156,3 +168,11 @@ import type { TrendChart } from "./display/TrendChart";
 export type BarListProps = ComponentProps<typeof BarList>;
 export type SparklineProps = ComponentProps<typeof Sparkline>;
 export type TrendChartProps = ComponentProps<typeof TrendChart>;
+import type { SubmitButton } from "./actions/SubmitButton";
+import type { LineChart } from "./display/LineChart";
+import type { Spinner } from "./feedback/Spinner";
+export type SubmitButtonProps = ComponentProps<typeof SubmitButton>;
+export type LineChartProps = ComponentProps<typeof LineChart>;
+export type SpinnerProps = ComponentProps<typeof Spinner>;
+import type { SideNav } from "./layout/SideNav";
+export type SideNavProps = ComponentProps<typeof SideNav>;

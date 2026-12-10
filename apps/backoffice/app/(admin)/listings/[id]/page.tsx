@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { missingListingSteps } from "@bloom/core";
+import { missingListingSteps, firstParam, LISTING_STEP_LABELS } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { firstParam, queueOrder } from "@/lib/data";
+import { queueOrder } from "@/lib/data";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import { STEP_LABELS } from "@/lib/listing-labels";
 import { parseStatus } from "@/lib/review";
 import { services } from "@/services";
 import {
@@ -111,7 +110,8 @@ export default async function ListingPage({ params, searchParams }: Props) {
         )}
         {missing.length > 0 && listing.status !== "draft" && (
           <Notice tone="error">
-            Incomplete: {missing.map((m) => STEP_LABELS[m]).join(", ")}. It can’t be approved until these are filled in.
+            Incomplete: {missing.map((m) => LISTING_STEP_LABELS[m]).join(", ")}. It can’t be approved until these are
+            filled in.
           </Notice>
         )}
         {provider && provider.status !== "approved" && (

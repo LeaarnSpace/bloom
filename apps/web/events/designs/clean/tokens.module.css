@@ -17,6 +17,9 @@
   --pill-discount: #c4f2c8;
   --pill-spotlight: #faeeae;
   --has-events: #3d995c;
+  /* The phone menu and search panel (components/site-header.module.css). */
+  --panel-line: var(--line);
+  --panel-focus: var(--button);
 
   min-height: 100vh;
   background: #ffffff;
@@ -50,9 +53,10 @@
   margin-inline: auto;
 }
 
+/* Phones: 20 each side (Figma 1905:33154). */
 @media (max-width: 47.9375em) {
   .container {
-    width: calc(100% - 2rem);
+    width: calc(100% - 2.5rem);
   }
 }
 
@@ -65,12 +69,7 @@
 }
 
 .visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  composes: visuallyHidden from "../../components/a11y.module.css";
 }
 
 /* Buttons. The darker fill sweeps in from the left on hover (Figma "Rectangle 10"). */

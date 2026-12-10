@@ -94,8 +94,15 @@ function json(v: unknown): Record<string, unknown> {
 
 async function seedDemo(db: NodePgDatabase): Promise<string> {
   for (const p of seedProviders) {
-    const { id, slug, name, status, createdAt, ...data } = p;
-    const row = { slug, name, status, createdAt: new Date(createdAt), data: json(data) };
+    const { id, slug, name, status, createdAt, deletedAt, ...data } = p;
+    const row = {
+      slug,
+      name,
+      status,
+      createdAt: new Date(createdAt),
+      deletedAt: deletedAt ? new Date(deletedAt) : null,
+      data: json(data),
+    };
     await db
       .insert(providers)
       .values({ id, ...row })
@@ -123,9 +130,17 @@ async function seedDemo(db: NodePgDatabase): Promise<string> {
       .onConflictDoUpdate({ target: listings.id, set: row });
   }
   for (const [i, u] of seedUsers.entries()) {
+    const { createdAt, deletedAt, anonymisedAt, ...rest } = u;
     await db
       .insert(users)
-      .values({ id: `seed-u${i + 1}`, ...u, role: "provider" })
+      .values({
+        id: `seed-u${i + 1}`,
+        ...rest,
+        role: "provider",
+        ...(createdAt && { createdAt: new Date(createdAt) }),
+        deletedAt: deletedAt ? new Date(deletedAt) : null,
+        anonymisedAt: anonymisedAt ? new Date(anonymisedAt) : null,
+      })
       .onConflictDoNothing();
   }
   for (const e of seedEnquiries) {

@@ -17,3 +17,8 @@ export function trackAttrs(name: EventName, ids: Omit<ClientEvent, "name"> = {})
     ...(ids.providerId && { "data-provider-id": ids.providerId }),
   };
 }
+
+// Crawlers, link previews and test browsers: never counted as visitors, views or clicks.
+const BOT_USER_AGENT = /bot|crawl|spider|slurp|preview|headless|lighthouse|prerender|facebookexternalhit|whatsapp/i;
+
+export const isBotUserAgent = (userAgent: string) => BOT_USER_AGENT.test(userAgent);

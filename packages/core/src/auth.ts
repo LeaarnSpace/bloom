@@ -1,3 +1,5 @@
+import type { RiskStatus } from "./account-rules";
+
 export type IdentifierKind = "email" | "phone";
 
 export interface Identifier {
@@ -13,6 +15,8 @@ export interface User {
   phone?: string;
   role: Role;
   providerId?: string;
+  // Only accounts that can sign in are ever returned (account-rules canSignIn).
+  riskStatus: RiskStatus;
 }
 
 export interface Session {
@@ -21,7 +25,12 @@ export interface Session {
   expiresAt: string;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// No "#" after the @: freed emails ("a@b.com#deleted-…") are never addresses.
+const EMAIL = /^[^\s@]+@[^\s@#]+\.[^\s@#]+$/;
+
+/** Looks like an email address (something@something.tld, no spaces). The one check every app uses. */
+export const isEmail = (value: string): boolean => EMAIL.test(value);
+
 /** A valid email address, lowercased, or null. */
 export function parseEmail(raw: string): string | null {
   const email = raw.trim().toLowerCase();

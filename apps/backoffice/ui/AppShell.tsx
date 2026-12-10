@@ -1,8 +1,15 @@
+import { SideNav } from "@bloom/app-ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLockup } from "./BrandLockup";
-import { NavLinks, type NavItem } from "./NavLinks";
+import { NavIcon, type NavIconName } from "./NavIcon";
 import s from "./AppShell.module.css";
+
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: NavIconName;
+}
 
 // The signed-in frame: a dark sidebar (brand, navigation, account) beside the
 // page on wide screens; a top bar with a scrolling nav row on narrow ones.
@@ -25,7 +32,7 @@ export function AppShell({
         <Link href="/" className={s.brand} aria-label={`Bloom ${product}`}>
           <BrandLockup product={product} />
         </Link>
-        {nav && <NavLinks items={nav} />}
+        {nav && <SideNav items={nav.map((item) => ({ ...item, icon: <NavIcon name={item.icon} /> }))} />}
         {account && <div className={s.account}>{account}</div>}
       </aside>
       <main className={s.main}>{children}</main>

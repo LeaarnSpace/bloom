@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSignedInStaff, NO_ACCESS_PATH } from "@/lib/auth";
-import { firstParam } from "@/lib/data";
+import { firstParam } from "@bloom/core";
 import { env } from "@/lib/env";
 import { Notice } from "@/ui";
 import s from "../auth.module.css";

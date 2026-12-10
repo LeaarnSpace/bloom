@@ -9,6 +9,7 @@
     "./illustration": "./src/shared/HeroIllustration.tsx",
     "./design-toggle": "./src/shared/design-toggle/index.ts",
     "./footer": "./src/shared/Footer.tsx",
+    "./honeypot": "./src/shared/Honeypot.tsx",
     "./content": "./src/shared/content.ts"
   },
   "scripts": {

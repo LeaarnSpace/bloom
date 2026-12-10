@@ -6,24 +6,33 @@ import {
   clickRate,
   eachLocalDate,
   EVENT_STATUSES,
+  type BloomEvent,
+  type EventStatus,
   lastLocalDays,
   localDate,
   PLATFORM_TIME_ZONE,
   type LocalDate,
+  firstParam,
 } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { firstParam } from "@/lib/data";
-import { EVENT_STATUS_LABELS } from "@/lib/event-labels";
+import { EVENT_STATUS_LABELS, splitPast } from "@/lib/event-labels";
 import { formatCount, formatLocalDay } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/review";
 import { adServices, eventServices, services } from "@/services";
 import { Change, ClickableCard, FilterTabs, NavIcon, PageBody, PageHeader, StatCard, type NavIconName } from "@/ui";
 import { ActivityCard, type ActivityView } from "./_dashboard/ActivityCard";
-import { StatusCard } from "./_dashboard/StatusCard";
+import { StatusCard, type StatusTone } from "./_dashboard/StatusCard";
 import { AdStateBadge } from "./ads/AdStateBadge";
 import s from "./_dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Overview · Bloom back office" };
+
+const EVENT_TONES: Record<EventStatus, StatusTone> = {
+  approved: "green",
+  pending: "amber",
+  removed: "grey",
+  rejected: "red",
+};
 
 const RANGES = [7, 30, 90] as const;
 const DEFAULT_RANGE = 30;
@@ -105,10 +114,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     adStats.dailyTotals(before.from, before.to),
   ]);
   const { totals, daily, providersByStatus, listingsByStatus } = stats;
-  const eventCount = Object.fromEntries(EVENT_STATUSES.map((st, i) => [st, eventsByStatus[i]!])) as Record<
-    (typeof EVENT_STATUSES)[number],
-    (typeof eventsByStatus)[number]
-  >;
+  // Per status, only events still to happen (as on the Events page); ended ones
+  // are counted once, as Past, so they don't sit in the queue or "Live events".
+  const { current: currentEvents, past: pastEvents } = splitPast(eventsByStatus.flat(), today);
+  const eventCount = Object.fromEntries(
+    EVENT_STATUSES.map((st) => [st, currentEvents.filter((e) => e.status === st)]),
+  ) as Record<EventStatus, BloomEvent[]>;
   const newEvents = perDay(
     dates,
     eventsByStatus.flat().map((e) => e.createdAt),
@@ -339,13 +350,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 id="event-status"
                 title="Event status"
                 href="/events?status=all"
-                rows={EVENT_STATUSES.map((st) => ({
-                  key: st,
-                  label: EVENT_STATUS_LABELS[st],
-                  count: eventCount[st].length,
-                  href: `/events?status=${st}`,
-                  tone: st === "approved" ? "green" : st === "pending" ? "amber" : st === "removed" ? "grey" : "red",
-                }))}
+                rows={[
+                  ...EVENT_STATUSES.map((st) => ({
+                    key: st,
+                    label: EVENT_STATUS_LABELS[st],
+                    count: eventCount[st].length,
+                    href: `/events?status=${st}`,
+                    tone: EVENT_TONES[st],
+                  })),
+                  { key: "past", label: "Past", count: pastEvents.length, href: "/events?status=past", tone: "grey" },
+                ]}
               />
             </div>
           </div>

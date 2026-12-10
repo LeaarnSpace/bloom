@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { formatNaira } from "@bloom/core";
 import { PRICE_RANGE, priceRangeLabel } from "@/events/lib/params";
 import s from "./filters.module.css";
 
-const naira = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
 const { min: LOW, max: HIGH, step: STEP } = PRICE_RANGE;
 
 // "Price range slider": two handles on one track, ₦0 to ₦60,000+. The ends
@@ -34,7 +34,7 @@ export function PriceSlider({ min, max }: { min?: number; max?: number }) {
           step={STEP}
           value={low}
           aria-label="Lowest price"
-          aria-valuetext={`₦${naira.format(low)}`}
+          aria-valuetext={formatNaira(low)}
           onChange={(e) => setLow(Math.min(Number(e.target.value), high))}
         />
         <input
@@ -46,7 +46,7 @@ export function PriceSlider({ min, max }: { min?: number; max?: number }) {
           step={STEP}
           value={high}
           aria-label="Highest price"
-          aria-valuetext={high < HIGH ? `₦${naira.format(high)}` : `₦${naira.format(HIGH)} or more`}
+          aria-valuetext={high < HIGH ? formatNaira(high) : `${formatNaira(HIGH)} or more`}
           onChange={(e) => setHigh(Math.max(Number(e.target.value), low))}
         />
       </div>

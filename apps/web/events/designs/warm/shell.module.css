@@ -1,31 +1,22 @@
-/* Header ("Nav", 94 high) */
+/* Header ("Nav", 94 high). The rules both designs share are in
+   components/site-header.module.css. */
 
 .header {
   background: var(--page);
 }
 
 .headerInner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  composes: headerInner from "../../components/site-header.module.css";
   gap: 1.5rem;
   min-height: 5.875rem;
 }
 
 .logo {
-  justify-self: start;
-  display: flex;
-  text-decoration: none;
-  /* Figma: 125x47 on desktop, 96x36 on phones. */
-  --bloom-logo-height: 47px;
+  composes: logo from "../../components/site-header.module.css";
 }
 
 .nav {
-  display: flex;
-  gap: 2.5rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  composes: nav from "../../components/site-header.module.css";
 }
 
 .nav > * {
@@ -47,11 +38,7 @@
 }
 
 .headerEnd {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0;
+  composes: headerEnd from "../../components/site-header.module.css";
 }
 
 /* "Search bar": 280×38 pill */
@@ -72,17 +59,10 @@
 }
 
 .search input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
   font-size: 0.8125rem;
-  outline: none;
 }
 
 .search input::placeholder {
-  color: var(--placeholder);
   opacity: 1;
 }
 
@@ -91,49 +71,186 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 63.9375em) {
-  .headerInner {
-    grid-template-columns: auto 1fr;
-  }
-
-  .nav {
-    display: none;
-  }
-}
-
+/* Phones ("Nav - mobile", 2888:42109): the full-size logo, then the design
+   toggle and plain 44 round search and menu buttons; 12 above and below and
+   a dark hairline under it. (Figma's 40 on top is the phone's status bar.) */
 @media (max-width: 47.9375em) {
+  .header {
+    border-bottom: 1px solid var(--muted);
+  }
+
   .headerInner {
-    min-height: 4rem;
+    min-height: 0;
+    padding-block: 0.75rem;
   }
 
   .logo {
-    --bloom-logo-height: 36px;
-  }
-
-  .search {
-    width: auto;
-  }
-}
-
-/* Phones: the search shrinks to fit beside the logo and the design toggle. */
-@media (max-width: 47.9375em) {
-  .headerInner {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.75rem;
+    --bloom-logo-height: 47px;
   }
 
   .headerEnd {
-    justify-self: stretch;
-    justify-content: flex-end;
     gap: 0.5rem;
   }
+}
 
-  .search {
-    flex: 0 1 13rem;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-  }
+.phoneButton {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+}
+
+.phoneButton svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The menu drawer and search panel, on ivory. */
+.sheet {
+  --panel-bg: var(--page);
+  --panel-line: var(--muted);
+}
+
+.sheetBar {
+  height: auto;
+  padding: 0.75rem 1rem;
+}
+
+.sheetClose {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+}
+
+.sheetClose svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.menuSearch {
+  width: calc(100% - 2rem);
+  height: 3.8125rem;
+  margin-inline: 1rem;
+  padding-inline: 1rem;
+  border-color: var(--ink);
+  border-radius: 999px;
+  color: var(--placeholder);
+  font-size: 1rem;
+}
+
+/* Search panel (2982:47800): the header row stays on top, then "← Back"
+   and the 61 high pill search bar. */
+.panelTop {
+  flex: none;
+  border-bottom: 1px solid var(--muted);
+}
+
+.panelBar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  height: auto;
+  padding: 0.5rem 1rem 1.25rem;
+  border-bottom: 0;
+}
+
+.panelBack {
+  display: flex;
+  gap: 0.5rem;
+  width: auto;
+  height: auto;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.panelBack span {
+  display: inline;
+}
+
+.panelBack svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.panelField {
+  flex: none;
+  gap: 1.0625rem;
+  width: 100%;
+  height: 3.8125rem;
+  padding: 0 1rem;
+  border-color: var(--ink);
+  border-radius: 999px;
+}
+
+.panelField:focus-within {
+  border-color: var(--link);
+  outline: 1px solid var(--link);
+}
+
+.panelInput {
+  font-size: 1rem;
+}
+
+.panelInput::placeholder {
+  color: var(--placeholder);
+}
+
+/* A filled round ✕. */
+.panelClear {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--page);
+}
+
+.panelClear svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.4;
+}
+
+.panelBody {
+  margin-inline: 1rem;
+  padding-inline: 0;
+  border-top: 1px solid var(--muted);
+}
+
+.panelClearRecent {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Figma draws clean's white chips here. */
+.panelChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Warm's date tile: mint, inked edge, the day under the weekday. */
+.panelTile {
+  width: 2.0625rem;
+  height: 2.9375rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background: var(--date-tile);
+}
+
+.panelTile > :first-child {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 /* "Find what helps your child bloom" (the "Hero" under the results) */
@@ -183,14 +300,31 @@
   }
 }
 
+/* Phones ("Closing hero" 2889:42603): the words, then the illustration
+   drawn at 72% (about 300px). */
 @media (max-width: 47.9375em) {
   .bloom {
-    padding-block: 3rem 4rem;
+    padding-block: 3rem 1.5rem;
+  }
+
+  .bloomInner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bloomTitle {
+    font-size: 2.25rem;
+    line-height: 2.625rem;
   }
 
   .bloomLead {
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.5625rem;
+  }
+
+  .bloomArt {
+    display: block;
+    zoom: 0.72;
   }
 }
 
@@ -284,23 +418,26 @@
   }
 }
 
+/* Phones ("Footer - mobile" 2885:43179): 40 / 24 / 32 padding, 32 apart,
+   the two link columns side by side. */
 @media (max-width: 47.9375em) {
   .footerInner {
-    width: calc(100% - 2rem);
-    gap: 2.5rem;
-    padding-block: 3rem 2rem;
+    width: calc(100% - 3rem);
+    gap: 2rem;
+    padding-block: 2.5rem 2rem;
   }
 
   .footerTop {
     flex-direction: column;
-    gap: 2.5rem;
-  }
-
-  .footerNav {
     gap: 2rem;
   }
 
+  .footerNav {
+    gap: 1.5rem;
+  }
+
   .footerNav > div {
+    flex: 1;
     width: auto;
   }
 }

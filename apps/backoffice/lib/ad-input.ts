@@ -5,9 +5,8 @@ import {
   type AdInput,
   type AdInputErrors,
   type AdSlot,
+  formText as text,
 } from "@bloom/core";
-import { text } from "./form";
-
 export type ParsedAdForm =
   { ok: true; input: Omit<AdInput, "imageKey">; image?: File } | { ok: false; errors: AdInputErrors };
 

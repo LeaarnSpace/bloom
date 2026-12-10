@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  addDays,
-  completedLocalDays,
-  eachLocalDate,
-  lastLocalDays,
-  localDate,
-  startOfLocalDay,
-  utcBounds,
-} from "./time";
+import { addDays, eachLocalDate, lastLocalDays, localDate, startOfLocalDay, utcBounds } from "./time";
 
 const LAGOS = "Africa/Lagos"; // UTC+1 all year, no DST
 const BERLIN = "Europe/Berlin"; // UTC+1 winter, UTC+2 summer
@@ -64,22 +56,5 @@ describe("ranges", () => {
   it("adds days across month and year ends", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
-  });
-});
-
-describe("completedLocalDays (daily roll-up at a fixed UTC time)", () => {
-  const run = new Date("2026-11-11T08:00:00Z"); // 9am Lagos
-
-  it("finalises the days that have ended in each zone", () => {
-    expect(completedLocalDays(LAGOS, 3, run)).toEqual({ from: "2026-11-08", to: "2026-11-10", timeZone: LAGOS });
-    // Midnight exactly in Los Angeles (UTC-8): Nov 10 has just ended there too.
-    expect(completedLocalDays("America/Los_Angeles", 3, run).to).toBe("2026-11-10");
-    // 10pm on Nov 11 at UTC+14: Nov 10 is complete, Nov 11 is not.
-    expect(completedLocalDays("Pacific/Kiritimati", 3, run).to).toBe("2026-11-10");
-  });
-
-  it("never includes a day that is still running in that zone", () => {
-    // One minute earlier it is 11:59pm Nov 10 in Los Angeles, so Nov 10 waits for the next run.
-    expect(completedLocalDays("America/Los_Angeles", 3, new Date("2026-11-11T07:59:00Z")).to).toBe("2026-11-09");
   });
 });

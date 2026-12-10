@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The tab icons are public, so the login page has them too.
-  matcher: ["/((?!login|api/auth|_next/|favicon.ico|icon.png|icon.svg|apple-icon.png).*)"],
+  // The tab icons are public, so the login page has them too. Cron routes
+  // check their own secret (CRON_SECRET).
+  matcher: ["/((?!login|api/auth|api/cron|_next/|favicon.ico|icon.png|icon.svg|apple-icon.png).*)"],
 };

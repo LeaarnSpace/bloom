@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { entitlementFor, entitlementLabel, type Listing, type Provider, type StoredFile } from "@bloom/core";
+import {
+  entitlementFor,
+  entitlementLabel,
+  type Listing,
+  type Provider,
+  type StoredFile,
+  firstParam,
+} from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { firstParam, queueOrder } from "@/lib/data";
+import { queueOrder } from "@/lib/data";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { parseStatus, STATUS_LABELS } from "@/lib/review";
 import { services } from "@/services";
 import {
+  Badge,
   ButtonLink,
   Card,
   CardHeader,
-  ConfirmDialog,
   DataTable,
   DescriptionList,
   EmptyState,
   Notice,
   PageBody,
   PageHeader,
+  RiskBadge,
   SplitLayout,
   StatusBadge,
   type Description,
 } from "@/ui";
 import { ReviewPanel } from "../../_components/ReviewPanel";
-import { deleteProvider, reviewProvider, setProviderPlan } from "../actions";
+import { deactivateProvider, reviewProvider, setProviderPlan } from "../actions";
+import { DeactivateDialog } from "./AccountForms";
+import { AccountPanel } from "./AccountPanel";
 import { PlanForm } from "./PlanPanel";
 import planStyles from "./plan.module.css";
 import s from "../../lists.module.css";
@@ -82,15 +92,20 @@ export default async function ProviderPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const decided = parseStatus(firstParam(query.decided));
   const saved = firstParam(query.saved) === "1";
-  const [provider, listings, history, pending, catalog, subscription] = await Promise.all([
+  const justDeactivated = firstParam(query.deactivated) === "1";
+  const reactivated = firstParam(query.reactivated) === "1";
+  const [provider, listings, history, pending, catalog, subscription, accounts] = await Promise.all([
     services.providers.getById(id),
     services.listings.listByProvider(id),
     services.reviewLog.history("provider", id),
     services.providers.listByStatus("pending"),
     services.plans.catalog(),
     services.plans.subscription(id),
+    services.accounts.listForProvider(id),
   ]);
   if (!provider) notFound();
+  const riskLog = await services.accounts.riskLog(accounts.map((a) => a.userId));
+  const risk = accounts[0]?.riskStatus;
   const next = queueOrder(pending, (p) => p.verificationSubmittedAt ?? p.createdAt).find((p) => p.id !== id);
   const hasDocuments = !!(provider.cac || provider.safetyPolicy || provider.qualifications?.length);
   // The plan they have now (as the provider app works it out), and the one
@@ -106,33 +121,40 @@ export default async function ProviderPage({ params, searchParams }: Props) {
           <>
             <Link href="/providers">Providers</Link> <span aria-hidden="true">·</span>{" "}
             <StatusBadge status={provider.status} />
+            {provider.deletedAt && <Badge tone="grey">Deactivated</Badge>}
+            {risk && risk !== "CLEAR" && <RiskBadge status={risk} />}
           </>
         }
         title={provider.name}
         description={`Joined ${formatDateTime(provider.createdAt)} · ${[provider.area, provider.city].filter(Boolean).join(", ")}`}
         actions={
           <>
-            <ButtonLink href={`/listings/new?provider=${encodeURIComponent(provider.id)}`} variant="secondary">
-              Add listing
-            </ButtonLink>
+            {!provider.deletedAt && (
+              <ButtonLink href={`/listings/new?provider=${encodeURIComponent(provider.id)}`} variant="secondary">
+                Add listing
+              </ButtonLink>
+            )}
             <ButtonLink href={`/providers/${encodeURIComponent(provider.id)}/edit`} variant="secondary">
               Edit
             </ButtonLink>
-            <ConfirmDialog
-              triggerLabel="Delete provider"
-              title={`Delete ${provider.name}?`}
-              confirmLabel="Delete provider and listings"
-              action={deleteProvider.bind(null, provider.id)}
-            >
-              This removes the provider and{" "}
-              {listings.length === 1 ? "their 1 listing" : `all ${listings.length} of their listings`} from Bloom. It
-              can’t be undone. To keep them off Bloom without deleting anything, reject them instead.
-            </ConfirmDialog>
+            {!provider.deletedAt && (
+              <DeactivateDialog
+                name={provider.name}
+                listings={listings.length}
+                action={deactivateProvider.bind(null, provider.id)}
+              />
+            )}
           </>
         }
       />
       <PageBody>
         {saved && <Notice tone="success">Profile saved.</Notice>}
+        {reactivated && <Notice tone="success">{provider.name} is active again.</Notice>}
+        {provider.deletedAt && (
+          <Notice tone={justDeactivated ? "success" : "info"}>
+            {`Deactivated on ${formatDateTime(provider.deletedAt)}. The profile and listings are off Bloom and everything is kept. Reactivate it under Account risk.`}
+          </Notice>
+        )}
         {decided && (
           <Notice tone="success">
             {provider.name} is now {STATUS_LABELS[decided].toLowerCase()}.{" "}
@@ -218,6 +240,14 @@ export default async function ProviderPage({ params, searchParams }: Props) {
           }
           side={
             <>
+              <AccountPanel
+                // Drawn afresh after deactivating or reactivating, so old form messages go.
+                key={provider.deletedAt ?? "active"}
+                providerId={provider.id}
+                accounts={accounts}
+                log={riskLog}
+                deactivated={!!provider.deletedAt}
+              />
               <Card aria-labelledby="plan">
                 <CardHeader id="plan" eyebrow="Plan" title={entitlementLabel(plan)} />
                 <div className={planStyles.facts}>

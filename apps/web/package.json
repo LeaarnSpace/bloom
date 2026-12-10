@@ -18,6 +18,7 @@
     "@bloom/core": "workspace:*",
     "@bloom/design-kit": "workspace:*",
     "@bloom/designs": "workspace:*",
+    "@bloom/next-app": "workspace:*",
     "@bloom/services": "workspace:*",
     "@bloom/tracking": "workspace:*",
     "next": "^16.4.6",

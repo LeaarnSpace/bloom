@@ -1,4 +1,11 @@
-import { DEFAULT_CATALOG, inFeatureOrder, type PlanCatalog, type PlanStore, type Subscription } from "@bloom/core";
+import {
+  DEFAULT_CATALOG,
+  findPlan,
+  inFeatureOrder,
+  type PlanCatalog,
+  type PlanStore,
+  type Subscription,
+} from "@bloom/core";
 
 // Plans and providers' plans in memory (local development without a database),
 // starting from the same catalog as the database seed.
@@ -10,7 +17,7 @@ export function createMemoryPlans(seed: PlanCatalog = DEFAULT_CATALOG, subscript
       return structuredClone(catalog);
     },
     async updatePlan(key, changes) {
-      const plan = catalog.plans.find((p) => p.key === key);
+      const plan = findPlan(catalog, key);
       if (!plan) return;
       if (changes.name !== undefined) plan.name = changes.name;
       if (changes.priceMonthly !== undefined) plan.priceMonthly = changes.priceMonthly ?? undefined;

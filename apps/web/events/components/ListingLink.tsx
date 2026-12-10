@@ -11,6 +11,7 @@ export function ListingLink({ href, onClick, ...props }: AnchorHTMLAttributes<HT
     <a
       {...props}
       href={href}
+      data-listing=""
       onClick={(e) => {
         onClick?.(e);
         if (!isPlainClick(e)) return;

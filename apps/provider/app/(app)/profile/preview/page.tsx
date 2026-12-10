@@ -11,6 +11,7 @@ import {
   SideCard,
   SplitLayout,
 } from "@bloom/app-ui";
+import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
 import { SubmitButton } from "@/app/_components/SubmitButton";
@@ -27,7 +28,7 @@ export const metadata: Metadata = { title: "Preview your profile" };
 // the provider's profile page (the account menu's "Profile"): same content,
 // without the onboarding stepper and publish button.
 export default async function ProfilePreviewPage() {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
   const badge = trustBadge(provider);
   const published = !!provider.publishedAt;
   const checks = profileChecklist(provider);
@@ -108,7 +109,7 @@ export default async function ProfilePreviewPage() {
                 ) : (
                   <form action={publishProfile}>
                     <ButtonRow>
-                      <SubmitButton>Publish provider profile</SubmitButton>
+                      <SubmitButton disabled={!canPublish(user)}>Publish provider profile</SubmitButton>
                       <ButtonLink href="/profile/details?edit=1" variant="secondary">
                         Edit missing or incorrect details
                       </ButtonLink>

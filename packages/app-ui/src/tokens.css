@@ -34,6 +34,8 @@
   --tone-rose: #e4c2da;
   --tone-note: #fffaeb;
   --tone-note-line: #f3e7b6;
+  --tone-danger: #fdd9d5;
+  --tone-neutral: #e9ecf2;
 
   /* Data colours: a soft tint (tile and chip backgrounds) and an ink (chart
      marks, icons). Green is the provider brand green. Apps may override. */

@@ -200,17 +200,23 @@
   display: none;
 }
 
-/* Phones (1905:33154): date tile, then time, title, place and price. */
+/* Phones (1905:33154): date tile, then time, title, place and price; 14 in
+   from the edge and 14 between tile and text. */
 @media (max-width: 47.9375em) {
   .card,
   .spotlight {
-    grid-template-columns: 4.25rem minmax(0, 1fr);
+    grid-template-columns: 4.375rem minmax(0, 1fr);
     min-height: 0;
-    border-radius: 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .spotlight {
+    border-color: var(--pill-spotlight);
+    background: #fffbe8;
   }
 
   .art {
-    padding: 0.75rem 0 0.75rem 0.75rem;
+    padding: 0.875rem 0 0.875rem 0.875rem;
     background: none;
   }
 
@@ -222,17 +228,26 @@
   .dateTile {
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 0.625rem;
+    border-radius: 0.75rem;
     background: var(--art);
+    line-height: normal;
+  }
+
+  .dateDay {
+    font-size: 0.625rem;
+    font-weight: 700;
   }
 
   .dateNumber {
     font-size: 1.25rem;
+    line-height: normal;
   }
 
-  .body {
+  .body,
+  .spotlight .body {
+    justify-content: flex-start;
     gap: 0.25rem;
-    padding: 0.75rem 0.875rem 0.875rem;
+    padding: 0.875rem;
   }
 
   .organiser,
@@ -242,17 +257,22 @@
     display: none;
   }
 
+  .tags > span {
+    padding: 0.1875rem 0.625rem;
+    font-weight: 500;
+  }
+
   .phoneTime {
     display: block;
-    margin-top: 0.25rem;
     color: var(--link);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .title,
   .spotlight .title {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
+    line-height: normal;
   }
 
   .phoneMeta {
@@ -260,7 +280,7 @@
     flex-direction: column;
     gap: 0.25rem;
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .phoneMeta strong {

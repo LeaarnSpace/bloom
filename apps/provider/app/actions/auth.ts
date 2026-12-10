@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { text, type FormState } from "@/lib/forms";
+import { closedAccountMessage, formText as text, type FormState } from "@bloom/core";
 import {
   clearPending,
   isExpired,
@@ -11,6 +11,7 @@ import {
   type PendingIntent,
 } from "@/lib/pending-login";
 import { endSession, homePathFor, startSession } from "@/lib/session";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { services } from "@/services";
 
 // "Send code" on create account and log in. Both flows are the same
@@ -39,11 +40,14 @@ export async function requestSignInCode(
   redirect("/verify");
 }
 
-// "taken" only happens when changing sign-in details (account page).
-export type VerifyError = "format" | "wrong" | "expired" | "rate" | "taken";
+// "taken" only happens when changing sign-in details (account page); "closed"
+// when the code was right but the account can't sign in.
+export type VerifyError = "format" | "wrong" | "expired" | "rate" | "taken" | "closed";
 
 export interface VerifyState {
   error?: VerifyError;
+  // The full message, for errors that carry one ("closed").
+  message?: string;
   // When the latest code was sent, for the resend countdown.
   sentAt?: number;
 }
@@ -66,16 +70,18 @@ export async function verifySignInCode(_prev: VerifyState, form: FormData): Prom
   if (!/^\d{6}$/.test(code)) return { error: "format", sentAt: pending.sentAt };
   if (isExpired(pending)) return { error: "expired", sentAt: pending.sentAt };
 
-  const session = await services.auth.verifyCode(pending.to, code);
-  if (!session) {
+  const result = await services.auth.verifyCode(pending.to, code);
+  if (!result.ok && result.reason === "closed")
+    return { error: "closed", message: closedAccountMessage(CONTACT_EMAIL), sentAt: pending.sentAt };
+  if (!result.ok) {
     const next = { ...pending, attempts: pending.attempts + 1 };
     await writePending(next);
     return { error: isExpired(next) ? "expired" : "wrong", sentAt: pending.sentAt };
   }
 
-  await startSession(session.token);
+  await startSession(result.session.token);
   await clearPending();
-  const user = await services.auth.getUser(session.token);
+  const user = await services.auth.getUser(result.session.token);
   const provider = user?.providerId ? await services.providers.getById(user.providerId) : null;
   redirect(homePathFor(provider));
 }

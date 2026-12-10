@@ -1,7 +1,10 @@
 import {
   AGE_BANDS,
   CITIES,
+  LISTING_FORMAT_LABELS,
+  LISTING_STEP_LABELS,
   WEEKDAYS,
+  WEEKDAY_SHORT_LABELS as DAY_SHORT,
   categoryShortName,
   isListingStepComplete,
   type Listing,
@@ -26,15 +29,6 @@ import { fileUrl } from "./uploads";
 
 export const DEFAULT_COVER = "/images/listing-cover.png";
 
-const DAY_SHORT: Record<Weekday, string> = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
-};
 const DAY_PLURAL: Record<Weekday, string> = {
   mon: "Mondays",
   tue: "Tuesdays",
@@ -44,16 +38,6 @@ const DAY_PLURAL: Record<Weekday, string> = {
   sat: "Saturdays",
   sun: "Sundays",
 };
-
-export const FORMAT_LABELS = { venue: "In person", home: "At home", online: "Online" } as const;
-
-export const PRICE_BASIS_LABELS = {
-  programme: "Per programme",
-  session: "Per session",
-  week: "Per week",
-  month: "Per month",
-  term: "Per term",
-} as const;
 
 // "Mon–Fri", "Saturdays", "Mon, Wed, Fri" (`spaced` gives "Mon – Fri").
 export function formatDays(days: readonly Weekday[], spaced = false): string {
@@ -138,7 +122,7 @@ export function cardProps(l: ListingInput & Partial<Listing>): ActivityCardProps
     rating: ratingLine(l),
     dates: datesLine(l),
     ages: agesLine(l),
-    format: l.format ? FORMAT_LABELS[l.format] : "",
+    format: l.format ? LISTING_FORMAT_LABELS[l.format] : "",
     when: whenLine(l),
     price: l.price ? formatMoney(l.price) : "",
     basis: l.price ? l.priceBasis : undefined,
@@ -164,14 +148,6 @@ export function listingStatus(l: Listing): ListingStatusView {
   }
 }
 
-export const LISTING_STEP_PATHS: Record<ListingStep | "preview", string> = {
-  basics: "basics",
-  audience: "audience",
-  schedule: "schedule",
-  price: "price",
-  preview: "preview",
-};
-
 export interface ReadyCheck {
   step: ListingStep;
   icon: IconName;
@@ -182,21 +158,21 @@ export interface ReadyCheck {
 
 // Figma "Ready check" (439:10229).
 export function readyChecks(l: ListingInput): ReadyCheck[] {
-  const row = (step: ListingStep, icon: IconName, title: string, done: string): ReadyCheck => {
+  const row = (step: ListingStep, icon: IconName, done: string): ReadyCheck => {
     const complete = isListingStepComplete(l, step);
     return {
       step,
       icon,
-      title,
+      title: LISTING_STEP_LABELS[step],
       state: complete ? "complete" : "missing",
       status: complete ? done : "Missing — finish this step to publish",
     };
   };
   return [
-    row("basics", "clipboard", "Activity basics", "Complete"),
-    row("audience", "users", "Audience and format", "Complete"),
-    row("schedule", "calendar", "Schedule", scheduleSummary(l)),
-    row("price", "receipt", "Price and inclusions", priceLine(l)),
+    row("basics", "clipboard", "Complete"),
+    row("audience", "users", "Complete"),
+    row("schedule", "calendar", scheduleSummary(l)),
+    row("price", "receipt", priceLine(l)),
   ];
 }
 

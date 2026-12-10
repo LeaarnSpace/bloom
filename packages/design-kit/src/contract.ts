@@ -60,6 +60,8 @@ export interface ComingSoonProps {
   designSwitcher?: DesignSwitcherProps;
   // Where "Contact us" sends email. Omit to show it as plain text.
   contactEmail?: string;
+  // Where "List your programme" goes (the provider app). Omit for plain text.
+  providerAppUrl?: string;
 }
 
 export const SIGNUP_CONFIRMATION = "You're on the list. We'll email you when Bloom opens.";

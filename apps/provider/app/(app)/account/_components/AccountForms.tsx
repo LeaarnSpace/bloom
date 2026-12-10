@@ -1,10 +1,10 @@
 "use client";
 
-import { Alert, ButtonLink, ButtonRow, TextField } from "@bloom/app-ui";
+import { Alert, ButtonLink, ButtonRow, ChipOption, ChoiceGroup, TextAreaField, TextField } from "@bloom/app-ui";
 import { useActionState } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import f from "@/app/_components/formParts.module.css";
-import { initialFormState, type FormState } from "@/lib/forms";
+import { DELETION_REASON_MAX, initialFormState, SELF_DELETE_REASONS, type FormState } from "@bloom/core";
 import s from "./account.module.css";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
@@ -32,11 +32,28 @@ export function ChangeIdentifierForm({ action, adding = false }: { action: Actio
   );
 }
 
+// Why they're leaving (one reason, optional comment), then the confirmation.
 export function DeleteAccountForm({ action }: { action: Action }) {
   const [state, formAction] = useActionState(action, initialFormState);
   const error = state.errors?.confirm;
   return (
     <form action={formAction} noValidate className={s.form}>
+      <ChoiceGroup legend="Why are you leaving?" error={state.errors?.reason}>
+        {SELF_DELETE_REASONS.map((reason) => (
+          <ChipOption key={reason} name="reason" value={reason} defaultChecked={state.values?.reason === reason}>
+            {reason}
+          </ChipOption>
+        ))}
+      </ChoiceGroup>
+      <TextAreaField
+        label="Anything else? (optional)"
+        name="comment"
+        rows={3}
+        maxLength={DELETION_REASON_MAX}
+        defaultValue={state.values?.comment}
+        error={state.errors?.comment}
+        hint="It helps us make Bloom better."
+      />
       <label className={s.confirm}>
         <input
           type="checkbox"
@@ -45,7 +62,9 @@ export function DeleteAccountForm({ action }: { action: Action }) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "confirm-error" : undefined}
         />
-        <span>I understand that my profile, listings and enquiries will be deleted for good.</span>
+        <span>
+          I understand that my profile and listings will leave Bloom and I won’t be able to log in to this account.
+        </span>
       </label>
       {error && (
         <p id="confirm-error" className={f.error} role="alert">

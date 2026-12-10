@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adState, clickRate, localDate, PLATFORM_TIME_ZONE, type Ad, type AdState } from "@bloom/core";
+import {
+  AD_STATES,
+  adState,
+  clickRate,
+  localDate,
+  PLATFORM_TIME_ZONE,
+  type Ad,
+  type AdState,
+  firstParam,
+} from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { AD_STATE_LOOK, AD_STATE_TABS, adImageSrc, adSlotLabel, parseAdState } from "@/lib/ad-labels";
-import { firstParam, matchesQuery } from "@/lib/data";
+import { AD_STATE_LOOK, adImageSrc, adSlotLabel, parseAdState } from "@/lib/ad-labels";
+import { matchesQuery } from "@/lib/data";
 import { formatCount, formatLocalDay } from "@/lib/format";
 import { adServices } from "@/services";
 import {
@@ -42,7 +51,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   const rows: Row[] = all
     .filter((ad) => matchesQuery(q, [ad.name, ad.advertiser, ad.linkUrl]))
     .map((ad) => ({ ...ad, state: adState(ad, today), impressions: 0, clicks: 0, ...totals[ad.id] }));
-  const counts = Object.fromEntries(AD_STATE_TABS.map((st) => [st, rows.filter((r) => r.state === st).length]));
+  const counts = Object.fromEntries(AD_STATES.map((st) => [st, rows.filter((r) => r.state === st).length]));
   const shown = state === "all" ? rows : rows.filter((r) => r.state === state);
 
   const href = (st: string) => `/ads?${new URLSearchParams({ state: st, ...(q ? { q } : {}) })}`;
@@ -85,7 +94,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
     },
   ];
 
-  const tabs: (AdState | "all")[] = ["all", ...AD_STATE_TABS];
+  const tabs: (AdState | "all")[] = ["all", ...AD_STATES];
   return (
     <>
       <PageHeader

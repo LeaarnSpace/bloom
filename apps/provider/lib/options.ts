@@ -6,10 +6,10 @@ import {
   FREQUENCIES,
   GROUP_SIZES,
   PRICE_BASES,
+  PRICE_BASIS_LABELS,
   SEASONS,
 } from "@bloom/core";
 import { formatTime, type SelectOptions } from "@bloom/app-ui";
-import { PRICE_BASIS_LABELS } from "./listing-view";
 import { yearsLabel } from "./provider-view";
 
 // Select options built from the core vocabulary, so forms and server-side
@@ -49,7 +49,8 @@ export const FREQUENCY_OPTIONS: SelectOptions = FREQUENCIES.map((f) => ({
 }));
 export const PRICE_BASIS_OPTIONS: SelectOptions = PRICE_BASES.map((b) => ({ value: b, label: PRICE_BASIS_LABELS[b] }));
 
-// Half-hour slots from 6am to 9pm, shown as "9:00am".
+// Half-hour slots from 6am to 9pm, shown as "9:00am" (trial bookings; listing
+// times take any minute).
 export const TIME_OPTIONS: SelectOptions = Array.from({ length: 31 }, (_, i) => {
   const minutes = 6 * 60 + i * 30;
   const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${minutes % 60 === 0 ? "00" : "30"}`;
@@ -57,8 +58,19 @@ export const TIME_OPTIONS: SelectOptions = Array.from({ length: 31 }, (_, i) => 
 });
 
 export const DURATIONS = [30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480];
-export const DURATION_OPTIONS: SelectOptions = DURATIONS.map((m) => ({
-  value: String(m),
-  label:
-    m < 60 ? `${m} minutes` : m % 60 === 0 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${Math.floor(m / 60)}½ hours`,
-}));
+
+const durationLabel = (m: number) => {
+  const hours = Math.floor(m / 60);
+  if (m < 60) return `${m} minutes`;
+  if (m % 60 === 0) return `${hours} hour${hours === 1 ? "" : "s"}`;
+  return m % 60 === 30 ? `${hours}½ hours` : `${hours} h ${m % 60} min`;
+};
+
+// Common lengths, plus the saved one if it's something else (any length up to
+// 24 hours is allowed, e.g. one set in the back office).
+export function durationOptions(current?: number): SelectOptions {
+  const minutes = current && !DURATIONS.includes(current) ? [...DURATIONS, current].sort((a, b) => a - b) : DURATIONS;
+  return minutes.map((m) => ({ value: String(m), label: durationLabel(m) }));
+}
+
+export const DURATION_OPTIONS = durationOptions();

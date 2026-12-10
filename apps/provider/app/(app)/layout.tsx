@@ -1,10 +1,19 @@
-import { AccountMenu, AccountMenuAction, AccountMenuItem, AppHeader, HeaderLink, SiteFooter } from "@bloom/app-ui";
+import {
+  AccountMenu,
+  AccountMenuAction,
+  AccountMenuItem,
+  Alert,
+  AppHeader,
+  HeaderLink,
+  SiteFooter,
+} from "@bloom/app-ui";
+import { canPublish, restrictedAccountMessage } from "@bloom/core";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/actions/auth";
 import { getCurrentProvider, requireUser } from "@/lib/session";
 import { PlanPill } from "@/app/_components/PlanPill";
 import { getEntitlement } from "@/lib/plan";
-import { PUBLIC_SITE_URL, publicProfileUrl } from "@/lib/site";
+import { CONTACT_EMAIL, PUBLIC_SITE_URL, publicProfileUrl } from "@/lib/site";
 
 // Signed-in pages: Figma "Header / Provider" (436:5) with the account menu
 // (921:28 Free / 921:2 Pro). Each page still runs its own guard; layouts are
@@ -69,6 +78,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </>
         }
       />
+      {!canPublish(user) && <Alert variant="bar" title={restrictedAccountMessage(CONTACT_EMAIL)} />}
       <main id="main">{children}</main>
       <SiteFooter siteUrl={PUBLIC_SITE_URL} />
     </>

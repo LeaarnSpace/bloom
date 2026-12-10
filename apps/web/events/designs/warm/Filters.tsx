@@ -1,76 +1,52 @@
-import { AGE_BANDS, EVENT_GENRES } from "@bloom/core";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { AGE_BANDS, EVENT_GENRES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { CountBubble } from "@/events/components/CountBubble";
 import { Disclosure } from "@/events/components/Disclosure";
-import { CloseIcon } from "@/events/components/icons";
 import { FilterForm } from "@/events/components/FilterForm";
-import { ListingLink } from "@/events/components/ListingLink";
-import { DEFAULT_VIEW } from "@/events/lib/dates";
-import { clearFiltersHref, type Places } from "@/events/lib/listing";
-import { hasFilters, toSearch, type ListingParams } from "@/events/lib/params";
-import { ChevronRightIcon } from "./icons";
+import { ApplyBar, FiltersButton as SheetButton, KeepParams, SheetHead, WIDE } from "@/events/components/FilterSheet";
+import type { Places } from "@/events/lib/listing";
+import { priceRangeLabel, toSearch, type ListingParams } from "@/events/lib/params";
+import { ArrowLeftIcon, ChevronRightIcon, FilterIcon } from "./icons";
 import { PriceSlider } from "./PriceSlider";
 import s from "./filters.module.css";
 import t from "./tokens.module.css";
 
 // "Filter panel — What's on" (Figma 1884:39347). Every change applies straight
-// away on wide screens; on phones the panel is a sheet (opened by
-// <FiltersButton>) whose "Show events" button applies it.
-export const FILTERS_SHEET_ID = "warm-filters";
-const WIDE = "(min-width: 64em)";
+// away on wide screens. Below 1024 the panel is a bottom sheet (opened by
+// <FiltersButton>; phone Figma 2970:46053): age bands open, the other groups
+// as rows that open on their own, and "Clear all" / "Show events" at the foot.
+const SHEET_ID = "warm-filters";
+
+// The choices this panel has fields for.
+const SHOWN: (keyof ListingParams)[] = ["ageBands", "genres", "states", "areas", "priceMin", "priceMax", "types"];
 
 // States listed before "Show all N".
 const STATES_SHOWN = 8;
 
-export function FiltersButton({ active }: { active: number }) {
-  return (
-    <button type="button" popoverTarget={FILTERS_SHEET_ID} className={`${t.chip} ${s.openSheet}`}>
-      Filters{active > 0 && ` (${active})`}
-    </button>
-  );
-}
+// The round filter button in the toolbar above the results (Figma 2966:47335).
+export const FiltersButton = ({ active }: { active: number }) => (
+  <SheetButton sheetId={SHEET_ID} active={active} className={s.openSheet}>
+    <FilterIcon />
+    {active > 0 && <span className={s.openCount}>{active}</span>}
+  </SheetButton>
+);
 
 export function Filters({ params: p, places }: { params: ListingParams; places: Places }) {
   const shown = places.states.slice(0, STATES_SHOWN);
   const rest = places.states.slice(STATES_SHOWN);
   return (
-    <FilterForm
-      state={toSearch(p)}
-      auto={WIDE}
-      id={FILTERS_SHEET_ID}
-      popover="auto"
-      className={s.panel}
-      aria-label="Filters"
-    >
-      {/* Keep the date view, search and sort when filters change. */}
-      {p.view !== DEFAULT_VIEW && <input type="hidden" name="view" value={p.view} />}
-      {p.date && <input type="hidden" name="date" value={p.date} />}
-      {p.text && <input type="hidden" name="q" value={p.text} />}
-      {p.sort !== "soonest" && <input type="hidden" name="sort" value={p.sort} />}
-      {/* The other design's filters stay as they are. */}
-      {p.prices.map((b) => (
-        <input key={b} type="hidden" name="price" value={b} />
-      ))}
-      {p.types.map((type) => (
-        <input key={type} type="hidden" name="type" value={type} />
-      ))}
-      {p.online && <input type="hidden" name="online" value="1" />}
-
-      <div className={s.top}>
-        <button
-          type="button"
-          popoverTarget={FILTERS_SHEET_ID}
-          popoverTargetAction="hide"
-          className={s.closeSheet}
-          aria-label="Close filters"
-        >
-          <CloseIcon width={16} height={16} />
-        </button>
-        <h2 className={s.sheetTitle}>Filters</h2>
-        {/* Always there, as drawn. */}
-        <ListingLink href={clearFiltersHref(p)} className={s.clear} aria-disabled={!hasFilters(p) || undefined}>
-          Clear all
-        </ListingLink>
-      </div>
+    <FilterForm state={toSearch(p)} auto={WIDE} id={SHEET_ID} popover="auto" className={s.panel} aria-label="Filters">
+      {/* Keep the date view, search, sort and the other design's filters. */}
+      <KeepParams params={p} omit={SHOWN} />
+      {/* "Clear all" is always there, as drawn. */}
+      <SheetHead
+        sheetId={SHEET_ID}
+        params={p}
+        alwaysClear
+        classes={{ root: s.top, close: s.closeSheet, title: s.sheetTitle, clear: s.clear }}
+      />
 
       <fieldset className={s.section}>
         <legend className={s.heading}>AGE BAND</legend>
@@ -84,47 +60,108 @@ export function Filters({ params: p, places }: { params: ListingParams; places: 
       </fieldset>
 
       {/* The same genres as the clean design, grouped; each group starts closed. */}
-      <fieldset className={s.section}>
-        <legend className={s.heading}>GENRE</legend>
-        <ul className={s.states}>
-          {EVENT_GENRES.map((g) => (
-            <GenreRow key={g.group} group={g.group} genres={g.genres} params={p} />
-          ))}
-        </ul>
-      </fieldset>
+      {/* The same genres as the clean design, grouped; each group starts closed. */}
+      <Drill
+        title="GENRE"
+        summary={summary(
+          p.genres,
+          EVENT_GENRES.map((g) => g.group),
+        )}
+      >
+        <fieldset className={s.group}>
+          <legend className={s.heading}>GENRE</legend>
+          <ul className={s.states}>
+            {EVENT_GENRES.map((g) => (
+              <GenreRow key={g.group} group={g.group} genres={g.genres} params={p} />
+            ))}
+          </ul>
+        </fieldset>
+      </Drill>
 
       {/* Only places with upcoming events, each with how many it would show here. */}
       {places.states.length > 0 && (
-        <fieldset className={s.section}>
-          <legend className={s.heading}>LOCATION</legend>
-          <ul className={s.states}>
-            {shown.map((state) => (
-              <StateRow key={state.name} state={state} params={p} />
-            ))}
-          </ul>
-          {rest.length > 0 && (
-            <Disclosure className={s.showAll} defaultOpen={rest.some((st) => p.states.includes(st.name))}>
-              <summary>Show all {places.states.length}</summary>
-              <ul className={s.states}>
-                {rest.map((state) => (
-                  <StateRow key={state.name} state={state} params={p} />
-                ))}
-              </ul>
-            </Disclosure>
+        <Drill
+          title="LOCATION"
+          summary={summary(
+            [...p.states, ...p.areas],
+            places.states.map((st) => st.name),
           )}
-        </fieldset>
+        >
+          <fieldset className={s.group}>
+            <legend className={s.heading}>LOCATION</legend>
+            <ul className={s.states}>
+              {shown.map((state) => (
+                <StateRow key={state.name} state={state} params={p} />
+              ))}
+            </ul>
+            {rest.length > 0 && (
+              <Disclosure className={s.showAll} defaultOpen={rest.some((st) => p.states.includes(st.name))}>
+                <summary>Show all {places.states.length}</summary>
+                <ul className={s.states}>
+                  {rest.map((state) => (
+                    <StateRow key={state.name} state={state} params={p} />
+                  ))}
+                </ul>
+              </Disclosure>
+            )}
+          </fieldset>
+        </Drill>
       )}
 
-      <div className={s.section}>
+      <Drill title="PRICE" summary={priceRangeLabel(p)}>
         <PriceSlider key={`${p.priceMin}-${p.priceMax}`} min={p.priceMin} max={p.priceMax} />
-      </div>
+      </Drill>
 
-      <div className={s.applyBar}>
-        <button type="submit" className={`${t.button} ${s.apply}`}>
-          Show events
-        </button>
-      </div>
+      {/* Clean's "More filters": the kind of event. */}
+      <Drill
+        title="MORE FILTERS"
+        summary={summary(
+          p.types.map((type) => EVENT_TYPE_LABELS[type]),
+          EVENT_TYPES.map((type) => EVENT_TYPE_LABELS[type]),
+        )}
+      >
+        <fieldset className={s.group}>
+          <legend className={s.heading}>MORE FILTERS</legend>
+          <div className={s.chips}>
+            {EVENT_TYPES.map((type) => (
+              <ChipBox key={type} name="type" value={type} checked={p.types.includes(type)}>
+                {EVENT_TYPE_LABELS[type]}
+              </ChipBox>
+            ))}
+          </div>
+        </fieldset>
+      </Drill>
+
+      <ApplyBar classes={{ root: s.applyBar, button: `${t.button} ${s.apply}`, clear: s.applyClear }} clear={p} />
     </FilterForm>
+  );
+}
+
+// A group's row line: what's chosen, or else what there is to choose.
+const summary = (chosen: string[], all: string[]) => (chosen.length ? chosen : all).join(" · ");
+
+// A filter group. On wide screens it's simply shown. In the phone sheet it's
+// a row (title, summary, chevron) that opens the group in place of the others,
+// with a way back.
+function Drill({ title, summary: line, children }: { title: string; summary: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={s.section} data-drill={open ? "open" : ""}>
+      <button type="button" className={s.drillRow} aria-expanded={open} onClick={() => setOpen(true)}>
+        <span className={s.drillText}>
+          <span className={s.drillTitle}>{title}</span>
+          <span className={s.drillSummary}>{line}</span>
+        </span>
+        <ChevronRightIcon />
+      </button>
+      <div className={s.drillBody}>
+        <button type="button" className={s.back} onClick={() => setOpen(false)}>
+          <ArrowLeftIcon />
+          All filters
+        </button>
+        {children}
+      </div>
+    </div>
   );
 }
 

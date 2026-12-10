@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ageRangeLabel, type BloomEvent, type EventStatus } from "@bloom/core";
+import { EVENT_STATUSES, ageRangeLabel, platformToday, type BloomEvent, firstParam } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { countByStatus, firstParam, matchesQuery } from "@/lib/data";
+import { countByStatus, matchesQuery } from "@/lib/data";
 import {
   EVENT_SOURCE_LABELS,
-  EVENT_STATUS_LABELS,
-  EVENT_STATUS_TABS,
+  EVENT_VIEW_LABELS,
+  EVENT_VIEW_TABS,
   formatPriceShort,
-  parseEventStatus,
+  parseEventView,
+  splitPast,
   whenLabel,
 } from "@/lib/event-labels";
 import { formatDate } from "@/lib/format";
@@ -34,32 +35,33 @@ export const metadata: Metadata = { title: "Events · Bloom back office" };
 
 type Params = Record<string, string | string[] | undefined>;
 
-// ?status= pending (default, the approval queue) | approved | rejected | removed | all; ?q= search.
+// ?status= pending (default, the approval queue) | approved | rejected | removed
+// (each only events still to happen) | past (every event that has ended) | all;
+// ?q= search.
 export default async function EventsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireAdmin();
   const params = await searchParams;
   const rawStatus = firstParam(params.status);
-  const status = rawStatus === "all" ? "all" : (parseEventStatus(rawStatus) ?? "pending");
+  const status = parseEventView(rawStatus) ?? "pending";
   const deleted = firstParam(params.deleted);
   const q = firstParam(params.q)?.trim() || undefined;
 
   const { events, eventReports } = eventServices();
   // One query per status (each oldest first), plus open report counts.
   const [groups, openReports] = await Promise.all([
-    Promise.all(EVENT_STATUS_TABS.map((st) => events.listByStatus(st))),
+    Promise.all(EVENT_STATUSES.map((st) => events.listByStatus(st))),
     eventReports.openCounts(),
   ]);
   const searched = groups
     .flat()
     .filter((e) => matchesQuery(q, [e.title, e.organiserName, e.summary, e.area, e.state, e.genre, e.venueName]));
-  const counts = countByStatus(searched);
+  const today = platformToday();
+  const { current, past } = splitPast(searched, today);
+  const ended = new Set(past.map((e) => e.id));
+  const counts: Record<string, number> = { ...countByStatus(current), past: past.length, all: searched.length };
+  const inView = status === "all" ? searched : status === "past" ? past : current.filter((e) => e.status === status);
   // The queue stays first come, first served; other views show the newest first.
-  const shown =
-    status === "pending"
-      ? searched.filter((e) => e.status === "pending")
-      : searched
-          .filter((e) => status === "all" || e.status === status)
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const shown = status === "pending" ? inView : [...inView].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   const href = (st: string) => `/events?${new URLSearchParams({ status: st, ...(q ? { q } : {}) })}`;
   const columns: Column<BloomEvent>[] = [
@@ -94,6 +96,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       cell: (e) => (
         <span className={s.badges}>
           <StatusBadge status={e.status} />
+          {ended.has(e.id) && <Badge tone="grey">Ended</Badge>}
           {e.tier === "spotlight" && <Badge tone="yellow">Spotlight</Badge>}
           {openReports[e.id] && (
             <Badge tone="red">
@@ -124,7 +127,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     },
   ];
 
-  const tabs: (EventStatus | "all")[] = [...EVENT_STATUS_TABS, "all"];
   return (
     <>
       <PageHeader
@@ -143,9 +145,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       >
         <FilterTabs
           label="Filter by status"
-          tabs={tabs.map((st) => ({
+          tabs={EVENT_VIEW_TABS.map((st) => ({
             href: href(st),
-            label: st === "all" ? "All" : EVENT_STATUS_LABELS[st],
+            label: EVENT_VIEW_LABELS[st],
             count: counts[st] ?? 0,
             current: st === status,
           }))}
@@ -166,18 +168,22 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 ? "No events match your search"
                 : status === "pending"
                   ? "No events waiting for review"
-                  : "No events here yet"
+                  : status === "past"
+                    ? "No past events"
+                    : "No events here yet"
             }
           >
             {q
               ? "Try another word."
               : status === "pending"
                 ? "New events from organisers and imports will appear here."
-                : undefined}
+                : status === "past"
+                  ? "Events move here, from every tab, once their last day has gone. They stay off the site."
+                  : undefined}
           </EmptyState>
         ) : (
           <DataTable
-            caption={`${status === "all" ? "All" : EVENT_STATUS_LABELS[status]} events${q ? ` matching “${q}”` : ""}, ${shown.length} shown`}
+            caption={`${EVENT_VIEW_LABELS[status]} events${q ? ` matching “${q}”` : ""}, ${shown.length} shown`}
             columns={columns}
             rows={shown}
             rowKey={(e) => e.id}

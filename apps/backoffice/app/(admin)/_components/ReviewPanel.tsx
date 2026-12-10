@@ -1,5 +1,4 @@
-import type { ReviewEntry } from "@bloom/core";
-import type { FormState } from "@/lib/form";
+import { type ReviewEntry, type FormState } from "@bloom/core";
 import { formatDateTime } from "@/lib/format";
 import { Card, CardHeader, StatusBadge } from "@/ui";
 import { ReviewForm } from "./ReviewForm";

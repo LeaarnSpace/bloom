@@ -1,11 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { missingListingSteps, removeUpload, syncListingPictures, type Listing } from "@bloom/core";
+import {
+  missingListingSteps,
+  removeUpload,
+  syncListingPictures,
+  type Listing,
+  formFailure,
+  formValues,
+  formText as text,
+  type FormState,
+  LISTING_STEP_LABELS,
+} from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { failure, formValues, text, type FormState } from "@/lib/form";
 import { parseListingInput } from "@/lib/listing-input";
-import { STEP_LABELS } from "@/lib/listing-labels";
 import { alreadyDecided, parseDecision } from "@/lib/review";
 import { services } from "@/services";
 import { logDecision } from "../_components/decide";
@@ -15,19 +23,21 @@ const listingPath = (id: string) => `/listings/${encodeURIComponent(id)}`;
 export async function reviewListing(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData);
-  if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  if (!parsed.ok) return formFailure(state, { errors: { note: parsed.error }, values: formValues(formData) });
 
   const listing = await services.listings.getById(id);
-  if (!listing) return failure(state, { error: "This listing no longer exists." });
+  if (!listing) return formFailure(state, { message: "This listing no longer exists." });
   // Drafts are private to the provider until they submit them.
   if (listing.status === "draft")
-    return failure(state, { error: "This listing is still a draft. The provider has to submit it first." });
+    return formFailure(state, { message: "This listing is still a draft. The provider has to submit it first." });
   const repeat = alreadyDecided(listing.status, parsed.decision);
-  if (repeat) return failure(state, { error: repeat });
+  if (repeat) return formFailure(state, { message: repeat });
   if (parsed.decision.status === "approved") {
     const missing = missingListingSteps(listing);
     if (missing.length)
-      return failure(state, { error: `Can’t approve yet. Missing: ${missing.map((m) => STEP_LABELS[m]).join(", ")}.` });
+      return formFailure(state, {
+        message: `Can’t approve yet. Missing: ${missing.map((m) => LISTING_STEP_LABELS[m]).join(", ")}.`,
+      });
   }
 
   const reviewed = await services.listings.review(id, parsed.decision);
@@ -43,29 +53,30 @@ export async function saveListing(listingId: string | null, state: FormState, fo
   const values = formValues(formData);
 
   const existing = listingId ? await services.listings.getById(listingId) : null;
-  if (listingId && !existing) return failure(state, { error: "This listing no longer exists.", values });
+  if (listingId && !existing) return formFailure(state, { message: "This listing no longer exists.", values });
   const providerId = existing?.providerId ?? text(formData, "providerId");
   const provider = providerId ? await services.providers.getById(providerId) : null;
   if (!provider)
-    return failure(state, {
-      error: "Check the highlighted fields.",
-      fieldErrors: { providerId: "Choose the provider this listing belongs to." },
+    return formFailure(state, {
+      message: "Check the highlighted fields.",
+      errors: { providerId: "Choose the provider this listing belongs to." },
       values,
     });
 
   const parsed = parseListingInput(formData, existing ?? undefined);
-  if (!parsed.ok) return failure(state, { error: "Check the highlighted fields.", fieldErrors: parsed.errors, values });
+  if (!parsed.ok)
+    return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const approve = formData.get("approve") === "on";
   const missing = missingListingSteps(parsed.input);
   if (approve && missing.length) {
-    const error = `To approve now, complete: ${missing.map((m) => STEP_LABELS[m]).join(", ")}.`;
-    return failure(state, { error, fieldErrors: { approve: error }, values });
+    const error = `To approve now, complete: ${missing.map((m) => LISTING_STEP_LABELS[m]).join(", ")}.`;
+    return formFailure(state, { message: error, errors: { approve: error }, values });
   }
 
   let saved: Listing | null;
   if (existing) saved = await services.listings.update(existing.id, parsed.input);
   else saved = await services.listings.create(provider.id, parsed.input);
-  if (!saved) return failure(state, { error: "This listing no longer exists.", values });
+  if (!saved) return formFailure(state, { message: "This listing no longer exists.", values });
 
   if (approve) {
     const decision = { status: "approved" as const, note: "Uploaded by the Bloom team." };

@@ -9,37 +9,47 @@ import s from "./Field.module.css";
 
 // Figma "Field", "Check dropdown" and "Textarea": a 10px uppercase label over a
 // 52px filled control. Hints and errors are tied to the control with
-// aria-describedby so screen readers announce them.
+// aria-describedby so screen readers announce them. "compact" is the back
+// office's denser field: 44px control, hint above the error, a drawn chevron.
+
+export type FieldDensity = "regular" | "compact";
 
 interface FieldFrameProps {
   label: ReactNode;
   hint?: ReactNode;
   error?: string;
   className?: string;
+  // Fixed id for the control (otherwise generated).
+  id?: string;
+  density?: FieldDensity;
   children: (control: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 }
 
-export function FieldFrame({ label, hint, error, className, children }: FieldFrameProps) {
-  const id = useId();
+export function FieldFrame({ label, hint, error, className, id: fixedId, density, children }: FieldFrameProps) {
+  const generatedId = useId();
+  const id = fixedId ?? generatedId;
+  const compact = density === "compact";
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
+  const describedBy = (compact ? [hintId, errorId] : [errorId, hintId]).filter(Boolean).join(" ") || undefined;
+  const hintText = hint && (
+    <p id={hintId} className={s.hint}>
+      {hint}
+    </p>
+  );
   return (
-    <div className={[s.field, className].filter(Boolean).join(" ")}>
+    <div className={[s.field, compact && s.compact, className].filter(Boolean).join(" ")}>
       <label htmlFor={id} className={s.label}>
         {label}
       </label>
       {children({ id, describedBy, invalid: !!error })}
+      {compact && hintText}
       {error && (
         <p id={errorId} className={s.error}>
           {error}
         </p>
       )}
-      {hint && (
-        <p id={hintId} className={s.hint}>
-          {hint}
-        </p>
-      )}
+      {!compact && hintText}
     </div>
   );
 }
@@ -49,6 +59,7 @@ interface CommonProps {
   hint?: ReactNode;
   error?: string;
   className?: string;
+  density?: FieldDensity;
 }
 
 export function TextField({
@@ -56,10 +67,12 @@ export function TextField({
   hint,
   error,
   className,
+  density,
+  id,
   ...input
 }: CommonProps & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <FieldFrame label={label} hint={hint} error={error} className={className}>
+    <FieldFrame label={label} hint={hint} error={error} className={className} id={id} density={density}>
       {({ id, describedBy, invalid }) => (
         <input
           id={id}
@@ -78,11 +91,14 @@ export function TextAreaField({
   hint,
   error,
   className,
-  rows = 5,
+  density,
+  id,
+  // Compact fields keep the browser's default and grow from a minimum height.
+  rows = density === "compact" ? undefined : 5,
   ...textarea
 }: CommonProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <FieldFrame label={label} hint={hint} error={error} className={className}>
+    <FieldFrame label={label} hint={hint} error={error} className={className} id={id} density={density}>
       {({ id, describedBy, invalid }) => (
         <textarea
           id={id}
@@ -111,17 +127,21 @@ function Options({ options }: { options: SelectOption[] }) {
   });
 }
 
+// Options come from `options`, or as <option> children.
 export function SelectField({
   label,
   hint,
   error,
   className,
+  density,
+  id,
   options,
   placeholder,
+  children,
   ...select
-}: CommonProps & SelectHTMLAttributes<HTMLSelectElement> & { options: SelectOptions; placeholder?: string }) {
+}: CommonProps & SelectHTMLAttributes<HTMLSelectElement> & { options?: SelectOptions; placeholder?: string }) {
   return (
-    <FieldFrame label={label} hint={hint} error={error} className={className}>
+    <FieldFrame label={label} hint={hint} error={error} className={className} id={id} density={density}>
       {({ id, describedBy, invalid }) => (
         <span className={s.selectWrap}>
           <select
@@ -136,7 +156,7 @@ export function SelectField({
                 {placeholder}
               </option>
             )}
-            {options.map((o) =>
+            {options?.map((o) =>
               typeof o === "object" && "group" in o ? (
                 <optgroup key={o.group} label={o.group}>
                   <Options options={o.options} />
@@ -145,10 +165,13 @@ export function SelectField({
                 <Options key={typeof o === "string" ? o : o.value} options={[o]} />
               ),
             )}
+            {children}
           </select>
-          <span className={s.caret} aria-hidden="true">
-            ▾
-          </span>
+          {density !== "compact" && (
+            <span className={s.caret} aria-hidden="true">
+              ▾
+            </span>
+          )}
         </span>
       )}
     </FieldFrame>

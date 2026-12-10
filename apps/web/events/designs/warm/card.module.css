@@ -209,28 +209,93 @@
   }
 }
 
-/* Phones: picture beside the details; save, share and the link go underneath. */
+/* Phones ("Event card - mobile" 2889:42393): a 100px picture with the date
+   tile on its corner, tags and title beside it; the summary, a 2 × 2 facts
+   grid and the actions run the full width underneath. */
 @media (max-width: 47.9375em) {
   .card {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
   }
 
-  /* Clean's phone picture: 68 wide, as tall as the details beside it. */
+  /* Its parts join the card's grid. */
+  .body {
+    display: contents;
+  }
+
   .thumb,
   .card[data-variant="hot"] .thumb {
-    width: 4.25rem;
-    height: auto;
-    min-height: 4.25rem;
+    grid-row: 1 / span 2;
+    width: 6.25rem;
+    height: 6.25rem;
+    border-radius: 0.625rem;
   }
 
   .picture {
-    width: 3.5rem;
+    width: 5.5rem;
+    margin-top: 0.25rem;
   }
 
+  .dateTile {
+    top: 0.75rem;
+    left: 0.375rem;
+    width: 2rem;
+    border-radius: 0.375rem;
+  }
+
+  .month {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .day {
+    font-size: 0.875rem;
+  }
+
+  .tags,
+  .title {
+    grid-column: 2;
+  }
+
+  .title {
+    align-self: start;
+    margin-top: -0.25rem;
+  }
+
+  .summary,
+  .facts,
   .side {
     grid-column: 1 / -1;
-    flex-direction: row-reverse;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 0;
+  }
+
+  .fact dt {
+    font-weight: 700;
+  }
+
+  .fact dd {
+    font-size: 0.875rem;
+  }
+
+  /* Save and share on the left, "View details" on the right. */
+  .side {
+    flex-direction: row;
     align-items: center;
+    gap: 1rem;
     min-width: 0;
+  }
+
+  /* Beats the token button's size. */
+  .side .view {
+    min-height: 2.6875rem;
+    padding: 0.75rem 1.375rem;
+    font-size: 0.875rem;
   }
 }

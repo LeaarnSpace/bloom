@@ -56,3 +56,38 @@
   color: var(--link);
   font-weight: 600;
 }
+
+/* Phones (1905:33409): one 16px-gapped column, full-width buttons. */
+@media (max-width: 47.9375em) {
+  .section {
+    padding: 1.5rem 0 2.5rem;
+  }
+
+  .inner {
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .titleBlock {
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: 2rem;
+    line-height: normal;
+  }
+
+  .lead {
+    font-size: 0.9375rem;
+    line-height: normal;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}

@@ -97,18 +97,23 @@ export const homeCopy = {
 export const heroLead =
   "Explore how children grow and learn. Choose an area to find programmes, providers, and available dates for your family.";
 
-// "contact" links get their address at render time (ComingSoonProps.contactEmail).
-// The rest are plain text until their pages exist.
+// "contact" and "providerApp" links get their address at render time
+// (ComingSoonProps.contactEmail / providerAppUrl). The rest are plain text
+// until their pages exist.
 export interface FooterLink {
   label: string;
-  to?: "contact";
+  to?: "contact" | "providerApp";
 }
 
 export const footerColumns: { heading: string; links: FooterLink[] }[] = [
   { heading: "TRUST", links: [{ label: "Privacy" }, { label: "Safeguarding" }, { label: "Disclaimer" }] },
   {
     heading: "PROVIDERS",
-    links: [{ label: "List your programme" }, { label: "How it works" }, { label: "Contact us", to: "contact" }],
+    links: [
+      { label: "List your programme", to: "providerApp" },
+      { label: "How it works" },
+      { label: "Contact us", to: "contact" },
+    ],
   },
 ];
 

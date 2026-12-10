@@ -11,9 +11,9 @@ import needs_sensory from "./needs-sensory";
 import needs_cognitive from "./needs-cognitive";
 import needs_seb from "./needs-seb";
 
-export type { CardArt } from "./types";
+export type { CardArt, Drawing } from "./types";
 
-// One file per illustration (<key>.ts, .svg, .module.css), by category key.
+// One set of files per illustration (<key>.ts, .svg, .min.svg, .module.css), by category key.
 export const interestArt = {
   physical,
   creative,

@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
+import { ONE_YEAR_SECONDS } from "@bloom/core";
 import { DESIGN_COOKIE } from "./resolve";
-
-const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export async function readDesignCookie(): Promise<string | undefined> {
   return (await cookies()).get(DESIGN_COOKIE)?.value;
@@ -11,7 +10,7 @@ export async function readDesignCookie(): Promise<string | undefined> {
 export async function writeDesignCookie(value: string): Promise<void> {
   (await cookies()).set(DESIGN_COOKIE, value, {
     path: "/",
-    maxAge: ONE_YEAR,
+    maxAge: ONE_YEAR_SECONDS,
     sameSite: "lax",
     domain: process.env.COOKIE_DOMAIN || undefined,
   });

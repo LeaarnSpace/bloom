@@ -9,6 +9,7 @@ import {
   Section,
   SideCard,
 } from "@bloom/app-ui";
+import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
 import { StepIntro } from "@/app/_components/StepIntro";
 import { SubmitButton } from "@/app/_components/SubmitButton";
@@ -24,7 +25,7 @@ export const metadata: Metadata = { title: "Preview listing" };
 // "Publish listing" sends it to review; admins approve before it goes live.
 export default async function ListingPreviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { listing } = await requireListing(id);
+  const { user, listing } = await requireListing(id);
   const checks = readyChecks(listing);
   const ready = checks.every((c) => c.state === "complete");
   const canSubmit = listing.status === "draft" || listing.status === "rejected";
@@ -69,7 +70,7 @@ export default async function ListingPreviewPage({ params }: { params: Promise<{
               <ButtonRow>
                 {canSubmit ? (
                   <form action={submitListing.bind(null, id)}>
-                    <SubmitButton disabled={!ready}>
+                    <SubmitButton disabled={!ready || !canPublish(user)}>
                       {listing.status === "rejected" ? "Resubmit listing" : "Publish listing"}
                     </SubmitButton>
                   </form>

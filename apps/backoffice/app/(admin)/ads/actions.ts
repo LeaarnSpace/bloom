@@ -2,11 +2,20 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { creativeChanged, deleteAdImage, storeAdImage, syncAdImage, type AdInput } from "@bloom/core";
+import {
+  creativeChanged,
+  deleteAdImage,
+  storeAdImage,
+  syncAdImage,
+  type AdInput,
+  formFailure,
+  formValues,
+  type FormState,
+} from "@bloom/core";
 import { adImageVariants, UnreadableImageError } from "@bloom/media";
 import { requireAdmin } from "@/lib/auth";
+import { refreshSiteEvents } from "@/lib/site-refresh";
 import { parseAdForm } from "@/lib/ad-input";
-import { failure, formValues, type FormState } from "@/lib/form";
 import { alreadyDecided, parseDecision } from "@/lib/review";
 import { adServices } from "@/services";
 import { logDecision } from "../_components/decide";
@@ -27,10 +36,11 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
   const services = adServices();
   const { ads } = services;
   const existing = adId ? await ads.getById(adId) : null;
-  if (adId && !existing) return failure(state, { error: "This ad no longer exists.", values });
+  if (adId && !existing) return formFailure(state, { message: "This ad no longer exists.", values });
 
   const parsed = parseAdForm(formData, !!existing);
-  if (!parsed.ok) return failure(state, { error: "Check the highlighted fields.", fieldErrors: parsed.errors, values });
+  if (!parsed.ok)
+    return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
 
   const { input: fields, image } = parsed;
   let newImageKey: string | undefined;
@@ -45,11 +55,11 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
     } catch (error) {
       const unreadable = error instanceof UnreadableImageError;
       if (!unreadable) console.error("Ad picture upload failed", error);
-      return failure(state, {
-        error: unreadable
+      return formFailure(state, {
+        message: unreadable
           ? "Check the highlighted fields."
           : "The picture couldn’t be uploaded. Try again in a moment.",
-        fieldErrors: {
+        errors: {
           image: unreadable ? "This file couldn’t be read as a picture. Try another." : "Choose the picture again.",
         },
         values,
@@ -60,6 +70,7 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
 
   if (!existing) {
     const created = await ads.create(input);
+    await refreshSiteEvents();
     redirect(`${adPath(created.id)}?saved=1`);
   }
 
@@ -68,36 +79,38 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
   const saved = await ads.update(existing.id, input, { needsReview: resubmitted });
   if (!saved) {
     if (newImageKey) await deleteAdImage(services, newImageKey);
-    return failure(state, { error: "This ad no longer exists.", values });
+    return formFailure(state, { message: "This ad no longer exists.", values });
   }
   // The old picture is no longer used by anything; going back to review takes
   // the ad off the CDN.
   if (newImageKey) await quietly(deleteAdImage(services, existing.imageKey));
   else if (resubmitted) await quietly(syncAdImage(services, saved));
+  await refreshSiteEvents();
   redirect(`${adPath(saved.id)}?saved=${resubmitted ? "review" : "1"}`);
 }
 
 export async function reviewAd(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData, "team");
-  if (!parsed.ok) return failure(state, { fieldErrors: { note: parsed.error }, values: formValues(formData) });
+  if (!parsed.ok) return formFailure(state, { errors: { note: parsed.error }, values: formValues(formData) });
   const services = adServices();
   const ad = await services.ads.getById(id);
-  if (!ad) return failure(state, { error: "This ad no longer exists." });
+  if (!ad) return formFailure(state, { message: "This ad no longer exists." });
   const repeat = alreadyDecided(ad.status, parsed.decision);
-  if (repeat) return failure(state, { error: repeat });
+  if (repeat) return formFailure(state, { message: repeat });
   if (parsed.decision.status === "approved") {
     try {
       await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });
     } catch (error) {
       console.error("Publishing ad picture failed", error);
-      return failure(state, { error: "The picture couldn’t be published. Try approving again in a moment." });
+      return formFailure(state, { message: "The picture couldn’t be published. Try approving again in a moment." });
     }
   }
   const saved = await services.ads.review(id, parsed.decision);
-  if (!saved) return failure(state, { error: "This ad no longer exists." });
+  if (!saved) return formFailure(state, { message: "This ad no longer exists." });
   if (saved.status !== "approved") await quietly(syncAdImage(services, saved));
   await logDecision(admin, "ad", id, parsed.decision);
+  await refreshSiteEvents();
   redirect(`${adPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -112,6 +125,7 @@ export async function setAdPaused(id: string, paused: boolean) {
   const saved = await services.ads.setPaused(id, paused);
   if (!saved) redirect("/ads");
   await logDecision(admin, "ad", id, { status: paused ? "paused" : "resumed" });
+  await refreshSiteEvents();
   redirect(`${adPath(id)}?decided=${paused ? "paused" : "resumed"}`);
 }
 
@@ -121,6 +135,7 @@ export async function deleteAd(id: string) {
   const services = adServices();
   const deleted = await services.ads.delete(id);
   if (deleted) await quietly(deleteAdImage(services, deleted.imageKey));
+  await refreshSiteEvents();
   redirect(`/ads?deleted=${encodeURIComponent(deleted?.name ?? "the ad")}`);
 }
 

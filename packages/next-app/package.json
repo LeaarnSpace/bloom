@@ -1,0 +1,21 @@
+{
+  "name": "@bloom/next-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/config.ts",
+    "./fonts": "./src/fonts.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "next": "^16.4.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "next": "^16.4.6",
+    "typescript": "^7.0.2"
+  }
+}

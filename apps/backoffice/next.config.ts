@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
+import { nextAppConfig } from "@bloom/next-app";
 
-const config: NextConfig = {
+export default nextAppConfig({
   transpilePackages: [
     "@bloom/core",
     "@bloom/services",
@@ -12,24 +12,8 @@ const config: NextConfig = {
     "@bloom/adapters-memory",
     "@bloom/app-ui",
     "@bloom/auth-staff",
+    "@bloom/next-app",
   ],
   // Ad pictures are uploaded through a server action (up to 3 MB, see AD_IMAGE_MAX_BYTES).
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
-  // Basic hardening on every response: no framing by other sites, no MIME
-  // sniffing, HTTPS only, and only the origin sent to other sites.
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-        ],
-      },
-    ];
-  },
-};
-
-export default config;
+  serverActionsBodyLimit: "4mb",
+});

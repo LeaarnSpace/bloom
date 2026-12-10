@@ -9,11 +9,13 @@ import {
   isNigerianState,
   tidyAreaName,
   normalizeEmail,
+  oneOf,
+  parseNaira,
+  formText as text,
   withTierPrices,
   type EventInput,
   type EventPriceTier,
 } from "@bloom/core";
-import { text } from "./form";
 
 // Reads the back-office event form. Shape checks happen here; the rules every
 // source shares (times, ages, prices, place) come from core's eventInputErrors.
@@ -25,18 +27,18 @@ export interface EventForm {
 }
 
 const optional = (formData: FormData, name: string) => text(formData, name) || undefined;
-const oneOf = <T extends string>(value: string, allowed: readonly T[]) => allowed.find((a) => a === value);
 const lines = (formData: FormData, name: string) =>
   text(formData, name)
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
 
-// Whole numbers only; "" is missing, anything else unreadable is NaN (caught by the rules).
-function number(formData: FormData, name: string): number | undefined {
-  const raw = text(formData, name).replace(/[₦,\s]/g, "");
-  return raw === "" ? undefined : Number(raw);
+// Whole numbers ("7,500", "₦7500"); "" is missing, anything unreadable is NaN (caught by the rules).
+function whole(raw: string): number | undefined {
+  const n = parseNaira(raw);
+  return n === null ? NaN : n;
 }
+const number = (formData: FormData, name: string) => whole(text(formData, name));
 
 // "weekdays" / "weekends" → those days; anything else (every day) → none.
 const daysFrom = (value: string): number[] | undefined =>
@@ -48,10 +50,10 @@ export function parseEventForm(
   formData: FormData,
 ): { ok: true; form: EventForm } | { ok: false; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
-  const type = oneOf(text(formData, "type"), EVENT_TYPES);
+  const type = oneOf(EVENT_TYPES, text(formData, "type"));
   if (!type) errors.type = "Choose the kind of event.";
-  const repeats = oneOf(text(formData, "repeats"), EVENT_REPEATS) ?? "none";
-  const tier = oneOf(text(formData, "tier"), EVENT_TIERS) ?? "free";
+  const repeats = oneOf(EVENT_REPEATS, text(formData, "repeats")) ?? "none";
+  const tier = oneOf(EVENT_TIERS, text(formData, "tier")) ?? "free";
   const genre = text(formData, "genre");
   if (genre && !GENRES.includes(genre)) errors.genre = "Choose a genre from the list.";
   const state = optional(formData, "state");
@@ -129,10 +131,7 @@ function parseTiers(raw: string): { ok: true; tiers: EventPriceTier[] } | { ok: 
     return { ok: false, error: "The prices couldn’t be read. Try again." };
   }
   if (!Array.isArray(rows)) return { ok: false, error: "The prices couldn’t be read. Try again." };
-  const amount = (v: unknown) => {
-    const t = String(v ?? "").replace(/[₦,\s]/g, "");
-    return t === "" ? undefined : Number(t);
-  };
+  const amount = (v: unknown) => whole(String(v ?? ""));
   const tiers: EventPriceTier[] = [];
   for (const row of rows as Record<string, unknown>[]) {
     const name = String(row.name ?? "").trim();

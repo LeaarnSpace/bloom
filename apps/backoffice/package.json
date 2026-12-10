@@ -19,6 +19,7 @@
     "@bloom/brand-icon": "workspace:*",
     "@bloom/core": "workspace:*",
     "@bloom/media": "workspace:*",
+    "@bloom/next-app": "workspace:*",
     "@bloom/services": "workspace:*",
     "next": "^16.4.6",
     "react": "^19.3.1",

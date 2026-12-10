@@ -1,0 +1,166 @@
+/* Shared by TrendChart and LineChart. --chart is the mark colour of the
+   series (set by the chart's tone); text always stays in ink / muted. */
+
+/* Room on the left for the value labels, sized to the longest one. */
+.chart {
+  --y-gutter: calc(var(--y-chars, 1) * 0.5rem + 0.5rem);
+  display: grid;
+  gap: 0.5rem;
+  padding-left: var(--y-gutter);
+  container-type: inline-size;
+}
+
+/* Value gridlines: hairlines, with the 0 line a little firmer. */
+.grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid var(--line);
+}
+.grid:first-child {
+  border-top-color: color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+.yLabel {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 0;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Crosshair and the dot where it meets a line. */
+.cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--chart);
+  box-shadow: 0 0 0 1px var(--chart);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 6px 16px rgb(16 24 40 / 0.12);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tipDay {
+  color: var(--muted);
+}
+
+/* Over an all-zero plot: a hatched panel with a short note. */
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.empty::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 0;
+  border-radius: 0.5rem;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--line) 45%, transparent) 6px 7px
+  );
+  z-index: -1;
+}
+
+/* Sparse dates under the plot. */
+.xAxis {
+  position: relative;
+  height: 1rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xAxis > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.xAxis > .xStart {
+  transform: none;
+}
+.xAxis > .xEnd {
+  transform: translateX(-100%);
+}
+
+/* A week of dates is too tight on a phone: label every other day. */
+@container (max-width: 22rem) {
+  .xAxis > .xOdd {
+    display: none;
+  }
+}
+
+.details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.details summary:hover {
+  color: var(--ink);
+}
+
+.tableWrap {
+  max-height: var(--table-max, 16rem);
+  margin-top: 0.5rem;
+  overflow: auto;
+}
+
+.details table {
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.details th,
+.details td {
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.details th {
+  color: var(--muted);
+  font-weight: 500;
+}

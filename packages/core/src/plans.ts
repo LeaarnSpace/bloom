@@ -114,6 +114,10 @@ export interface PlanStore {
   clearSubscription(providerId: string): Promise<void>;
 }
 
+/** One plan from the catalog by key. */
+export const findPlan = (catalog: Pick<PlanCatalog, "plans">, key: PlanKey): Plan | undefined =>
+  catalog.plans.find((p) => p.key === key);
+
 /** Why a provider is on the plan they're on. */
 export type EntitlementSource = "preview" | "trial" | "subscription" | "default";
 
@@ -133,7 +137,7 @@ export interface Entitlement {
  */
 export function entitlementFor(catalog: PlanCatalog, subscription: Subscription | null, now: Date): Entitlement {
   const of = (key: PlanKey, source: EntitlementSource, trialEndsAt?: string): Entitlement => {
-    const plan = catalog.plans.find((p) => p.key === key);
+    const plan = findPlan(catalog, key);
     return { plan: key, planName: plan?.name ?? key, source, trialEndsAt, features: plan?.features ?? [] };
   };
   if (catalog.previewAllPro) return of("pro", "preview");
@@ -150,7 +154,7 @@ export const hasFeature = (entitlement: Entitlement, feature: FeatureKey): boole
 
 /** Looks up and works out one provider's plan. */
 export async function providerEntitlement(
-  store: PlanStore,
+  store: Pick<PlanStore, "catalog" | "subscription">,
   providerId: string,
   now = new Date(),
 ): Promise<Entitlement> {

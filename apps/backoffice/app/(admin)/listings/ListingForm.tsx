@@ -1,9 +1,24 @@
 "use client";
 
 import { useActionState } from "react";
-import { AGE_BANDS, CATEGORIES, CITIES, FREQUENCIES, GROUP_SIZES, SEASONS, WEEKDAYS, type Listing } from "@bloom/core";
-import { initialFormState, type FormState } from "@/lib/form";
-import { FORMAT_LABELS, FREQUENCY_LABELS, PRICE_BASIS_LABELS, WEEKDAY_LABELS } from "@/lib/listing-labels";
+import {
+  AGE_BANDS,
+  CATEGORIES,
+  CITIES,
+  FREQUENCIES,
+  GROUP_SIZES,
+  LISTING_FORMAT_LABELS,
+  LISTING_LIMITS,
+  LISTING_STEP_LABELS,
+  PRICE_BASIS_LABELS,
+  SEASONS,
+  WEEKDAYS,
+  WEEKDAY_SHORT_LABELS,
+  initialFormState,
+  type FormState,
+  type Listing,
+} from "@bloom/core";
+import { FREQUENCY_LABELS } from "@/lib/listing-labels";
 import {
   ButtonLink,
   Card,
@@ -43,7 +58,7 @@ export function ListingForm({
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
   const v = state.values;
-  const e = state.fieldErrors ?? {};
+  const e = state.errors ?? {};
   // After a failed submit show what was typed; otherwise the saved listing.
   const value = (name: string, saved?: string | number) =>
     v ? v[name] : saved === undefined ? undefined : String(saved);
@@ -54,10 +69,10 @@ export function ListingForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.message && <Notice tone="error">{state.message}</Notice>}
 
       <Card aria-labelledby="step-basics">
-        <CardHeader id="step-basics" eyebrow="Step 1" title="Activity basics" />
+        <CardHeader id="step-basics" eyebrow="Step 1" title={LISTING_STEP_LABELS.basics} />
         <div className={s.fields}>
           {providers && (
             <SelectField
@@ -81,7 +96,7 @@ export function ListingForm({
             name="title"
             label="Activity title"
             defaultValue={value("title", listing?.title)}
-            maxLength={120}
+            maxLength={LISTING_LIMITS.title.max}
             error={e.title}
           />
           <div className={s.row}>
@@ -104,7 +119,8 @@ export function ListingForm({
               name="tags"
               label="Search tags (optional)"
               defaultValue={value("tags", listing?.tags?.join(", "))}
-              hint="Separate with commas, e.g. swimming, water safety."
+              hint={`Up to ${LISTING_LIMITS.tags.count}, separated with commas, e.g. swimming, water safety.`}
+              error={e.tags}
             />
           </div>
           <TextArea
@@ -112,7 +128,7 @@ export function ListingForm({
             label="Description"
             defaultValue={value("description", listing?.description)}
             rows={5}
-            maxLength={2000}
+            maxLength={LISTING_LIMITS.description.max}
             error={e.description}
           />
           <div className={s.row}>
@@ -138,7 +154,7 @@ export function ListingForm({
       </Card>
 
       <Card aria-labelledby="step-audience">
-        <CardHeader id="step-audience" eyebrow="Step 2" title="Audience and format" />
+        <CardHeader id="step-audience" eyebrow="Step 2" title={LISTING_STEP_LABELS.audience} />
         <div className={s.fields}>
           <ChoiceGroup
             name="ageBands"
@@ -155,7 +171,7 @@ export function ListingForm({
               error={e.format}
             >
               <option value="">Not set</option>
-              {Object.entries(FORMAT_LABELS).map(([id, label]) => (
+              {Object.entries(LISTING_FORMAT_LABELS).map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
                 </option>
@@ -200,13 +216,14 @@ export function ListingForm({
             label="Venue address"
             defaultValue={value("address", listing?.address)}
             hint="Required for venue listings."
+            maxLength={LISTING_LIMITS.address.max}
             error={e.address}
           />
         </div>
       </Card>
 
       <Card aria-labelledby="step-schedule">
-        <CardHeader id="step-schedule" eyebrow="Step 3" title="Schedule" />
+        <CardHeader id="step-schedule" eyebrow="Step 3" title={LISTING_STEP_LABELS.schedule} />
         <div className={s.fields}>
           <div className={s.row}>
             <SelectField
@@ -236,7 +253,7 @@ export function ListingForm({
               name="days"
               legend="Days"
               type="checkbox"
-              options={WEEKDAYS.map((d) => ({ value: d, label: WEEKDAY_LABELS[d] }))}
+              options={WEEKDAYS.map((d) => ({ value: d, label: WEEKDAY_SHORT_LABELS[d] }))}
               defaultValue={values("days", recurring?.days)}
               error={e.days}
             />
@@ -248,7 +265,13 @@ export function ListingForm({
                 defaultValue={value("startTime", recurring?.startTime)}
                 error={e.startTime}
               />
-              <TextField name="endTime" label="Ends" type="time" defaultValue={value("endTime", recurring?.endTime)} />
+              <TextField
+                name="endTime"
+                label="Ends"
+                type="time"
+                defaultValue={value("endTime", recurring?.endTime)}
+                error={e.endTime}
+              />
             </div>
             <div className={s.row}>
               <TextField
@@ -310,7 +333,7 @@ export function ListingForm({
       </Card>
 
       <Card aria-labelledby="step-price">
-        <CardHeader id="step-price" eyebrow="Step 4" title="Price and inclusions" />
+        <CardHeader id="step-price" eyebrow="Step 4" title={LISTING_STEP_LABELS.price} />
         <div className={s.fields}>
           <div className={s.row}>
             <TextField
@@ -340,7 +363,8 @@ export function ListingForm({
             label="What’s included (optional)"
             defaultValue={value("inclusions", listing?.inclusions?.join("\n"))}
             rows={3}
-            hint="One per line."
+            hint={`One per line, up to ${LISTING_LIMITS.inclusions.count}.`}
+            error={e.inclusions}
           />
         </div>
       </Card>

@@ -1,0 +1,5 @@
+/* Results being worked out for new choices: dimmed in place, never moved. */
+.busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}

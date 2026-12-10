@@ -1,8 +1,8 @@
 import { Alert, Breadcrumbs, BulletList, Card, PageIntro, Pill, Section, formatDate, localDay } from "@bloom/app-ui";
-import { trialOffer, type FeatureKey } from "@bloom/core";
+import { findPlan, formatNaira, trialOffer, type FeatureKey } from "@bloom/core";
 import type { Metadata } from "next";
 import { requireUser, getCurrentProvider } from "@/lib/session";
-import { findPlan, formatNaira, getEntitlement, getPlanCatalog, monthsFreeYearly } from "@/lib/plan";
+import { getEntitlement, getPlanCatalog, monthsFreeYearly } from "@/lib/plan";
 import s from "./plans.module.css";
 
 export const metadata: Metadata = { title: "Plans" };

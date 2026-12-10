@@ -1,25 +1,21 @@
 "use client";
 
-import { addDays, type BloomEvent, type LocalDate } from "@bloom/core";
+import { DayStrip, QuickViews } from "@/events/components/BrowseNav";
+import busy from "@/events/components/busy.module.css";
 import { DatePicker } from "@/events/components/DatePicker";
-import { FilterForm } from "@/events/components/FilterForm";
-import { CloseIcon } from "@/events/components/icons";
+import a11y from "@/events/components/a11y.module.css";
+import { CheckIcon, CloseIcon, SearchIcon } from "@/events/components/icons";
 import { ListingLink } from "@/events/components/ListingLink";
+import { SearchForm } from "@/events/components/SearchForm";
 import { LoadMore } from "@/events/components/LoadMore";
-import { ScrollRow } from "@/events/components/ScrollRow";
+import { SortMenu } from "@/events/components/SortMenu";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
-import { useListing } from "@/events/components/useListing";
+import { useListing, type ListingSeed } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
-import { dayOfMonth, DEFAULT_VIEW, weekdayShort, type View } from "@/events/lib/dates";
-import {
-  clearFiltersHref,
-  plural,
-  stateOf,
-  type Listing,
-  type ListingLayout,
-  type ResultGroup,
-} from "@/events/lib/listing";
-import { activeChips, hasFilters, href, SORTS, toSearch, type ListingParams } from "@/events/lib/params";
+import { BROWSE_COPY, emptyCopy, LAYOUTS, viewLabel } from "@/events/lib/browse";
+import { DEFAULT_VIEW } from "@/events/lib/dates";
+import { clearFiltersHref, plural, stateOf, type Listing, type ResultGroup } from "@/events/lib/listing";
+import { activeChips, activeFilterCount, href, toSearch, type ListingParams } from "@/events/lib/params";
 import { withBase } from "@/events/lib/paths";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
@@ -27,46 +23,53 @@ import s from "./landing.module.css";
 import { RoundupForm } from "./RoundupForm";
 import t from "./tokens.module.css";
 
-// The clean What's on page below the header, worked out in the browser from
-// the upcoming events, so every date and filter change is instant. Figma:
+// The clean What's on page below the header. The server draws the first view;
+// every other date and filter view is worked out in the browser (useListing). Figma:
 // "Bloom Whats on Homepage A" (1638:30282) and its date views: weekends
 // (1847:34955), this month (1847:35629), pick a date (1847:36615), no results
 // (1847:37362) and search results (1904:33154).
 
-const QUICK_VIEWS: { view: View; label: string }[] = [
-  { view: "month", label: "This month" },
-  { view: "week", label: "This week" },
-  { view: "weekends", label: "Weekends" },
-];
-
 const DAYS_IN_STRIP = 15;
 
-const LAYOUT: ListingLayout = { spotlight: 2, step: 20 };
-
 export function CleanBrowse({
-  events,
-  today,
+  seed,
   ad,
   listEvent,
 }: {
-  events: BloomEvent[];
-  today: LocalDate;
+  seed: ListingSeed;
   /** The sponsored ad for today, if any is live. */
   ad: ShownAd | null;
   /** Where "List an event" goes (an email to Bloom), read on the server. */
   listEvent?: string;
 }) {
-  const { params, listing, groups, more } = useListing(events, today, LAYOUT);
+  const { params, listing, groups, more, busy: working } = useListing(seed, LAYOUTS.clean);
   return (
     <>
       <EventsHero params={params} listing={listing} />
-      <DayStrip params={params} listing={listing} />
+      <DayStrip
+        params={params}
+        listing={listing}
+        days={DAYS_IN_STRIP}
+        todayCurrent
+        todayWeekday
+        classes={{
+          nav: s.strip,
+          inner: t.container,
+          row: s.stripRow,
+          track: s.stripTrack,
+          button: s.stripButton,
+          fade: s.stripFade,
+          day: s.day,
+          dayName: s.dayName,
+          dayNumber: s.dayNumber,
+        }}
+      />
       <section className={s.results} aria-label="Events">
         {/* Only for a search: a heading that came and went with each filter would shift the results. */}
         {params.text && <SearchHeading params={params} listing={listing} />}
         <div className={`${t.container} ${s.columns}`}>
           <Filters params={params} places={listing.places} listEvent={listEvent} />
-          <Results params={params} listing={listing} groups={groups} more={more} ad={ad} />
+          <Results params={params} listing={listing} groups={groups} more={more} ad={ad} busy={working} />
         </div>
       </section>
     </>
@@ -76,32 +79,23 @@ export function CleanBrowse({
 function EventsHero({ params, listing }: { params: ListingParams; listing: Listing }) {
   const keep = toSearch({ ...params, view: DEFAULT_VIEW, date: undefined }).slice(1);
   return (
-    <section className={s.hero}>
+    // Phones leave the hero out while searching (1905:33311).
+    <section className={s.hero} data-searching={params.text ? "" : undefined}>
       <div className={`${t.container} ${s.heroColumns}`}>
         <div className={s.heroCopy}>
-          <p className={t.eyebrow}>WHAT’S ON</p>
+          <p className={t.eyebrow}>{BROWSE_COPY.eyebrow.toUpperCase()}</p>
           <h1 className={s.heroTitle}>
-            Fun events for kids
+            {BROWSE_COPY.titleStart}
             <br />
             <strong>{listing.plan.titleEnd}</strong>
           </h1>
-          <p className={s.heroLead}>
-            Weekly sessions, open days and family events for ages 5 to 15 across Lagos. Free and low-cost options
-            included.
-          </p>
+          <p className={s.heroLead}>{BROWSE_COPY.lead}</p>
           <div className={s.quickRow}>
-            <nav className={s.segmented} aria-label="Dates">
-              {QUICK_VIEWS.map(({ view, label }) => (
-                <ListingLink
-                  key={view}
-                  href={href(params, { view, date: undefined })}
-                  className={s.segment}
-                  aria-current={params.view === view && !params.date ? "page" : undefined}
-                >
-                  {label}
-                </ListingLink>
-              ))}
-            </nav>
+            <QuickViews
+              params={params}
+              mark={<CheckIcon className={s.check} />}
+              classes={{ root: s.segmented, link: s.segment }}
+            />
             <DatePicker
               today={listing.today}
               selected={params.view === "date" ? listing.plan.from : undefined}
@@ -109,6 +103,13 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
               keep={keep}
               className={s.pick}
               classes={{ chip: t.chip, button: t.button }}
+              label={
+                <>
+                  <CheckIcon className={s.check} />
+                  <span className={s.pickIcon}>▦&nbsp;&nbsp;</span>
+                  Pick a date
+                </>
+              }
             />
           </div>
           <p className={s.count}>
@@ -124,6 +125,14 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
 function SearchHeading({ params, listing }: { params: ListingParams; listing: Listing }) {
   return (
     <div className={`${t.container} ${s.searchHeading}`}>
+      {/* Phones: the search, ready to change (1905:33311). */}
+      <SearchForm className={s.searchField}>
+        <SearchIcon />
+        <label className={a11y.visuallyHidden} htmlFor="results-search">
+          Search events
+        </label>
+        <input id="results-search" name="q" type="search" defaultValue={params.text} autoComplete="off" />
+      </SearchForm>
       <p className={t.eyebrow}>SEARCH RESULTS</p>
       <h2 className={s.searchTitle}>Results for “{params.text}”</h2>
       <p className={s.searchLead}>
@@ -133,42 +142,13 @@ function SearchHeading({ params, listing }: { params: ListingParams; listing: Li
   );
 }
 
-// Today and the next two weeks; each day opens that day's events.
-function DayStrip({ params, listing }: { params: ListingParams; listing: Listing }) {
-  const current = params.view === "date" ? listing.plan.from : listing.today;
-  const days = Array.from({ length: DAYS_IN_STRIP }, (_, i) => addDays(listing.today, i));
-  return (
-    <nav className={s.strip} aria-label="Days">
-      <div className={t.container}>
-        <ScrollRow
-          label="days"
-          classes={{ root: s.stripRow, track: s.stripTrack, button: s.stripButton, fade: s.stripFade }}
-        >
-          {days.map((date, i) => (
-            <ListingLink
-              key={date}
-              href={href(params, { view: "date", date })}
-              className={s.day}
-              aria-current={date === current ? "date" : undefined}
-            >
-              <span className={s.dayName}>{i === 0 ? "Today" : weekdayShort(date)}</span>
-              <span className={s.dayNumber}>
-                {i === 0 ? `${weekdayShort(date)} ${dayOfMonth(date)}` : dayOfMonth(date)}
-              </span>
-            </ListingLink>
-          ))}
-        </ScrollRow>
-      </div>
-    </nav>
-  );
-}
-
 function Results({
   params,
   listing,
   groups,
   more,
   ad,
+  busy: working,
 }: {
   params: ListingParams;
   listing: Listing;
@@ -177,17 +157,13 @@ function Results({
   /** Shows the next few; missing once all are shown. */
   more?: () => void;
   ad: ShownAd | null;
+  /** New results are on their way. */
+  busy: boolean;
 }) {
-  const viewChip =
-    params.view === DEFAULT_VIEW
-      ? undefined
-      : params.view === "date"
-        ? listing.rangeText
-        : QUICK_VIEWS.find((v) => v.view === params.view)!.label;
   // The search term is in the page title, so it isn't a chip.
-  const chips = activeChips({ ...params, text: undefined }, viewChip);
+  const chips = activeChips({ ...params, text: undefined }, viewLabel(params, listing));
   return (
-    <div className={s.resultsColumn}>
+    <div className={`${s.resultsColumn} ${working ? busy.busy : ""}`} aria-busy={working || undefined}>
       <div className={s.toolbar}>
         {chips.length > 0 && (
           <ul className={s.chips} aria-label="Active filters">
@@ -207,14 +183,14 @@ function Results({
           </ul>
         )}
         <div className={s.toolbarButtons}>
-          <FiltersButton active={Math.max(0, chips.length - 1 - Number(!!viewChip))} />
-          <SortMenu params={params} />
+          <FiltersButton active={activeFilterCount(params)} />
+          <SortMenu params={params} classes={{ form: s.sortForm, label: s.sort }} />
         </div>
       </div>
 
       {listing.spotlight.length > 0 && (
         <section className={s.group} aria-labelledby="spotlight">
-          <h2 id="spotlight" className={s.groupTitle}>
+          <h2 id="spotlight" className={`${s.groupTitle} ${s.spotlightTitle}`}>
             Spotlight
           </h2>
           {listing.spotlight.map((o) => (
@@ -257,50 +233,22 @@ function Results({
   );
 }
 
-function SortMenu({ params }: { params: ListingParams }) {
-  const keep = new URLSearchParams(toSearch({ ...params, sort: "soonest" }));
-  return (
-    <FilterForm state={toSearch(params)} auto className={s.sortForm}>
-      {[...keep].map(([name, value], i) => (
-        <input key={`${name}-${i}`} type="hidden" name={name} value={value} />
-      ))}
-      <label className={s.sort}>
-        <span>Sort:</span>
-        <select name="sort" defaultValue={params.sort}>
-          {SORTS.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <span aria-hidden>▾</span>
-      </label>
-      <noscript>
-        <button type="submit">Sort</button>
-      </noscript>
-    </FilterForm>
-  );
-}
-
 function Empty({ params, listing, ad }: { params: ListingParams; listing: Listing; ad: ShownAd | null }) {
-  const place = params.areas[0] ?? params.states[0];
   const when = listing.plan.titleEnd;
-  const filtered = hasFilters(params);
+  const { title, lead, filtered } = emptyCopy(params, listing);
   return (
     <>
       <section className={s.empty} aria-labelledby="empty-title">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={withBase("/empty-state.png")} alt="" width={206} height={176} className={s.emptyArt} />
+        {/* Phones draw a round search mark instead (1947:33447). */}
+        <span className={s.emptyMark} aria-hidden>
+          <SearchIcon />
+        </span>
         <h2 id="empty-title" className={s.emptyTitle}>
-          {filtered ? "No events match your filters" : `Nothing on ${when} yet`}
+          {title}
         </h2>
-        <p className={s.emptyLead}>
-          {place
-            ? `There’s nothing on in ${place} ${when}. Try a different date or area, or see what’s on nearby.`
-            : filtered
-              ? `Nothing matches ${when}. Try a different date or fewer filters.`
-              : "New events are added every week. Try another date, or get the weekly round-up."}
-        </p>
+        <p className={s.emptyLead}>{lead}</p>
         <div className={s.emptyActions}>
           {filtered && (
             <ListingLink href={clearFiltersHref(params)} className={t.button}>

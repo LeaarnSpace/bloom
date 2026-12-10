@@ -4,7 +4,8 @@ import { CursorGlow } from "../shared/cursor-glow";
 import { MorphText } from "../shared/morph-text";
 import { reveal } from "../shared/motion";
 import { TiltCard } from "../shared/tilt-card";
-import type { CardArt } from "./art";
+import type { CardArt, Drawing } from "./art";
+import { LiveArt } from "./LiveArt";
 import s from "./styles.module.css";
 
 // Figma: "Programme category" card (292 x 395), its illustration in a 160px
@@ -35,17 +36,18 @@ export function CategoryCard({
   const style = {
     ...motion.style,
     ...(background && { "--card-hover": background }),
-    ...(art && { "--art-grow": artGrow(art.markup) }),
+    ...(art && { "--art-grow": artGrow(art.drawing) }),
   } as CSSProperties;
   return (
     <TiltCard {...motion} style={style} faceClassName={s.card}>
       <CursorGlow />
       {art && (
-        // Drawn inline (Bloom's own artwork from Figma) so its parts can move.
-        <span
+        // Bloom's own artwork from Figma, put inline once loaded so its parts can move.
+        <LiveArt
+          src={art.drawing.src}
+          width={art.drawing.width}
+          height={art.drawing.height}
           className={[s.art, art.motion].filter(Boolean).join(" ")}
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: art.markup }}
         />
       )}
       <div className={s.cardCopy}>
@@ -68,9 +70,6 @@ export function CategoryCard({
 // On hover the copy fades and the illustration slides down into the space it
 // leaves, growing to fill it: as large as fits the card's width (264px) and the
 // space above "Coming soon" (290px), up to 1.45 times its drawn size.
-function artGrow(markup: string): number {
-  const size = /<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/.exec(markup);
-  if (!size) return 1;
-  const [width, height] = [Number(size[1]), Number(size[2])];
+function artGrow({ width, height }: Drawing): number {
   return Math.round(Math.min(1.45, 264 / width, 290 / height) * 100) / 100;
 }

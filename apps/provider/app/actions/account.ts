@@ -1,13 +1,20 @@
 "use server";
 
-import { listingUploads, providerUploads } from "@bloom/core";
+import {
+  DELETION_REASON_MAX,
+  SELF_DELETE_REASONS,
+  deactivateAccount,
+  formText as text,
+  formValues,
+  oneOf,
+  selfDeletionReason,
+  type FormState,
+} from "@bloom/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { VerifyState } from "@/app/actions/auth";
-import { text, type FormState } from "@/lib/forms";
 import { clearPending, isExpired, parseSignInEmail, readPending, writePending } from "@/lib/pending-login";
 import { endSession, requireUser } from "@/lib/session";
-import { removeUploads } from "@/lib/uploads";
 import { services } from "@/services";
 
 // Account page: sends a code to the new email. Nothing changes until that
@@ -68,24 +75,24 @@ export async function cancelChange() {
   redirect("/account");
 }
 
-// Deletes the account and everything it owns: listings, enquiries, leads,
-// uploaded files, the provider profile, then the user and their sessions.
+// "Delete my account": deactivates it (core deactivateAccount). Nothing is
+// deleted; the profile and listings leave Bloom and the email is freed.
 export async function deleteAccount(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
-  if (text(form, "confirm") !== "yes")
-    return { errors: { confirm: "Tick the box to confirm you want to delete your account." } };
+  const reason = oneOf(SELF_DELETE_REASONS, text(form, "reason"));
+  const comment = text(form, "comment");
+  const errors: Record<string, string> = {};
+  if (!reason) errors.reason = "Choose a reason.";
+  if (comment.length > DELETION_REASON_MAX) errors.comment = `Keep it under ${DELETION_REASON_MAX} characters.`;
+  if (text(form, "confirm") !== "yes") errors.confirm = "Tick the box to confirm you want to delete your account.";
+  if (!reason || Object.keys(errors).length) return { errors, values: formValues(form) };
 
-  const provider = user.providerId ? await services.providers.getById(user.providerId) : null;
-  if (provider) {
-    const listings = await services.listings.listByProvider(provider.id);
-    const files = [...providerUploads(provider), ...listings.flatMap(listingUploads)];
-    await Promise.all(listings.map((l) => services.listings.remove(l.id)));
-    await services.enquiries.removeByProvider(provider.id);
-    await removeUploads(files);
-    await services.providers.remove(provider.id);
-  }
+  await deactivateAccount(
+    services,
+    { userId: user.id, providerId: user.providerId },
+    { reason: selfDeletionReason(reason, comment), riskStatus: "CLEAR", by: "self" },
+  );
   await endSession();
-  await services.auth.deleteUser(user.id);
   await clearPending();
   redirect("/account-deleted");
 }

@@ -17,6 +17,7 @@ import lotus from "./icons/lotus.png";
 import toolbox from "./icons/toolbox.png";
 import wheelchair from "./icons/wheelchair.png";
 import { CategoryCard, type CardIcon } from "./CategoryCard";
+import f from "../shared/footer.module.css";
 import l from "../shared/layout.module.css";
 import s from "./styles.module.css";
 
@@ -46,7 +47,7 @@ const specialNeedsIcons: Record<string, CardIcon> = {
   seb: faces,
 };
 
-export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonProps) {
+export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl }: ComingSoonProps) {
   return (
     <div className={s.page}>
       <SiteHeader
@@ -102,12 +103,13 @@ export function ComingSoon({ signup, designSwitcher, contactEmail }: ComingSoonP
       <footer className={s.footer}>
         <div {...reveal("rise", s.footerTop)}>
           <div className={s.footerBrand}>
-            <BrandLockup classes={{ name: s.lockupName, endorsement: s.lockupEndorsement }} />
+            <BrandLockup classes={{ name: f.lockupName, endorsement: f.lockupEndorsement }} />
             <FooterTagline className={s.footerTagline} />
           </div>
           <FooterColumns
-            classes={{ root: s.footerNav, column: s.footerColumn, heading: s.footerHeading, links: s.footerLinks }}
+            classes={{ root: f.columns, column: s.footerColumn, heading: f.heading, links: f.links }}
             contactEmail={contactEmail}
+            providerAppUrl={providerAppUrl}
           />
         </div>
         <div className={s.footerRule} />

@@ -32,6 +32,38 @@
   pointer-events: none;
 }
 
+/* Styles every layer repeats, as classes to keep the markup small
+   (scripts/optimise-hero.mjs). Each layer's drawing fills its box. */
+.root svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.root :global(.fill) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.root :global(.centre) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.root :global(.flip) {
+  flex: none;
+  width: 100cqw;
+  height: 100cqh;
+  transform: scaleX(-1);
+}
+
 .root :global(.m) {
   transform-origin: 50% 50%;
   transform: translate(calc(var(--bloom-tx) * 1px), calc(var(--bloom-ty) * 1px)) rotate(calc(var(--bloom-r) * 1rad))

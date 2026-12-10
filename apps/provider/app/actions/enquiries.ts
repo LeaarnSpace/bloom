@@ -1,10 +1,9 @@
 "use server";
 
-import type { Enquiry, Provider } from "@bloom/core";
+import { formText as text, formValues, type Enquiry, type FormState, type Provider } from "@bloom/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { trialMessage } from "@/lib/enquiry-view";
-import { text, valuesOf, type FormState } from "@/lib/forms";
 import { DURATIONS } from "@/lib/options";
 import { requireProvider } from "@/lib/session";
 import { services } from "@/services";
@@ -73,7 +72,7 @@ export async function agreeTrial(id: string, _prev: FormState, form: FormData): 
   if (!venue) errors.venue = "Say where the trial takes place.";
   else if (venue.length > 160) errors.venue = "Keep the venue under 160 characters.";
   if (whatToBring.length > 300) errors.whatToBring = "Keep this under 300 characters.";
-  if (Object.keys(errors).length) return { errors, message: "Check the highlighted fields.", values: valuesOf(form) };
+  if (Object.keys(errors).length) return { errors, message: "Check the highlighted fields.", values: formValues(form) };
 
   const trial = { date, startTime, durationMinutes, venue, whatToBring };
   await services.enquiries.agreeTrial(id, trial, trialMessage(trial));

@@ -12,8 +12,9 @@ import {
   EVENT_TYPES,
   daySetOf,
   type BloomEvent,
+  initialFormState,
+  type FormState,
 } from "@bloom/core";
-import { initialFormState, type FormState } from "@/lib/form";
 import { shrinkPicture } from "@/ui/shrinkPicture";
 import {
   ButtonLink,
@@ -47,7 +48,7 @@ export function EventForm({
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
   const v = state.values;
-  const e = state.fieldErrors ?? {};
+  const e = state.errors ?? {};
   // After a failed submit show what was typed; otherwise the saved event.
   const value = (name: string, saved?: string | number) =>
     v ? v[name] : saved === undefined ? undefined : String(saved);
@@ -59,7 +60,7 @@ export function EventForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.error && <Notice tone="error">{state.error}</Notice>}
+      {state.message && <Notice tone="error">{state.message}</Notice>}
 
       <Card aria-labelledby="basics">
         <CardHeader id="basics" eyebrow="1" title="The event" />

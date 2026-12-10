@@ -1,4 +1,9 @@
 import {
+  listingEdited,
+  listingPaused,
+  listingReviewed,
+  listingSubmitted,
+  newListing,
   searchListings,
   type Listing,
   type ListingInput,
@@ -6,14 +11,24 @@ import {
   type ListingSearch,
 } from "@bloom/core";
 
-export function createMemoryListings(seed: Listing[]): ListingRepository & ListingSearch {
+/** Which providers are deactivated or hidden from the site (the memory providers). */
+export interface ProviderVisibility {
+  isHidden(providerId: string): boolean;
+  isDeactivated(providerId: string): boolean;
+}
+
+const allVisible: ProviderVisibility = { isHidden: () => false, isDeactivated: () => false };
+
+export function createMemoryListings(
+  seed: Listing[],
+  providers: ProviderVisibility = allVisible,
+): ListingRepository & ListingSearch {
   const listings = [...seed];
   // Ids keep counting past removed listings so an id is never reused.
   let nextId = Math.max(0, ...listings.map((l) => Number(l.id.slice(1)) || 0)) + 1;
 
   function insert(providerId: string, input: ListingInput, status: "draft" | "pending"): Listing {
-    const now = new Date().toISOString();
-    const listing: Listing = { ...input, id: `l${nextId++}`, providerId, status, createdAt: now, updatedAt: now };
+    const listing = newListing(`l${nextId++}`, providerId, input, status, new Date().toISOString());
     listings.push(listing);
     return listing;
   }
@@ -35,7 +50,9 @@ export function createMemoryListings(seed: Listing[]): ListingRepository & Listi
     },
 
     async listByStatus(status) {
-      return listings.filter((l) => l.status === status).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+      return listings
+        .filter((l) => l.status === status && !providers.isDeactivated(l.providerId))
+        .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
     },
 
     async create(providerId, input) {
@@ -47,25 +64,15 @@ export function createMemoryListings(seed: Listing[]): ListingRepository & Listi
     },
 
     async update(id, input) {
-      return replace(id, (l) => ({
-        ...l,
-        ...input,
-        status: l.status === "draft" ? "draft" : "pending",
-        reviewNote: undefined,
-        updatedAt: new Date().toISOString(),
-      }));
+      return replace(id, (l) => listingEdited(l, input, new Date().toISOString()));
     },
 
     async submit(id) {
-      return replace(id, (l) =>
-        l.status === "draft" || l.status === "rejected"
-          ? { ...l, status: "pending", reviewNote: undefined, updatedAt: new Date().toISOString() }
-          : l,
-      );
+      return replace(id, (l) => listingSubmitted(l, new Date().toISOString()));
     },
 
     async setPaused(id, paused) {
-      return replace(id, (l) => ({ ...l, pausedAt: paused ? new Date().toISOString() : undefined }));
+      return replace(id, (l) => listingPaused(l, paused, new Date().toISOString()));
     },
 
     async remove(id) {
@@ -73,12 +80,15 @@ export function createMemoryListings(seed: Listing[]): ListingRepository & Listi
       if (i !== -1) listings.splice(i, 1);
     },
 
-    async review(id, { status, note }) {
-      return replace(id, (l) => ({ ...l, status, reviewNote: note }));
+    async review(id, decision) {
+      return replace(id, (l) => listingReviewed(l, decision));
     },
 
     async search(q) {
-      return searchListings(listings, q);
+      return searchListings(
+        listings.filter((l) => !providers.isHidden(l.providerId)),
+        q,
+      );
     },
   };
 }
