@@ -105,6 +105,11 @@
   font-weight: 600;
 }
 
+/* The full cards the event page shows in place of the row on phones. */
+.cards {
+  display: none;
+}
+
 @media (max-width: 63.9375em) {
   .row {
     grid-template-columns: minmax(0, 1fr);
@@ -171,5 +176,22 @@
 
   .price {
     font-size: 0.875rem;
+  }
+
+  /* Event page (1939:33216): full cards, a 12px eyebrow. */
+  .withCards .row {
+    display: none;
+  }
+
+  .withCards .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .withCards .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
   }
 }

@@ -2,28 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BloomLogo } from "@bloom/brand-icon/logo";
 import { SITE_NAV, siteNavHref } from "@bloom/design-kit";
-import { footerColumns } from "@bloom/designs/content";
+import { MenuButton, MenuDrawer, panelStyles, type MenuClasses } from "@bloom/designs/menu";
 import { cx } from "@/events/lib/cx";
 import type { EventsDesign } from "@/events/lib/design";
 import { siteUrl } from "@/events/lib/site";
 import a11y from "./a11y.module.css";
 import { DesignSwitch } from "./DesignSwitch";
-import { CloseIcon, MenuIcon, NextIcon } from "./icons";
 import { SEARCH_PANEL_ID, SearchButton, SearchPanel, type SearchPanelClasses } from "./SearchPanel";
 import { SearchForm } from "./SearchForm";
 import h from "./site-header.module.css";
-
-export interface MenuClasses {
-  root?: string;
-  bar?: string;
-  close?: string;
-  search?: string;
-  links?: string;
-  link?: string;
-  bottom?: string;
-  button?: string;
-  legal?: string;
-}
 
 export interface EventsHeaderClasses {
   header?: string;
@@ -39,7 +26,7 @@ export interface EventsHeaderClasses {
   panel?: SearchPanelClasses;
 }
 
-const MENU_ID = "site-menu";
+export type { MenuClasses };
 
 // The header of every What's on page in both designs: logo, the site menu
 // (design-kit SITE_NAV, as on the home page; we're on Events), the search box
@@ -59,6 +46,7 @@ export function EventsHeader({
   /** Keep the header row in view above the search panel (warm). */
   panelTop?: boolean;
 }) {
+  const listEvent = siteUrl.listEvent();
   const logo = (
     <a href={siteUrl.home()} className={classes.logo} aria-label="Bloom home">
       <BloomLogo />
@@ -69,19 +57,12 @@ export function EventsHeader({
       <button
         type="button"
         popoverTarget={SEARCH_PANEL_ID}
-        className={cx(h.phoneOnly, h.squareButton, classes.phoneButton)}
+        className={cx(h.phoneOnly, panelStyles.squareButton, classes.phoneButton)}
         aria-label="Search events"
       >
         {searchIcon}
       </button>
-      <button
-        type="button"
-        popoverTarget={MENU_ID}
-        className={cx(h.phoneOnly, h.squareButton, classes.phoneButton)}
-        aria-label="Menu"
-      >
-        <MenuIcon />
-      </button>
+      <MenuButton className={cx(h.phoneOnly, classes.phoneButton)} />
     </>
   );
   return (
@@ -125,7 +106,19 @@ export function EventsHeader({
           {phoneButtons}
         </div>
       </div>
-      <MenuDrawer logo={logo} searchIcon={searchIcon} classes={classes.menu ?? {}} />
+      <MenuDrawer
+        logo={logo}
+        contactEmail={siteUrl.contactEmail()}
+        current="events"
+        classes={classes.menu}
+        action={listEvent ? { label: "List an event", href: listEvent } : undefined}
+        search={
+          <SearchButton className={cx(panelStyles.menuSearch, classes.menu?.search)}>
+            {searchIcon}
+            Search events or experiences
+          </SearchButton>
+        }
+      />
       <SearchPanel
         classes={classes.panel ?? {}}
         searchIcon={searchIcon}
@@ -139,76 +132,5 @@ export function EventsHeader({
         }
       />
     </header>
-  );
-}
-
-// "Menu drawer" (1948:33420): the site menu, the search box (opens the search
-// panel), "List an event" and the legal links, over the whole screen.
-function MenuDrawer({
-  logo,
-  searchIcon,
-  classes: c,
-}: {
-  logo: ReactNode;
-  searchIcon: ReactNode;
-  classes: MenuClasses;
-}) {
-  const listEvent = siteUrl.listEvent();
-  const legal = footerColumns[0]?.links ?? [];
-  return (
-    <div id={MENU_ID} popover="auto" className={cx(h.sheet, c.root)} aria-label="Menu">
-      <div className={cx(h.sheetBar, c.bar)}>
-        {logo}
-        <button
-          type="button"
-          popoverTarget={MENU_ID}
-          popoverTargetAction="hide"
-          className={cx(h.squareButton, c.close)}
-          aria-label="Close menu"
-        >
-          <CloseIcon strokeWidth={1} />
-        </button>
-      </div>
-      <SearchButton className={cx(h.menuSearch, c.search)}>
-        {searchIcon}
-        Search events or experiences
-      </SearchButton>
-      <nav aria-label="Site">
-        <ul className={cx(h.menuLinks, c.links)}>
-          {SITE_NAV.map(({ id, label }) => {
-            const href = siteNavHref(id, siteUrl.contactEmail());
-            const content = (
-              <>
-                {label}
-                <NextIcon />
-              </>
-            );
-            return (
-              <li key={id}>
-                {href ? (
-                  <a href={href} className={cx(h.menuLink, c.link)} aria-current={id === "events" ? "page" : undefined}>
-                    {content}
-                  </a>
-                ) : (
-                  <span className={cx(h.menuLink, c.link)}>{content}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      <div className={cx(h.menuBottom, c.bottom)}>
-        {listEvent && (
-          <a href={listEvent} className={c.button}>
-            List an event
-          </a>
-        )}
-        <ul className={cx(h.menuLegal, c.legal)}>
-          {legal.map((link) => (
-            <li key={link.label}>{link.label}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
   );
 }

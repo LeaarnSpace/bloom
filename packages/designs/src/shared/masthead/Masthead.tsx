@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BloomLogo } from "@bloom/brand-icon/logo";
 import { routes, SITE_NAV, siteNavHref } from "@bloom/design-kit";
 import { HeroIllustration } from "../HeroIllustration";
+import { MenuButton, MenuDrawer } from "../menu";
 import { heroLead } from "../content";
 import { intro, Word } from "../motion";
 import l from "../layout.module.css";
@@ -16,7 +17,23 @@ import s from "./masthead.module.css";
 // them as the first children of the page and of <main>, so React keeps them
 // across a design switch and the entrance never replays.
 
-export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; contactEmail?: string }) {
+// On phones the menu folds into a ☰ button that opens the shared menu drawer,
+// as on What's on (Figma 1948:33420).
+export function SiteHeader({
+  actions,
+  contactEmail,
+  providerAppUrl,
+}: {
+  actions?: ReactNode;
+  contactEmail?: string;
+  /** "List your programme" in the phone menu. */
+  providerAppUrl?: string;
+}) {
+  const logo = (
+    <a href={routes.home()} aria-label="Bloom home" className={s.logo}>
+      <BloomLogo />
+    </a>
+  );
   return (
     <header className={s.header}>
       <div className={`${l.container} ${s.headerInner}`}>
@@ -38,8 +55,17 @@ export function SiteHeader({ actions, contactEmail }: { actions?: ReactNode; con
             );
           })}
         </nav>
-        {actions && <div {...intro("drop", s.actions, 120)}>{actions}</div>}
+        <div {...intro("drop", s.actions, 120)}>
+          {actions}
+          <MenuButton className={s.menuButton} />
+        </div>
       </div>
+      <MenuDrawer
+        logo={logo}
+        contactEmail={contactEmail}
+        action={providerAppUrl ? { label: "List your programme", href: providerAppUrl } : undefined}
+        classes={{ root: s.menu, button: s.menuAction }}
+      />
     </header>
   );
 }

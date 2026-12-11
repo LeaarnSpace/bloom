@@ -1,5 +1,6 @@
 "use client";
 
+import { panelStyles } from "@bloom/designs/menu";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { AGE_BANDS, platformToday } from "@bloom/core";
 import { pastelFor } from "@/events/lib/art";
@@ -125,14 +126,20 @@ export function SearchPanel({
   const searchHref = (term: string) => href(DEFAULT_PARAMS, { text: term });
 
   return (
-    <div ref={root} id={SEARCH_PANEL_ID} popover="auto" className={cx(h.sheet, c.root)} aria-label="Search events">
+    <div
+      ref={root}
+      id={SEARCH_PANEL_ID}
+      popover="auto"
+      className={cx(panelStyles.sheet, c.root)}
+      aria-label="Search events"
+    >
       {top && <div className={c.top}>{top}</div>}
-      <div className={cx(h.sheetBar, c.bar)}>
+      <div className={cx(panelStyles.sheetBar, c.bar)}>
         <button
           type="button"
           popoverTarget={SEARCH_PANEL_ID}
           popoverTargetAction="hide"
-          className={cx(h.squareButton, h.panelBack, c.back)}
+          className={cx(panelStyles.squareButton, h.panelBack, c.back)}
           aria-label="Back"
         >
           <BackIcon />
@@ -140,7 +147,7 @@ export function SearchPanel({
             Back
           </span>
         </button>
-        <SearchForm className={cx(h.panelField, c.field)} onSearch={searched}>
+        <SearchForm className={cx(panelStyles.field, h.panelField, c.field)} onSearch={searched}>
           {searchIcon}
           <label className={a11y.visuallyHidden} htmlFor="panel-search">
             Search events

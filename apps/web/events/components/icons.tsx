@@ -1,5 +1,7 @@
 import type { SVGProps } from "react";
 
+export { CloseIcon, MenuIcon, NextIcon } from "@bloom/designs/menu";
+
 // Icons drawn in the What's on designs (exported from Figma). They take the
 // text colour, so each design colours them with CSS.
 
@@ -72,12 +74,6 @@ export const ToggleIcon = (p: IconProps) => (
   </svg>
 );
 
-export const CloseIcon = (p: IconProps) => (
-  <svg width="12" height="12" viewBox="0 0 12 12" strokeWidth="1.5" {...base} {...p}>
-    <path d="m3 3 6 6M9 3 3 9" />
-  </svg>
-);
-
 const factBase = { ...base, width: 20, height: 20, viewBox: "0 0 20 20", strokeWidth: 1.46 } as const;
 
 export const CalendarIcon = (p: IconProps) => (
@@ -117,12 +113,6 @@ export const TagIcon = (p: IconProps) => (
 // The phone header and its search and menu panels (Figma 1948:33420, 1948:33462).
 const panelBase = { ...base, width: 18, height: 18, viewBox: "0 0 18 18", strokeWidth: 1.5 } as const;
 
-export const MenuIcon = (p: IconProps) => (
-  <svg {...panelBase} {...p}>
-    <path d="M3 4.5h12M3 9h12M3 13.5h12" />
-  </svg>
-);
-
 export const BackIcon = (p: IconProps) => (
   <svg {...panelBase} {...p}>
     <path d="M14.25 9H3.75M8.25 4.5 3.75 9l4.5 4.5" />
@@ -142,9 +132,10 @@ export const ArrowUpRightIcon = (p: IconProps) => (
   </svg>
 );
 
-export const NextIcon = (p: IconProps) => (
-  <svg {...panelBase} {...p}>
-    <path d="m6.75 4.5 4.5 4.5-4.5 4.5" />
+/** The tick on clean's chosen date chip on phones (Figma "Done"). */
+export const DoneIcon = (p: IconProps) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...p}>
+    <path d="M3.333 9.333 6 11.333 12 4" />
   </svg>
 );
 

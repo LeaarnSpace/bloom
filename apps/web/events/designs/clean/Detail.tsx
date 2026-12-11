@@ -6,6 +6,7 @@ import { EventFacts } from "@/events/components/Fact";
 import {
   BookmarkIcon,
   CalendarIcon,
+  DoneIcon,
   ExternalIcon,
   ImagePlaceholderIcon,
   PeopleIcon,
@@ -24,7 +25,7 @@ import { CleanPage } from "./Shell";
 import { SimilarSection } from "./Similar";
 import t from "./tokens.module.css";
 
-// "Event details" (1514:1952; phones 2974:47931).
+// "Event details" (1514:1952; phones "Mobile — Event details" 1939:33216).
 export function CleanDetail({ page }: { page: EventPage }) {
   const { event, dates } = page;
   const m = eventDetailModel(event);
@@ -35,7 +36,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <div className={`${t.container} ${s.crumbsInner}`}>
           <Link href={m.backHref} className={s.back}>
-            ←&nbsp;&nbsp;Back<span className={s.backMore}> to events</span>
+            ←&nbsp;&nbsp;Back
           </Link>
           <ol className={s.path}>
             <li>
@@ -106,12 +107,8 @@ export function CleanDetail({ page }: { page: EventPage }) {
               slug={event.slug}
               choice={choice}
               className={s.chips}
-              chipClassName={t.chip}
-              mark={
-                <span className={s.tick} aria-hidden>
-                  ✓
-                </span>
-              }
+              chipClassName={`${t.chip} ${s.chip}`}
+              mark={<DoneIcon className={s.tick} />}
             />
             <p className={s.disclaimer}>
               Bloom lists events for information only. We do not take bookings or payment, so check details with the
@@ -204,7 +201,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
 
       <div className={s.similar}>
         <div className={t.container}>
-          <SimilarSection eyebrow="MORE THIS WEEK" title="Similar events" occurrences={page.similar} />
+          <SimilarSection eyebrow="MORE THIS WEEK" title="Similar events" occurrences={page.similar} phoneCards />
         </div>
       </div>
     </CleanPage>

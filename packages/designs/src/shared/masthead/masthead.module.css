@@ -52,38 +52,49 @@ a.navLink:hover {
   }
 }
 
-/* Phones: logo and actions on the first row, the menu on its own row below. */
-@media (max-width: 30em) {
-  .header {
-    height: auto;
-    padding-bottom: 0.75rem;
-  }
-
-  .headerInner {
-    grid-template-columns: 1fr auto;
-    row-gap: 0.75rem;
-  }
-
+/* Phones: the menu folds into the ☰ button beside the actions. */
+@media (max-width: 47.9375em) {
   .nav {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-    gap: 1.5rem;
+    display: none;
   }
 }
 
 /* Wraps the header actions so they can animate (the toggle's form is display: contents). */
 .actions {
   display: flex;
+  align-items: center;
   grid-column: 3;
   justify-self: end;
 }
 
-@media (max-width: 30em) {
-  .actions {
-    grid-row: 1;
-    grid-column: 2;
+/* The ☰ button: phones only, 40 square (the drawer's own style), 12 after the toggle. */
+.menuButton {
+  display: none;
+  margin-left: 0.75rem;
+}
+
+@media (max-width: 47.9375em) {
+  .menuButton {
+    display: grid;
   }
+}
+
+/* The drawer takes the page's colours; its button is the page's dark pill. */
+.menu {
+  --panel-bg: var(--page, #ffffff);
+  --panel-line: var(--line, rgb(0 0 0 / 0.12));
+}
+
+.menuAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  border-radius: 0.5rem;
+  background: var(--button, var(--ink));
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .logo {

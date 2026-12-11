@@ -82,14 +82,14 @@
   padding-top: 1.5rem;
 }
 
-/* "Event media": the cover's locked shape (800 × 260, EVENT_IMAGE_SHAPES.page),
-   the same as clean's, so the picture crops the same on both. */
+/* "Event media": its shape and phone height are shared with clean
+   (components/cover.module.css), so the picture crops the same on both. */
 .media {
+  composes: box from "../../components/cover.module.css";
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 800 / 260;
   overflow: hidden;
   border-radius: 0.375rem;
   color: var(--muted);

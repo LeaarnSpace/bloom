@@ -1,0 +1,14 @@
+/* The event page's cover box, in both designs. Wider screens keep the cover's
+   locked shape (800 × 260, EVENT_IMAGE_SHAPES.page) so exactly the chosen area
+   shows; phones use Figma's fixed 180px height (1939:33216, 2931:45180), so the
+   picture is cropped a little at the sides there. */
+.box {
+  aspect-ratio: 800 / 260;
+}
+
+@media (max-width: 47.9375em) {
+  .box {
+    height: 11.25rem;
+    aspect-ratio: auto;
+  }
+}
