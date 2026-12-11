@@ -10,6 +10,7 @@
     "./design-toggle": "./src/shared/design-toggle/index.ts",
     "./footer": "./src/shared/Footer.tsx",
     "./honeypot": "./src/shared/Honeypot.tsx",
+    "./menu": "./src/shared/menu/index.ts",
     "./content": "./src/shared/content.ts"
   },
   "scripts": {

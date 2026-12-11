@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ageRangeLabel } from "@bloom/core";
 import { pastelFor } from "@/events/lib/art";
 import type { CardOccurrence } from "@/events/lib/card-event";
@@ -31,6 +32,7 @@ export function SimilarSection({
   occurrences,
   classes,
   pastelTiles = false,
+  children,
 }: {
   eyebrow: string;
   title: string;
@@ -38,6 +40,8 @@ export function SimilarSection({
   classes: SimilarClasses;
   /** Colour each date tile with the event's pastel (clean). */
   pastelTiles?: boolean;
+  /** Drawn after the row, e.g. the same events as full cards for phones (clean). */
+  children?: ReactNode;
 }) {
   if (occurrences.length === 0) return null;
   return (
@@ -72,6 +76,7 @@ export function SimilarSection({
           );
         })}
       </ul>
+      {children}
     </section>
   );
 }

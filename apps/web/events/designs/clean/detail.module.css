@@ -73,11 +73,10 @@
   grid-area: body;
 }
 
-/* Locked to the cover's shape, 800 × 260 at full width (EVENT_IMAGE_SHAPES.page),
-   so exactly the chosen area shows at every width. */
+/* Its shape and phone height are shared with warm (components/cover.module.css). */
 .cover {
+  composes: box from "../../components/cover.module.css";
   position: relative;
-  aspect-ratio: 800 / 260;
   overflow: hidden;
   border-radius: 0.5rem;
 }
@@ -474,9 +473,8 @@
   margin-top: 0.25rem;
 }
 
-/* Drawn only on phones: the back link's "to events", the fact labels (in
-   place of the icon tiles) and the tick on the chosen date. */
-.backMore,
+/* Drawn only on phones: the fact labels (in place of the icon tiles) and the
+   tick on the chosen date. */
 .factLabel,
 .tick {
   display: none;
@@ -493,8 +491,8 @@
   }
 }
 
-/* Phones (2974:47931): one 16px-gapped column, labelled facts, the price card
-   under the title. */
+/* Phones ("Mobile — Event details" 1939:33216): one 16px-gapped column,
+   labelled facts, the price card under the title. */
 @media (max-width: 47.9375em) {
   .crumbs {
     padding: 1rem 0 0;
@@ -503,14 +501,6 @@
 
   .path {
     display: none;
-  }
-
-  .back {
-    font-size: 0.875rem;
-  }
-
-  .backMore {
-    display: inline;
   }
 
   .columns {
@@ -530,10 +520,13 @@
     border-radius: 0.625rem;
   }
 
+  /* Figma's line heights: 16 for 12px text, 20 for 15px (Chrome's "normal"
+     is a pixel taller). */
   .tileDay,
   .tileMonth {
     color: var(--ink);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
     letter-spacing: 0;
   }
 
@@ -548,12 +541,15 @@
     margin-top: 1rem;
   }
 
-  .frequencyPill {
+  .tags .frequencyPill {
     padding-block: 0.1875rem;
+    font-size: 0.75rem;
     font-weight: 500;
+    line-height: 1rem;
   }
 
   .every {
+    font-size: 0.875rem;
     font-weight: 500;
   }
 
@@ -598,7 +594,14 @@
   }
 
   .rsvpLabel {
+    font-size: 0.75rem;
+    line-height: 1rem;
     letter-spacing: 0;
+  }
+
+  /* Share and save sit in the label's line without making it taller. */
+  .rsvpActions {
+    margin-block: -0.625rem;
   }
 
   .priceRow {
@@ -607,22 +610,26 @@
     gap: 0.5rem;
   }
 
+  /* The price, "per child" and the pill sit on one bottom line. */
   .price {
+    align-items: flex-end;
     font-size: 2rem;
     font-weight: 500;
     line-height: normal;
     letter-spacing: 0;
   }
 
-  .offPill {
+  .priceRow .offPill {
     padding-block: 0.1875rem;
+    font-size: 0.75rem;
     font-weight: 500;
+    line-height: 1rem;
   }
 
   .was {
     gap: 0;
     color: var(--muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 
   /* "₦10,000  ·  Save ₦6,500" */
@@ -649,14 +656,23 @@
     margin-top: 0;
   }
 
+  /* 14px chips; the chosen one dark with a white edge and a tick. */
+  .chips .chip {
+    font-size: 0.875rem;
+  }
+
+  .chips .chip[aria-current] {
+    border-color: #ffffff;
+  }
+
   .tick {
-    display: inline;
-    margin-right: 0.25rem;
+    display: block;
+    flex: none;
   }
 
   .disclaimer {
     margin-top: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: normal;
   }
 
@@ -687,13 +703,19 @@
   .factLabel {
     display: block;
     color: var(--muted);
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1rem;
     text-transform: uppercase;
   }
 
   .factMain {
     font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .factSub {
+    font-size: 0.875rem;
   }
 
   .heading {
@@ -705,21 +727,26 @@
   .prose {
     color: var(--muted);
     font-size: 0.9375rem;
-    line-height: normal;
+    line-height: 1.25rem;
   }
 
   .bullets {
     gap: 1rem;
     font-size: 0.9375rem;
-    line-height: normal;
+    line-height: 1.25rem;
+  }
+
+  /* "•  Swimwear…": the dot and two spaces, flush with the column. */
+  .bullets li {
+    gap: 0;
   }
 
   .bullets li::before {
-    margin-left: 0.25rem;
     color: var(--muted);
     font-size: inherit;
     line-height: inherit;
-    content: "•";
+    white-space: pre;
+    content: "•  ";
   }
 
   .dates {
@@ -756,6 +783,11 @@
 
   .addressMain {
     font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .addressSub {
+    font-size: 0.875rem;
   }
 
   .directions {
@@ -774,6 +806,7 @@
   .report {
     display: block;
     color: var(--link);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 

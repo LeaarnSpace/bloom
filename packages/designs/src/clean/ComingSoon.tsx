@@ -27,6 +27,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
     <div className={s.page}>
       <SiteHeader
         contactEmail={contactEmail}
+        providerAppUrl={providerAppUrl}
         actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="end" />}
       />
 

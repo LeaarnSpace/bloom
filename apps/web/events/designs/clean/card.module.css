@@ -288,4 +288,145 @@
     font-size: 0.875rem;
     font-weight: 600;
   }
+
+  /* "full" (1939:33216): a 100px picture with the date tile on its corner,
+     the tags and title beside it; the summary, a 2 × 2 facts grid and the
+     actions run the full width underneath. */
+  .full {
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    grid-template-rows: 4.125rem auto;
+    column-gap: 0.75rem;
+    padding: 1rem;
+    background: none;
+  }
+
+  /* Its parts join the card's grid. */
+  .full .body {
+    display: contents;
+  }
+
+  .full .art {
+    grid-row: 1 / span 2;
+    width: 6.25rem;
+    height: 6.25rem;
+    box-sizing: border-box;
+    padding: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.625rem;
+    background: var(--art);
+  }
+
+  .full .image {
+    display: block;
+  }
+
+  .full .placeholder {
+    display: block;
+    width: 6.125rem;
+    height: 6.125rem;
+    stroke-width: 1.25;
+  }
+
+  .full .dateTile {
+    width: 2.25rem;
+    height: 3.1875rem;
+    border-radius: 0.375rem;
+    background: #ffffff;
+  }
+
+  /* Figma's line heights: 16 for 12px text, 20 for 15px. */
+  .full .dateDay {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .full .dateNumber {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* The pills, then "By …" under them (two lines at most). */
+  .full .tags {
+    grid-column: 2;
+    grid-row: 1;
+    align-content: flex-start;
+    gap: 0.25rem 0.5rem;
+    overflow: hidden;
+  }
+
+  .full .tags > span:not(.organiser) {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .full .organiser {
+    display: -webkit-box;
+    flex-basis: 100%;
+    overflow: hidden;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .full .phoneTime,
+  .full .phoneMeta {
+    display: none;
+  }
+
+  .full .title {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .full .summary {
+    display: block;
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-top: 1rem;
+    line-height: normal;
+  }
+
+  .full .facts {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, 9.0625rem);
+    gap: 0.75rem;
+    margin-top: 0.625rem;
+  }
+
+  .full .fact dt {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .full .fact dd {
+    line-height: 1.25rem;
+    white-space: normal;
+  }
+
+  /* Share and save on the left, "View details" on the right. */
+  .full .actions {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+    padding: 0;
+  }
+
+  .full .view {
+    width: auto;
+  }
 }

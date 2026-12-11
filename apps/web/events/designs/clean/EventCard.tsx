@@ -13,7 +13,17 @@ import s from "./card.module.css";
 import t from "./tokens.module.css";
 
 // One event on one day: "Event — …" (190 high) and "Spotlight — …" (210 high).
-export function EventCard({ occurrence, spotlight = false }: { occurrence: CardOccurrence; spotlight?: boolean }) {
+// On phones it is compact (What's on), or "full" with the picture, summary,
+// facts and actions (the event page's similar events, 1939:33216).
+export function EventCard({
+  occurrence,
+  spotlight = false,
+  phoneLayout = "compact",
+}: {
+  occurrence: CardOccurrence;
+  spotlight?: boolean;
+  phoneLayout?: "compact" | "full";
+}) {
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
   const titleId = `event-${event.id}-${date}${spotlight ? "-spotlight" : ""}`;
@@ -30,7 +40,10 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: CardO
     </>
   );
   return (
-    <article className={`${s.card} ${spotlight ? s.spotlight : ""}`} aria-labelledby={titleId}>
+    <article
+      className={[s.card, spotlight && s.spotlight, phoneLayout === "full" && s.full].filter(Boolean).join(" ")}
+      aria-labelledby={titleId}
+    >
       <div className={s.art} style={{ "--art": pastelFor(event.id) } as React.CSSProperties}>
         {event.imageUrl ? (
           <EventPicture event={event} use="card" className={s.image} />
