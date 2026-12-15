@@ -5,8 +5,8 @@ import { frequencyPill, placeLabel, priceSummary } from "./format";
 import { withBase } from "./paths";
 
 // What a shared event says: always the dates, then the location, then the
-// price. Used by the share panel, the messages it writes, and the preview
-// (picture and text) that chat apps show under the link.
+// price. Used by the share panel, the emails it writes, and the preview
+// picture that chat apps show for the link.
 
 /** The preview picture's size: what WhatsApp, Facebook and X ask for. */
 export const SHARE_IMAGE = { width: 1200, height: 630 } as const;
@@ -47,20 +47,26 @@ const lines = ({ dates, place, price }: ShareDetails) => [dates, place, price].f
 /** The details on one line: "12 Dec – 3 Jan · Lekki, Lagos · From ₦4,500". */
 export const shareLine = (details: ShareDetails) => lines(details).join(" · ");
 
-/** The message sent with the link: the title, then each detail on its own line. */
-export const shareMessage = (title: string, details: ShareDetails) => [title, ...lines(details)].join("\n");
+/** An email's text: the title, each detail on its own line, then the link. */
+const emailText = (title: string, details: ShareDetails, url: string) => [title, ...lines(details), "", url].join("\n");
 
-/** Each app's own "write a post" address, filled in. Facebook takes only the link. */
-export function shareLinks(title: string, message: string, url: string) {
+/**
+ * Each app's own "write a post" address, filled in. Chat and social apps get
+ * only the link: their preview of it already shows the event, and WhatsApp hides
+ * the long address when nothing else is in the message. Emails don't preview links, so they say it in words.
+ */
+export function shareLinks(title: string, details: ShareDetails, url: string) {
   const q = encodeURIComponent;
+  const link = q(url);
+  const email = q(emailText(title, details, url));
   return {
-    whatsapp: `https://wa.me/?text=${q(`${message}\n${url}`)}`,
-    messages: `sms:?&body=${q(`${message}\n${url}`)}`,
-    telegram: `https://t.me/share/url?url=${q(url)}&text=${q(message)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`,
-    x: `https://x.com/intent/post?text=${q(message)}&url=${q(url)}`,
-    threads: `https://www.threads.com/intent/post?text=${q(message)}&url=${q(url)}`,
-    gmail: `https://mail.google.com/mail/?view=cm&fs=1&su=${q(title)}&body=${q(`${message}\n\n${url}`)}`,
-    email: `mailto:?subject=${q(title)}&body=${q(`${message}\n\n${url}`)}`,
+    whatsapp: `https://wa.me/?text=${link}`,
+    messages: `sms:?&body=${link}`,
+    telegram: `https://t.me/share/url?url=${link}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
+    x: `https://x.com/intent/post?url=${link}`,
+    threads: `https://www.threads.com/intent/post?url=${link}`,
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&su=${q(title)}&body=${email}`,
+    email: `mailto:?subject=${q(title)}&body=${email}`,
   };
 }

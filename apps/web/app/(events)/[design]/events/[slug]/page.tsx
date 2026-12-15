@@ -21,13 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: summary,
-    // What chat apps and social sites show under a shared link.
+    // What chat apps and social sites show for a shared link: the picture (dates,
+    // location, price), then the title, summary and bloom.ng.
     openGraph: {
       type: "website",
       siteName: "Bloom",
       locale: "en_NG",
       title,
-      description: details,
+      description: summary,
       images: [
         { url: shareImageUrl(slug, updatedAt), ...SHARE_IMAGE, type: "image/jpeg", alt: `${title}: ${details}` },
       ],
