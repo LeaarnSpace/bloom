@@ -68,6 +68,14 @@
   text-transform: uppercase;
 }
 
+@media (max-width: 47.9375em) {
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+}
+
 .visuallyHidden {
   composes: visuallyHidden from "../../components/a11y.module.css";
 }

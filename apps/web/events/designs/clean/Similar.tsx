@@ -21,7 +21,7 @@ const CLASSES = {
 };
 
 // On phones the event page shows full event cards in place of the compact row.
-const WITH_CARDS = { ...CLASSES, section: `${s.section} ${s.withCards}`, eyebrow: `${t.eyebrow} ${s.eyebrow}` };
+const WITH_CARDS = { ...CLASSES, section: `${s.section} ${s.withCards}` };
 
 // "Similar events" (event details) and "Still on this week" (event ended), in clean's look.
 export function SimilarSection({
@@ -40,7 +40,7 @@ export function SimilarSection({
         <ul className={s.cards}>
           {props.occurrences.map((o) => (
             <li key={`${o.event.id}-${o.date}`}>
-              <EventCard occurrence={o} phoneLayout="full" />
+              <EventCard occurrence={o} />
             </li>
           ))}
         </ul>

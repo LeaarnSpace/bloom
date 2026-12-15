@@ -130,10 +130,6 @@
 }
 
 /* The ✓ in the chosen channel chip: phones only. */
-.chip {
-  gap: 0.25rem;
-}
-
 .check {
   display: none;
   flex: none;
@@ -196,6 +192,16 @@
 
   .channels {
     margin: 0.875rem 0;
+  }
+
+  .chip {
+    font-size: 0.875rem;
+    line-height: normal;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    line-height: 1rem;
   }
 
   .chip[aria-pressed="true"] .check {

@@ -390,18 +390,19 @@
   }
 
   .footerHeading {
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    line-height: normal;
+    line-height: 1rem;
     letter-spacing: 0;
   }
 
   .footerLinks {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: normal;
   }
 
   .copyright {
     padding-top: 0;
+    font-size: 0.875rem;
   }
 }
