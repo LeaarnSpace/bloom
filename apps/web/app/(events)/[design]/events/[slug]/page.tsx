@@ -4,6 +4,7 @@ import { CleanDetail } from "@/events/designs/clean/Detail";
 import { WarmDetail } from "@/events/designs/warm/Detail";
 import type { EventsDesign } from "@/events/lib/design";
 import { loadEventPage } from "@/events/lib/event";
+import { SHARE_IMAGE, shareDetails, shareImageUrl, shareLine } from "@/events/lib/share";
 
 type Props = { params: Promise<{ design: EventsDesign; slug: string }> };
 
@@ -14,7 +15,25 @@ export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await loadEventPage((await params).slug);
-  return page ? { title: page.event.title, description: page.event.summary } : {};
+  if (!page) return {};
+  const { title, summary, slug, updatedAt } = page.event;
+  const details = shareLine(shareDetails(page.event));
+  return {
+    title,
+    description: summary,
+    // What chat apps and social sites show under a shared link.
+    openGraph: {
+      type: "website",
+      siteName: "Bloom",
+      locale: "en_NG",
+      title,
+      description: details,
+      images: [
+        { url: shareImageUrl(slug, updatedAt), ...SHARE_IMAGE, type: "image/jpeg", alt: `${title}: ${details}` },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default async function EventPage({ params }: Props) {

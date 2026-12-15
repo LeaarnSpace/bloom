@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { adImageVariants, cleanPicture, cropPicture, pictureSizes, UnreadableImageError } from "./index";
+import {
+  adImageVariants,
+  asJpeg,
+  cleanPicture,
+  coverJpeg,
+  cropPicture,
+  pictureSizes,
+  UnreadableImageError,
+} from "./index";
 
 const demo = readFileSync(new URL("../../adapters-postgres/seed/sponsored-ad.jpg", import.meta.url));
 
@@ -50,6 +58,22 @@ describe("cleanPicture", () => {
     const sizes = await pictureSizes(small, [160, 320]);
     expect((await sharp(sizes[160]).metadata()).width).toBe(160);
     expect((await sharp(sizes[320]).metadata()).width).toBe(200);
+  });
+});
+
+describe("JPEG copies", () => {
+  const clear = () =>
+    sharp({ create: { width: 300, height: 100, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } });
+
+  it("fills the box exactly, from WebP", async () => {
+    const out = await coverJpeg(await clear().webp().toBuffer(), { width: 120, height: 63 });
+    expect(await sharp(out).metadata()).toMatchObject({ format: "jpeg", width: 120, height: 63 });
+  });
+
+  it("turns see-through parts white", async () => {
+    const out = await asJpeg(await clear().png().toBuffer());
+    expect(await sharp(out).metadata()).toMatchObject({ format: "jpeg", width: 300, height: 100 });
+    expect((await sharp(out).raw().toBuffer())[0]).toBeGreaterThan(250);
   });
 });
 

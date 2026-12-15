@@ -15,6 +15,7 @@
   --link: #004bad;
   --strip-line: #e2dece;
   --soft-text: #4d5c73;
+  --share-line: var(--muted);
 
   min-height: 100vh;
   background: var(--page);

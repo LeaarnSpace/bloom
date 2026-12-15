@@ -69,7 +69,7 @@ export function EventCard({ occurrence, variant = "regular" }: { occurrence: Car
           <SaveButton id={event.id} title={event.title} className={t.iconButton}>
             <HeartIcon />
           </SaveButton>
-          <ShareButton path={href} title={event.title} className={t.iconButton}>
+          <ShareButton event={event} date={date} className={t.iconButton}>
             <ExportIcon />
           </ShareButton>
         </div>

@@ -151,6 +151,9 @@ importers:
       '@bloom/designs':
         specifier: workspace:*
         version: link:../../packages/designs
+      '@bloom/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@bloom/next-app':
         specifier: workspace:*
         version: link:../../packages/next-app

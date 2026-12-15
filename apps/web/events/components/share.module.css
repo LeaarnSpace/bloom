@@ -1,0 +1,237 @@
+/* The share panel (SharePanel.tsx): the event, then a row of round app icons
+   (files/share1.png). In the colours of the design it's in: --ink, --muted,
+   --page (white if unset) and --share-line. */
+
+.panel {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--share-line);
+  background: var(--page, #ffffff);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.375;
+  text-align: left;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--share-line);
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.picture svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.about {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.details {
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 56 circles with their names under them, 84 apart. */
+.apps {
+  display: flex;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 5.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app > svg {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+}
+
+.app:active > svg {
+  opacity: 0.7;
+}
+
+.app:focus-visible,
+.close:focus-visible {
+  outline: none;
+}
+
+.app:focus-visible > svg {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .touchOnly {
+    display: none;
+  }
+
+  .app:hover > svg {
+    opacity: 0.85;
+  }
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .mouseOnly {
+    display: none;
+  }
+}
+
+/* Beside the button: see besideButton() in ShareButton.tsx. The icons wrap,
+   as a mouse can't swipe a row. */
+@media (min-width: 48em) {
+  .panel {
+    position: absolute;
+    inset: var(--share-top, auto) auto var(--share-bottom, auto) var(--share-left, 0);
+    width: 22rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.75rem 2rem rgb(14 27 52 / 0.16);
+  }
+
+  .head {
+    padding-right: 3rem;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .close:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -4px;
+  }
+
+  .apps {
+    flex-wrap: wrap;
+    row-gap: 0.875rem;
+    padding: 1rem 0.4375rem;
+  }
+}
+
+/* Phones: a sheet along the bottom, over a dimmed page. */
+@media (max-width: 47.9375em) {
+  .panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    border-width: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    overscroll-behavior: contain;
+  }
+
+  .panel::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .head {
+    padding-top: 2rem;
+    /* The sheet follows the finger here (useSwipeDown). */
+    touch-action: none;
+  }
+
+  /* The grab bar: 48 by 4, with a finger-sized area around it. */
+  .close {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 3rem);
+    width: 6rem;
+    height: 1.75rem;
+  }
+
+  .close::before {
+    content: "";
+    width: 3rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .close:focus-visible::before {
+    background: var(--link);
+  }
+
+  .close svg {
+    display: none;
+  }
+
+  /* Swipes sideways; the next icon shows at the edge. */
+  .apps {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 1rem 0.25rem 0.25rem;
+    scrollbar-width: none;
+  }
+
+  .apps > li {
+    flex: none;
+  }
+}
+
+@media (max-width: 47.9375em) and (prefers-reduced-motion: no-preference) {
+  .panel:popover-open {
+    animation: rise 220ms ease-out;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}

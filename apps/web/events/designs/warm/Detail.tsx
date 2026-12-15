@@ -9,6 +9,7 @@ import { SimilarSection as Similar } from "@/events/components/SimilarSection";
 import { pastelFor } from "@/events/lib/art";
 import type { CardOccurrence } from "@/events/lib/card-event";
 import { shortDate } from "@/events/lib/dates";
+import { toCardEvent } from "@/events/lib/card-event";
 import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import type { EventPage } from "@/events/lib/event";
 import {
@@ -106,7 +107,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
             <div className={s.priceHead}>
               <p className={s.label}>{m.priceBox.label}</p>
               <div className={s.actions}>
-                <ShareChosenDate slug={event.slug} choice={choice} title={event.title} className={s.roundButton}>
+                <ShareChosenDate event={toCardEvent(event)} choice={choice} className={s.roundButton}>
                   <ShareIcon />
                 </ShareChosenDate>
                 <SaveButton id={event.id} title={event.title} className={s.roundButton}>
