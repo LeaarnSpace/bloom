@@ -13,7 +13,7 @@ import { useListing, type ListingSeed } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
 import { BROWSE_COPY, emptyCopy, LAYOUTS, viewLabel } from "@/events/lib/browse";
 import type { CardOccurrence } from "@/events/lib/card-event";
-import { DEFAULT_VIEW, type DateGroup } from "@/events/lib/dates";
+import { DEFAULT_VIEW } from "@/events/lib/dates";
 import { plural, stateOf, type Listing, type ResultGroup } from "@/events/lib/listing";
 import { activeChips, activeFilterCount, toSearch, type ListingParams } from "@/events/lib/params";
 import { EventCard } from "./EventCard";
@@ -166,12 +166,13 @@ function Results({
   const hot = listing.spotlight;
   return (
     <>
-      {hot.length > 0 && <Hot occurrences={hot} title="Spotlight" />}
+      {hot.length > 0 && <Hot occurrences={hot} title={SPOTLIGHT} />}
       {ad && <SponsoredAd ad={ad} />}
       {groups.map(({ group, occurrences }) => (
         <section key={group.key} className={s.group} aria-labelledby={`warm-day-${group.key}`}>
           <h2 id={`warm-day-${group.key}`} className={s.groupTitle}>
-            {groupTitle(group)}
+            {group.title}
+            {group.range && <span className={s.groupRange}>{group.range}</span>}
           </h2>
           <div className={s.cards}>
             {occurrences.map((o) => (
@@ -188,10 +189,12 @@ function Results({
   );
 }
 
+const SPOTLIGHT = "Spotlight";
+
 function Hot({ occurrences, title }: { occurrences: CardOccurrence[]; title: string }) {
   return (
     <section className={s.group} aria-labelledby="warm-hot">
-      <h2 id="warm-hot" className={s.groupTitle}>
+      <h2 id="warm-hot" className={title === SPOTLIGHT ? `${s.groupTitle} ${s.spotlightTitle}` : s.groupTitle}>
         {title}
       </h2>
       <div className={s.cards}>
@@ -220,16 +223,11 @@ function Empty({ params, listing, ad }: { params: ListingParams; listing: Listin
       {hot.length > 0 && (
         <Hot
           occurrences={hot}
-          title={spotlight ? "Spotlight" : `Popular ${when} in ${stateOf(params, listing.places)}`}
+          title={spotlight ? SPOTLIGHT : `Popular ${when} in ${stateOf(params, listing.places)}`}
         />
       )}
       {ad && <SponsoredAd ad={ad} />}
       <RoundupCard className={s.roundupPhone} />
     </>
   );
-}
-
-/** As in the clean design: the group's title, then its dates. */
-function groupTitle(group: DateGroup): string {
-  return group.range ? `${group.title} · ${group.range}` : group.title;
 }

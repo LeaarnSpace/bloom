@@ -1,0 +1,41 @@
+/* Warm's phone menu, for the home page and What's on: the shared drawer
+   (shared/menu) with dark rules, plain icon buttons and a pill button. */
+
+.sheet {
+  --panel-bg: var(--page);
+  --panel-line: var(--muted);
+}
+
+/* The ☰, search and close buttons: a 24px icon with no box. The element name
+   lets these win over the shared button whatever order the styles load in. */
+button.iconButton {
+  border: 0;
+  border-radius: 999px;
+  background: none;
+}
+
+button.iconButton svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 3.625rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: color-mix(in srgb, var(--ink) 85%, #ffffff);
+  }
+}

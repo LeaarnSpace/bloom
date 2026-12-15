@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { copyright, homeCopy } from "@bloom/designs/content";
 import { BrandLockup, FooterColumns, FooterTagline } from "@bloom/designs/footer";
 import { HeroIllustration } from "@bloom/designs/illustration";
+import { warmMenu } from "@bloom/designs/warm-menu";
 import { EventsHeader } from "@/events/components/EventsHeader";
 import { siteUrl } from "@/events/lib/site";
 import { SearchIcon } from "./icons";
@@ -20,15 +21,15 @@ export function WarmPage({ children }: { children: ReactNode }) {
         panelTop
         classes={{
           header: s.header,
-          inner: `${t.container} ${s.headerInner}`,
+          inner: s.headerInner,
           logo: s.logo,
           nav: s.nav,
           end: s.headerEnd,
           search: s.search,
-          phoneButton: s.phoneButton,
-          menu: { root: s.sheet, bar: s.sheetBar, close: s.sheetClose, search: s.menuSearch, button: t.button },
+          phoneButton: warmMenu.open,
+          menu: { ...warmMenu, search: s.menuSearch },
           panel: {
-            root: s.sheet,
+            root: warmMenu.root,
             top: s.panelTop,
             bar: s.panelBar,
             back: s.panelBack,

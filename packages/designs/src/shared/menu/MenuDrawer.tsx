@@ -7,6 +7,8 @@ import m from "./menu.module.css";
 export interface MenuClasses {
   root?: string;
   bar?: string;
+  /** The header's ☰ button (for <MenuButton>). */
+  open?: string;
   close?: string;
   search?: string;
   links?: string;

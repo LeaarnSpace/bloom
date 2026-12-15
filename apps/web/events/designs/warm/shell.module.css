@@ -1,14 +1,14 @@
-/* Header ("Nav", 94 high). The rules both designs share are in
+/* Header ("Nav"). Its size and the rules both designs share are in
    components/site-header.module.css. */
 
 .header {
+  composes: header from "../../components/site-header.module.css";
   background: var(--page);
 }
 
 .headerInner {
   composes: headerInner from "../../components/site-header.module.css";
   gap: 1.5rem;
-  min-height: 5.875rem;
 }
 
 .logo {
@@ -20,14 +20,13 @@
 }
 
 .nav > * {
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid transparent;
+  /* The same above as below, so the words stay centred as in clean. */
+  padding-block: 0.25rem;
+  border-block: 1px solid transparent;
 }
 
-/* The page you're on: bold and underlined, as Figma draws the current item. */
+/* The page you're on: underlined. */
 .nav [aria-current] {
-  font-size: 0.875rem;
-  font-weight: 700;
   border-bottom-color: #000000;
 }
 
@@ -59,7 +58,7 @@
 }
 
 .search input {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 
 .search input::placeholder {
@@ -71,64 +70,14 @@
   outline-offset: 2px;
 }
 
-/* Phones ("Nav - mobile", 2888:42109): the full-size logo, then the design
-   toggle and plain 44 round search and menu buttons; 12 above and below and
-   a dark hairline under it. (Figma's 40 on top is the phone's status bar.) */
+/* Phones ("Nav - mobile", 2888:42109): a dark hairline under it. */
 @media (max-width: 47.9375em) {
   .header {
-    border-bottom: 1px solid var(--muted);
-  }
-
-  .headerInner {
-    min-height: 0;
-    padding-block: 0.75rem;
-  }
-
-  .logo {
-    --bloom-logo-height: 47px;
-  }
-
-  .headerEnd {
-    gap: 0.5rem;
+    border-bottom-color: var(--muted);
   }
 }
 
-.phoneButton {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-}
-
-.phoneButton svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-/* The menu drawer and search panel, on ivory. */
-.sheet {
-  --panel-bg: var(--page);
-  --panel-line: var(--muted);
-}
-
-.sheetBar {
-  height: auto;
-  padding: 0.75rem 1rem;
-}
-
-.sheetClose {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  background: none;
-}
-
-.sheetClose svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
+/* The search box in the menu drawer (the drawer's look is @bloom/designs/warm-menu). */
 .menuSearch {
   width: calc(100% - 2rem);
   height: 3.8125rem;
@@ -137,7 +86,6 @@
   border-color: var(--ink);
   border-radius: 999px;
   color: var(--placeholder);
-  font-size: 1rem;
 }
 
 /* Search panel (2982:47800): the header row stays on top, then "← Back"
@@ -190,10 +138,6 @@
 .panelField:focus-within {
   border-color: var(--link);
   outline: 1px solid var(--link);
-}
-
-.panelInput {
-  font-size: 1rem;
 }
 
 .panelInput::placeholder {
@@ -273,9 +217,9 @@
 }
 
 .bloomTitle {
-  font-size: clamp(2.5rem, 4.7vw, 4.25rem);
+  font-size: clamp(3rem, 1.2rem + 4.6vw, 6rem);
   font-weight: 300;
-  line-height: 1.06;
+  line-height: 1.0208;
   letter-spacing: -0.03em;
 }
 
@@ -285,8 +229,8 @@
 
 .bloomLead {
   color: var(--muted);
-  font-size: 1.1875rem;
-  line-height: 1.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 /* The illustration is drawn at a fixed 418px, so it only shows where it fits. */
@@ -318,8 +262,8 @@
   }
 
   .bloomLead {
-    font-size: 1rem;
-    line-height: 1.5625rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
   }
 
   .bloomArt {
@@ -371,8 +315,8 @@
 
 .tagline {
   color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.625rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .footerNav {
@@ -409,7 +353,7 @@
 
 .copyright {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 63.9375em) {
@@ -439,5 +383,24 @@
   .footerNav > div {
     flex: 1;
     width: auto;
+  }
+
+  .tagline {
+    line-height: normal;
+  }
+
+  .footerHeading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .footerLinks {
+    font-size: 0.875rem;
+  }
+
+  .copyright {
+    font-size: 0.875rem;
   }
 }

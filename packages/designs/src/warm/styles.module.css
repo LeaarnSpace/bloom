@@ -33,12 +33,11 @@
   padding-block: 4.875rem 5.5rem;
 }
 
-/* 22px rather than 24: this heading block is 86px against design B's 84, so the
-   cards start at the same height as design B's (y 636 at 1440). */
+/* The heading's height and gap are design B's, so the cards start level. */
 .interests {
   display: flex;
   flex-direction: column;
-  gap: 1.375rem;
+  gap: 1.5rem;
 }
 
 .sectionHead {
@@ -48,10 +47,18 @@
 }
 
 .sectionTitle {
-  font-size: 1.875rem;
+  font-size: clamp(2.25rem, 1rem + 3.5vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.0714;
+  letter-spacing: -0.02em;
+  min-height: 5.25rem;
+}
+
+.panelTitle {
+  font-size: 1.375rem;
   font-weight: 500;
-  line-height: 2.125rem;
-  letter-spacing: -0.01em;
+  line-height: 1.625rem;
+  letter-spacing: -0.005em;
 }
 
 .sectionIntro {
@@ -125,16 +132,16 @@
   transition: opacity var(--card-hover-time) var(--card-hover-ease);
 }
 
-/* Figma "Coming soon": Manrope Bold 26/30, bottom left (25px in, 20.5px up).
+/* Figma "Coming soon": design B's 22px medium, bottom left (25px in, 20.5px up).
    Wraps for longer text instead of running off the card. */
 .cardHoverLabel {
   position: absolute;
   right: 1.5625rem;
   bottom: calc(1.25rem + 0.5px);
   left: 1.5625rem;
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1.875rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.625rem;
   letter-spacing: -0.01em;
   opacity: 0;
   pointer-events: none;
@@ -203,11 +210,6 @@
   font-weight: 500;
   line-height: 1.875rem;
   letter-spacing: -0.005em;
-}
-
-.cardTitleLarge {
-  font-size: 1.625rem;
-  letter-spacing: -0.01em;
 }
 
 .cardText {
@@ -279,8 +281,8 @@
 }
 
 .signupIntro {
-  font-size: 0.875rem;
-  line-height: 1.3125rem;
+  font-size: 1.0625rem;
+  line-height: normal;
 }
 
 .form {
@@ -299,7 +301,7 @@
   border-radius: 999px;
   color: var(--ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.5625rem;
 }
 
@@ -315,7 +317,7 @@
   border-radius: 999px;
   color: #ffffff;
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: normal;
   white-space: nowrap;
@@ -323,8 +325,8 @@
 }
 
 .confirmation {
-  font-size: 1rem;
-  line-height: 1.5625rem;
+  font-size: 1.0625rem;
+  line-height: normal;
 }
 
 /* Footer */
@@ -354,8 +356,8 @@
 
 .footerTagline {
   color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.625rem;
+  font-size: 0.875rem;
+  line-height: normal;
 }
 
 .footerColumn {
@@ -370,8 +372,8 @@
 
 .copyright {
   color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: normal;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
 }
 
 /* Smaller screens. Figma has desktop (1440) only; these keep the same look without breaking. */
@@ -413,11 +415,6 @@
   .panel,
   .signup {
     padding: 1.5rem 1.25rem;
-  }
-
-  .sectionTitle {
-    font-size: 1.5rem;
-    line-height: 1.875rem;
   }
 
   .form {

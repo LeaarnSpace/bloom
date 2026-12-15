@@ -121,7 +121,7 @@ export function Filters({ params: p, places }: { params: ListingParams; places: 
         )}
       >
         <fieldset className={s.group}>
-          <legend className={s.heading}>MORE FILTERS</legend>
+          <legend className={`${s.heading} ${s.headingMore}`}>MORE FILTERS</legend>
           <div className={s.chips}>
             {EVENT_TYPES.map((type) => (
               <ChipBox key={type} name="type" value={type} checked={p.types.includes(type)}>

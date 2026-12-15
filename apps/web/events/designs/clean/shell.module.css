@@ -3,14 +3,14 @@
    are in components/site-header.module.css. */
 
 .header {
+  composes: header from "../../components/site-header.module.css";
   position: relative;
-  border-bottom: 1px solid var(--line);
+  border-bottom-color: var(--line);
   background: #ffffff;
 }
 
 .headerInner {
   composes: headerInner from "../../components/site-header.module.css";
-  height: 5.1875rem;
 }
 
 .logo {
@@ -61,18 +61,6 @@
 @media (max-width: 63.9375em) {
   .headerInner {
     gap: 1.5rem;
-  }
-}
-
-/* Phones (1905:33155): 64 high; the logo, then the design toggle and the
-   search and menu buttons, 8 apart. */
-@media (max-width: 47.9375em) {
-  .headerInner {
-    height: 4rem;
-  }
-
-  .headerEnd {
-    gap: 0.5rem;
   }
 }
 

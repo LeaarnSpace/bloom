@@ -1,8 +1,17 @@
 /* The header rules both designs share. Each design's shell.module.css
-   composes these and adds its own look (height, nav marks, search box). */
+   composes these and adds its own look (nav marks, search box). The size is
+   here so the logo and toggle stay put when the design is switched. */
+
+.header {
+  border-bottom: 1px solid transparent;
+}
 
 .headerInner {
   display: grid;
+  box-sizing: border-box;
+  width: min(77.5rem, 100% - 5rem);
+  height: 5.1875rem;
+  margin-inline: auto;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 }
@@ -55,8 +64,17 @@
 }
 
 @media (max-width: 47.9375em) {
+  .headerInner {
+    width: calc(100% - 2.5rem);
+    height: 4rem;
+  }
+
   .logo {
     --bloom-logo-height: 36px;
+  }
+
+  .headerEnd {
+    gap: 0.5rem;
   }
 }
 
