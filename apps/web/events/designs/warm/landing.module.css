@@ -23,6 +23,8 @@
 }
 
 .heroChip {
+  font-size: 0.625rem;
+  font-weight: 700;
   cursor: default;
 }
 
@@ -31,9 +33,9 @@
 }
 
 .heroTitle {
-  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  font-size: clamp(2.75rem, 1.4rem + 3.6vw, 4.5rem);
   font-weight: 300;
-  line-height: 1.083;
+  line-height: 1.0833;
   letter-spacing: -0.03em;
   color: #0e1b33;
 }
@@ -43,8 +45,8 @@
 }
 
 .heroLead {
-  font-size: 1.1875rem;
-  line-height: 1.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
 }
 
 .when {
@@ -63,6 +65,8 @@
 
 .quickChip {
   min-height: 2.9375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .quickRule {
@@ -82,7 +86,7 @@
   border-radius: 999px;
   background: none;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -163,7 +167,7 @@
   border: 1.5px solid var(--ink);
   border-radius: 0.875rem;
   background: #ffffff;
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.5625rem;
 }
 
@@ -179,7 +183,7 @@
 
 .fieldError {
   color: #b42318;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .subscribeButton {
@@ -228,9 +232,9 @@
 
 .channelName {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.25rem;
+  line-height: 1.125rem;
 }
 
 .channelNote {
@@ -242,9 +246,9 @@
 
 /* The thank-you that replaces the form. */
 .subscribeDone {
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.5625rem;
+  line-height: 1.3125rem;
 }
 
 /* Filters beside the results: 380 + 48 + 882 at 1440. */
@@ -257,9 +261,9 @@
 }
 
 .resultsTitle {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 3rem);
+  font-weight: 300;
+  line-height: 1.25;
 }
 
 .columns {
@@ -325,8 +329,8 @@
   border-radius: 999px;
   background: var(--ink);
   color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
@@ -349,7 +353,7 @@
   border: 1px solid var(--ink);
   border-radius: 999px;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5rem;
   cursor: pointer;
 }
@@ -368,7 +372,7 @@
   border: 0;
   outline: 0;
   background: none;
-  font-weight: 600;
+  font-weight: 500;
   appearance: none;
   cursor: pointer;
 }
@@ -477,6 +481,13 @@
   color: #0e1b33;
 }
 
+.groupRange {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
 .cards {
   display: flex;
   flex-direction: column;
@@ -499,29 +510,34 @@
 }
 
 .emptyTitle {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: 1.5rem;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.875rem;
 }
 
 .emptyText {
   max-width: 43.125rem;
   color: var(--muted);
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.5625rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.375rem;
 }
 
 /* "Showing 12 Events", at the end of the column (more load on scroll) */
 .showing {
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   text-align: end;
 }
 
 /* Below 1440 the hero stacks its card; below 1024 filters become a sheet. */
 
 @media (max-width: 79.9375em) {
+  .columns {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
   .hero {
     flex-direction: column;
     align-items: stretch;
@@ -549,6 +565,10 @@
   .body {
     margin-top: 3rem;
   }
+
+  .sort {
+    font-size: 0.875rem;
+  }
 }
 
 /* Phones (Figma 2888:42108 and the other phone frames). */
@@ -563,18 +583,14 @@
   }
 
   .heroTitle {
-    font-size: 2.125rem;
-    line-height: 2.5rem;
-  }
-
-  /* "this week" isn't bold here. */
-  .heroTitle strong {
-    font-weight: inherit;
+    font-size: 2.25rem;
+    line-height: normal;
+    letter-spacing: 0;
   }
 
   .heroLead {
-    font-size: 1rem;
-    line-height: 1.5625rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
   }
 
   .when {
@@ -593,6 +609,7 @@
 
   .quickChip {
     min-height: 0;
+    font-weight: 500;
   }
 
   .quickRule {
@@ -640,7 +657,7 @@
     border-radius: 999px;
     background: none;
     color: var(--placeholder);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     text-align: start;
     cursor: text;
   }
@@ -690,11 +707,60 @@
   }
 
   .groupTitle {
-    font-size: 1.375rem;
-    line-height: 1.8125rem;
+    font-size: 1.25rem;
+    line-height: normal;
   }
 
   .showing {
     text-align: center;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .heroChip {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .subscribeEyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .subscribeTitle {
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .subscribeLead {
+    line-height: normal;
+  }
+
+  .fieldLabel {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .channels > button {
+    font-size: 0.875rem;
+  }
+
+  .resultsTitle {
+    font-size: 2.25rem;
+    line-height: normal;
+  }
+
+  .spotlightTitle {
+    font-size: 1.375rem;
+  }
+
+  .emptyTitle {
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .activeChip {
+    font-weight: 500;
   }
 }

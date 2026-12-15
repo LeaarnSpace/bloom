@@ -17,6 +17,7 @@ import lotus from "./icons/lotus.png";
 import toolbox from "./icons/toolbox.png";
 import wheelchair from "./icons/wheelchair.png";
 import { CategoryCard, type CardIcon } from "./CategoryCard";
+import { warmMenu } from "./menu";
 import f from "../shared/footer.module.css";
 import l from "../shared/layout.module.css";
 import s from "./styles.module.css";
@@ -24,8 +25,8 @@ import s from "./styles.module.css";
 // Design A — "Warm". Figma node 1847:39911 (Parent · Homepage — Special needs, Desktop 1440).
 // Header and hero are shared (shared/masthead) so they sit exactly where design B has them.
 // Warm's look, clean's words (shared/content): clean leads the text, so warm's
-// own Figma labels and notes aren't shown. Figma's quirks kept: cards 1–2 have
-// larger titles, and "Creative & Expressive Arts" reuses the dumbbell icon.
+// own Figma labels and notes aren't shown. Figma's quirk kept:
+// "Creative & Expressive Arts" reuses the dumbbell icon.
 // Cards and footer links are plain text until their pages exist.
 // Sections reveal on scroll (shared/motion): titles word by word, the rest rises in.
 
@@ -53,6 +54,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
       <SiteHeader
         contactEmail={contactEmail}
         providerAppUrl={providerAppUrl}
+        menu={warmMenu}
         actions={designSwitcher && <DesignToggle switcher={designSwitcher} side="start" />}
       />
       <main>
@@ -67,15 +69,15 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
               </h2>
             </div>
             <div className={s.grid}>
-              {interestCategories.map((c, i) => (
-                <CategoryCard key={c.key} category={c} icon={interestIcons[c.key]!} large={i < 2} />
+              {interestCategories.map((c) => (
+                <CategoryCard key={c.key} category={c} icon={interestIcons[c.key]!} />
               ))}
             </div>
           </section>
 
           <section className={s.panel}>
             <div className={s.sectionHead}>
-              <h2 {...reveal("words", s.sectionTitle)}>
+              <h2 {...reveal("words", s.panelTitle)}>
                 <Words text={homeCopy.inclusiveTitle} />
               </h2>
               <p {...reveal("rise", `${s.sectionIntro} ${s.ink}`, 100)}>{homeCopy.inclusiveIntro}</p>

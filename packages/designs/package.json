@@ -11,6 +11,7 @@
     "./footer": "./src/shared/Footer.tsx",
     "./honeypot": "./src/shared/Honeypot.tsx",
     "./menu": "./src/shared/menu/index.ts",
+    "./warm-menu": "./src/warm/menu.ts",
     "./content": "./src/shared/content.ts"
   },
   "scripts": {

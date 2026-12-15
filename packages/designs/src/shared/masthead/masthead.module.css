@@ -79,7 +79,7 @@ a.navLink:hover {
   }
 }
 
-/* The drawer takes the page's colours; its button is the page's dark pill. */
+/* The drawer in the page's colours, unless the design brings its own look. */
 .menu {
   --panel-bg: var(--page, #ffffff);
   --panel-line: var(--line, rgb(0 0 0 / 0.12));
@@ -93,6 +93,7 @@ a.navLink:hover {
   border-radius: 0.5rem;
   background: var(--button, var(--ink));
   color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }

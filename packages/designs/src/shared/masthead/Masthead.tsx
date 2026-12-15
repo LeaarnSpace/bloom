@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { BloomLogo } from "@bloom/brand-icon/logo";
 import { routes, SITE_NAV, siteNavHref } from "@bloom/design-kit";
 import { HeroIllustration } from "../HeroIllustration";
-import { MenuButton, MenuDrawer } from "../menu";
+import { MenuButton, MenuDrawer, type MenuClasses } from "../menu";
 import { heroLead } from "../content";
 import { intro, Word } from "../motion";
 import l from "../layout.module.css";
@@ -23,11 +23,14 @@ export function SiteHeader({
   actions,
   contactEmail,
   providerAppUrl,
+  menu,
 }: {
   actions?: ReactNode;
   contactEmail?: string;
   /** "List your programme" in the phone menu. */
   providerAppUrl?: string;
+  /** The design's own look for the phone menu. */
+  menu?: MenuClasses;
 }) {
   const logo = (
     <a href={routes.home()} aria-label="Bloom home" className={s.logo}>
@@ -57,14 +60,14 @@ export function SiteHeader({
         </nav>
         <div {...intro("drop", s.actions, 120)}>
           {actions}
-          <MenuButton className={s.menuButton} />
+          <MenuButton className={menu?.open ? `${s.menuButton} ${menu.open}` : s.menuButton} />
         </div>
       </div>
       <MenuDrawer
         logo={logo}
         contactEmail={contactEmail}
         action={providerAppUrl ? { label: "List your programme", href: providerAppUrl } : undefined}
-        classes={{ root: s.menu, button: s.menuAction }}
+        classes={{ root: s.menu, button: s.menuAction, ...menu }}
       />
     </header>
   );

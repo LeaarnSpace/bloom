@@ -69,7 +69,12 @@ export function WarmDetail({ page }: { page: EventPage }) {
             )}
             <ChosenDateTile
               choice={choice}
-              classes={{ root: s.dateTile, day: s.tileSmall, number: s.tileNumber, month: s.tileSmall }}
+              classes={{
+                root: s.dateTile,
+                day: s.tileSmall,
+                number: s.tileNumber,
+                month: `${s.tileSmall} ${s.tileMonth}`,
+              }}
               upperDay={false}
             />
           </div>
@@ -293,7 +298,7 @@ const SIMILAR = {
   row: s.similarRow,
   card: s.similarCard,
   tile: s.similarTile,
-  tileDay: s.tileSmall,
+  tileDay: s.similarTileDay,
   tileNumber: s.similarDay,
   text: s.similarText,
   time: s.similarTime,

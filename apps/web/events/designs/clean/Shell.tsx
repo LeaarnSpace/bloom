@@ -19,7 +19,7 @@ export function CleanPage({ children }: { children: ReactNode }) {
         searchIcon={<SearchIcon />}
         classes={{
           header: s.header,
-          inner: `${t.container} ${s.headerInner}`,
+          inner: s.headerInner,
           logo: s.logo,
           nav: s.nav,
           end: s.headerEnd,
