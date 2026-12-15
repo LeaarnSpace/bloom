@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardEvent } from "./card-event";
-import { allDates, shareDetails, shareImageUrl, shareLine, shareLinks, shareMessage } from "./share";
+import { allDates, shareDetails, shareImageUrl, shareLine, shareLinks } from "./share";
 
 const event = {
   title: "Upbeat Fest & Friends",
@@ -29,29 +29,29 @@ describe("allDates", () => {
 describe("what is shared", () => {
   it("puts dates, location and price in that order", () => {
     expect(shareLine(shareDetails(event))).toBe("12 Dec – 3 Jan · Lekki, Lagos · ₦4,500");
-    expect(shareMessage(event.title, shareDetails(event, "2026-12-15"))).toBe(
-      "Upbeat Fest & Friends\nTue 15 Dec, 9:00am – 9:00pm\nLekki, Lagos\n₦4,500",
-    );
+    expect(shareLine(shareDetails(event, "2026-12-15"))).toBe("Tue 15 Dec, 9:00am – 9:00pm · Lekki, Lagos · ₦4,500");
   });
   it("leaves out a missing location", () => {
     const nowhere = { ...event, area: undefined, state: undefined, venueName: undefined } as unknown as CardEvent;
     expect(shareLine(shareDetails(nowhere))).toBe("12 Dec – 3 Jan · ₦4,500");
   });
-  it("keeps the whole message and link in each app's address", () => {
-    const url = "https://bloom.ng/events/upbeat?date=2026-12-15";
-    const links = shareLinks("A & B", "A & B\n₦4,500", url);
-    expect(new URL(links.whatsapp).searchParams.get("text")).toBe(`A & B\n₦4,500\n${url}`);
-    expect(new URL(links.x).searchParams.get("text")).toBe("A & B\n₦4,500");
-    expect(new URL(links.x).searchParams.get("url")).toBe(url);
-    expect(new URL(links.facebook).searchParams.get("u")).toBe(url);
-    for (const link of [links.telegram, links.threads]) {
-      expect(new URL(link).searchParams.get("text")).toBe("A & B\n₦4,500");
-      expect(new URL(link).searchParams.get("url")).toBe(url);
+  const url = "https://bloom.ng/events/upbeat?date=2026-12-15";
+  const links = shareLinks("A & B", shareDetails(event, "2026-12-15"), url);
+  const param = (link: string, name: string) => new URL(link).searchParams.get(name);
+  it("sends chat and social apps only the link", () => {
+    expect(param(links.whatsapp, "text")).toBe(url);
+    expect(param(links.messages, "body")).toBe(url);
+    expect(param(links.facebook, "u")).toBe(url);
+    for (const link of [links.telegram, links.x, links.threads]) {
+      expect([...new URL(link).searchParams]).toEqual([["url", url]]);
     }
-    expect(new URL(links.messages).searchParams.get("body")).toBe(`A & B\n₦4,500\n${url}`);
-    expect(new URL(links.gmail).searchParams.get("su")).toBe("A & B");
-    expect(new URL(links.gmail).searchParams.get("body")).toBe(`A & B\n₦4,500\n\n${url}`);
-    expect(new URL(links.email).searchParams.get("body")).toBe(`A & B\n₦4,500\n\n${url}`);
+  });
+  it("writes the details out in emails", () => {
+    const text = `A & B\nTue 15 Dec, 9:00am – 9:00pm\nLekki, Lagos\n₦4,500\n\n${url}`;
+    expect(param(links.gmail, "su")).toBe("A & B");
+    expect(param(links.gmail, "body")).toBe(text);
+    expect(param(links.email, "subject")).toBe("A & B");
+    expect(param(links.email, "body")).toBe(text);
   });
   it("gives the picture a new address when the event changes", () => {
     const a = shareImageUrl("upbeat", "2026-12-01T00:00:00Z");

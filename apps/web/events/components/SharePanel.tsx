@@ -5,7 +5,7 @@ import type { LocalDate } from "@bloom/core";
 import { pastelFor } from "@/events/lib/art";
 import type { CardEvent } from "@/events/lib/card-event";
 import { eventHref } from "@/events/lib/links";
-import { shareDetails, shareLine, shareLinks, shareMessage } from "@/events/lib/share";
+import { shareDetails, shareLine, shareLinks } from "@/events/lib/share";
 import { EventPicture, hasEventPicture } from "./EventPicture";
 import { CloseIcon, ImagePlaceholderIcon } from "./icons";
 import {
@@ -28,7 +28,7 @@ const COPY = { idle: "Copy Link", copied: "Link copied", failed: "Couldn’t cop
 const COPIED_MS = 2500;
 
 // The apps, in order, after Copy Link and "Share via…". Only those a website
-// can open with the message filled in; the rest (Instagram, Snapchat…) are in
+// can open with the link filled in; the rest (Instagram, Snapchat…) are in
 // the device's own sheet. Text messages are for phones and tablets, Gmail's
 // website for computers (phones have Mail, which opens the person's mail app).
 const APPS = [
@@ -48,8 +48,7 @@ export function SharePanel({ event, date, close }: { event: CardEvent; date: Loc
   const { title } = event;
   const url = new URL(eventHref({ event, date }), window.location.origin).href;
   const details = shareDetails(event, date);
-  const message = shareMessage(title, details);
-  const links = shareLinks(title, message, url);
+  const links = shareLinks(title, details, url);
   return (
     <>
       <div className={s.head} {...swipe}>
@@ -78,7 +77,7 @@ export function SharePanel({ event, date, close }: { event: CardEvent; date: Loc
               className={s.app}
               onClick={() => {
                 // Rejects when the person closes the sheet: nothing to do.
-                navigator.share({ title, text: message, url }).catch(() => undefined);
+                navigator.share({ title, url }).catch(() => undefined);
                 close();
               }}
             >
