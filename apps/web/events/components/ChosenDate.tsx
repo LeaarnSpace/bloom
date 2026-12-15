@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LocalDate } from "@bloom/core";
 import { dayOfMonth, longDate, monthShort, shortDate, weekdayLong, weekdayShort } from "@/events/lib/dates";
+import type { CardEvent } from "@/events/lib/card-event";
 import { eventHref } from "@/events/lib/links";
 import { ShareButton } from "./ShareButton";
 import { useChosenDate } from "./url-search";
@@ -107,21 +108,18 @@ export function DateChips({
 
 /** Shares the page on the chosen day. */
 export function ShareChosenDate({
-  slug,
+  event,
   choice,
-  title,
   className,
   children,
 }: {
-  slug: string;
+  event: CardEvent;
   choice: DateChoice;
-  title: string;
   className?: string;
   children: ReactNode;
 }) {
-  const date = useChosenDate(choice.dates, choice.today);
   return (
-    <ShareButton path={eventHref({ event: { slug }, date })} title={title} className={className}>
+    <ShareButton event={event} date={useChosenDate(choice.dates, choice.today)} className={className}>
       {children}
     </ShareButton>
   );

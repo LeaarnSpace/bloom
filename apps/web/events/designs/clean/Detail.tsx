@@ -17,6 +17,7 @@ import {
 import { PriceTiers } from "@/events/components/PriceTiers";
 import { SaveButton } from "@/events/components/SaveButton";
 import { pastelFor } from "@/events/lib/art";
+import { toCardEvent } from "@/events/lib/card-event";
 import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import { shortDate } from "@/events/lib/dates";
 import type { EventPage } from "@/events/lib/event";
@@ -88,7 +89,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
             <div className={s.rsvpHead}>
               <p className={s.rsvpLabel}>{m.priceBox.label}</p>
               <div className={s.rsvpActions}>
-                <ShareChosenDate slug={event.slug} choice={choice} title={event.title} className={t.iconButton}>
+                <ShareChosenDate event={toCardEvent(event)} choice={choice} className={t.iconButton}>
                   <ShareIcon />
                 </ShareChosenDate>
                 <SaveButton id={event.id} title={event.title} className={t.iconButton}>

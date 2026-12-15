@@ -20,6 +20,7 @@
   /* The phone menu and search panel (components/site-header.module.css). */
   --panel-line: var(--line);
   --panel-focus: var(--button);
+  --share-line: var(--line);
 
   min-height: 100vh;
   background: #ffffff;

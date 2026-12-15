@@ -72,7 +72,7 @@ export function EventCard({ occurrence, spotlight = false }: { occurrence: CardO
 
       <div className={s.actions}>
         <div className={s.iconRow}>
-          <ShareButton path={href} title={event.title} className={t.iconButton}>
+          <ShareButton event={event} date={date} className={t.iconButton}>
             <ShareIcon />
           </ShareButton>
           <SaveButton id={event.id} title={event.title} className={t.iconButton}>

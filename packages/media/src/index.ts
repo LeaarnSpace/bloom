@@ -9,6 +9,7 @@ const AD_WIDTHS = [882, 1764] as const satisfies readonly AdImageWidth[];
 // Visually the same as the upload at a fraction of the size (the Figma demo ad:
 // 744 KB JPEG → 89 KB at full width, 37 KB at half).
 const WEBP_QUALITY = 82;
+const JPEG_QUALITY = 84;
 
 // The kept copy of an uploaded picture: large enough to read any certificate
 // photo, small enough not to waste storage.
@@ -47,6 +48,20 @@ export async function pictureSizes<W extends number>(
 export async function cleanPicture(bytes: Uint8Array): Promise<Uint8Array> {
   return toWebp(await open(bytes), FULL_MAX);
 }
+
+/** The picture filling a box of the given size, as JPEG (for tools that can't read WebP). */
+export async function coverJpeg(bytes: Uint8Array, size: { width: number; height: number }): Promise<Uint8Array> {
+  const input = await open(bytes);
+  return jpeg(input.rotate().resize(size.width, size.height, { fit: "cover" }));
+}
+
+/** The picture re-saved as JPEG at its own size (see-through parts turn white). */
+export const asJpeg = async (bytes: Uint8Array): Promise<Uint8Array> => jpeg(await open(bytes));
+
+const jpeg = async (input: ReturnType<typeof sharp>) =>
+  new Uint8Array(
+    await input.flatten({ background: "#ffffff" }).jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer(),
+  );
 
 /** WebP copies of an ad picture at each served width. */
 export const adImageVariants = (bytes: Uint8Array): Promise<Record<AdImageWidth, Uint8Array>> =>

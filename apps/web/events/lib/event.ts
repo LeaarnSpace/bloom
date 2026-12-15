@@ -25,14 +25,20 @@ const eventBySlug = unstable_cache(
   { tags: [EVENTS_TAG], revalidate: KEEP_SECONDS },
 );
 
+/** An event and its next dates; undefined when it's unknown, removed, or has no dates left. */
+export async function findEvent(slug: string, today = lagosToday()) {
+  const found = await eventBySlug(slug, today);
+  return found?.dates.length ? found : undefined;
+}
+
 /**
  * null when the event is unknown, removed, or has no dates left. Cached for
  * the request, so the page and its metadata share one load.
  */
 export const loadEventPage = cache(async function loadEventPage(slug: string): Promise<EventPage | null> {
   const today = lagosToday();
-  const found = await eventBySlug(slug, today);
-  if (!found || found.dates.length === 0) return null;
+  const found = await findEvent(slug, today);
+  if (!found) return null;
   return { event: found.event, dates: found.dates, similar: await similarTo(found.event, today), today };
 });
 

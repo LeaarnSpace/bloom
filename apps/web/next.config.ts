@@ -11,6 +11,7 @@ export default nextAppConfig({
     "@bloom/adapters-r2",
     "@bloom/design-kit",
     "@bloom/designs",
+    "@bloom/media",
     "@bloom/next-app",
     "@bloom/tracking",
   ],
