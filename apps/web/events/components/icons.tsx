@@ -132,14 +132,14 @@ export const ArrowUpRightIcon = (p: IconProps) => (
   </svg>
 );
 
-/** The tick on clean's chosen date chip on phones (Figma "Done"). */
+/** The tick in a chosen chip on phones (Figma "Done"). */
 export const DoneIcon = (p: IconProps) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden {...p}>
     <path d="M3.333 9.333 6 11.333 12 4" />
   </svg>
 );
 
-/** ✓ before a chosen chip ("✓ This week"). */
+/** The ✓ over "You’re on the list". */
 export const CheckIcon = (p: IconProps) => (
   <svg width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.6" {...base} {...p}>
     <path d="m3.5 8.5 3 3 6-7" />

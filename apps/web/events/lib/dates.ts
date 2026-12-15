@@ -1,4 +1,4 @@
-import { addDays, daySetOf, EVENT_DAY_SETS, isoWeekday, type EventSchedule, type LocalDate } from "@bloom/core";
+import { addDays, EVENT_DAY_SETS, isoWeekday, type EventSchedule, type LocalDate } from "@bloom/core";
 import type { CardOccurrence } from "./card-event";
 
 // Date views of the What's on page. Everything here works on calendar dates
@@ -28,17 +28,15 @@ export const shortDate = (date: LocalDate) => `${weekdayShort(date)} ${dayOfMont
 export const longDate = (date: LocalDate) => `${weekdayLong(date)}, ${dayOfMonth(date)} ${monthShort(date)}`;
 
 /**
- * How long a daily event runs: "Daily · 12 Dec – 3 Jan", "Weekdays · 14 – 31 Dec".
- * Undefined for other events (their date says it all).
+ * The dates a daily event runs between: "12 Dec – 3 Jan", "14 – 31 Dec". How
+ * often is on its pill. Undefined for other events (their date says it all).
  */
-export function runLabel(e: Pick<EventSchedule, "repeats" | "startDate" | "repeatUntil" | "days">): string | undefined {
+export function runLabel(e: Pick<EventSchedule, "repeats" | "startDate" | "repeatUntil">): string | undefined {
   if (e.repeats !== "daily" || !e.repeatUntil) return undefined;
-  const set = daySetOf(e.days);
-  const which = set === "weekdays" ? "Weekdays" : set === "weekends" ? "Weekends" : "Daily";
   const from = `${dayOfMonth(e.startDate)} ${monthShort(e.startDate)}`;
   const to = `${dayOfMonth(e.repeatUntil)} ${monthShort(e.repeatUntil)}`;
   const sameMonth = e.startDate.slice(0, 7) === e.repeatUntil.slice(0, 7);
-  return `${which} · ${sameMonth ? dayOfMonth(e.startDate) : from} – ${to}`;
+  return `${sameMonth ? dayOfMonth(e.startDate) : from} – ${to}`;
 }
 
 /** "Sat 7 – Fri 13 Nov", or "Mon 30 Nov – Sun 6 Dec" across months, or "Mon 30 Nov" for one day. */

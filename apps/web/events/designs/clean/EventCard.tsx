@@ -13,17 +13,8 @@ import s from "./card.module.css";
 import t from "./tokens.module.css";
 
 // One event on one day: "Event — …" (190 high) and "Spotlight — …" (210 high).
-// On phones it is compact (What's on), or "full" with the picture, summary,
-// facts and actions (the event page's similar events, 1939:33216).
-export function EventCard({
-  occurrence,
-  spotlight = false,
-  phoneLayout = "compact",
-}: {
-  occurrence: CardOccurrence;
-  spotlight?: boolean;
-  phoneLayout?: "compact" | "full";
-}) {
+// Phones stack the same parts (1905:33154).
+export function EventCard({ occurrence, spotlight = false }: { occurrence: CardOccurrence; spotlight?: boolean }) {
   const { event, date } = occurrence;
   const href = eventHref(occurrence);
   const titleId = `event-${event.id}-${date}${spotlight ? "-spotlight" : ""}`;
@@ -40,10 +31,7 @@ export function EventCard({
     </>
   );
   return (
-    <article
-      className={[s.card, spotlight && s.spotlight, phoneLayout === "full" && s.full].filter(Boolean).join(" ")}
-      aria-labelledby={titleId}
-    >
+    <article className={spotlight ? `${s.card} ${s.spotlight}` : s.card} aria-labelledby={titleId}>
       <div className={s.art} style={{ "--art": pastelFor(event.id) } as React.CSSProperties}>
         {event.imageUrl ? (
           <EventPicture event={event} use="card" className={s.image} />
@@ -68,17 +56,12 @@ export function EventCard({
             </>
           )}
         </p>
-        <p className={s.phoneTime}>{when}</p>
         <h3 id={titleId} className={s.title}>
           <Link href={href} prefetch={false} className={s.titleLink}>
             {event.title}
           </Link>
         </h3>
         <p className={s.summary}>{event.summary}</p>
-        <p className={s.phoneMeta}>
-          {placeLabel(event)}&nbsp;&nbsp;·&nbsp;&nbsp;{ageRangeLabel(event.ageMin, event.ageMax)}
-          <strong>{priceSummary(event)}</strong>
-        </p>
         <dl className={s.facts}>
           <Fact label="WHEN">{when}</Fact>
           <Fact label="WHERE">{placeLabel(event)}</Fact>

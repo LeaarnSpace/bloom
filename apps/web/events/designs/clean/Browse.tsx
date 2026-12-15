@@ -4,7 +4,7 @@ import { DayStrip, QuickViews } from "@/events/components/BrowseNav";
 import busy from "@/events/components/busy.module.css";
 import { DatePicker } from "@/events/components/DatePicker";
 import a11y from "@/events/components/a11y.module.css";
-import { CheckIcon, CloseIcon, SearchIcon } from "@/events/components/icons";
+import { CloseIcon, DoneIcon, SearchIcon } from "@/events/components/icons";
 import { ListingLink } from "@/events/components/ListingLink";
 import { SearchForm } from "@/events/components/SearchForm";
 import { LoadMore } from "@/events/components/LoadMore";
@@ -93,7 +93,7 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
           <div className={s.quickRow}>
             <QuickViews
               params={params}
-              mark={<CheckIcon className={s.check} />}
+              mark={<DoneIcon className={s.check} />}
               classes={{ root: s.segmented, link: s.segment }}
             />
             <DatePicker
@@ -105,7 +105,7 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
               classes={{ chip: t.chip, button: t.button }}
               label={
                 <>
-                  <CheckIcon className={s.check} />
+                  <DoneIcon className={s.check} />
                   <span className={s.pickIcon}>▦&nbsp;&nbsp;</span>
                   Pick a date
                 </>

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { Honeypot } from "@bloom/designs/honeypot";
-import { CheckIcon, WhatsAppIcon } from "./icons";
+import { CheckIcon, DoneIcon, WhatsAppIcon } from "./icons";
 import { ROUNDUP_CHANNEL_IDS, ROUNDUP_CHANNELS, useSignup, WHATSAPP_CHANNEL_URL } from "./useSignup";
 
 export interface RoundupClasses {
@@ -85,7 +85,7 @@ export function RoundupSignup({ classes: c }: { classes: RoundupClasses }) {
                   aria-pressed={channel === id}
                   onClick={() => setChannel(id)}
                 >
-                  {c.check && <CheckIcon className={c.check} />}
+                  {c.check && <DoneIcon className={c.check} />}
                   {ROUNDUP_CHANNELS[id]}
                 </button>
               ))}

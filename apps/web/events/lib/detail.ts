@@ -14,7 +14,7 @@ export interface EventDetailModel {
   kind: "session" | "event";
   /** How often it happens, from its dates. */
   frequencyPill: string;
-  /** How long a daily event runs ("Daily · 12 Dec – 3 Jan"). */
+  /** The dates a daily event runs between ("12 Dec – 3 Jan"). */
   runs?: string;
   initials: string;
   /** "9:00 – 10:30am" */
