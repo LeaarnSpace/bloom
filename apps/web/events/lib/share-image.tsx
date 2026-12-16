@@ -7,7 +7,6 @@ import { ImageResponse } from "next/og";
 import type { ReactElement } from "react";
 import { pastelFor } from "./art";
 import { SHARE_IMAGE } from "@/lib/share-preview";
-import { plural } from "./listing";
 import type { PeriodText } from "./periods";
 import { shareDetails } from "./share";
 import { loadEventPicture } from "./share-picture";
@@ -82,19 +81,16 @@ export async function shareImage(event: BloomEvent): Promise<Uint8Array> {
   );
 }
 
-/** The picture for what's on today, this week or this weekend: when, and how many events, on Bloom's artwork. */
-export async function periodImage({ when, range }: PeriodText, count: number): Promise<Uint8Array> {
+/** The picture for what's on today, this week or this weekend, with its dates, on Bloom's artwork. */
+export async function periodImage({ when, range }: PeriodText): Promise<Uint8Array> {
   const art = await (artwork ??= readFile(join(process.cwd(), "events/images/share-artwork.jpg")));
   return draw(
     <div style={{ display: "flex", width: "100%", height: "100%", color: INK, fontFamily: "Manrope" }}>
       <img src={jpegUrl(art)} {...SHARE_IMAGE} style={{ position: "absolute" }} alt="" />
       <div style={{ position: "absolute", left: 72, bottom: 68, width: 560, display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 40, letterSpacing: -1 }}>What’s on for kids</div>
+        <div style={{ fontSize: 40, letterSpacing: -1 }}>Fun events for kids</div>
         <div style={{ marginTop: 4, fontSize: 88, letterSpacing: -3, lineHeight: 1.04 }}>{when}</div>
         <div style={{ marginTop: 28, fontSize: 38, letterSpacing: -0.5 }}>{range}</div>
-        {count > 0 && (
-          <div style={{ marginTop: 2, color: MUTED, fontSize: 38, letterSpacing: -0.5 }}>{plural(count)}</div>
-        )}
       </div>
     </div>,
   );
