@@ -98,7 +98,7 @@ export async function detailsImage({
   );
 }
 
-/** The picture for what's on today, this week or this weekend, with its dates. */
+/** The picture for what's on today, this week, this weekend or this month, with its dates. */
 export const periodImage = ({ when, range }: PeriodText) =>
   artworkImage({ lead: "Fun events for kids", headline: when, line: range });
 

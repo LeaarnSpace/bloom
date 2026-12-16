@@ -40,11 +40,13 @@ describe("periods", () => {
     expect(periodText("this-week", today).range).toBe("Wed 16 – Sun 20 Dec");
     expect(periodText("this-weekend", today)).toMatchObject({ when: "this weekend", range: "Sat 19 – Sun 20 Dec" });
     expect(periodText("this-weekend", "2026-12-20").range).toBe("Sun 20 Dec");
+    expect(periodText("this-month", today)).toMatchObject({ when: "this month", range: "Wed 16 – Thu 31 Dec" });
   });
   it("count each event once", () => {
     expect(periodCount(events, "today", today)).toBe(2);
     expect(periodCount(events, "this-week", today)).toBe(5);
     expect(periodCount(events, "this-weekend", today)).toBe(3);
+    expect(periodCount(events, "this-month", today)).toBe(6);
   });
   it("say how many events there are", () => {
     expect(periodHeadline(12, "this week")).toBe("There are 12 events this week");
@@ -59,7 +61,8 @@ describe("periods", () => {
     expect(paramsFrom(new URLSearchParams(periodSearch("this-weekend"))).view).toBe("weekends");
     expect(periodOfView("date", today, today)).toBe("today");
     expect(periodOfView("date", "2026-12-18", today)).toBeUndefined();
-    expect(periodOfView("month", undefined, today)).toBeUndefined();
+    expect(periodOfView("month", undefined, today)).toBe("this-month");
+    expect(periodOfView("month", "2027-01-01", today)).toBeUndefined();
   });
   it("only allow days around now", () => {
     expect(["2026-12-15", today, "2026-12-17"].every((d) => isNearToday(d, today))).toBe(true);

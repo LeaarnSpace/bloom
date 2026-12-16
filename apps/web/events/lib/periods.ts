@@ -3,15 +3,16 @@ import { searchCards, type CardEvent } from "./card-event";
 import { isLocalDate, planView, rangeLabel, WEEKEND, type View } from "./dates";
 import { BASE_PATH, withBase } from "./paths";
 
-// The shareable pages of What's on: /events/today, /events/this-week and
-// /events/this-weekend. Each is the listing on that date view, with its own
-// preview in chat apps. They always mean the current day, week or weekend,
-// whenever they're opened.
+// The shareable pages of What's on: /events/today, /events/this-week,
+// /events/this-weekend and /events/this-month. Each is the listing on that date
+// view, with its own preview in chat apps. They always mean the current day,
+// week, weekend or month, whenever they're opened.
 
 export const PERIODS = [
   { id: "today", label: "Today", view: "date" },
   { id: "this-week", label: "This week", view: "week" },
   { id: "this-weekend", label: "This weekend", view: "weekends" },
+  { id: "this-month", label: "This month", view: "month" },
 ] as const satisfies { id: string; label: string; view: View }[];
 export type Period = (typeof PERIODS)[number]["id"];
 

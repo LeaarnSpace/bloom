@@ -9,7 +9,7 @@ import { SharePopover } from "./SharePopover";
 import { ShareSheet } from "./ShareSheet";
 import s from "./share.module.css";
 
-/** The share pill beside "Pick a date": a link to what's on today, this week or this weekend. */
+/** The share pill beside "Pick a date": a link to what's on today, this week, this weekend or this month. */
 export function SharePeriod({
   params,
   today,

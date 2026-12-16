@@ -15,8 +15,8 @@ import {
 } from "@/events/lib/periods";
 import { sharePreview } from "@/lib/share-preview";
 
-// What's on today, this week or this weekend, to share: /events/today,
-// /events/this-week, /events/this-weekend. proxy.ts adds the design and the
+// What's on today, this week, this weekend or this month, to share: /events/today,
+// /events/this-week, /events/this-weekend, /events/this-month. proxy.ts adds the design and the
 // Lagos day, so each day has its own static copy and a preview is never
 // yesterday's. Made on the first visit and kept like the listing.
 export const revalidate = 3600;
