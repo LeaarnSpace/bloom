@@ -198,3 +198,31 @@ a.navLink:hover {
     display: none;
   }
 }
+
+/* Phones on their side: the artwork beside a smaller headline, so the
+   programmes start sooner. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .heroInner {
+    flex-direction: row;
+    min-height: 0;
+    padding-block: 1.5rem 0;
+  }
+
+  .headline {
+    font-size: 2.75rem;
+  }
+
+  .headlineBreak {
+    display: inline;
+  }
+
+  .lead {
+    margin-top: 1rem;
+  }
+
+  .illustration {
+    order: 0;
+    align-self: flex-start;
+    zoom: 0.5;
+  }
+}

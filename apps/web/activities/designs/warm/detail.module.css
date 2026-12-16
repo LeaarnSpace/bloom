@@ -1,0 +1,735 @@
+/* The activity page (Figma 703:16520: 912 + 40 + 360) and the provider's
+   profile (703:17621). Ink-ruled boxes, as on warm's event page. */
+
+/* Title, provider, and the share and save buttons */
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.topText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.0714;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.by strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rating {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: pre;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.place svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--date-tile);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.roundButton {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.roundButton:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.roundButton[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
+
+.roundButton:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.over {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: var(--butter);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* Wide screens: the picture and the details on the left; contact, then the
+   rest, on the right. Floats, as each column then stacks at its own heights
+   while the order stays the one phones need. */
+.columns {
+  display: flow-root;
+  margin-top: 2rem;
+}
+
+.media,
+.main {
+  float: left;
+  clear: left;
+  width: calc(100% - 25rem);
+}
+
+.contactArea,
+.more {
+  float: right;
+  clear: right;
+  width: 22.5rem;
+}
+
+.main,
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.media ~ .main,
+.more {
+  margin-top: 2rem;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 800 / 320;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--butter);
+}
+
+.box,
+.plain {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.box {
+  padding: 1.5rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.625rem;
+  background: var(--page);
+}
+
+.sectionTitle {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  white-space: pre-line;
+}
+
+/* Facts as pills ("Age pill") */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  font-weight: 500;
+}
+
+/* Side by side when both are there. */
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+
+.bullets {
+  display: grid;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+.bullets li {
+  padding-left: 1.5rem;
+  background: radial-gradient(circle closest-side, var(--ink) 92%, transparent) 0.25rem 0.375rem / 0.5rem 0.5rem
+    no-repeat;
+}
+
+/* Price and contact */
+.price,
+.onRequest {
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 2.875rem;
+  letter-spacing: -0.03em;
+}
+
+.onRequest {
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.basis {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.dates {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.contact,
+.whatsapp {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.whatsapp {
+  background: #007a3d;
+}
+
+.whatsapp:hover {
+  background: #00662f;
+}
+
+.whatsapp svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.outline {
+  border: 1.5px solid var(--ink);
+  background: none;
+  color: var(--ink);
+}
+
+.outline:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.website {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  text-align: center;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.375rem;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.website .link {
+  align-self: center;
+}
+
+.link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) {
+  .by:hover,
+  .link:hover,
+  .seeAll:hover,
+  .reportLink:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Where */
+.address {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.map {
+  border-radius: 0.375rem;
+}
+
+/* Provider */
+.providerHead {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.avatar,
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--butter);
+}
+
+.avatar {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.avatar img,
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.providerName {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* One average and its count. */
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.average {
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.stars {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.25rem;
+  background: linear-gradient(to right, var(--ink) var(--stars), #d8d3c4 var(--stars));
+  background-clip: text;
+  color: transparent;
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+/* Checks */
+.checks {
+  display: grid;
+  gap: 1rem;
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--date-tile);
+}
+
+.checkTitle,
+.checkNote {
+  display: block;
+}
+
+.checkTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.checkNote {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.report {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.reportLink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Other activities */
+.related {
+  margin-top: 4rem;
+  padding-block: 4rem;
+  border-top: 1px solid var(--ink);
+}
+
+.relatedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.largeTitle {
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.0909;
+  letter-spacing: -0.018em;
+}
+
+.seeAll {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.relatedCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+/* Provider's profile */
+.profile {
+  padding-bottom: 5rem;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.625rem;
+  background: var(--butter);
+  box-shadow: 0 0.5rem 0 #0f1f40;
+}
+
+.logo {
+  width: 7.5rem;
+  height: 7.5rem;
+  background: var(--page);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profile .columns {
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 63.9375em) {
+  .columns {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .media,
+  .main,
+  .contactArea,
+  .more {
+    float: none;
+    width: auto;
+  }
+
+  .media ~ .main,
+  .more {
+    margin-top: 0;
+  }
+
+  .relatedCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: as warm's event page. */
+@media (max-width: 47.9375em) {
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .title {
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .columns {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .media {
+    height: 11.25rem;
+    aspect-ratio: auto;
+  }
+
+  .main,
+  .more {
+    gap: 1rem;
+  }
+
+  .box {
+    padding: 1rem;
+    border-radius: 0.875rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.375rem;
+    line-height: normal;
+  }
+
+  .prose {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .price {
+    font-size: 2rem;
+    line-height: normal;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
+  .fact dt {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
+  .bullets {
+    font-size: 0.9375rem;
+  }
+
+  .lists {
+    gap: 1rem;
+  }
+
+  .report {
+    margin-top: 1.25rem;
+  }
+
+  .note,
+  .dates,
+  .link,
+  .checkNote,
+  .reportLink {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* The cards have their own boxes: no room for one around them too. */
+  .programmes {
+    padding: 0;
+    border: 0;
+  }
+
+  .banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .logo {
+    width: 5rem;
+    height: 5rem;
+    font-size: 1.25rem;
+  }
+
+  .profile .columns {
+    margin-top: 1.5rem;
+  }
+
+  .related {
+    margin-top: 2rem;
+    padding-block: 2rem;
+  }
+
+  .largeTitle {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+}
+
+/* Phones on their side: the picture beside the price and contact buttons. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .top {
+    margin-top: 0.25rem;
+  }
+
+  .topText {
+    gap: 0.375rem;
+  }
+
+  .title {
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .columns:has(> .media) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+
+  .columns > .media {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .columns:has(> .media) > .main {
+    grid-column: 1 / -1;
+  }
+
+  .banner {
+    padding-block: 1rem;
+  }
+
+  .logo {
+    width: 5rem;
+    height: 5rem;
+  }
+}

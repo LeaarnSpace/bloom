@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { motionBootScript, ScrollReveal } from "@bloom/designs";
 import { getActiveDesign } from "@bloom/designs/server";
@@ -7,6 +7,7 @@ import { iconLinks } from "@bloom/brand-icon";
 import { siteMode } from "@/lib/site-mode";
 import { setDesign } from "@/lib/design-actions";
 import { manrope } from "./fonts";
+import "../page.css";
 
 export const metadata: Metadata = {
   title: "Bloom — Find what helps your child bloom",
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
     "Explore how children grow and learn. Find programmes, providers and available dates for your family in Nigeria.",
   icons: iconLinks(),
 };
+
+// Sideways iPhones: the page's colour reaches both edges (see app/page.css).
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { id, selected, options, ui } = await getActiveDesign();

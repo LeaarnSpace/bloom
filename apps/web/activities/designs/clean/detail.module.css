@@ -1,0 +1,756 @@
+/* An activity's page (434:5516) and a provider's (434:5725). */
+
+/* Head and body in the left column, the price card beside them; on narrower
+   screens the card sits between the two, as on an event's page. */
+.columns {
+  display: grid;
+  grid-template: "head side" auto "body side" 1fr / minmax(0, 50rem) 25rem;
+  justify-content: space-between;
+  column-gap: 2.5rem;
+  padding-block: 3rem 4.5rem;
+}
+
+.head {
+  grid-area: head;
+  min-width: 0;
+}
+
+.body {
+  display: flex;
+  grid-area: body;
+  flex-direction: column;
+  gap: 2.75rem;
+  min-width: 0;
+  margin-top: 2.75rem;
+}
+
+.eyebrow.eyebrow {
+  font-size: 0.6875rem;
+  line-height: 0.9375rem;
+  letter-spacing: 0.07em;
+}
+
+.title {
+  margin-top: 0.75rem;
+  font-size: clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.0714;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.rating {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: pre;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.place svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 800 / 320;
+  margin-top: 1.75rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--field);
+}
+
+.heading {
+  margin-bottom: 0.75rem;
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* Providers' own line breaks are kept. */
+.prose {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.375rem 1rem;
+  margin: 1.75rem 0 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-wrap: balance;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+}
+
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+.bullets li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.bullets li::before {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background: var(--link);
+  content: "";
+}
+
+.address {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.map {
+  margin: 0.875rem 0 0.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: pre-line;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--button);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+  }
+}
+
+.ruled {
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.eyebrowed {
+  margin-top: 0.5rem;
+}
+
+/* One average and its count. */
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--field);
+}
+
+.average {
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.stars {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.25rem;
+  background: linear-gradient(to right, var(--button) var(--stars), var(--box) var(--stars));
+  background-clip: text;
+  color: transparent;
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--field);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--pill-discount);
+}
+
+.checkText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.checkTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.1875rem;
+}
+
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+/* The price card and the provider's */
+.side {
+  position: sticky;
+  top: 1.5rem;
+  display: flex;
+  grid-area: side;
+  flex-direction: column;
+  align-self: start;
+  gap: 1rem;
+}
+
+.box {
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.over {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--pill-spotlight);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.price,
+.onRequest {
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 2.875rem;
+  letter-spacing: -0.03em;
+}
+
+.onRequest {
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.unit {
+  margin-left: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.dates {
+  margin: 0.5rem 0 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  text-wrap: balance;
+}
+
+.rule {
+  margin: 1.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.contact {
+  width: 100%;
+}
+
+.contact + .contact {
+  margin-top: 0.625rem;
+}
+
+.website {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.note {
+  margin-top: 0.875rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.providerName {
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.seeProvider {
+  margin-top: 1rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e6edf8;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.relatedTitle {
+  margin-bottom: 1.5rem;
+}
+
+/* A provider's page */
+.profile {
+  padding: 1rem 0 3rem;
+  background: var(--field);
+}
+
+.profileRow {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.bigAvatar.bigAvatar {
+  box-sizing: border-box;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  font-size: 2rem;
+}
+
+/* The buttons' column is too narrow for the note. */
+.profileActions .newTab {
+  display: none;
+}
+
+.profileText {
+  flex: 1;
+  min-width: 0;
+}
+
+.profileText .title {
+  margin: 0 0 0.625rem;
+}
+
+.profileActions {
+  flex: none;
+  width: 12.625rem;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 4rem;
+  padding-block: 3.5rem;
+}
+
+/* No checks to show: the description alone. */
+.about > :only-child {
+  max-width: 50rem;
+  grid-column: 1 / -1;
+}
+
+.checksTitle.checksTitle {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+}
+
+/* Under a provider's activities, on the grey */
+.about + section .report {
+  margin-top: 1.5rem;
+  background: #ffffff;
+}
+
+@media (max-width: 63.9375em) {
+  .columns {
+    grid-template: "head" "side" "body" / minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+    margin-top: 1.75rem;
+  }
+
+  .profileRow {
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  /* The provider's contact buttons, side by side under the name. */
+  .profileActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .profileActions .contact {
+    width: auto;
+    margin: 0;
+  }
+
+  .profileActions .website {
+    align-items: flex-start;
+    margin: 0;
+    text-align: left;
+  }
+
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+/* Phones: the event page's spacing and sizes. */
+@media (max-width: 47.9375em) {
+  .columns {
+    padding-block: 1rem 1.5rem;
+  }
+
+  .body {
+    gap: 1.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .eyebrow.eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .metaRow {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .meta {
+    gap: 0.5rem 0.875rem;
+    min-height: 2.25rem;
+  }
+
+  .cover {
+    height: 11.25rem;
+    aspect-ratio: auto;
+    margin-top: 1rem;
+    border-radius: 1rem;
+  }
+
+  .side {
+    margin-top: 1rem;
+  }
+
+  .box {
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .price {
+    font-size: 2rem;
+    line-height: normal;
+  }
+
+  .rule {
+    margin: 1rem 0;
+  }
+
+  .heading {
+    font-size: 1.375rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .prose {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  /* One fact to a line, split by rules, as an event's facts. */
+  .facts {
+    display: block;
+    margin-top: 1rem;
+    padding: 0.25rem 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .facts > div {
+    padding: 0.875rem 0;
+  }
+
+  .facts > div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  .facts dt {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .facts dd {
+    margin-top: 0.1875rem;
+  }
+
+  .lists {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .bullets {
+    font-size: 0.9375rem;
+  }
+
+  .ruled {
+    padding-top: 1.75rem;
+  }
+
+  .score {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .small,
+  .note,
+  .dates {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .link {
+    font-size: 0.875rem;
+  }
+
+  .relatedTitle {
+    margin-bottom: 1rem;
+  }
+
+  .report {
+    display: block;
+    border-radius: 1rem;
+  }
+
+  .report > * {
+    margin-right: 0.5rem;
+  }
+
+  .profile {
+    padding: 1rem 0 1.75rem;
+  }
+
+  .profileRow {
+    gap: 1rem;
+  }
+
+  .bigAvatar.bigAvatar {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.25rem;
+  }
+
+  .profileText {
+    flex-basis: 100%;
+  }
+
+  .profileActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profileActions .contact {
+    width: 100%;
+  }
+
+  .profileActions .website {
+    align-items: center;
+    text-align: center;
+  }
+
+  .about {
+    gap: 1.75rem;
+    padding-block: 1.75rem;
+  }
+
+  .checksTitle.checksTitle {
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height, so the title goes
+   beside the picture, as on an event's page. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .columns {
+    padding-top: 1rem;
+  }
+
+  .head {
+    display: grid;
+    grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  .cover {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    height: 11.25rem;
+    margin-top: 0;
+    aspect-ratio: auto;
+  }
+
+  .head > :not(.cover) {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .metaRow {
+    align-items: flex-start;
+  }
+}

@@ -79,9 +79,9 @@
 
 /* The search box in the menu drawer (the drawer's look is @bloom/designs/warm-menu). */
 .menuSearch {
-  width: calc(100% - 2rem);
+  width: calc(100% - 2 * max(1rem, var(--safe-side)));
   height: 3.8125rem;
-  margin-inline: 1rem;
+  margin-inline: max(1rem, var(--safe-side));
   padding-inline: 1rem;
   border-color: var(--ink);
   border-radius: 999px;
@@ -100,7 +100,7 @@
   align-items: flex-start;
   gap: 1.5rem;
   height: auto;
-  padding: 0.5rem 1rem 1.25rem;
+  padding: 0.5rem max(1rem, var(--safe-side)) 1.25rem;
   border-bottom: 0;
 }
 
@@ -161,7 +161,7 @@
 }
 
 .panelBody {
-  margin-inline: 1rem;
+  margin-inline: max(1rem, var(--safe-side));
   padding-inline: 0;
   border-top: 1px solid var(--muted);
 }
@@ -282,7 +282,7 @@
   display: grid;
   gap: 4rem;
   box-sizing: border-box;
-  width: min(77.875rem, 100% - 12rem);
+  width: min(77.875rem, 100% - 2 * max(6rem, var(--safe-side)));
   margin-inline: auto;
   padding-block: 5rem 2.5rem;
 }
@@ -358,7 +358,7 @@
 
 @media (max-width: 63.9375em) {
   .footerInner {
-    width: calc(100% - 3rem);
+    width: calc(100% - 2 * max(1.5rem, var(--safe-side)));
   }
 }
 
@@ -366,7 +366,6 @@
    the two link columns side by side. */
 @media (max-width: 47.9375em) {
   .footerInner {
-    width: calc(100% - 3rem);
     gap: 2rem;
     padding-block: 2.5rem 2rem;
   }
@@ -402,5 +401,20 @@
 
   .copyright {
     font-size: 0.875rem;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height: "Back" goes
+   beside the search field. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .panelBar {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.5rem;
+  }
+
+  .panelField {
+    flex: 1;
+    height: 2.75rem;
   }
 }

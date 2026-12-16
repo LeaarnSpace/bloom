@@ -12,11 +12,13 @@ import t from "./tokens.module.css";
 // The frame every warm What's on page sits in (Figma 1884:39347: "Nav",
 // "Hero" at the bottom, "Footer").
 
-export function WarmPage({ children }: { children: ReactNode }) {
+/** `events`: whether it's a What's on page (see EventsHeader). */
+export function WarmPage({ children, events }: { children: ReactNode; events?: boolean }) {
   return (
     <div className={t.page}>
       <EventsHeader
         design="warm"
+        events={events}
         searchIcon={<SearchIcon />}
         panelTop
         classes={{

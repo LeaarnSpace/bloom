@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { platformToday, type LocalDate } from "@bloom/core";
 import { periodOfPath, periodSearch } from "@/events/lib/periods";
@@ -13,7 +13,8 @@ import { periodOfPath, periodSearch } from "@/events/lib/periods";
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
-function subscribe(listener: () => void) {
+/** Calls back whenever the address changes, for useSyncExternalStore. */
+export function subscribeToUrl(listener: () => void) {
   listeners.add(listener);
   window.addEventListener("popstate", listener);
   return () => {
@@ -27,7 +28,7 @@ function subscribe(listener: () => void) {
  * hydrating. /events/today and the like count as the view they stand for.
  */
 export function useUrlSearch(built = ""): string {
-  return useSyncExternalStore(subscribe, currentSearch, () => built);
+  return useSyncExternalStore(subscribeToUrl, currentSearch, () => built);
 }
 
 function currentSearch(): string {
@@ -56,7 +57,8 @@ export function UrlSearchSync() {
 
 function Sync() {
   const search = useSearchParams().toString();
-  useEffect(notify, [search]);
+  const path = usePathname();
+  useEffect(notify, [search, path]);
   return null;
 }
 

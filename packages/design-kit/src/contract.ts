@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import type { Listing, Provider } from "@bloom/core";
+import type { Listing } from "@bloom/core";
 
 // The contract every design must implement. Pages only ever compose these
 // components; how each one looks and is laid out is entirely up to the design.
@@ -22,16 +22,6 @@ export interface SearchBarProps {
 export interface ListingListProps {
   listings: Listing[];
   total: number;
-}
-
-export interface ListingDetailProps {
-  listing: Listing;
-  provider: Provider;
-}
-
-export interface ProviderProfileProps {
-  provider: Provider;
-  listings: Listing[];
 }
 
 export interface DesignOption {
@@ -62,6 +52,9 @@ export interface ComingSoonProps {
   contactEmail?: string;
   // Where "List your programme" goes (the provider app). Omit for plain text.
   providerAppUrl?: string;
+  // Categories (core CATEGORIES slugs) with activities to see: their cards open
+  // /activities/<slug>. The others still say "Coming soon".
+  openCategories?: readonly string[];
 }
 
 export const SIGNUP_CONFIRMATION = "You're on the list. We'll email you when Bloom opens.";
@@ -71,8 +64,6 @@ export interface DesignComponents {
   Shell: ComponentType<ShellProps>;
   SearchBar: ComponentType<SearchBarProps>;
   ListingList: ComponentType<ListingListProps>;
-  ListingDetail: ComponentType<ListingDetailProps>;
-  ProviderProfile: ComponentType<ProviderProfileProps>;
   DesignSwitcher: ComponentType<DesignSwitcherProps>;
 }
 

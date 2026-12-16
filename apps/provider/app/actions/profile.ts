@@ -15,6 +15,7 @@ import {
   type StoredFile,
   syncProviderPictures,
 } from "@bloom/core";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
@@ -24,6 +25,11 @@ import { removeUploads, storeUpload } from "@/lib/uploads";
 import { services } from "@/services";
 
 const PROVIDER_TIME_ZONE = "Africa/Lagos";
+
+// Until they publish it, parents can't see a profile.
+function refreshIfPublic(provider: Provider) {
+  if (provider.publishedAt) refreshSite();
+}
 
 // Step 2 (439:9173) and its editing variant (1209:2). The field rules are
 // core's, shared with the back office.
@@ -72,6 +78,7 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
 
   if (existing) {
     await services.providers.update(existing.id, changes);
+    refreshIfPublic(existing);
   } else {
     const created = await services.providers.create({
       ...changes,
@@ -209,6 +216,7 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
     safetyPolicy,
   });
   await Promise.all([removeUploads(discarded), updated && syncProviderPictures(services, updated)]);
+  refreshIfPublic(provider);
   revalidatePath("/", "layout");
 
   if (Object.keys(errors).length)
@@ -233,6 +241,7 @@ export async function publishProfile() {
   // Restricted accounts can't publish (the layout says why).
   if (!canPublish(user)) redirect("/profile/preview");
   await services.providers.publish(provider.id);
+  refreshSite();
   revalidatePath("/", "layout");
   redirect("/profile/live");
 }

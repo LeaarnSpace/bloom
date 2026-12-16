@@ -1,14 +1,15 @@
 /* Page content column shared by every design (and the shared masthead), so
-   content edges line up when visitors switch designs. 1240 wide at 1440. */
+   content edges line up when visitors switch designs. 1240 wide at 1440. On a
+   sideways iPhone the sides clear the notch (--safe-side, the web app's page.css). */
 
 .container {
   box-sizing: border-box;
-  width: min(77.5rem, 100% - 5rem);
+  width: min(77.5rem, 100% - 2 * max(2.5rem, var(--safe-side, 0px)));
   margin-inline: auto;
 }
 
 @media (max-width: 47.9375em) {
   .container {
-    width: calc(100% - 2rem);
+    width: calc(100% - 2 * max(1rem, var(--safe-side, 0px)));
   }
 }

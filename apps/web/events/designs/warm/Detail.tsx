@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChosenDateText, ChosenDateTile, DateChips, ShareChosenDate } from "@/events/components/ChosenDate";
+import { Crumbs } from "@/events/components/Crumbs";
 import { EventMap } from "@/events/components/EventMap";
 import { EventPicture, hasEventPicture } from "@/events/components/EventPicture";
 import { EventFacts } from "@/events/components/Fact";
@@ -13,7 +14,6 @@ import { toCardEvent } from "@/events/lib/card-event";
 import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import type { EventPage } from "@/events/lib/event";
 import {
-  ArrowLeftIcon,
   BookmarkIcon,
   ExternalIcon,
   FactCalendarIcon,
@@ -38,25 +38,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
 
   return (
     <WarmPage>
-      <nav className={s.crumbs} aria-label="Breadcrumb">
-        <div className={`${t.container} ${s.crumbsInner}`}>
-          <Link href={m.backHref} className={s.back}>
-            <ArrowLeftIcon />
-            <span>
-              Back<span className={s.backMore}> to events</span>
-            </span>
-          </Link>
-          <ol className={s.path}>
-            <li>
-              <Link href={m.backHref}>Events</Link>
-            </li>
-            <li>
-              <ChosenDateText choice={choice} format="long" />
-            </li>
-            <li aria-current="page">{event.title}</li>
-          </ol>
-        </div>
-      </nav>
+      <Crumbs back={m.backHref} path={[{ label: "Events", href: m.backHref }, { label: event.title }]} />
 
       {/* Picture and title, then the price card, then the rest: side by side
           on wide screens (the card in its own column), stacked on phones. */}

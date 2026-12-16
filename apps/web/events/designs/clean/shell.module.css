@@ -394,3 +394,12 @@
     font-size: 0.875rem;
   }
 }
+
+/* A phone held sideways: wide, but hardly any height: here the sign-up
+   is this section's form, not the card beside the page title, so the events
+   come sooner. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .bloomHero {
+    display: block;
+  }
+}

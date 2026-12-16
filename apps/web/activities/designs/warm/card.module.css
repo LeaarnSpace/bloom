@@ -1,0 +1,307 @@
+/* Picture, then (title, buttons), facts and the price row beside it. */
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template: "thumb head icons" auto "thumb facts facts" auto "thumb foot foot" 1fr / 11.25rem minmax(0, 1fr) auto;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 1.5rem;
+  background: var(--page);
+}
+
+.thumb {
+  position: relative;
+  grid-area: thumb;
+  min-height: 11.25rem;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--butter);
+}
+
+.head {
+  display: flex;
+  grid-area: head;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-top: 0.25rem;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.title {
+  font-size: 1.4375rem;
+  font-weight: 500;
+  line-height: 1.9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* The whole card opens the activity. */
+.titleLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.titleLink:focus-visible {
+  outline: none;
+}
+
+.card:has(.titleLink:focus-visible) {
+  border-radius: 1.5rem;
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.place svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.rating {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: pre;
+}
+
+/* Above the card-wide link. */
+.icons {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-area: icons;
+  align-self: start;
+  gap: 0.5rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.icon:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--page));
+}
+
+.icon[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
+
+.icon:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.facts {
+  display: flex;
+  grid-area: facts;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.fact dt {
+  color: var(--muted);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.fact[data-wide] dd {
+  font-size: 0.75rem;
+}
+
+.foot {
+  display: flex;
+  grid-area: foot;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.5rem 0.25rem 0;
+}
+
+.cost {
+  grid-area: price;
+}
+
+.when {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.price,
+.onRequest {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.625rem;
+  letter-spacing: -0.025em;
+}
+
+.onRequest {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.basis {
+  margin-left: 0.25rem;
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.view {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .card {
+    transition: box-shadow 150ms ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 0.25rem 0 var(--ink);
+  }
+
+  .card:hover .view {
+    text-decoration: underline;
+  }
+}
+
+/* The picture on top, for three to a row; below that these are like the others. */
+@media (min-width: 64em) {
+  .card[data-tall] {
+    grid-template: "thumb thumb" auto "head icons" auto "facts facts" auto "foot foot" 1fr / minmax(0, 1fr) auto;
+    gap: 1rem 0.75rem;
+  }
+
+  .card[data-tall] .thumb {
+    min-height: 0;
+    aspect-ratio: 398 / 170;
+  }
+
+  .card[data-tall] .head,
+  .card[data-tall] .facts,
+  .card[data-tall] .foot {
+    padding-left: 0.5rem;
+  }
+
+  .card[data-tall] .fact[data-wide] {
+    flex-basis: 100%;
+  }
+}
+
+/* Phones: the 100px picture beside the title, the rest underneath, as the
+   What's on cards. */
+@media (max-width: 47.9375em) {
+  .card {
+    grid-template:
+      "thumb head" auto
+      "facts facts" auto
+      "price price" auto
+      "icons view" auto / 6.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .card .thumb {
+    align-self: start;
+    min-height: 6.25rem;
+    border-radius: 0.625rem;
+  }
+
+  .card .foot {
+    display: contents;
+  }
+
+  .card .view {
+    grid-area: view;
+    place-self: center end;
+    padding: 0.75rem 1.375rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.875rem;
+  }
+
+  .card .eyebrow {
+    font-size: 0.75rem;
+  }
+
+  .card .title {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .card .fact dt {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
+  .card .fact dd {
+    font-size: 0.9375rem;
+  }
+
+  .card .when {
+    font-size: 0.875rem;
+  }
+
+  .card .basis {
+    font-size: 0.75rem;
+  }
+
+  .fact[data-wide] {
+    flex-basis: 100%;
+  }
+}

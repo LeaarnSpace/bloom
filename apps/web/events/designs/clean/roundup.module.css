@@ -208,3 +208,11 @@
     display: block;
   }
 }
+
+/* A phone held sideways: wide, but hardly any height; "Find what
+   helps" further down has the sign-up instead (shell.module.css). */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .card {
+    display: none;
+  }
+}

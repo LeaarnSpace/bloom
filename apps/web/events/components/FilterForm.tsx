@@ -15,6 +15,8 @@ type Props = Omit<FormHTMLAttributes<HTMLFormElement>, "action" | "method"> & {
    * only while it matches (below it, changes wait for the form's own button).
    */
   auto?: boolean | string;
+  /** The listing's address without its query; What's on by default. */
+  action?: string;
 };
 
 // A GET form of filters for the listing ("/"). Applying it only changes the
@@ -26,7 +28,9 @@ type Props = Omit<FormHTMLAttributes<HTMLFormElement>, "action" | "method"> & {
 // A "select all" box (data-controls="X") ticks or clears every box marked
 // data-group="X"; it has no name of its own, so it isn't sent. A field still
 // at its data-default value (e.g. a slider at its end) is left out of the URL.
-export function FilterForm({ state, auto = false, children, ...props }: Props) {
+// A select gives its value in data-value as well as defaultValue: React doesn't
+// update a select's default, so there's nothing else to bring it back to.
+export function FilterForm({ state, auto = false, action = withBase("/"), children, ...props }: Props) {
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -71,7 +75,7 @@ export function FilterForm({ state, auto = false, children, ...props }: Props) {
       if (field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio")) {
         field.checked = field.defaultChecked;
       } else if (field instanceof HTMLSelectElement) {
-        for (const option of field.options) option.selected = option.defaultSelected;
+        field.value = field.dataset.value ?? "";
       }
     }
   }, [state]);
@@ -80,7 +84,7 @@ export function FilterForm({ state, auto = false, children, ...props }: Props) {
     <form
       {...props}
       ref={ref}
-      action={withBase("/")}
+      action={action}
       method="get"
       data-listing=""
       onSubmit={(e) => {
@@ -92,7 +96,7 @@ export function FilterForm({ state, auto = false, children, ...props }: Props) {
         const query = new URLSearchParams(
           [...new FormData(form)].map(([name, value]) => [name, String(value)] as [string, string]),
         ).toString();
-        goTo(withBase(`/${query ? `?${query}` : ""}`));
+        goTo(`${action}${query ? `?${query}` : ""}`);
         // On phones the filters are a popover sheet: close it to show the results.
         if (form.popover && form.matches(":popover-open")) form.hidePopover();
       }}

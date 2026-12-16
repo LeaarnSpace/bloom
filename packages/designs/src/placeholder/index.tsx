@@ -2,9 +2,7 @@ import {
   routes,
   type DesignComponents,
   type DesignSwitcherProps,
-  type ListingDetailProps,
   type ListingListProps,
-  type ProviderProfileProps,
   type SearchBarProps,
   type ShellProps,
 } from "@bloom/design-kit";
@@ -13,7 +11,8 @@ import { trackAttrs } from "@bloom/tracking";
 import { formatMoney } from "../format";
 import s from "./styles.module.css";
 
-// Placeholder pages for everything after launch (listings, providers, search).
+// Placeholder for the home page after launch (search and listings). Activity and
+// provider pages are real: apps/web/activities.
 // No Figma exists for these yet, so every design reuses them until it does.
 
 function Shell({ children, designSwitcher }: ShellProps) {
@@ -71,52 +70,6 @@ function ListingList({ listings, total }: ListingListProps) {
   );
 }
 
-function ListingDetail({ listing, provider }: ListingDetailProps) {
-  return (
-    <article className={s.detail}>
-      <span className={s.tag}>{listing.category}</span>
-      <h1>{listing.title}</h1>
-      <p className={s.meta}>{listing.city}</p>
-      <p className={s.price}>{formatMoney(listing.price)}</p>
-      <p>{listing.description}</p>
-      <p className={s.meta}>
-        Listed by <a href={routes.provider(provider.slug)}>{provider.name}</a>
-      </p>
-      {provider.phone && (
-        <a
-          href={`tel:${provider.phone}`}
-          className={s.button}
-          {...trackAttrs("contact_click", { listingId: listing.id })}
-        >
-          Call {provider.name}
-        </a>
-      )}
-    </article>
-  );
-}
-
-function ProviderProfile({ provider, listings }: ProviderProfileProps) {
-  return (
-    <section>
-      <div className={s.detail}>
-        <h1>{provider.name}</h1>
-        <p className={s.meta}>{provider.city}</p>
-        <p>{provider.description}</p>
-        {provider.phone && (
-          <a
-            href={`tel:${provider.phone}`}
-            className={s.button}
-            {...trackAttrs("contact_click", { providerId: provider.id })}
-          >
-            Call
-          </a>
-        )}
-      </div>
-      <ListingCards listings={listings} />
-    </section>
-  );
-}
-
 function DesignSwitcher({ options, selected, action }: DesignSwitcherProps) {
   return (
     <form className={s.switcher} action={action}>
@@ -137,7 +90,5 @@ export const placeholderComponents: Omit<DesignComponents, "ComingSoon"> = {
   Shell,
   SearchBar,
   ListingList,
-  ListingDetail,
-  ProviderProfile,
   DesignSwitcher,
 };

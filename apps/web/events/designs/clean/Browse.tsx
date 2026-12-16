@@ -87,8 +87,7 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
           <p className={t.eyebrow}>{BROWSE_COPY.eyebrow.toUpperCase()}</p>
           <h1 className={s.heroTitle}>
             {BROWSE_COPY.titleStart}
-            <br />
-            <strong>{listing.plan.titleEnd}</strong>
+            <br className={s.titleBreak} /> <strong>{listing.plan.titleEnd}</strong>
           </h1>
           <p className={s.heroLead}>{BROWSE_COPY.lead}</p>
           <div className={s.quickRow}>

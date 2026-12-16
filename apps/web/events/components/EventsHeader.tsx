@@ -30,14 +30,15 @@ export type { MenuClasses };
 
 // The header of every What's on page in both designs: logo, the site menu
 // (design-kit SITE_NAV, as on the home page; we're on Events), the search box
-// and the design toggle. On phones the menu and the search box fold into two
-// buttons that open the menu drawer and the search panel (Figma 1905:33155,
+// and the design toggle. Below 1024 the menu folds into a button, and on
+// phones the search box too; they open the menu drawer and the search panel (Figma 1905:33155,
 // 1948:33420, 1948:33462). Each design supplies its look through `classes`.
 export function EventsHeader({
   design,
   classes,
   searchIcon,
   panelTop = false,
+  events = true,
 }: {
   design: EventsDesign;
   classes: EventsHeaderClasses;
@@ -45,6 +46,11 @@ export function EventsHeader({
   searchIcon: ReactNode;
   /** Keep the header row in view above the search panel (warm). */
   panelTop?: boolean;
+  /**
+   * On What's on (the default): its menu item is marked and its search shown.
+   * Activity pages pass false; they have their own search.
+   */
+  events?: boolean;
 }) {
   const listEvent = siteUrl.listEvent();
   const logo = (
@@ -54,15 +60,17 @@ export function EventsHeader({
   );
   const phoneButtons = (
     <>
-      <button
-        type="button"
-        popoverTarget={SEARCH_PANEL_ID}
-        className={cx(h.phoneOnly, panelStyles.squareButton, classes.phoneButton)}
-        aria-label="Search events"
-      >
-        {searchIcon}
-      </button>
-      <MenuButton className={cx(h.phoneOnly, classes.phoneButton)} />
+      {events && (
+        <button
+          type="button"
+          popoverTarget={SEARCH_PANEL_ID}
+          className={cx(h.phoneOnly, panelStyles.squareButton, classes.phoneButton)}
+          aria-label="Search events"
+        >
+          {searchIcon}
+        </button>
+      )}
+      <MenuButton className={cx(h.menuButton, classes.phoneButton)} />
     </>
   );
   return (
@@ -75,7 +83,7 @@ export function EventsHeader({
             const text = label.toUpperCase();
             // What's on itself is a client-side link; the rest leave the page.
             return href?.startsWith("/") ? (
-              <Link key={id} href={href} aria-current={id === "events" ? "page" : undefined}>
+              <Link key={id} href={href} aria-current={events && id === "events" ? "page" : undefined}>
                 {text}
               </Link>
             ) : href ? (
@@ -88,20 +96,22 @@ export function EventsHeader({
           })}
         </nav>
         <div className={classes.end}>
-          <SearchForm className={cx(h.wideOnly, classes.search)}>
-            {searchIcon}
-            <label className={a11y.visuallyHidden} htmlFor="site-search">
-              Search events
-            </label>
-            <input
-              id="site-search"
-              name="q"
-              type="search"
-              placeholder="Search events or experiences"
-              autoComplete="off"
-              className={h.searchInput}
-            />
-          </SearchForm>
+          {events && (
+            <SearchForm className={cx(h.wideOnly, classes.search)}>
+              {searchIcon}
+              <label className={a11y.visuallyHidden} htmlFor="site-search">
+                Search events
+              </label>
+              <input
+                id="site-search"
+                name="q"
+                type="search"
+                placeholder="Search events or experiences"
+                autoComplete="off"
+                className={h.searchInput}
+              />
+            </SearchForm>
+          )}
           <DesignSwitch active={design} />
           {phoneButtons}
         </div>
@@ -109,28 +119,32 @@ export function EventsHeader({
       <MenuDrawer
         logo={logo}
         contactEmail={siteUrl.contactEmail()}
-        current="events"
+        current={events ? "events" : undefined}
         classes={classes.menu}
         action={listEvent ? { label: "List an event", href: listEvent } : undefined}
         search={
-          <SearchButton className={cx(panelStyles.menuSearch, classes.menu?.search)}>
-            {searchIcon}
-            Search events or experiences
-          </SearchButton>
-        }
-      />
-      <SearchPanel
-        classes={classes.panel ?? {}}
-        searchIcon={searchIcon}
-        top={
-          panelTop && (
-            <div className={classes.inner}>
-              {logo}
-              <div className={classes.end}>{phoneButtons}</div>
-            </div>
+          events && (
+            <SearchButton className={cx(panelStyles.menuSearch, classes.menu?.search)}>
+              {searchIcon}
+              Search events or experiences
+            </SearchButton>
           )
         }
       />
+      {events && (
+        <SearchPanel
+          classes={classes.panel ?? {}}
+          searchIcon={searchIcon}
+          top={
+            panelTop && (
+              <div className={classes.inner}>
+                {logo}
+                <div className={classes.end}>{phoneButtons}</div>
+              </div>
+            )
+          }
+        />
+      )}
     </header>
   );
 }

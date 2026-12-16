@@ -178,9 +178,9 @@
   cursor: default;
 }
 
-/* Phones (1947:33558): a calendar card in the page, the whole row wide. A day
+/* Phones, upright or sideways (1947:33558): a calendar card in the page, the whole row wide. A day
    opens straight away, so there are no quick picks, legend or footer. */
-@media (max-width: 47.9375em) {
+@media (max-width: 47.9375em), (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
   .root:has(.popover) {
     flex-basis: 100%;
   }
@@ -236,5 +236,22 @@
 
   .grid tbody tr:not(:has(.day:not([data-outside]))) {
     display: none;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height: the whole month in view. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .popover {
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+  }
+
+  .grid {
+    border-spacing: 0 0.125rem;
+    margin-block: -0.125rem;
+  }
+
+  .day {
+    height: 2.125rem;
   }
 }

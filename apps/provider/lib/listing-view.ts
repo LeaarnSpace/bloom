@@ -1,20 +1,20 @@
 import {
-  AGE_BANDS,
   CITIES,
   LISTING_FORMAT_LABELS,
   LISTING_STEP_LABELS,
-  WEEKDAYS,
-  WEEKDAY_SHORT_LABELS as DAY_SHORT,
+  agesLine,
   categoryShortName,
+  datesLine,
+  endTimeOf,
+  formatDays,
   isListingStepComplete,
+  whenLine,
   type Listing,
   type ListingInput,
   type ListingStep,
   type Provider,
-  type Weekday,
 } from "@bloom/core";
 import {
-  formatDate,
   formatDay,
   formatMoney,
   formatTimeRange,
@@ -29,73 +29,13 @@ import { fileUrl } from "./uploads";
 
 export const DEFAULT_COVER = "/images/listing-cover.png";
 
-const DAY_PLURAL: Record<Weekday, string> = {
-  mon: "Mondays",
-  tue: "Tuesdays",
-  wed: "Wednesdays",
-  thu: "Thursdays",
-  fri: "Fridays",
-  sat: "Saturdays",
-  sun: "Sundays",
-};
-
-// "Mon–Fri", "Saturdays", "Mon, Wed, Fri" (`spaced` gives "Mon – Fri").
-export function formatDays(days: readonly Weekday[], spaced = false): string {
-  const sorted = WEEKDAYS.filter((d) => days.includes(d));
-  if (sorted.length === 1) return DAY_PLURAL[sorted[0]!];
-  const idx = sorted.map((d) => WEEKDAYS.indexOf(d));
-  const consecutive = sorted.length > 2 && idx.every((n, i) => i === 0 || n === idx[i - 1]! + 1);
-  if (consecutive) return `${DAY_SHORT[sorted[0]!]}${spaced ? " – " : "–"}${DAY_SHORT[sorted.at(-1)!]}`;
-  return sorted.map((d) => DAY_SHORT[d]).join(", ");
-}
-
-function compactRange(start: string, end: string): string {
-  return formatTimeRange(start, end).replace(" – ", "–");
-}
-
-function endOf(start: string, minutes: number): string {
-  const [h = 0, m = 0] = start.split(":").map(Number);
-  const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
-
-// Card footer line: "Mon–Fri, 9–11am", "Mon 14 Dec, 9–11am".
-export function whenLine(l: ListingInput): string {
-  const s = l.schedule;
-  if (!s) return "";
-  if (s.kind === "recurring") return `${formatDays(s.days)}, ${compactRange(s.startTime, s.endTime)}`;
-  return `${formatDay(s.date)}, ${compactRange(s.startTime, endOf(s.startTime, s.durationMinutes))}`;
-}
-
-// Card "Dates & schedule": "School holidays (December) · 14 Dec 2026 – 18 Dec 2026".
-export function datesLine(l: ListingInput): string {
-  const s = l.schedule;
-  if (!s) return "";
-  const dates =
-    s.kind === "one_off"
-      ? formatDate(s.date)
-      : s.lastSession
-        ? `${formatDate(s.firstSession)} – ${formatDate(s.lastSession)}`
-        : l.season === "All year"
-          ? "Ongoing"
-          : `From ${formatDate(s.firstSession)}`;
-  return [l.season, dates].filter(Boolean).join(" · ");
-}
-
 // Ready-check line: "Recurring · Mon – Fri, 9 – 11am".
 export function scheduleSummary(l: ListingInput): string {
   const s = l.schedule;
   if (!s) return "";
   if (s.kind === "recurring")
     return `Recurring · ${formatDays(s.days, true)}, ${formatTimeRange(s.startTime, s.endTime)}`;
-  return `One-off · ${formatDay(s.date)}, ${formatTimeRange(s.startTime, endOf(s.startTime, s.durationMinutes))}`;
-}
-
-// "7–9 years" across the chosen bands.
-export function agesLine(l: ListingInput): string {
-  const bands = AGE_BANDS.filter((b) => l.ageBands?.includes(b.id));
-  if (!bands.length) return "";
-  return `${Math.min(...bands.map((b) => b.min))}–${Math.max(...bands.map((b) => b.max))} years`;
+  return `One-off · ${formatDay(s.date)}, ${formatTimeRange(s.startTime, endTimeOf(s.startTime, s.durationMinutes))}`;
 }
 
 export function priceLine(l: ListingInput): string {

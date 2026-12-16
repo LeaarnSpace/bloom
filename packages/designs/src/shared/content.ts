@@ -2,6 +2,8 @@
 // Clean leads the words: every design shows clean's text (Figma 2576:53971),
 // whatever its own frame says. Designs differ in look only.
 
+import { routes } from "@bloom/design-kit";
+
 export interface CategoryCopy {
   key: string;
   title: string;
@@ -15,7 +17,7 @@ export interface CardHoverCopy {
   explore?: string;
 }
 
-/** Until category pages exist, hovering a card says "Coming soon" (at the bottom, in place of "Explore"). */
+/** Until a category has activities, hovering its card says "Coming soon" (at the bottom, in place of "Explore"). */
 export const comingSoonHover: CardHoverCopy = { explore: "Coming soon" };
 
 export const interestCategories: CategoryCopy[] = [
@@ -79,8 +81,15 @@ export const specialNeedsCategories: CategoryCopy[] = [
   },
 ];
 
-/** A category card's link label, before hover turns it into "Coming soon". */
+/** A category card's link label. Hover turns it into "Coming soon" until the category has activities. */
 export const exploreLabel = "Explore  →";
+
+/** Hovering the card of a category that has activities. */
+export const openHover: CardHoverCopy = { explore: exploreLabel };
+
+/** Where an interest card goes: its activities, once it has some. */
+export const categoryHref = (key: string, open: readonly string[] = []) =>
+  open.includes(key) ? routes.activities(key) : undefined;
 
 // The homepage's section text.
 export const homeCopy = {

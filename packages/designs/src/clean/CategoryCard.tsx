@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { type CardHoverCopy, type CategoryCopy, comingSoonHover, exploreLabel } from "../shared/content";
+import { type CardHoverCopy, type CategoryCopy, comingSoonHover, exploreLabel, openHover } from "../shared/content";
+import { CardLink } from "../shared/card-link";
 import { CursorGlow } from "../shared/cursor-glow";
 import { MorphText } from "../shared/morph-text";
 import { reveal } from "../shared/motion";
@@ -9,7 +10,7 @@ import { LiveArt } from "./LiveArt";
 import s from "./styles.module.css";
 
 // Figma: "Programme category" card (292 x 395), its illustration in a 160px
-// band at the top. "Explore →" is plain text until category pages exist. On
+// band at the top. "Explore →" links once the category has activities. On
 // hover (the "Sleepy Kitty Cards" reference) the card leans towards the mouse,
 // a soft light follows it, the shadow deepens, the illustration comes to life
 // (the ball hits the racket, a chess piece moves: art/*.module.css) and the
@@ -19,12 +20,15 @@ import s from "./styles.module.css";
 export function CategoryCard({
   category,
   title = category.title,
-  hover = comingSoonHover,
+  href,
+  hover = href ? openHover : comingSoonHover,
   art,
   hoverColor,
 }: {
   category: CategoryCopy;
   title?: string;
+  /** The category's activities; the whole card links there. */
+  href?: string;
   hover?: CardHoverCopy;
   /** The illustration at the top (decorative). */
   art?: CardArt;
@@ -63,6 +67,7 @@ export function CategoryCard({
           {exploreLabel}
         </MorphText>
       </p>
+      {href && <CardLink href={href} label={category.title} />}
     </TiltCard>
   );
 }

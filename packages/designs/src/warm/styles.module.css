@@ -18,6 +18,11 @@
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
 
+/* Safari paints beside the notch, and past the ends of the page, in this. */
+body:has(> .page) {
+  background: #fffbe8;
+}
+
 /* Zero specificity so section rules below can set margins. */
 :where(.page) :where(h1, h2, h3, p, ul) {
   margin: 0;
@@ -336,7 +341,7 @@
   flex-direction: column;
   gap: 4rem;
   /* Side padding lines the footer up with the shared content column. */
-  padding: 5rem max(2.5rem, (100% - 77.5rem) / 2) 2.5rem;
+  padding: 5rem max(2.5rem, var(--safe-side, 0px), (100% - 77.5rem) / 2) 2.5rem;
   background: var(--butter);
 }
 
@@ -427,6 +432,6 @@
   }
 
   .footer {
-    padding-inline: 1rem;
+    padding-inline: max(1rem, var(--safe-side, 0px));
   }
 }

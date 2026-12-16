@@ -23,7 +23,7 @@ export function SortMenu({
       ))}
       <label className={classes.label}>
         <span className={classes.prefix}>Sort:</span>
-        <select name="sort" defaultValue={params.sort}>
+        <select name="sort" defaultValue={params.sort} data-value={params.sort}>
           {SORTS.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}

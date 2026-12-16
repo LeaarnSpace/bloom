@@ -23,8 +23,8 @@ interface Props {
 }
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
-/** Phones draw the calendar in the page, not as a popover (date-picker.module.css). */
-const PHONE = "(max-width: 47.9375em)";
+/** Phones, upright or sideways, draw the calendar in the page, not as a popover (date-picker.module.css). */
+const PHONE = "(max-width: 47.9375em), (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em)";
 const onPhone = () => window.matchMedia(PHONE).matches;
 const monthTitle = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 

@@ -12,6 +12,7 @@ import {
   type FormState,
   LISTING_STEP_LABELS,
 } from "@bloom/core";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
 import { parseListingInput } from "@/lib/listing-input";
 import { alreadyDecided, parseDecision } from "@/lib/review";
@@ -43,6 +44,7 @@ export async function reviewListing(id: string, state: FormState, formData: Form
   const reviewed = await services.listings.review(id, parsed.decision);
   if (reviewed) await syncListingPictures(services, reviewed);
   await logDecision(admin, "listing", id, parsed.decision);
+  refreshSite();
   redirect(`${listingPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -85,6 +87,7 @@ export async function saveListing(listingId: string | null, state: FormState, fo
   }
   // An edit without approval sends the listing back to the queue: cover off the public site.
   await syncListingPictures(services, saved);
+  refreshSite();
   redirect(`${listingPath(saved.id)}?saved=1`);
 }
 
@@ -95,5 +98,6 @@ export async function deleteListing(id: string) {
   // The price list stays when a provider deletes a listing (enquiry chats link
   // to it); here the team removes the listing outright, so its cover goes.
   await removeUpload(services, listing?.cover);
+  refreshSite();
   redirect(`/listings?status=all&deleted=${encodeURIComponent(listing?.title ?? "Listing")}`);
 }

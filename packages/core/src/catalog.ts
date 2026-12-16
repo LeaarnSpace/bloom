@@ -27,19 +27,24 @@ export function cityOfArea(area: string, city?: string): (typeof CITIES)[number]
   return CITIES.find((c) => (city === undefined || c.name === city) && c.areas.includes(area));
 }
 
-// Interest categories, as parents browse them. `short` is the label on cards.
+// Interest categories, as parents browse them. `short` is the label on cards,
+// `slug` its web address (/activities/stem) and its key on the home page.
 export const CATEGORIES = [
-  { name: "Physical & Athletic Development", short: "Physical & Athletic" },
-  { name: "Creative & Expressive Arts", short: "Creative Arts" },
-  { name: "Cognitive & Academic Enrichment", short: "Academic Enrichment" },
-  { name: "Science, Technology, Engineering & Math (STEM)", short: "STEM" },
-  { name: "Life Skills & Practical Development", short: "Life Skills" },
-  { name: "Social & Emotional Development", short: "Social & Emotional" },
-  { name: "Spiritual & Soulical Development", short: "Spiritual" },
-  { name: "Socio-Cultural Development", short: "Socio-Cultural" },
+  { slug: "physical", name: "Physical & Athletic Development", short: "Physical & Athletic" },
+  { slug: "creative", name: "Creative & Expressive Arts", short: "Creative Arts" },
+  { slug: "cognitive", name: "Cognitive & Academic Enrichment", short: "Academic Enrichment" },
+  { slug: "stem", name: "Science, Technology, Engineering & Math (STEM)", short: "STEM" },
+  { slug: "life-skills", name: "Life Skills & Practical Development", short: "Life Skills" },
+  { slug: "social-emotional", name: "Social & Emotional Development", short: "Social & Emotional" },
+  { slug: "spiritual", name: "Spiritual & Soulical Development", short: "Spiritual" },
+  { slug: "socio-cultural", name: "Socio-Cultural Development", short: "Socio-Cultural" },
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]["name"];
+export type CategorySlug = (typeof CATEGORIES)[number]["slug"];
+
+export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
+export const categoryByName = (name: string) => CATEGORIES.find((c) => c.name === name);
 
 export function isCategory(value: string): value is Category {
   return CATEGORIES.some((c) => c.name === value);

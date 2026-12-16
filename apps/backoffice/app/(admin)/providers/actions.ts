@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
 import { parseProviderPlanForm } from "@/lib/plan-forms";
 import { parseProviderChanges } from "@/lib/provider-input";
@@ -39,6 +40,7 @@ export async function reviewProvider(id: string, state: FormState, formData: For
   if (!provider) return formFailure(state, { message: "This provider no longer exists." });
   await syncProviderPictures(services, provider);
   await logDecision(admin, "provider", id, parsed.decision);
+  refreshSite();
   redirect(`${providerPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -51,6 +53,7 @@ export async function updateProvider(id: string, state: FormState, formData: For
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const provider = await services.providers.update(id, parsed.changes);
   if (!provider) return formFailure(state, { message: "This provider no longer exists.", values });
+  refreshSite();
   redirect(`${providerPath(id)}?saved=1`);
 }
 
@@ -64,6 +67,7 @@ export async function deactivateProvider(id: string, state: FormState, formData:
   if (!provider) return formFailure(state, { message: "This provider no longer exists." });
   if (provider.deletedAt) return formFailure(state, { message: "This provider is already deactivated." });
   await deactivateAccount(services, { providerId: id }, { ...parsed.value, by: admin.email });
+  refreshSite();
   revalidatePath("/providers");
   redirect(`${providerPath(id)}?deactivated=1`);
 }
@@ -88,6 +92,8 @@ export async function setProviderRisk(id: string, state: RiskFormState, formData
           : "This provider has no sign-in account.",
       values: formValues(formData),
     });
+  // Some statuses take a provider off the site.
+  refreshSite();
   revalidatePath(providerPath(id));
   revalidatePath("/providers");
   const holder = result.emailInUse;
@@ -102,6 +108,7 @@ export async function reactivateProvider(id: string, state: RiskFormState): Prom
   const admin = await requireAdmin();
   const result = await reactivateAccount(services, id, admin.email);
   if (result.ok) {
+    refreshSite();
     revalidatePath("/providers");
     redirect(`${providerPath(id)}?reactivated=1`);
   }

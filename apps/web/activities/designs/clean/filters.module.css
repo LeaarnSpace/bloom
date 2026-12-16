@@ -1,0 +1,186 @@
+/* The filters in the "Find your fit" panel (434:5404). The phone sheet's look
+   is the What's on filters' (events filters.module.css); the rules here turn
+   the same markup into a row of dropdowns on wide screens. */
+
+.priceLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.price {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.625rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--field);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.days legend {
+  padding: 0.5rem 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+@media (min-width: 64em) {
+  .sheetOnly {
+    display: none;
+  }
+
+  /* Undo the sheet's card: the panel around it is the card. */
+  .fields.fields[popover] {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: 1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .group {
+    position: relative;
+  }
+
+  .group.group > summary {
+    display: block;
+    padding: 0;
+    border: 0;
+    font-size: 0.625rem;
+    font-weight: 700;
+  }
+
+  .label.label {
+    gap: 0.5rem;
+    color: var(--muted);
+    letter-spacing: 0.07em;
+    line-height: 0.875rem;
+    text-transform: uppercase;
+  }
+
+  /* The field: what's chosen, with a small arrow. */
+  .value.value {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    height: 3.25rem;
+    padding: 0 2rem 0 1rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    background: var(--field);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 3.125rem;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .value[data-chosen] {
+    color: var(--ink);
+  }
+
+  .value::after {
+    position: absolute;
+    top: 0;
+    right: 1rem;
+    font-size: 0.625rem;
+    content: "▾";
+  }
+
+  .group[open] .value,
+  .group > summary:hover .value {
+    border-color: var(--box);
+  }
+
+  .group > summary:focus-visible {
+    outline: none;
+  }
+
+  .group > summary:focus-visible .value {
+    border-color: var(--button);
+    outline: 1px solid var(--button);
+  }
+
+  .toggle.toggle {
+    display: none;
+  }
+
+  .options {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 100%;
+    max-width: 18rem;
+    max-height: 20rem;
+    padding: 0.5rem 1rem;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    background: #ffffff;
+    box-shadow: 0 18px 36px -18px rgb(14 27 51 / 0.28);
+  }
+
+  .option.option {
+    min-height: 2.25rem;
+    padding: 0.5rem 0;
+    border: 0;
+  }
+
+  .show {
+    width: 100%;
+    height: 3.25rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 63.9375em) {
+  .sheetOnly {
+    display: contents;
+  }
+
+  .sheetOnly > * {
+    flex-shrink: 0;
+  }
+
+  .show {
+    display: none;
+  }
+
+  /* 16px, or iPhones zoom in on it. */
+  .price {
+    font-size: 1rem;
+  }
+
+  .option.option {
+    min-height: 2.25rem;
+    padding-left: 0;
+    font-size: 0.875rem;
+  }
+
+  .fields .value {
+    font-size: 0.75rem;
+  }
+}

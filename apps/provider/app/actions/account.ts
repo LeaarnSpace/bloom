@@ -10,6 +10,7 @@ import {
   selfDeletionReason,
   type FormState,
 } from "@bloom/core";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { VerifyState } from "@/app/actions/auth";
@@ -92,6 +93,7 @@ export async function deleteAccount(_prev: FormState, form: FormData): Promise<F
     { userId: user.id, providerId: user.providerId },
     { reason: selfDeletionReason(reason, comment), riskStatus: "CLEAR", by: "self" },
   );
+  if (user.providerId) refreshSite();
   await endSession();
   await clearPending();
   redirect("/account-deleted");

@@ -21,11 +21,22 @@
   --panel-line: var(--line);
   --panel-focus: var(--button);
   --share-line: var(--line);
+  --crumbs-bg: var(--field);
+  --crumbs-link: var(--link);
+
+  /* Space at each side of the content: the gutter, or the notch if wider. */
+  --gutter: 2.5rem;
+  --side: max(var(--gutter), var(--safe-side));
 
   min-height: 100vh;
   background: #ffffff;
   color: var(--ink);
   font-family: var(--font-manrope), system-ui, sans-serif;
+}
+
+/* Safari paints beside the notch, and past the ends of the page, in this. */
+body:has(> .page) {
+  background: #ffffff;
 }
 
 :where(.page) :where(h1, h2, h3, p, ul, ol, figure, fieldset) {
@@ -50,14 +61,14 @@
 /* Content column: 1240 wide at 1440. */
 .container {
   box-sizing: border-box;
-  width: min(77.5rem, 100% - 5rem);
+  width: min(77.5rem, 100% - 2 * var(--side));
   margin-inline: auto;
 }
 
 /* Phones: 20 each side (Figma 1905:33154). */
 @media (max-width: 47.9375em) {
-  .container {
-    width: calc(100% - 2.5rem);
+  .page {
+    --gutter: 1.25rem;
   }
 }
 
