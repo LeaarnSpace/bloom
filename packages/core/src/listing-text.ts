@@ -1,5 +1,5 @@
 import { AGE_BANDS, WEEKDAYS, type Weekday } from "./catalog";
-import { formatDate, formatDay, formatTimeRange } from "./date-text";
+import { formatDate, formatDay, formatDayRange, formatTimeRange } from "./date-text";
 import type { ListingInput, ListingSchedule } from "./domain";
 import { WEEKDAY_SHORT_LABELS as DAY_SHORT } from "./listing-labels";
 import { addDays, type LocalDate } from "./time";
@@ -58,6 +58,14 @@ export function datesLine(l: ListingInput): string {
           ? "Ongoing"
           : `From ${formatDate(s.firstSession)}`;
   return [l.season, dates].filter(Boolean).join(" · ");
+}
+
+// When it runs, in a few words, for a shared link: "14 – 18 Dec", "Saturdays", "Sat 19 Dec".
+export function runLine(l: Pick<ListingInput, "schedule">): string {
+  const s = l.schedule;
+  if (!s) return "";
+  if (s.kind === "one_off") return formatDay(s.date);
+  return s.lastSession ? formatDayRange(s.firstSession, s.lastSession) : formatDays(s.days);
 }
 
 // "7–9 years" across the chosen bands.

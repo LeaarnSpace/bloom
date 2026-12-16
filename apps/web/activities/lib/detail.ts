@@ -40,6 +40,7 @@ export interface ProviderSummary {
 export interface ActivityPage {
   card: ActivityCard;
   description: string;
+  updatedAt: string;
   /** "Physical & Athletic Development" */
   categoryName: string;
   groupSize?: string;
@@ -75,6 +76,7 @@ const findActivity = unstable_cache(
     return {
       card,
       description: listing.description,
+      updatedAt: listing.updatedAt,
       categoryName: listing.category,
       groupSize: listing.groupSize,
       included: listing.inclusions ?? [],
@@ -85,7 +87,7 @@ const findActivity = unstable_cache(
       over: isListingOver(listing, today),
     };
   },
-  ["activity-v1"],
+  ["activity-v2"],
   keep,
 );
 

@@ -1,4 +1,4 @@
-import type { ActivityCard } from "./card";
+import { priceText, type ActivityCard } from "./card";
 import type { ActivityPage, ProviderPage } from "./detail";
 
 // The words of an activity's and a provider's page, the same in both designs
@@ -33,14 +33,13 @@ export const basisText = (a: Pick<ActivityCard, "priceBasis">) => (a.priceBasis 
 
 /** The facts on an activity's page; ones not given are left out. */
 export function activityFacts({ card, groupSize }: ActivityPage): { label: string; value: string }[] {
-  const price = card.priceBasis ? `${card.priceLabel} per ${card.priceBasis}` : card.priceLabel;
   return [
     { label: "Dates & schedule", value: card.dates },
     { label: "Times", value: card.when },
     { label: "Age range", value: card.ages },
     { label: "Format", value: card.formatLabel },
     { label: "Group size", value: groupSize ?? "" },
-    { label: "Price", value: price },
+    { label: "Price", value: priceText(card) },
   ].filter((fact) => fact.value);
 }
 

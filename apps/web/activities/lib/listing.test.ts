@@ -23,6 +23,7 @@ const card = (id: string, changes: Partial<ActivityCard> = {}): ActivityCard => 
   days: ["sat"],
   dates: "All year",
   when: "Saturdays, 10am–12pm",
+  run: "Saturdays",
   priceLabel: "",
   createdAt: "2026-12-01T09:00:00Z",
   ...changes,

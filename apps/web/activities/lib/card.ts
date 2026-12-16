@@ -26,6 +26,8 @@ export interface ActivityCard {
   dates: string;
   /** "Mon–Fri, 9–11am" */
   when: string;
+  /** "14 – 18 Dec", "Saturdays": the dates in a few words, for sharing. */
+  run: string;
   /** Its next session from the day this was built; undefined without dates. */
   next?: LocalDate;
   /** Naira; undefined: "Price on request". */
@@ -37,6 +39,14 @@ export interface ActivityCard {
   picture?: Picture;
   createdAt: string;
 }
+
+/** "Gbagada, Lagos", "Online" */
+export const placeText = ({ place, city, format }: Pick<ActivityCard, "place" | "city" | "format">): string =>
+  format === "online" || place === city ? place : `${place}, ${city}`;
+
+/** "₦45,000 per programme" */
+export const priceText = ({ priceLabel, priceBasis }: Pick<ActivityCard, "priceLabel" | "priceBasis">): string =>
+  priceBasis ? `${priceLabel} per ${priceBasis}` : priceLabel;
 
 /** "4.8 · 24 reviews", or "No reviews yet". The star is the design's own. */
 export const ratingText = ({ rating }: Pick<ActivityCard, "rating">): string =>

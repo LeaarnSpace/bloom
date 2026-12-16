@@ -26,7 +26,7 @@ export const loadActivities: (today: LocalDate) => Promise<ActivityCard[]> = uns
       return (provider && toActivityCard(l, provider, today)) ?? [];
     });
   },
-  ["activities-v1"],
+  ["activities-v2"],
   { tags: [ACTIVITIES_TAG], revalidate: KEEP_SECONDS },
 );
 

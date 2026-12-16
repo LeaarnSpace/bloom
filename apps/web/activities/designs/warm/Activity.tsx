@@ -4,6 +4,7 @@ import { categoryBySlug } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
 import { ActivityPicture } from "@/activities/components/ActivityPicture";
 import { ShareActivity } from "@/activities/components/ShareActivity";
+import { placeText } from "@/activities/lib/card";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
 import type { ActivityPage } from "@/activities/lib/detail";
 import { activityFacts, basisText, DETAIL_COPY as COPY } from "@/activities/lib/detail-copy";
@@ -44,7 +45,7 @@ export function WarmActivity({ page }: { page: ActivityPage }) {
                 by <strong>{provider.name}</strong>
               </Link>
               <Rating rating={card.rating} />
-              <Place>{card.place === card.city ? card.place : `${card.place}, ${card.city}`}</Place>
+              <Place>{placeText(card)}</Place>
               {provider.verified && <Verified />}
             </div>
           </div>

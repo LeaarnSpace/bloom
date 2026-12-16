@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { routes } from "@bloom/design-kit";
 import { ActivitySearch } from "@/activities/components/ActivitySearch";
 import { ActivitySort } from "@/activities/components/ActivitySort";
+import { ShareCategory } from "@/activities/components/ShareCategory";
 import { useActivities, type ActivitiesSeed } from "@/activities/components/useActivities";
 import {
   ACTIVITIES_COPY,
@@ -19,7 +20,7 @@ import type { ActivityListing } from "@/activities/lib/listing";
 import { clearAllHref, DEFAULT_PARAMS, filterChips, href, type ActivityParams } from "@/activities/lib/params";
 import busy from "@/events/components/busy.module.css";
 import { Crumbs } from "@/events/components/Crumbs";
-import { CloseIcon, DoneIcon, SearchIcon } from "@/events/components/icons";
+import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/events/components/icons";
 import { ListingLink } from "@/events/components/ListingLink";
 import { cx } from "@/events/lib/cx";
 import l from "@/events/designs/clean/landing.module.css";
@@ -68,6 +69,9 @@ export function CleanBrowse({ seed }: { seed: ActivitiesSeed }) {
             <div className={s.controls}>
               <FiltersButton params={params} />
               <ActivitySort params={params} classes={{ form: l.sortForm, label: l.sort }} />
+              <ShareCategory category={params.category} today={listing.today} className={s.share}>
+                <ShareIcon />
+              </ShareCategory>
             </div>
           </div>
           <CategoryChips params={params} open={listing.open} />

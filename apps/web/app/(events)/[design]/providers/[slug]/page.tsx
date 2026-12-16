@@ -4,6 +4,7 @@ import { Tracker, TrackView } from "@bloom/tracking/client";
 import { CleanProvider } from "@/activities/designs/clean/Provider";
 import { WarmProvider } from "@/activities/designs/warm/Provider";
 import { loadProviderPage } from "@/activities/lib/detail";
+import { providerImageUrl } from "@/activities/lib/share";
 import type { EventsDesign } from "@/events/lib/design";
 import { sharePreview } from "@/lib/share-preview";
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: page.provider.name,
     description: page.provider.description,
-    ...sharePreview({ title: page.provider.name, url: "/share/home.jpg", alt: page.provider.name }),
+    ...sharePreview({ title: page.provider.name, url: providerImageUrl(page.provider.slug), alt: page.provider.name }),
   };
 }
 

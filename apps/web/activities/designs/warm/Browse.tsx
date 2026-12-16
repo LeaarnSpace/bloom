@@ -3,6 +3,7 @@
 import { routes } from "@bloom/design-kit";
 import { ActivitySearch } from "@/activities/components/ActivitySearch";
 import { ActivitySort } from "@/activities/components/ActivitySort";
+import { ShareCategory } from "@/activities/components/ShareCategory";
 import { useActivities, type ActivitiesSeed } from "@/activities/components/useActivities";
 import {
   ACTIVITIES_COPY,
@@ -19,7 +20,7 @@ import { clearAllHref, DEFAULT_PARAMS, filterChips, href, type ActivityParams } 
 import busyLook from "@/events/components/busy.module.css";
 import { Crumbs } from "@/events/components/Crumbs";
 import { ListingLink } from "@/events/components/ListingLink";
-import { SearchIcon, SmallCloseIcon, SortIcon } from "@/events/designs/warm/icons";
+import { SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "@/events/designs/warm/icons";
 import l from "@/events/designs/warm/landing.module.css";
 import t from "@/events/designs/warm/tokens.module.css";
 import { ActivityCard } from "./ActivityCard";
@@ -37,7 +38,7 @@ export function Browse({ seed }: { seed: ActivitiesSeed }) {
       <Crumbs filled path={[{ label: "Home", href: routes.home() }, { label: "Activities" }]} />
       <Hero params={params} open={listing.open} />
       <div className={`${t.container} ${s.body}`}>
-        <ResultsHead params={params} total={listing.total} />
+        <ResultsHead params={params} total={listing.total} today={listing.today} />
         <div className={l.columns}>
           <div className={l.filters}>
             <Filters params={params} areas={listing.areas} />
@@ -126,7 +127,7 @@ function CategoryLink({
 
 // The count and the sort; below 1024, the filter button and the filters in
 // use too, as on What's on.
-function ResultsHead({ params, total }: { params: ActivityParams; total: number }) {
+function ResultsHead({ params, total, today }: { params: ActivityParams; total: number; today: string }) {
   const chips = filterChips(params);
   return (
     <div className={s.resultsHead}>
@@ -151,11 +152,16 @@ function ResultsHead({ params, total }: { params: ActivityParams; total: number 
           </ul>
         )}
       </div>
-      <ActivitySort
-        params={params}
-        classes={{ form: l.sortForm, label: l.sort, prefix: l.sortPrefix }}
-        arrow={<SortIcon />}
-      />
+      <div className={s.controls}>
+        <ActivitySort
+          params={params}
+          classes={{ form: l.sortForm, label: l.sort, prefix: l.sortPrefix }}
+          arrow={<SortIcon />}
+        />
+        <ShareCategory category={params.category} today={today} className={s.share}>
+          <ShareIcon />
+        </ShareCategory>
+      </div>
     </div>
   );
 }

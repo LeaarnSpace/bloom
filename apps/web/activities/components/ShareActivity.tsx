@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { SharePopover } from "@/events/components/SharePopover";
 import { ShareSheet } from "@/events/components/ShareSheet";
-import type { ActivityCard } from "@/activities/lib/card";
+import { placeText, priceText, type ActivityCard } from "@/activities/lib/card";
 import { activityHref } from "@/activities/lib/paths";
 import { ActivityPicture } from "./ActivityPicture";
 
@@ -24,7 +24,7 @@ export function ShareActivity({
       panel={(close) => (
         <ShareSheet
           title={activity.title}
-          lines={[activity.when || activity.dates, [activity.place, activity.priceLabel].join(" · ")].filter(Boolean)}
+          lines={[activity.when, `${placeText(activity)} · ${priceText(activity)}`].filter(Boolean)}
           path={activityHref(activity)}
           picture={<ActivityPicture activity={activity} sizes="4rem" />}
           close={close}

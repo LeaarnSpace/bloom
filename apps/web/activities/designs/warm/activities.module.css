@@ -143,6 +143,30 @@
 }
 
 /* The panel beside the results has them. */
+.controls {
+  display: flex;
+  gap: 0.625rem;
+  margin-left: auto;
+}
+
+/* The sort's pill, with just the icon; dark while its panel is open. */
+.share {
+  display: grid;
+  place-items: center;
+  min-width: 2.625rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.share:has(+ :popover-open) {
+  background: var(--ink);
+  color: #ffffff;
+}
+
 .chipRow {
   display: none;
 }
