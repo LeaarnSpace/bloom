@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { platformToday } from "@bloom/core";
 import { DESIGN_COOKIE } from "@bloom/design-kit";
 import { designFromCookie, isEventsDesign } from "@/events/lib/design";
+import { periodOfPath } from "@/events/lib/periods";
 import { siteMode } from "@/lib/site-mode";
 
 export function proxy(request: NextRequest) {
@@ -12,7 +14,9 @@ export function proxy(request: NextRequest) {
   if (first === "events") {
     const design = designFromCookie(request.cookies.get(DESIGN_COOKIE)?.value);
     const url = request.nextUrl.clone();
-    url.pathname = `/${design}${pathname}`;
+    // /events/today and the like are built per day (see their page).
+    const period = periodOfPath(pathname);
+    url.pathname = period ? `/${design}/events/when/${period}/${platformToday()}` : `/${design}${pathname}`;
     return NextResponse.rewrite(url);
   }
   // The design copies are internal only (any other first segment is a 404 already).

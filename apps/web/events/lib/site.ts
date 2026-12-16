@@ -7,12 +7,8 @@ const mailto = (subject?: string) => {
   return subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : `mailto:${email}`;
 };
 
-// The public address, for links that leave the site (PUBLIC_SITE_URL, as in emails).
-const origin = () => process.env.PUBLIC_SITE_URL || "https://bloom.ng";
-
 // Links to the rest of bloom.ng (the same app), and the provider app.
 export const siteUrl = {
-  origin,
   providerApp: providerAppUrl,
   home: () => "/",
   contactEmail,

@@ -8,9 +8,6 @@ import { withBase } from "./paths";
 // price. Used by the share panel, the emails it writes, and the preview
 // picture that chat apps show for the link.
 
-/** The preview picture's size: what WhatsApp, Facebook and X ask for. */
-export const SHARE_IMAGE = { width: 1200, height: 630 } as const;
-
 /**
  * The preview picture's address. `version` changes with the event, so apps
  * that keep pictures by address fetch the new one.
@@ -42,23 +39,19 @@ export function shareDetails(event: CardEvent, date?: LocalDate): ShareDetails {
   };
 }
 
-const lines = ({ dates, place, price }: ShareDetails) => [dates, place, price].filter(Boolean);
-
 /** The details on one line: "12 Dec – 3 Jan · Lekki, Lagos · From ₦4,500". */
-export const shareLine = (details: ShareDetails) => lines(details).join(" · ");
-
-/** An email's text: the title, each detail on its own line, then the link. */
-const emailText = (title: string, details: ShareDetails, url: string) => [title, ...lines(details), "", url].join("\n");
+export const shareLine = ({ dates, place, price }: ShareDetails) => [dates, place, price].filter(Boolean).join(" · ");
 
 /**
  * Each app's own "write a post" address, filled in. Chat and social apps get
- * only the link: their preview of it already shows the event, and WhatsApp hides
- * the long address when nothing else is in the message. Emails don't preview links, so they say it in words.
+ * only the link: their preview of it already says what it is, and WhatsApp hides
+ * the long address when nothing else is in the message. Emails don't preview
+ * links, so they get the title and `lines` in words.
  */
-export function shareLinks(title: string, details: ShareDetails, url: string) {
+export function shareLinks(title: string, lines: string[], url: string) {
   const q = encodeURIComponent;
   const link = q(url);
-  const email = q(emailText(title, details, url));
+  const email = q([title, ...lines, "", url].join("\n"));
   return {
     whatsapp: `https://wa.me/?text=${link}`,
     messages: `sms:?&body=${link}`,

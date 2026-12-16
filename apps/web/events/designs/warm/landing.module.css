@@ -76,6 +76,13 @@
   background: #aaa485;
 }
 
+/* "Pick a date" and the share pill: always side by side, the same height. */
+.pickRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.625rem;
+}
+
 .pick {
   display: inline-flex;
   align-items: center;
@@ -95,6 +102,19 @@
 }
 
 .pick[aria-expanded="true"] {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* The same pill, with just the icon; dark while its panel is open, too. */
+.share {
+  composes: pick;
+  justify-content: center;
+  min-width: 2.9375rem;
+  padding-inline: 0.75rem;
+}
+
+.share:has(+ :popover-open) {
   background: var(--ink);
   color: #ffffff;
 }
@@ -616,15 +636,38 @@
     display: none;
   }
 
-  /* "Pick a date" spans the card. */
+  /* "Pick a date" and the share pill span the card. */
   .when > :last-child {
     width: 100%;
   }
 
   .pick {
+    flex: 1;
     justify-content: center;
-    width: 100%;
     min-height: 0;
+  }
+
+  .share {
+    flex: none;
+  }
+
+  /* The calendar opens under both pills, as wide as the row. */
+  .pickRow {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+
+  .pickRow:has([aria-expanded="true"]) {
+    flex-basis: 100%;
+  }
+
+  .pickRow > :first-child {
+    display: contents;
+  }
+
+  .pickRow > :first-child > [role="dialog"] {
+    flex-basis: 100%;
+    order: 1;
   }
 
   .roundupWide {

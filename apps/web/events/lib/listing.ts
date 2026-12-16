@@ -124,9 +124,14 @@ function placesFor(events: CardEvent[], p: ListingParams, plan: ViewPlan, query:
   return { states, online: online ? (count.get("online") ?? 0) : undefined };
 }
 
-/** The bare URL's listing as the server sends it: only the results shown at first. */
-export function firstView(events: CardEvent[], layout: ListingLayout, today: LocalDate): Listing {
-  const listing = buildListing(events, DEFAULT_PARAMS, layout, today);
+/** A page's listing as the server sends it (the bare URL's, unless given): only the results shown at first. */
+export function firstView(
+  events: CardEvent[],
+  layout: ListingLayout,
+  today: LocalDate,
+  params: ListingParams = DEFAULT_PARAMS,
+): Listing {
+  const listing = buildListing(events, params, layout, today);
   return { ...listing, groups: firstOccurrences(listing.groups, layout.step) };
 }
 

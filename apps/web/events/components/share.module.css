@@ -1,4 +1,4 @@
-/* The share panel (SharePanel.tsx): the event, then a row of round app icons
+/* The share panel (ShareSheet.tsx): the event, then a row of round app icons
    (files/share1.png). In the colours of the design it's in: --ink, --muted,
    --page (white if unset) and --share-line. */
 
@@ -70,6 +70,42 @@
   cursor: pointer;
 }
 
+/* "Share what's on", on the listing (SharePeriod.tsx): Bloom's icon as the picture. */
+.bloom {
+  height: 2rem;
+}
+
+/* Today, This week, This weekend. */
+.periods {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1rem 0;
+}
+
+.period {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--share-line);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.period:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.period[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
 /* 56 circles with their names under them, 84 apart. */
 .apps {
   display: flex;
@@ -127,7 +163,7 @@
   }
 }
 
-/* Beside the button: see besideButton() in ShareButton.tsx. The icons wrap,
+/* Beside the button: see besideButton() in SharePopover.tsx. The icons wrap,
    as a mouse can't swipe a row. */
 @media (min-width: 48em) {
   .panel {

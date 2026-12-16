@@ -8,26 +8,28 @@ import { paramsFrom, toSearch } from "@/events/lib/params";
 import { catalogueUrl } from "@/events/lib/paths";
 import { useToday, useUrlSearch } from "./url-search";
 
-/** What the static page is built with: the bare URL's listing, first results only. */
+/** What the static page is built with: its own listing, first results only. */
 export interface ListingSeed {
   /** The Lagos day the page was built on. */
   today: LocalDate;
+  /** The choices it's for: "" on /events, "?view=week" on /events/this-week. */
+  search: string;
   listing: Listing;
 }
 
 /**
- * The listing for the URL as it is now. The bare URL shows the server's first
- * view (`seed`); any other view, a new day, or scrolling past the first results
+ * The listing for the URL as it is now. The page's own URL shows the server's
+ * first view (`seed`); any other view, a new day, or scrolling past the first results
  * loads the upcoming events once (a cached file) and works every view out in
  * the browser. While they load, the results shown stay as they were.
  */
 export function useListing(seed: ListingSeed, layout: ListingLayout) {
-  const search = useUrlSearch();
+  const search = useUrlSearch(seed.search);
   const params = useMemo(() => paramsFrom(new URLSearchParams(search)), [search]);
   const today = useToday(seed.today);
   const state = toSearch(params);
   const [count, more] = useReveal(layout.step, state);
-  const seedFits = state === "" && today === seed.today;
+  const seedFits = state === seed.search && today === seed.today;
   const events = useCatalogue(today, !seedFits || count > layout.step);
 
   const fresh = useMemo(

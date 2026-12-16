@@ -4,7 +4,8 @@ import { CleanDetail } from "@/events/designs/clean/Detail";
 import { WarmDetail } from "@/events/designs/warm/Detail";
 import type { EventsDesign } from "@/events/lib/design";
 import { loadEventPage } from "@/events/lib/event";
-import { SHARE_IMAGE, shareDetails, shareImageUrl, shareLine } from "@/events/lib/share";
+import { shareDetails, shareImageUrl, shareLine } from "@/events/lib/share";
+import { sharePreview } from "@/lib/share-preview";
 
 type Props = { params: Promise<{ design: EventsDesign; slug: string }> };
 
@@ -17,23 +18,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await loadEventPage((await params).slug);
   if (!page) return {};
   const { title, summary, slug, updatedAt } = page.event;
-  const details = shareLine(shareDetails(page.event));
   return {
     title,
     description: summary,
-    // What chat apps and social sites show for a shared link: the picture (dates,
-    // location, price), then the title, summary and bloom.ng.
-    openGraph: {
-      type: "website",
-      siteName: "Bloom",
-      locale: "en_NG",
+    ...sharePreview({
       title,
-      description: summary,
-      images: [
-        { url: shareImageUrl(slug, updatedAt), ...SHARE_IMAGE, type: "image/jpeg", alt: `${title}: ${details}` },
-      ],
-    },
-    twitter: { card: "summary_large_image" },
+      url: shareImageUrl(slug, updatedAt),
+      alt: `${title}: ${shareLine(shareDetails(page.event))}`,
+    }),
   };
 }
 

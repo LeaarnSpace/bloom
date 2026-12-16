@@ -1,13 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { LocalDate } from "@bloom/core";
-import { pastelFor } from "@/events/lib/art";
-import type { CardEvent } from "@/events/lib/card-event";
-import { eventHref } from "@/events/lib/links";
-import { shareDetails, shareLine, shareLinks } from "@/events/lib/share";
-import { EventPicture, hasEventPicture } from "./EventPicture";
-import { CloseIcon, ImagePlaceholderIcon } from "./icons";
+import { shareLinks } from "@/events/lib/share";
+import { CloseIcon } from "./icons";
 import {
   CopiedRound,
   CopyRound,
@@ -42,13 +37,33 @@ const APPS = [
   { id: "email", label: "Mail", icon: <MailRound /> },
 ] satisfies { id: keyof ReturnType<typeof shareLinks>; label: string; icon: ReactNode; on?: string }[];
 
-/** The share panel's contents. Only drawn in the browser (while the panel is open). */
-export function SharePanel({ event, date, close }: { event: CardEvent; date: LocalDate; close: () => void }) {
+/**
+ * What every share panel holds: what's being shared, any choices about it, and
+ * the apps. Only drawn in the browser (while the panel is open).
+ */
+export function ShareSheet({
+  title,
+  lines,
+  path,
+  picture,
+  pictureColour,
+  close,
+  children,
+}: {
+  title: string;
+  /** Under the title, and written out in emails. */
+  lines: string[];
+  path: string;
+  /** Fills a small square box. */
+  picture: ReactNode;
+  pictureColour?: string;
+  close: () => void;
+  /** Choices, between the top and the apps. */
+  children?: ReactNode;
+}) {
   const swipe = useSwipeDown(close);
-  const { title } = event;
-  const url = new URL(eventHref({ event, date }), window.location.origin).href;
-  const details = shareDetails(event, date);
-  const links = shareLinks(title, details, url);
+  const url = new URL(path, window.location.origin).href;
+  const links = shareLinks(title, lines, url);
   return (
     <>
       <div className={s.head} {...swipe}>
@@ -56,18 +71,23 @@ export function SharePanel({ event, date, close }: { event: CardEvent; date: Loc
         <button type="button" className={s.close} onClick={close} aria-label="Close">
           <CloseIcon width={16} height={16} />
         </button>
-        <div className={s.picture} style={{ background: pastelFor(event.id) }}>
-          {hasEventPicture(event, "card") ? <EventPicture event={event} use="card" /> : <ImagePlaceholderIcon />}
+        <div className={s.picture} style={{ background: pictureColour }}>
+          {picture}
         </div>
         <div className={s.about}>
           <p className={s.title}>{title}</p>
-          <p className={s.details}>{details.dates}</p>
-          <p className={s.details}>{shareLine({ ...details, dates: "" })}</p>
+          {lines.map((line) => (
+            <p key={line} className={s.details}>
+              {line}
+            </p>
+          ))}
         </div>
       </div>
+      {children}
       <ul className={s.apps}>
         <li>
-          <CopyLink url={url} />
+          {/* Starts again when another link is chosen. */}
+          <CopyLink key={url} url={url} />
         </li>
         {/* The device's own share sheet, where the browser has one. */}
         {typeof navigator.share === "function" && (

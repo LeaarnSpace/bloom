@@ -36,7 +36,7 @@ describe("what is shared", () => {
     expect(shareLine(shareDetails(nowhere))).toBe("12 Dec – 3 Jan · ₦4,500");
   });
   const url = "https://bloom.ng/events/upbeat?date=2026-12-15";
-  const links = shareLinks("A & B", shareDetails(event, "2026-12-15"), url);
+  const links = shareLinks("A & B", ["Tue 15 Dec", "Lekki, Lagos"], url);
   const param = (link: string, name: string) => new URL(link).searchParams.get(name);
   it("sends chat and social apps only the link", () => {
     expect(param(links.whatsapp, "text")).toBe(url);
@@ -47,7 +47,7 @@ describe("what is shared", () => {
     }
   });
   it("writes the details out in emails", () => {
-    const text = `A & B\nTue 15 Dec, 9:00am – 9:00pm\nLekki, Lagos\n₦4,500\n\n${url}`;
+    const text = `A & B\nTue 15 Dec\nLekki, Lagos\n\n${url}`;
     expect(param(links.gmail, "su")).toBe("A & B");
     expect(param(links.gmail, "body")).toBe(text);
     expect(param(links.email, "subject")).toBe("A & B");

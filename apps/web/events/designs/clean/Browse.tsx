@@ -4,10 +4,11 @@ import { DayStrip, QuickViews } from "@/events/components/BrowseNav";
 import busy from "@/events/components/busy.module.css";
 import { DatePicker } from "@/events/components/DatePicker";
 import a11y from "@/events/components/a11y.module.css";
-import { CloseIcon, DoneIcon, SearchIcon } from "@/events/components/icons";
+import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/events/components/icons";
 import { ListingLink } from "@/events/components/ListingLink";
 import { SearchForm } from "@/events/components/SearchForm";
 import { LoadMore } from "@/events/components/LoadMore";
+import { SharePeriod } from "@/events/components/SharePeriod";
 import { SortMenu } from "@/events/components/SortMenu";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing, type ListingSeed } from "@/events/components/useListing";
@@ -96,21 +97,24 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
               mark={<DoneIcon className={s.check} />}
               classes={{ root: s.segmented, link: s.segment }}
             />
-            <DatePicker
-              today={listing.today}
-              selected={params.view === "date" ? listing.plan.from : undefined}
-              eventDays={listing.eventDays}
-              keep={keep}
-              className={s.pick}
-              classes={{ chip: t.chip, button: t.button }}
-              label={
-                <>
-                  <DoneIcon className={s.check} />
-                  <span className={s.pickIcon}>▦&nbsp;&nbsp;</span>
-                  Pick a date
-                </>
-              }
-            />
+            <div className={s.pickRow}>
+              <DatePicker
+                today={listing.today}
+                selected={params.view === "date" ? listing.plan.from : undefined}
+                eventDays={listing.eventDays}
+                keep={keep}
+                className={s.pick}
+                classes={{ chip: t.chip, button: t.button }}
+                label={
+                  <>
+                    <DoneIcon className={s.check} />
+                    <span className={s.pickIcon}>▦&nbsp;&nbsp;</span>
+                    Pick a date
+                  </>
+                }
+              />
+              <SharePeriod params={params} today={listing.today} className={s.share} icon={<ShareIcon />} />
+            </div>
           </div>
           <p className={s.count}>
             {listing.rangeText}&nbsp;&nbsp;·&nbsp;&nbsp;{plural(listing.total)}
