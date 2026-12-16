@@ -1,10 +1,9 @@
-import { CleanLanding } from "@/events/designs/clean/Landing";
-import { WarmLanding } from "@/events/designs/warm/Landing";
-import { adFor, houseAd } from "@/events/lib/ads";
-import { LAYOUTS } from "@/events/lib/browse";
-import { loadCatalogue } from "@/events/lib/catalogue";
 import type { EventsDesign } from "@/events/lib/design";
-import { firstView, lagosToday } from "@/events/lib/listing";
+import { lagosToday } from "@/events/lib/listing";
+import { WhatsOn } from "@/events/designs/WhatsOn";
+import { sharePreview } from "@/lib/share-preview";
+
+export const metadata = sharePreview({ url: "/share/events.jpg", alt: "Bloom: Fun events for kids" });
 
 // Built once per design and kept (served as a static file): an event or ad
 // change refreshes it straight away (app/api/revalidate), and it is rebuilt
@@ -13,12 +12,5 @@ import { firstView, lagosToday } from "@/events/lib/listing";
 export const revalidate = 3600;
 
 export default async function WhatsOnPage({ params }: { params: Promise<{ design: EventsDesign }> }) {
-  const { design } = await params;
-  const today = lagosToday();
-  // Both designs show today's ad in the same place (under the Spotlight cards);
-  // with none live, Bloom's own "Place your ad here" banner.
-  const [events, sponsored] = await Promise.all([loadCatalogue(today), adFor("events_listing", today)]);
-  const ad = sponsored ?? houseAd();
-  const seed = { today, listing: firstView(events, LAYOUTS[design], today) };
-  return design === "warm" ? <WarmLanding seed={seed} ad={ad} /> : <CleanLanding seed={seed} ad={ad} />;
+  return <WhatsOn design={(await params).design} today={lagosToday()} />;
 }

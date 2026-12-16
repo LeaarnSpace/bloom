@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { UrlSearchSync } from "@/events/components/url-search";
 import { isEventsDesign } from "@/events/lib/design";
-import { siteUrl } from "@/events/lib/site";
 import { manrope } from "../fonts";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl.origin()),
   icons: iconLinks(),
   title: { default: "What’s on for kids · Bloom", template: "%s · Bloom" },
   description: "Weekly sessions, open days and family events for children aged 5 to 15 across Lagos and Abuja.",

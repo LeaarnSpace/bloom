@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { platformToday, type LocalDate } from "@bloom/core";
+import { periodOfPath, periodSearch } from "@/events/lib/periods";
 
 // The What's on pages are built once per design and served as static files, so
 // the server never sees the query string. These hooks read it in the browser:
@@ -21,13 +22,17 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** The page's query string ("?…" or ""); "" while prerendering and hydrating. */
-export function useUrlSearch(): string {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.location.search,
-    () => "",
-  );
+/**
+ * The page's query string ("?…" or ""); `built` while prerendering and
+ * hydrating. /events/today and the like count as the view they stand for.
+ */
+export function useUrlSearch(built = ""): string {
+  return useSyncExternalStore(subscribe, currentSearch, () => built);
+}
+
+function currentSearch(): string {
+  const period = periodOfPath(window.location.pathname);
+  return period ? periodSearch(period) : window.location.search;
 }
 
 /** Lagos today in the browser; `built` (the day the page was built) until hydrated. */

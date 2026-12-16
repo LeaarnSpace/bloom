@@ -7,6 +7,7 @@ import { DatePicker } from "@/events/components/DatePicker";
 import { ListingLink } from "@/events/components/ListingLink";
 import { LoadMore } from "@/events/components/LoadMore";
 import { SearchButton } from "@/events/components/SearchPanel";
+import { SharePeriod } from "@/events/components/SharePeriod";
 import { SortMenu } from "@/events/components/SortMenu";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing, type ListingSeed } from "@/events/components/useListing";
@@ -18,7 +19,7 @@ import { plural, stateOf, type Listing, type ResultGroup } from "@/events/lib/li
 import { activeChips, activeFilterCount, toSearch, type ListingParams } from "@/events/lib/params";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
-import { CalendarIcon, SearchIcon, SmallCloseIcon, SortIcon } from "./icons";
+import { CalendarIcon, SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "./icons";
 import { RoundupCard } from "./RoundupCard";
 import noResults from "./images/no-results.png";
 import s from "./landing.module.css";
@@ -95,20 +96,23 @@ function Hero({ params, listing }: { params: ListingParams; listing: Listing }) 
             <span className={t.label}>WHEN</span>
             <QuickViews params={params} classes={{ root: s.quick, link: `${t.chip} ${s.quickChip}` }} />
             <span className={s.quickRule} aria-hidden />
-            <DatePicker
-              today={listing.today}
-              selected={params.view === "date" ? listing.plan.from : undefined}
-              eventDays={listing.eventDays}
-              keep={keep}
-              className={s.pick}
-              classes={{ chip: t.chip, button: t.button }}
-              label={
-                <>
-                  <CalendarIcon />
-                  Pick a date
-                </>
-              }
-            />
+            <div className={s.pickRow}>
+              <DatePicker
+                today={listing.today}
+                selected={params.view === "date" ? listing.plan.from : undefined}
+                eventDays={listing.eventDays}
+                keep={keep}
+                className={s.pick}
+                classes={{ chip: t.chip, button: t.button }}
+                label={
+                  <>
+                    <CalendarIcon />
+                    Pick a date
+                  </>
+                }
+              />
+              <SharePeriod params={params} today={listing.today} className={s.share} icon={<ShareIcon />} />
+            </div>
           </div>
         </div>
         <RoundupCard className={s.roundupWide} />

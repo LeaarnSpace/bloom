@@ -1,15 +1,17 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { LocalDate } from "@bloom/core";
+import { pastelFor } from "@/events/lib/art";
 import type { CardEvent } from "@/events/lib/card-event";
-import { SharePanel } from "./SharePanel";
-import s from "./share.module.css";
+import { eventHref } from "@/events/lib/links";
+import { shareDetails } from "@/events/lib/share";
+import { EventPicture, hasEventPicture } from "./EventPicture";
+import { ImagePlaceholderIcon } from "./icons";
+import { SharePopover } from "./SharePopover";
+import { ShareSheet } from "./ShareSheet";
 
-// Opens Bloom's share panel for an event on one day: a sheet from the bottom on
-// phones, a menu by the button on wider screens. A popover, so the browser
-// handles closing it (Esc, a tap outside, the button again). Its contents are
-// only drawn while it's open: a page has one of these on every card.
+/** Shares an event's page, opened on one day. */
 export function ShareButton({
   event,
   date,
@@ -21,62 +23,27 @@ export function ShareButton({
   className?: string;
   children: ReactNode;
 }) {
-  const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [place, setPlace] = useState<CSSProperties>();
   return (
-    <>
-      <button
-        ref={button}
-        type="button"
-        popoverTarget={id}
-        className={className}
-        aria-label={`Share ${event.title}`}
-        aria-haspopup="dialog"
-        title="Share"
-      >
-        {children}
-      </button>
-      <div
-        ref={panel}
-        id={id}
-        popover="auto"
-        role="dialog"
-        aria-label={`Share ${event.title}`}
-        className={s.panel}
-        style={place}
-        onBeforeToggle={(e) => {
-          if (e.newState !== "open") return;
-          if (button.current) setPlace(besideButton(button.current));
-          setOpen(true);
-        }}
-        onToggle={(e) => {
-          if (e.newState === "closed") setOpen(false);
-        }}
-      >
-        {open && <SharePanel event={event} date={date} close={() => panel.current?.hidePopover()} />}
-      </div>
-    </>
+    <SharePopover
+      label={`Share ${event.title}`}
+      className={className}
+      panel={(close) => {
+        const { dates, place, price } = shareDetails(event, date);
+        return (
+          <ShareSheet
+            title={event.title}
+            lines={[dates, [place, price].filter(Boolean).join(" · ")]}
+            path={eventHref({ event, date })}
+            picture={
+              hasEventPicture(event, "card") ? <EventPicture event={event} use="card" /> : <ImagePlaceholderIcon />
+            }
+            pictureColour={pastelFor(event.id)}
+            close={close}
+          />
+        );
+      }}
+    >
+      {children}
+    </SharePopover>
   );
-}
-
-// The panel's size on wide screens (share.module.css), to keep it on screen.
-const WIDTH = 352;
-const HEIGHT = 450;
-const GAP = 8;
-const EDGE = 16;
-
-/** Under the button, or over it when there's more room there. Page coordinates, so it scrolls with the button. */
-function besideButton(button: HTMLElement): CSSProperties {
-  const { top, bottom, right } = button.getBoundingClientRect();
-  const { clientWidth, clientHeight } = document.documentElement;
-  const left = Math.max(EDGE, Math.min(right - WIDTH, clientWidth - WIDTH - EDGE)) + window.scrollX;
-  const under = clientHeight - bottom >= HEIGHT || clientHeight - bottom >= top;
-  return {
-    "--share-left": `${left}px`,
-    "--share-top": under ? `${bottom + window.scrollY + GAP}px` : "auto",
-    "--share-bottom": under ? "auto" : `${clientHeight - top - window.scrollY + GAP}px`,
-  } as CSSProperties;
 }
