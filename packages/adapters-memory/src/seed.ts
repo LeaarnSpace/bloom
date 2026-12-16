@@ -17,6 +17,447 @@ function file(key: string, name: string, contentType = "application/pdf", size =
   return { key, name, contentType, size, uploadedAt: "2026-11-02T10:00:00Z" };
 }
 
+// Kite & Compass (p7), a made-up after-school centre in Lagos with
+// activities in every category, in every format and price basis, so the
+// activities pages have something to show. It is approved and published; l25
+// is paused and l26 is an unfinished draft. Put only this provider in a local
+// database with `pnpm db:seed --only p7`.
+
+const CENTRE_ID = "p7";
+const CENTRE_JOINED = "2026-12-01T09:00:00Z";
+
+const kiteCac = file("seed-kite-cac", "cac-certificate.pdf");
+const kitePolicy = file("seed-kite-policy", "Child safety policy.pdf");
+const kiteFirstAid = file("seed-kite-first-aid", "paediatric-first-aid.pdf");
+const kiteTeaching = file("seed-kite-teaching", "teaching-certificate.pdf");
+const centreFiles = [kiteCac, kitePolicy, kiteFirstAid, kiteTeaching];
+
+const centreProvider: Provider = {
+  id: CENTRE_ID,
+  slug: "kite-and-compass-after-school-centre",
+  name: "Kite & Compass After-School Centre",
+  description:
+    "Sport, arts, coding, cooking and culture for children aged 5 to 15, after school, at weekends and in the holidays. Groups are small and parents can watch any session. (A made-up provider for trying Bloom, not a real centre.)",
+  category: "Cognitive & Academic Enrichment",
+  city: "Lagos",
+  area: "Ikeja",
+  phone: "+2348055550107",
+  publicEmail: "hello@kiteandcompass.example",
+  website: "https://kiteandcompass.example",
+  timeZone: "Africa/Lagos",
+  yearsExperience: 7,
+  experienceSummary: "Seven years running after-school clubs and holiday programmes in Lagos.",
+  qualifications: [
+    { id: "q1", title: "Paediatric first aid", file: kiteFirstAid },
+    { id: "q2", title: "Teaching certificate", file: kiteTeaching },
+  ],
+  cac: { registrationNumber: "RC 0000107", businessType: "Limited company", certificate: kiteCac },
+  safetyPolicy: kitePolicy,
+  status: "approved",
+  createdAt: CENTRE_JOINED,
+  verificationSubmittedAt: "2026-12-01T10:00:00Z",
+  publishedAt: "2026-12-01T10:05:00Z",
+};
+
+const centreUser: SeedUser = {
+  email: "centre@bloom.example",
+  providerId: CENTRE_ID,
+  createdAt: CENTRE_JOINED,
+};
+
+const naira = (amount: number) => ({ amount, currency: "NGN" as const });
+
+// Roughly the middle of each area.
+const CENTRE_AREAS = {
+  Gbagada: { lat: 6.5536, lng: 3.3915 },
+  Ikeja: { lat: 6.6018, lng: 3.3515 },
+  Ikoyi: { lat: 6.4541, lng: 3.4346 },
+  Lekki: { lat: 6.4474, lng: 3.4723 },
+  Magodo: { lat: 6.6227, lng: 3.3806 },
+  Surulere: { lat: 6.4969, lng: 3.3534 },
+  "Victoria Island": { lat: 6.4281, lng: 3.4219 },
+  Yaba: { lat: 6.5095, lng: 3.3711 },
+};
+
+type CentreActivity = Omit<
+  Listing,
+  "providerId" | "city" | "area" | "location" | "status" | "createdAt" | "updatedAt" | "price"
+> & { area: keyof typeof CENTRE_AREAS; price?: number; status?: Listing["status"]; added: string };
+
+const activity = ({ added, price, status = "approved", ...rest }: CentreActivity): Listing => ({
+  ...rest,
+  providerId: CENTRE_ID,
+  city: "Lagos",
+  location: CENTRE_AREAS[rest.area],
+  price: price === undefined ? undefined : naira(price),
+  status,
+  createdAt: `${added}T09:00:00Z`,
+  updatedAt: `${added}T09:00:00Z`,
+});
+
+const centreListings: Listing[] = [
+  activity({
+    id: "l13",
+    title: "Junior Taekwondo",
+    description:
+      "Two classes a week of kicks, blocks and simple patterns, with plenty of games. Children learn to listen, take turns and fall safely, and can work towards their first coloured belt.",
+    category: "Physical & Athletic Development",
+    tags: ["Martial arts", "Fitness"],
+    area: "Ikeja",
+    address: "Kite & Compass Centre, 1 Example Close, Ikeja, Lagos",
+    ageBands: ["5-6", "7-9", "10-12"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["tue", "thu"],
+      startTime: "16:00",
+      endTime: "17:00",
+      frequency: "weekly",
+      firstSession: "2026-09-15",
+    },
+    price: 25_000,
+    priceBasis: "month",
+    inclusions: ["All coaching", "Use of pads and mats"],
+    extraCosts: [{ label: "Uniform (dobok)", amount: naira(15_000) }],
+    rating: { average: 4.8, count: 12 },
+    added: "2026-12-01",
+  }),
+  activity({
+    id: "l14",
+    title: "Easter Football Week",
+    description:
+      "Five mornings of ball skills, small-sided games and a friendly tournament on Friday. Suitable for beginners and children who already play for their school.",
+    category: "Physical & Athletic Development",
+    tags: ["Football", "Holiday camp"],
+    area: "Surulere",
+    address: "Example Sports Field, 2 Sample Street, Surulere, Lagos",
+    ageBands: ["7-9", "10-12"],
+    groupSize: "Up to 20 per coach",
+    format: "venue",
+    season: "School holidays (Easter)",
+    schedule: {
+      kind: "recurring",
+      days: ["mon", "tue", "wed", "thu", "fri"],
+      startTime: "09:00",
+      endTime: "12:00",
+      frequency: "weekly",
+      firstSession: "2027-04-05",
+      lastSession: "2027-04-09",
+    },
+    price: 40_000,
+    priceBasis: "programme",
+    inclusions: ["Coaching", "Training bib", "Fruit and water"],
+    extraCosts: [{ label: "Boots and shin pads: bring your own", amount: naira(0) }],
+    added: "2026-12-08",
+  }),
+  activity({
+    id: "l15",
+    title: "Storytelling and Drama Lab",
+    description:
+      "Children make up stories, build characters and learn to speak clearly in front of others. The term ends with a short play for families.",
+    category: "Creative & Expressive Arts",
+    tags: ["Drama", "Storytelling"],
+    area: "Surulere",
+    address: "Example Community Hall, 5 Sample Street, Surulere, Lagos",
+    ageBands: ["7-9", "10-12"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "School term",
+    schedule: {
+      kind: "recurring",
+      days: ["mon", "wed"],
+      startTime: "15:30",
+      endTime: "17:00",
+      frequency: "weekly",
+      firstSession: "2027-01-11",
+      lastSession: "2027-12-08",
+    },
+    price: 55_000,
+    priceBasis: "term",
+    inclusions: ["Scripts", "Costumes for the play"],
+    rating: { average: 4.7, count: 6 },
+    added: "2026-12-02",
+  }),
+  activity({
+    id: "l16",
+    title: "Art Lessons at Home",
+    description:
+      "An art teacher comes to you for an hour of drawing, painting and collage, planned around what your child enjoys. We cover Lekki and nearby.",
+    category: "Creative & Expressive Arts",
+    tags: ["Art", "Painting"],
+    area: "Lekki",
+    ageBands: ["5-6", "7-9", "10-12", "13-15"],
+    groupSize: "One to one",
+    format: "home",
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["fri"],
+      startTime: "15:30",
+      endTime: "16:30",
+      frequency: "weekly",
+      firstSession: "2026-12-04",
+    },
+    price: 12_000,
+    priceBasis: "session",
+    inclusions: ["Paper, paints and brushes"],
+    extraCosts: [{ label: "Travel outside Lekki", amount: naira(3_000) }],
+    added: "2026-12-03",
+  }),
+  activity({
+    id: "l17",
+    title: "Saturday Chess Club",
+    description:
+      "A relaxed club for new and improving players. Each morning has a short lesson, a puzzle to solve together and time to play.",
+    category: "Cognitive & Academic Enrichment",
+    tags: ["Chess", "Problem solving"],
+    area: "Yaba",
+    address: "Example Library, 3 Sample Avenue, Yaba, Lagos",
+    ageBands: ["7-9", "10-12"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["sat"],
+      startTime: "10:00",
+      endTime: "12:00",
+      frequency: "weekly",
+      firstSession: "2026-10-03",
+    },
+    price: 18_000,
+    priceBasis: "month",
+    inclusions: ["Boards and clocks", "Puzzle book"],
+    rating: { average: 4.6, count: 15 },
+    added: "2026-12-01",
+  }),
+  activity({
+    id: "l18",
+    title: "Reading Buddies Online",
+    description:
+      "Short video sessions for young readers. A tutor and up to three other children read aloud together, talk about the story and play word games.",
+    category: "Cognitive & Academic Enrichment",
+    tags: ["Reading", "English"],
+    area: "Ikeja",
+    ageBands: ["5-6", "7-9"],
+    groupSize: "Up to 4 per coach",
+    format: "online",
+    season: "School term",
+    schedule: {
+      kind: "recurring",
+      days: ["mon", "wed"],
+      startTime: "17:00",
+      endTime: "17:45",
+      frequency: "weekly",
+      firstSession: "2027-01-11",
+    },
+    price: 15_000,
+    priceBasis: "month",
+    inclusions: ["E-books for each session"],
+    extraCosts: [{ label: "Tablet or laptop with internet: bring your own", amount: naira(0) }],
+    added: "2026-12-09",
+  }),
+  activity({
+    id: "l19",
+    title: "Robotics for Beginners",
+    description:
+      "Children build simple robots, wire up sensors and program them to follow lines and avoid walls. No experience needed.",
+    category: "Science, Technology, Engineering & Math (STEM)",
+    tags: ["Robotics", "Coding"],
+    area: "Ikeja",
+    address: "Kite & Compass Centre, 1 Example Close, Ikeja, Lagos",
+    ageBands: ["10-12", "13-15"],
+    groupSize: "Up to 6 per coach",
+    format: "venue",
+    season: "School term",
+    schedule: {
+      kind: "recurring",
+      days: ["sat"],
+      startTime: "13:00",
+      endTime: "15:00",
+      frequency: "weekly",
+      firstSession: "2027-01-16",
+      lastSession: "2027-12-11",
+    },
+    price: 75_000,
+    priceBasis: "term",
+    inclusions: ["Robot kit in class", "Laptop use"],
+    extraCosts: [{ label: "Kit to keep (optional)", amount: naira(45_000) }],
+    rating: { average: 4.9, count: 8 },
+    added: "2026-12-04",
+  }),
+  activity({
+    id: "l20",
+    title: "Code a Game in a Day",
+    description:
+      "One Saturday, one finished game. Children plan, draw and code a game in Scratch, then take it home to share with friends.",
+    category: "Science, Technology, Engineering & Math (STEM)",
+    tags: ["Coding", "Scratch"],
+    area: "Victoria Island",
+    address: "Example Tech Hub, 7 Sample Crescent, Victoria Island, Lagos",
+    ageBands: ["7-9", "10-12"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "School term",
+    schedule: { kind: "one_off", date: "2027-02-20", startTime: "10:00", durationMinutes: 300 },
+    price: 20_000,
+    priceBasis: "programme",
+    inclusions: ["Laptop use", "Lunch"],
+    added: "2026-12-10",
+  }),
+  activity({
+    id: "l21",
+    title: "Young Chefs Workshop",
+    description:
+      "Children learn to measure, chop safely, cook and clean up, making a different Nigerian dish each morning. Families are invited to taste on the last day.",
+    category: "Life Skills & Practical Development",
+    tags: ["Cooking", "Baking"],
+    area: "Victoria Island",
+    address: "Example Kitchen, 9 Sample Crescent, Victoria Island, Lagos",
+    ageBands: ["7-9", "10-12", "13-15"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "School holidays (August)",
+    schedule: {
+      kind: "recurring",
+      days: ["mon", "tue", "wed", "thu", "fri"],
+      startTime: "10:00",
+      endTime: "13:00",
+      frequency: "weekly",
+      firstSession: "2027-08-02",
+      lastSession: "2027-08-20",
+    },
+    price: 45_000,
+    priceBasis: "week",
+    inclusions: ["Ingredients", "Apron", "Recipe cards"],
+    rating: { average: 4.9, count: 9 },
+    added: "2026-12-07",
+  }),
+  activity({
+    id: "l22",
+    title: "Mindful Minis",
+    description:
+      "Breathing games, gentle stretches and talking about feelings, for children who are learning to name and manage big emotions. A parent or carer is welcome to join in.",
+    category: "Social & Emotional Development",
+    tags: ["Mindfulness", "Feelings"],
+    area: "Magodo",
+    address: "Example Garden Studio, 4 Sample Road, Magodo, Lagos",
+    ageBands: ["5-6", "7-9"],
+    groupSize: "Up to 6 per coach",
+    format: "venue",
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["sat"],
+      startTime: "09:00",
+      endTime: "09:45",
+      frequency: "fortnightly",
+      firstSession: "2027-01-09",
+    },
+    price: 6_000,
+    priceBasis: "session",
+    inclusions: ["Yoga mats"],
+    added: "2026-12-05",
+  }),
+  activity({
+    id: "l23",
+    title: "Sunday Circle: Values and Reflection",
+    description:
+      "A monthly hour of stories, songs and quiet reflection on kindness, gratitude and honesty. Open to families of every faith.",
+    category: "Spiritual & Soulical Development",
+    tags: ["Values", "Reflection"],
+    area: "Ikoyi",
+    address: "Example Meeting House, 6 Sample Lane, Ikoyi, Lagos",
+    ageBands: ["5-6", "7-9", "10-12"],
+    groupSize: "Up to 20 per coach",
+    format: "venue",
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["sun"],
+      startTime: "15:00",
+      endTime: "16:00",
+      frequency: "monthly",
+      firstSession: "2027-01-10",
+    },
+    price: 5_000,
+    priceBasis: "session",
+    inclusions: ["Activity sheets", "Light refreshments"],
+    added: "2026-12-06",
+  }),
+  activity({
+    id: "l24",
+    title: "Yoruba Language and Culture Club",
+    description:
+      "Everyday Yoruba through songs, folk tales, games and food. Children learn greetings, family names and the stories behind festivals.",
+    category: "Socio-Cultural Development",
+    tags: ["Yoruba", "Culture"],
+    area: "Gbagada",
+    address: "Example Cultural Centre, 8 Sample Street, Gbagada, Lagos",
+    ageBands: ["5-6", "7-9", "10-12"],
+    groupSize: "Up to 10 per coach",
+    format: "venue",
+    season: "School term",
+    schedule: {
+      kind: "recurring",
+      days: ["fri"],
+      startTime: "16:00",
+      endTime: "17:30",
+      frequency: "weekly",
+      firstSession: "2027-01-15",
+      lastSession: "2027-12-10",
+    },
+    price: 48_000,
+    priceBasis: "term",
+    inclusions: ["Workbook", "Song recordings"],
+    rating: { average: 4.5, count: 4 },
+    added: "2026-12-11",
+  }),
+  // Approved but paused: hidden from parents.
+  activity({
+    id: "l25",
+    title: "Money Smarts for Teens",
+    description: "Four online evenings on saving, budgeting and spotting scams, with a small project to finish.",
+    category: "Life Skills & Practical Development",
+    tags: ["Money", "Teens"],
+    area: "Ikeja",
+    ageBands: ["13-15"],
+    groupSize: "Up to 20 per coach",
+    format: "online",
+    season: "School term",
+    schedule: {
+      kind: "recurring",
+      days: ["thu"],
+      startTime: "18:00",
+      endTime: "19:00",
+      frequency: "weekly",
+      firstSession: "2027-02-04",
+      lastSession: "2027-02-25",
+    },
+    price: 10_000,
+    priceBasis: "programme",
+    inclusions: ["Budget planner"],
+    pausedAt: "2026-12-12T09:00:00Z",
+    added: "2026-12-05",
+  }),
+  // A draft with its schedule and price still to fill in.
+  activity({
+    id: "l26",
+    title: "Family Culture Day",
+    description: "An afternoon of music, dress, food and games from across Nigeria, for children and their families.",
+    category: "Socio-Cultural Development",
+    tags: ["Culture", "Family"],
+    area: "Ikeja",
+    address: "Kite & Compass Centre, 1 Example Close, Ikeja, Lagos",
+    ageBands: ["5-6", "7-9", "10-12", "13-15"],
+    format: "venue",
+    status: "draft",
+    added: "2026-12-14",
+  }),
+];
+
 // References only: the memory file store holds no bytes for these.
 export const seedFiles: StoredFile[] = [
   file("seed-lifeguard-cert", "lifeguard-cert.pdf"),
@@ -25,6 +466,7 @@ export const seedFiles: StoredFile[] = [
   file("seed-bluewave-cac", "cac-certificate.pdf"),
   file("seed-bluewave-policy", "Safety and pick-up policy.pdf"),
   file("seed-december-prices", "December camp price list.pdf"),
+  ...centreFiles,
 ];
 const [lifeguardCert, safeguarding, bluewaveLogo, bluewaveCac, , decemberPrices] = seedFiles;
 
@@ -137,6 +579,8 @@ export const seedProviders: Provider[] = [
     verificationSubmittedAt: "2026-11-03T10:00:00Z",
     publishedAt: "2026-11-03T10:05:00Z",
   },
+  // A verified provider with activities in every category.
+  centreProvider,
 ];
 
 // Accounts linked to the seed providers. Sign in with these and the code
@@ -170,6 +614,7 @@ export const seedUsers: SeedUser[] = [
   },
   // Can sign in, but can't submit listings or publish.
   { email: "restricted@bloom.example", providerId: "p6", riskStatus: "RESTRICTED", createdAt: "2026-11-03T09:00:00Z" },
+  centreUser,
 ];
 
 // The history behind the seed account states (user ids are u1… in seedUsers order).
@@ -542,6 +987,7 @@ export const seedListings: Listing[] = [
     createdAt: "2026-10-16T09:00:00Z",
     updatedAt: "2026-10-16T09:00:00Z",
   },
+  ...centreListings,
 ];
 
 let messageId = 0;

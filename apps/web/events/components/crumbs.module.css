@@ -1,0 +1,83 @@
+/* One row for both designs, as wide as the header so it lines up with the logo.
+   A design sets only --crumbs-bg (its band), --crumbs-link ("← Back") and
+   --crumbs-end (space under it on phones): nothing that moves it. */
+
+.crumbs {
+  padding-block: 1.25rem;
+  background: var(--crumbs-bg, none);
+}
+
+.inner {
+  composes: headerWidth from "./site-header.module.css";
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 1.25rem;
+}
+
+.back {
+  flex: none;
+  color: var(--crumbs-link, var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.path {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.path li {
+  white-space: nowrap;
+}
+
+.path li + li::before {
+  margin-right: 0.5rem;
+  content: "/";
+}
+
+.path li:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.back:focus-visible,
+.path a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .back:hover,
+  .path a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .crumbs {
+    padding-block: 1rem var(--crumbs-end, 0);
+  }
+
+  .crumbs:not(.filled) {
+    background: none;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}
+
+/* A phone held sideways */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .crumbs {
+    padding-block: 0.75rem;
+  }
+}

@@ -3,6 +3,7 @@
 import { slugify } from "../core/src/slug.ts";
 import { addDays, localDate, PLATFORM_TIME_ZONE } from "../core/src/time.ts";
 import { readFileSync } from "node:fs";
+import { parseArgs } from "node:util";
 import { eq, like, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -24,8 +25,14 @@ import { ads, enquiries, events, leads, listings, providers, trackedEvents, user
 // `pnpm db:seed`: fills a LOCAL database with the events drawn in Figma, so the
 // What's on pages have something to show. Safe to run again: events are matched
 // by slug and refreshed. It refuses to run against anything but this machine.
+// `pnpm db:seed --only p7` adds just that demo provider, its sign-in account
+// and its activities, and leaves everything else as it is.
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+const { only } = parseArgs({ options: { only: { type: "string" } } }).values;
+if (only !== undefined && !seedProviders.some((p) => p.id === only))
+  throw new Error(`No demo provider "${only}". Choose one of ${seedProviders.map((p) => p.id).join(", ")}.`);
 
 // The back office's settings: its database and R2 (pictures go there).
 loadLocalEnv();
@@ -69,6 +76,13 @@ const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
   const db = drizzle({ client });
+  const done = only ? await seedAccounts(db, only) : await seedAll(db);
+  console.log(`db:seed: ${done} in ${new URL(url).host}${new URL(url).pathname}.`);
+} finally {
+  await client.end();
+}
+
+async function seedAll(db: NodePgDatabase): Promise<string> {
   // Every column except the key and created_at is refreshed from the seed.
   const columns = Object.entries(events).filter(
     ([key, column]) =>
@@ -78,9 +92,7 @@ try {
   await db.insert(events).values(rows).onConflictDoUpdate({ target: events.slug, set });
   const ad = await seedAd(db);
   const demo = await seedDemo(db);
-  console.log(`db:seed: ${rows.length} events, ${ad} and ${demo} in ${new URL(url).host}${new URL(url).pathname}.`);
-} finally {
-  await client.end();
+  return `${rows.length} events, ${ad} and ${demo}`;
 }
 
 // The provider-app demo (the same data the apps show without a database):
@@ -92,8 +104,11 @@ function json(v: unknown): Record<string, unknown> {
   return JSON.parse(JSON.stringify(v));
 }
 
-async function seedDemo(db: NodePgDatabase): Promise<string> {
-  for (const p of seedProviders) {
+// Providers with their activities and sign-in accounts: all of them, or one.
+async function seedAccounts(db: NodePgDatabase, only?: string): Promise<string> {
+  const chosen = seedProviders.filter((p) => !only || p.id === only);
+  const activities = seedListings.filter((l) => !only || l.providerId === only);
+  for (const p of chosen) {
     const { id, slug, name, status, createdAt, deletedAt, ...data } = p;
     const row = {
       slug,
@@ -108,7 +123,7 @@ async function seedDemo(db: NodePgDatabase): Promise<string> {
       .values({ id, ...row })
       .onConflictDoUpdate({ target: providers.id, set: row });
   }
-  for (const l of seedListings) {
+  for (const l of activities) {
     const { id, providerId, status, pausedAt, createdAt, updatedAt, ...data } = l;
     const row = {
       providerId,
@@ -129,7 +144,10 @@ async function seedDemo(db: NodePgDatabase): Promise<string> {
       .values({ id, ...row })
       .onConflictDoUpdate({ target: listings.id, set: row });
   }
+  let logins = 0;
   for (const [i, u] of seedUsers.entries()) {
+    if (only && u.providerId !== only) continue;
+    logins++;
     const { createdAt, deletedAt, anonymisedAt, ...rest } = u;
     await db
       .insert(users)
@@ -143,6 +161,11 @@ async function seedDemo(db: NodePgDatabase): Promise<string> {
       })
       .onConflictDoNothing();
   }
+  return `demo data (providers: ${chosen.length}, listings: ${activities.length}, logins: ${logins})`;
+}
+
+async function seedDemo(db: NodePgDatabase): Promise<string> {
+  const accounts = await seedAccounts(db);
   for (const e of seedEnquiries) {
     const { id, providerId, listingId, status, createdAt, updatedAt, ...data } = e;
     const row = {
@@ -170,7 +193,7 @@ async function seedDemo(db: NodePgDatabase): Promise<string> {
   await db
     .insert(trackedEvents)
     .values(seedPageViews.map((e) => ({ ...e, listingId: e.listingId ?? null, at: new Date(e.at) })));
-  return `the demo (${seedProviders.length} providers, ${seedListings.length} listings, ${seedUsers.length} logins, ${seedPageViews.length} page views)`;
+  return `${accounts}, ${seedPageViews.length} page views`;
 }
 
 // The sponsored ad drawn in Figma, live for the next two months. Its picture

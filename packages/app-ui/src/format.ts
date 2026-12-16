@@ -4,6 +4,9 @@
 
 import { formatNaira } from "@bloom/core";
 
+// Times and calendar dates read the same on the website: core date-text.ts.
+export { formatDate, formatDay, formatDayRange, formatShortDay, formatTime, formatTimeRange } from "@bloom/core";
+
 const DEFAULT_TZ = "Africa/Lagos";
 
 export interface MoneyLike {
@@ -23,53 +26,8 @@ export function formatAgeBands(bands: readonly string[]): string {
   return `${Math.min(...nums)} – ${Math.max(...nums)}`;
 }
 
-// "9:00am", "9am" (whole hours drop the minutes when `compact`).
-export function formatTime(hhmm: string, compact = false): string {
-  const [h = 0, m = 0] = hhmm.split(":").map(Number);
-  const suffix = h >= 12 ? "pm" : "am";
-  const hour = h % 12 || 12;
-  return compact && m === 0 ? `${hour}${suffix}` : `${hour}:${String(m).padStart(2, "0")}${suffix}`;
-}
-
-// "9 – 11am", "9:30am – 12pm"
-export function formatTimeRange(start: string, end: string): string {
-  const s = formatTime(start, true);
-  const e = formatTime(end, true);
-  const sameHalf = s.slice(-2) === e.slice(-2);
-  return `${sameHalf ? s.slice(0, -2) : s} – ${e}`;
-}
-
 function parts(date: Date, timeZone: string, opts: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone, ...opts }).format(date);
-}
-
-// Calendar dates ("2026-12-14") are zone-free: format them at noon UTC.
-function fromDay(day: string): Date {
-  return new Date(`${day}T12:00:00Z`);
-}
-
-// "Mon 14 Dec"
-export function formatDay(day: string): string {
-  return parts(fromDay(day), "UTC", { weekday: "short", day: "numeric", month: "short" });
-}
-
-// "14 Dec", for chart axes.
-export function formatShortDay(day: string): string {
-  return parts(fromDay(day), "UTC", { day: "numeric", month: "short" });
-}
-
-// "14 Dec 2026"
-export function formatDate(day: string): string {
-  return parts(fromDay(day), "UTC", { day: "numeric", month: "short", year: "numeric" });
-}
-
-// "14 – 18 Dec", "28 Dec – 2 Jan"
-export function formatDayRange(first: string, last: string): string {
-  const a = fromDay(first);
-  const b = fromDay(last);
-  const sameMonth = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
-  const end = parts(b, "UTC", { day: "numeric", month: "short" });
-  return sameMonth ? `${a.getUTCDate()} – ${end}` : `${parts(a, "UTC", { day: "numeric", month: "short" })} – ${end}`;
 }
 
 // The local calendar day of an instant, as "YYYY-MM-DD".

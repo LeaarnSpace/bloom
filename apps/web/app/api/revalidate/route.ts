@@ -1,8 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
+import { ACTIVITIES_TAG } from "@/activities/lib/cache";
 import { ADS_TAG, EVENTS_TAG } from "@/events/lib/cache";
 
-// The back office calls this after changing an event (or an ad), so What's on
+// The back office calls this after changing an event, ad, listing or
+// provider (the provider app after its own changes), so the site
 // drops its cached copies (the lookups and the static pages built from them)
 // and the next visitor gets fresh ones. Only callers with REVALIDATE_SECRET
 // (the same value in both apps) are let in; without it set, the copies simply
@@ -14,6 +16,7 @@ export async function POST(request: Request) {
   if (!same(given, secret)) return new Response("Unauthorized", { status: 401 });
   revalidateTag(EVENTS_TAG, { expire: 0 });
   revalidateTag(ADS_TAG, { expire: 0 });
+  revalidateTag(ACTIVITIES_TAG, { expire: 0 });
   return new Response(null, { status: 204 });
 }
 

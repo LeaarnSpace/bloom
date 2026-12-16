@@ -1,0 +1,518 @@
+/* Activities (434:5395, no results 434:5457). */
+
+.hero {
+  padding: 2rem 0 2.5rem;
+  background: var(--field);
+}
+
+@media (hover: hover) {
+  .clearAll:hover {
+    text-decoration: underline;
+  }
+}
+
+.title {
+  font-size: clamp(2.75rem, 1.5rem + 3.2vw, 4.25rem);
+  font-weight: 300;
+  line-height: 1.059;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  max-width: 43.75rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.4375rem;
+}
+
+/* "Find your fit" */
+.panel {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.panelTitle {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 0.875rem;
+  letter-spacing: 0.07em;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  height: 3.25rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--field);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--button);
+  outline: 1px solid var(--button);
+}
+
+.search svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.search input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+/* Results */
+.results {
+  padding: 2.5rem 0 4rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.barText {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 2.25rem;
+  letter-spacing: -0.01em;
+}
+
+/* One line of a fixed height, whatever it says (see ActiveFilters). */
+.sorted {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.25rem;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.active {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.active::-webkit-scrollbar {
+  display: none;
+}
+
+.active a {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.clearAll {
+  flex: none;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+}
+
+/* The sort's pill, with just the icon. */
+.share {
+  display: grid;
+  place-items: center;
+  min-width: 2.375rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.share svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The chosen chip's tick takes the space of its side padding, so choosing
+   another never changes a chip's width or moves the rows. */
+.categories {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 150ms ease-out;
+}
+
+.category svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.125rem;
+}
+
+.category[aria-current] {
+  padding-inline: 0.375rem;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.category[data-unavailable] {
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  a.category:hover {
+    border-color: var(--ink);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.more {
+  align-self: center;
+}
+
+/* No results */
+.empty {
+  padding: 3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.emptyTitle,
+.sectionTitle {
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.0909;
+  letter-spacing: -0.018em;
+}
+
+.emptyTitle {
+  max-width: 56.25rem;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.emptyLead {
+  max-width: 47.5rem;
+  margin-top: 0.875rem;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.4375rem;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1.1875rem;
+  border: 1px solid var(--field);
+  border-radius: 0.375rem;
+  background: var(--field);
+  transition: border-color 150ms ease-out;
+}
+
+.suggestionTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.suggestionNote {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+@media (hover: hover) {
+  .suggestion:hover {
+    border-color: var(--box);
+  }
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.related {
+  padding: 3.5rem 0 4.5rem;
+  background: var(--field);
+}
+
+.sectionLead {
+  margin: 0.5rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.375rem;
+}
+
+.active a:focus-visible,
+.clearAll:focus-visible,
+.category:focus-visible,
+.suggestion:focus-visible {
+  outline: 2px solid var(--button);
+  outline-offset: -2px;
+}
+
+.category[aria-current]:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (max-width: 63.9375em) {
+  /* Only the search is left in the panel: the filters are a sheet. */
+  .search {
+    margin-bottom: 0;
+  }
+
+  /* Filters and Sort share a row, half each, as on What's on. */
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .barText {
+    order: 1;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  /* Drawn as the button beside it. */
+  .share {
+    min-width: 3rem;
+    border-color: var(--ink);
+    border-radius: 0.375rem;
+  }
+
+  .categories {
+    margin-inline: calc((100% - 100vw) / 2);
+    padding-inline: calc((100vw - 100%) / 2);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .categories::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 47.9375em) {
+  .hero {
+    padding: 1.625rem 0 1.75rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .lead {
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  /* Just the search box, as over the What's on results. */
+  .panel {
+    margin-top: 1.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .panelTitle {
+    display: none;
+  }
+
+  .search {
+    height: 3rem;
+    margin: 0;
+    border-radius: 0.5rem;
+    background: #ffffff;
+  }
+
+  /* 16px, or iPhones zoom in on it. */
+  .search input {
+    font-size: 1rem;
+  }
+
+  .results {
+    padding: 1rem 0 2rem;
+  }
+
+  .count {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    letter-spacing: 0;
+  }
+
+  .categories {
+    margin-top: 0.5rem;
+  }
+
+  .list {
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .more {
+    width: 100%;
+  }
+
+  .empty {
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .emptyTitle,
+  .sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .emptyLead,
+  .sectionLead {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .suggestions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .emptyActions {
+    flex-direction: column;
+  }
+
+  .related {
+    padding: 2rem 0 2.5rem;
+  }
+
+  .sectionLead {
+    margin-bottom: 1rem;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height, so the results start
+   on the first screen, as on What's on. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .hero {
+    padding: 0 0 1.25rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .lead {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  /* Just the search box, as upright. */
+  .panel {
+    margin-top: 0.875rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .panelTitle {
+    display: none;
+  }
+
+  .search {
+    height: 3rem;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .search input {
+    font-size: 1rem;
+  }
+
+  .results {
+    padding-top: 1rem;
+  }
+}

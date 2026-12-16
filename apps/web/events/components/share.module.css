@@ -77,15 +77,15 @@
 
 /* Today, This week, This weekend. */
 .periods {
-  display: flex;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 0.375rem;
   padding: 1rem 1rem 0;
 }
 
 .period {
-  flex: 1 1 auto;
   min-height: 2.5rem;
-  padding: 0 0.5rem;
+  padding: 0 0.25rem;
   border: 1px solid var(--share-line);
   border-radius: 999px;
   background: none;
@@ -104,6 +104,13 @@
   border-color: var(--ink);
   background: var(--ink);
   color: #ffffff;
+}
+
+/* The smallest phones: two rows of two. */
+@media (max-width: 22.4375em) {
+  .periods {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* 56 circles with their names under them, 84 apart. */
@@ -165,7 +172,7 @@
 
 /* Beside the button: see besideButton() in SharePopover.tsx. The icons wrap,
    as a mouse can't swipe a row. */
-@media (min-width: 48em) {
+@media (min-width: 64em), (min-width: 48em) and (orientation: portrait), (min-width: 48em) and (min-height: 30.0625em) {
   .panel {
     position: absolute;
     inset: var(--share-top, auto) auto var(--share-bottom, auto) var(--share-left, 0);
@@ -198,15 +205,15 @@
   }
 }
 
-/* Phones: a sheet along the bottom, over a dimmed page. */
-@media (max-width: 47.9375em) {
+/* Phones, upright or sideways: a sheet along the bottom, over a dimmed page. */
+@media (max-width: 47.9375em), (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
   .panel {
     position: fixed;
     inset: auto 0 0;
     width: 100%;
     max-width: none;
     max-height: 90dvh;
-    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    padding-bottom: max(1.5rem, var(--safe-bottom));
     border-width: 0;
     border-radius: 1.5rem 1.5rem 0 0;
     overscroll-behavior: contain;
@@ -218,6 +225,7 @@
 
   .head {
     padding-top: 2rem;
+    padding-inline: max(1rem, var(--safe-side));
     /* The sheet follows the finger here (useSwipeDown). */
     touch-action: none;
   }
@@ -247,11 +255,15 @@
     display: none;
   }
 
+  .periods {
+    padding-inline: max(1rem, var(--safe-side));
+  }
+
   /* Swipes sideways; the next icon shows at the edge. */
   .apps {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    padding: 1rem 0.25rem 0.25rem;
+    padding: 1rem max(0.25rem, var(--safe-side)) 0.25rem;
     scrollbar-width: none;
   }
 
@@ -260,7 +272,8 @@
   }
 }
 
-@media (max-width: 47.9375em) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 47.9375em) and (prefers-reduced-motion: no-preference),
+  (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) and (prefers-reduced-motion: no-preference) {
   .panel:popover-open {
     animation: rise 220ms ease-out;
   }
@@ -269,5 +282,12 @@
     from {
       transform: translateY(100%);
     }
+  }
+}
+
+/* A phone held sideways: the icons a little closer, so all of them show. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .app {
+    width: 4.75rem;
   }
 }

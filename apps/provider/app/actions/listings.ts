@@ -33,6 +33,7 @@ import {
   canPublish,
   restrictedAccountMessage,
 } from "@bloom/core";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseArea } from "@/lib/options";
@@ -58,6 +59,12 @@ interface Parsed {
 async function ownListing(provider: Provider, id: string): Promise<Listing | null> {
   const listing = await services.listings.getById(id);
   return listing && listing.providerId === provider.id ? listing : null;
+}
+
+// Parents only see approved listings, so only a change to one of those
+// (as it was before) needs the site to look again.
+function refreshIfPublic(before: Listing | null) {
+  if (before?.status === "approved") refreshSite();
 }
 
 function inputOf(l: Listing): ListingInput {
@@ -320,6 +327,7 @@ export async function saveListingStep(
   if (!saved) redirect("/listings");
   // An edit sends an approved listing back for review, so its cover comes off the public site.
   await Promise.all([removeUploads(parsed.discard), syncListingPictures(services, saved)]);
+  refreshIfPublic(existing);
   revalidatePath("/listings", "layout");
 
   if (intent === "continue") redirect(nextPath(saved.id, step, 1));
@@ -341,6 +349,7 @@ export async function submitListing(id: string): Promise<void> {
   const missing = missingListingSteps(listing);
   if (missing.length) redirect(`/listings/${id}/${missing[0]}`);
   await services.listings.submit(id);
+  refreshIfPublic(listing);
   revalidatePath("/listings", "layout");
   redirect(`/listings/${id}/submitted`);
 }
@@ -351,6 +360,7 @@ export async function setListingPaused(id: string, paused: boolean): Promise<voi
   if (listing?.status === "approved") {
     const saved = await services.listings.setPaused(id, paused);
     if (saved) await syncListingPictures(services, saved);
+    refreshSite();
   }
   revalidatePath("/listings", "layout");
 }
@@ -362,6 +372,7 @@ export async function deleteListing(id: string): Promise<void> {
     await services.listings.remove(id);
     // The price list stays: enquiry chats may link to it.
     await removeUploads([listing.cover]);
+    refreshIfPublic(listing);
   }
   revalidatePath("/listings", "layout");
   redirect("/listings?deleted=1");

@@ -11,11 +11,13 @@ import t from "./tokens.module.css";
 
 // The frame every clean What's on page sits in.
 
-export function CleanPage({ children }: { children: ReactNode }) {
+/** `events`: whether it's a What's on page (see EventsHeader). */
+export function CleanPage({ children, events }: { children: ReactNode; events?: boolean }) {
   return (
     <div className={t.page}>
       <EventsHeader
         design="clean"
+        events={events}
         searchIcon={<SearchIcon />}
         classes={{
           header: s.header,

@@ -1,17 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { platformToday } from "@bloom/core";
 import { DESIGN_COOKIE } from "@bloom/design-kit";
-import { designFromCookie, isEventsDesign } from "@/events/lib/design";
+import { designFromCookie } from "@/events/lib/design";
 import { periodOfPath } from "@/events/lib/periods";
-import { siteMode } from "@/lib/site-mode";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const [first] = pathname.split("/").filter(Boolean);
 
-  // What's on: each design is a static copy under /<design>/events; the
-  // visitor's design cookie picks one, and the address bar keeps /events.
-  if (first === "events") {
+  // What's on, activities and providers: each design is a static copy under
+  // /<design>/…; the visitor's design cookie picks one, and the address bar
+  // keeps the plain address.
+  if (first && PAGES.has(first)) {
     const design = designFromCookie(request.cookies.get(DESIGN_COOKIE)?.value);
     const url = request.nextUrl.clone();
     // /events/today and the like are built per day (see their page).
@@ -19,13 +19,11 @@ export function proxy(request: NextRequest) {
     url.pathname = period ? `/${design}/events/when/${period}/${platformToday()}` : `/${design}${pathname}`;
     return NextResponse.rewrite(url);
   }
-  // The design copies are internal only (any other first segment is a 404 already).
-  if (first && isEventsDesign(first)) return new NextResponse("Not found", { status: 404 });
-
-  // Before launch, public pages other than the coming-soon page send visitors home.
-  if (siteMode() === "full") return NextResponse.next();
-  return NextResponse.redirect(new URL("/", request.url), 307);
+  // The design copies are internal only.
+  return new NextResponse("Not found", { status: 404 });
 }
+
+const PAGES = new Set(["events", "activities", "listings", "providers"]);
 
 export const config = {
   matcher: [
@@ -34,7 +32,9 @@ export const config = {
     "/events/:slug([^/.]+)",
     "/clean/:path*",
     "/warm/:path*",
-    "/listings/:path*",
-    "/providers/:path*",
+    "/activities",
+    "/activities/:category([^/.]+)",
+    "/listings/:id([^/.]+)",
+    "/providers/:slug([^/.]+)",
   ],
 };

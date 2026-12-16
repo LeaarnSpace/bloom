@@ -13,8 +13,8 @@ import {
   type FormState,
 } from "@bloom/core";
 import { adImageVariants, UnreadableImageError } from "@bloom/media";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
-import { refreshSiteEvents } from "@/lib/site-refresh";
 import { parseAdForm } from "@/lib/ad-input";
 import { alreadyDecided, parseDecision } from "@/lib/review";
 import { adServices } from "@/services";
@@ -70,7 +70,7 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
 
   if (!existing) {
     const created = await ads.create(input);
-    await refreshSiteEvents();
+    refreshSite();
     redirect(`${adPath(created.id)}?saved=1`);
   }
 
@@ -85,7 +85,7 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
   // the ad off the CDN.
   if (newImageKey) await quietly(deleteAdImage(services, existing.imageKey));
   else if (resubmitted) await quietly(syncAdImage(services, saved));
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${adPath(saved.id)}?saved=${resubmitted ? "review" : "1"}`);
 }
 
@@ -110,7 +110,7 @@ export async function reviewAd(id: string, state: FormState, formData: FormData)
   if (!saved) return formFailure(state, { message: "This ad no longer exists." });
   if (saved.status !== "approved") await quietly(syncAdImage(services, saved));
   await logDecision(admin, "ad", id, parsed.decision);
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${adPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -125,7 +125,7 @@ export async function setAdPaused(id: string, paused: boolean) {
   const saved = await services.ads.setPaused(id, paused);
   if (!saved) redirect("/ads");
   await logDecision(admin, "ad", id, { status: paused ? "paused" : "resumed" });
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${adPath(id)}?decided=${paused ? "paused" : "resumed"}`);
 }
 
@@ -135,7 +135,7 @@ export async function deleteAd(id: string) {
   const services = adServices();
   const deleted = await services.ads.delete(id);
   if (deleted) await quietly(deleteAdImage(services, deleted.imageKey));
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`/ads?deleted=${encodeURIComponent(deleted?.name ?? "the ad")}`);
 }
 

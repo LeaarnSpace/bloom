@@ -5,7 +5,7 @@ import { DesignToggle } from "../shared/design-toggle";
 import { Hero, SiteHeader } from "../shared/masthead";
 import { reveal, Words } from "../shared/motion";
 import { TapHover } from "../shared/tap-hover";
-import { copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
+import { categoryHref, copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
 import atom from "./icons/atom.png";
 import book from "./icons/book.png";
 import brain from "./icons/brain.png";
@@ -27,7 +27,8 @@ import s from "./styles.module.css";
 // Warm's look, clean's words (shared/content): clean leads the text, so warm's
 // own Figma labels and notes aren't shown. Figma's quirk kept:
 // "Creative & Expressive Arts" reuses the dumbbell icon.
-// Cards and footer links are plain text until their pages exist.
+// A category card links to its activities once it has some; footer links are
+// plain text until their pages exist.
 // Sections reveal on scroll (shared/motion): titles word by word, the rest rises in.
 
 const interestIcons: Record<string, CardIcon> = {
@@ -48,7 +49,7 @@ const specialNeedsIcons: Record<string, CardIcon> = {
   seb: faces,
 };
 
-export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl }: ComingSoonProps) {
+export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl, openCategories }: ComingSoonProps) {
   return (
     <div className={s.page}>
       <SiteHeader
@@ -70,7 +71,12 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
             </div>
             <div className={s.grid}>
               {interestCategories.map((c) => (
-                <CategoryCard key={c.key} category={c} icon={interestIcons[c.key]!} />
+                <CategoryCard
+                  key={c.key}
+                  category={c}
+                  icon={interestIcons[c.key]!}
+                  href={categoryHref(c.key, openCategories)}
+                />
               ))}
             </div>
           </section>

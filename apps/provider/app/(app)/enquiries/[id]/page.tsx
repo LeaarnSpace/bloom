@@ -1,3 +1,4 @@
+import { datesLine } from "@bloom/core";
 import {
   ActivityCard,
   Avatar,
@@ -15,7 +16,7 @@ import {
 import type { Metadata } from "next";
 import { sendReply } from "@/app/actions/enquiries";
 import { ENQUIRY_STATUS, ageBandLabel, firstName } from "@/lib/enquiry-view";
-import { cardProps, datesLine } from "@/lib/listing-view";
+import { cardProps } from "@/lib/listing-view";
 import { requireEnquiry } from "@/lib/session";
 import { fileUrl } from "@/lib/uploads";
 import { services } from "@/services";

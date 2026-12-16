@@ -5,7 +5,7 @@ import { DesignToggle } from "../shared/design-toggle";
 import { Hero, SiteHeader } from "../shared/masthead";
 import { reveal, Words } from "../shared/motion";
 import { TapHover } from "../shared/tap-hover";
-import { copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
+import { categoryHref, copyright, homeCopy, interestCategories, specialNeedsCategories } from "../shared/content";
 import { interestArt, specialNeedsArt } from "./art";
 import { CategoryCard } from "./CategoryCard";
 import f from "../shared/footer.module.css";
@@ -13,7 +13,8 @@ import l from "../shared/layout.module.css";
 import s from "./styles.module.css";
 
 // Design B — "Clean". Figma node 2576:53971 (Bloom Homepage - Temp (Coming soon)).
-// Built as drawn: category cards and footer links are plain text until their pages exist.
+// Built as drawn: a category card links to its activities once it has some; footer
+// links are plain text until their pages exist.
 // Sections reveal on scroll (shared/motion): titles word by word, the rest rises in.
 
 // Each card's hover background, in order (Figma: "Hover V1" to "Hover V8",
@@ -22,7 +23,7 @@ import s from "./styles.module.css";
 const cardHoverColors = ["#fef5e3", "#e3edf7", "#e7bfe2", "#c4f2c8", "#e4f7ee", "#fcf0dc", "#d2c5be", "#fcf8d4"];
 const hoverColor = (index: number) => cardHoverColors[index % cardHoverColors.length];
 
-export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl }: ComingSoonProps) {
+export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl, openCategories }: ComingSoonProps) {
   return (
     <div className={s.page}>
       <SiteHeader
@@ -44,6 +45,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
                 <CategoryCard
                   key={c.key}
                   category={c}
+                  href={categoryHref(c.key, openCategories)}
                   art={interestArt[c.key as keyof typeof interestArt]}
                   hoverColor={hoverColor(i)}
                 />

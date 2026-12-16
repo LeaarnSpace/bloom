@@ -1,54 +1,7 @@
 /* Event page (Figma 1884:43439): 800 main + 48 + 392 side, as clean lays it
    out, in warm's look. */
 
-/* "Back + page tracking" */
-.crumbs {
-  padding-block: 1.125rem;
-}
-
-.crumbsInner {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.back {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.5rem;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.path {
-  display: flex;
-  min-width: 0;
-  gap: 0.5rem;
-  color: var(--soft-text);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.path li {
-  white-space: nowrap;
-}
-
-.path li + li::before {
-  margin-right: 0.5rem;
-  content: "/";
-}
-
-.path li:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 @media (hover: hover) {
-  .back:hover,
-  .path a:hover,
   .reportLink:hover,
   .directions:hover {
     text-decoration: underline;
@@ -763,7 +716,6 @@
 
 /* Drawn only on phones: the back link's "to events" and the fact labels (in
    place of the icon tiles). */
-.backMore,
 .factLabel {
   display: none;
 }
@@ -788,33 +740,8 @@
    the price card under the title and the map before the dates. Text sizes are
    clean's (1939:33216): 15 to read, 14 for notes and dates, 12 for labels. */
 @media (max-width: 47.9375em) {
-  .crumbs {
-    padding-block: 0.5625rem;
-  }
-
-  .crumbsInner {
-    justify-content: center;
-  }
-
-  .path {
-    display: none;
-  }
-
-  .back {
-    align-self: center;
-  }
-
-  .back svg {
-    width: 0.875rem;
-    height: auto;
-  }
-
   .mediaPlaceholder {
     width: 4.5rem;
-  }
-
-  .backMore {
-    display: inline;
   }
 
   .columns {
@@ -1312,5 +1239,27 @@
 
   .similarPrice {
     font-weight: 500;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height, so the title
+   goes beside the picture. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .head {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .intro {
+    gap: 0.75rem;
+  }
+
+  .title {
+    margin-top: 0;
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
   }
 }

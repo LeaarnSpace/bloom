@@ -1,53 +1,5 @@
 /* Event details (1514:1952). */
 
-.crumbs {
-  padding: 1.25rem 0;
-  background: var(--field);
-}
-
-.crumbsInner {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.back {
-  color: var(--link);
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.path {
-  display: flex;
-  min-width: 0;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.path li {
-  white-space: nowrap;
-}
-
-.path li + li::before {
-  margin-right: 0.5rem;
-  content: "/";
-}
-
-.path li:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (hover: hover) {
-  .path a:hover,
-  .back:hover {
-    text-decoration: underline;
-  }
-}
-
 /* Head (picture, title) and body (facts and the rest) in the left column, the
    price card beside them; on narrower screens the card sits between the two. */
 .columns {
@@ -494,15 +446,6 @@
 /* Phones ("Mobile — Event details" 1939:33216): one 16px-gapped column,
    labelled facts, the price card under the title. */
 @media (max-width: 47.9375em) {
-  .crumbs {
-    padding: 1rem 0 0;
-    background: none;
-  }
-
-  .path {
-    display: none;
-  }
-
   .columns {
     padding-block: 1rem 1.5rem;
   }
@@ -820,5 +763,40 @@
 
   .similar {
     padding: 2rem 0 2.5rem;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height, so the title
+   goes beside the picture. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .columns {
+    padding-top: 1rem;
+  }
+
+  .head {
+    display: grid;
+    grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  .cover {
+    grid-row: 1 / -1;
+  }
+
+  .tags,
+  .title,
+  .host {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .tags {
+    margin-top: 0;
+  }
+
+  .title {
+    font-size: 2.125rem;
+    line-height: normal;
+    letter-spacing: 0;
   }
 }

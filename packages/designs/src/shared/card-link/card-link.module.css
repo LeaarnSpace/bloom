@@ -1,0 +1,11 @@
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.link:focus-visible {
+  outline: 3px solid #004bad;
+  outline-offset: 3px;
+}

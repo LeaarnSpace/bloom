@@ -16,11 +16,23 @@
   --strip-line: #e2dece;
   --soft-text: #4d5c73;
   --share-line: var(--muted);
+  --crumbs-end: 0.5625rem;
+
+  /* Space at each side of the content: the gutter, or the notch if wider. */
+  --gutter: 4rem;
+  --side: max(var(--gutter), var(--safe-side));
+  /* How far something may stick out of the content and stay clear of the notch. */
+  --bleed: calc(var(--side) - var(--safe-side));
 
   min-height: 100vh;
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-manrope), system-ui, sans-serif;
+}
+
+/* Safari paints beside the notch, and past the ends of the page, in this. */
+body:has(> .page) {
+  background: #fffcee;
 }
 
 :where(.page) :where(h1, h2, h3, p, ul, ol, figure, fieldset, dl, dd) {
@@ -50,19 +62,19 @@
 /* Content column: 1312 wide at 1440 (64 each side). */
 .container {
   box-sizing: border-box;
-  width: min(82rem, 100% - 8rem);
+  width: min(82rem, 100% - 2 * var(--side));
   margin-inline: auto;
 }
 
 @media (max-width: 63.9375em) {
-  .container {
-    width: calc(100% - 3rem);
+  .page {
+    --gutter: 1.5rem;
   }
 }
 
 @media (max-width: 47.9375em) {
-  .container {
-    width: calc(100% - 2rem);
+  .page {
+    --gutter: 1rem;
   }
 }
 

@@ -1,6 +1,7 @@
 import { firstParam } from "@bloom/core";
 import { getActiveDesign } from "@bloom/designs/server";
 import { TrackView } from "@bloom/tracking/client";
+import { openCategories } from "@/activities/lib/catalogue";
 import { contactEmail } from "@/lib/contact";
 import { providerAppUrl } from "@/lib/provider-app";
 import { sharePreview } from "@/lib/share-preview";
@@ -17,13 +18,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const params = await searchParams;
 
   if (siteMode() === "coming-soon") {
-    const { id, selected, options, ui } = await getActiveDesign();
+    const [{ id, selected, options, ui }, open] = await Promise.all([getActiveDesign(), openCategories()]);
     return (
       <ui.ComingSoon
         signup={{ action: joinWaitlist, joined: firstParam(params.joined) === "1" }}
         designSwitcher={{ options, selected, activeId: id, action: setDesign }}
         contactEmail={contactEmail()}
         providerAppUrl={providerAppUrl()}
+        openCategories={open}
       />
     );
   }

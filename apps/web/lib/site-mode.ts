@@ -1,5 +1,5 @@
-// "coming-soon" (default): only the pre-launch page is public; other public
-// pages redirect to "/". "full": the whole site. Providers and staff sign in
+// What the home page shows. "coming-soon" (default): the launch page, whose
+// category cards open as activities arrive. "full": a placeholder search page. Providers and staff sign in
 // to their own apps (apps/provider, apps/backoffice), not here.
 export type SiteMode = "coming-soon" | "full";
 

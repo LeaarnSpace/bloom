@@ -1,5 +1,6 @@
-import { type CategoryCopy, comingSoonHover, exploreLabel } from "../shared/content";
+import { type CategoryCopy, comingSoonHover, exploreLabel, openHover } from "../shared/content";
 import { hoverGroup } from "../shared/hover-group";
+import { CardLink } from "../shared/card-link";
 import { reveal } from "../shared/motion";
 import { ArrowUpRight } from "./icons";
 import s from "./styles.module.css";
@@ -17,11 +18,14 @@ export function CategoryCard({
   category,
   icon,
   tall,
-  hoverLabel = comingSoonHover.explore,
+  href,
+  hoverLabel = (href ? openHover : comingSoonHover).explore,
 }: {
   category: CategoryCopy;
   icon: CardIcon;
   tall?: boolean;
+  /** The category's activities; the whole card links there. */
+  href?: string;
   hoverLabel?: string;
 }) {
   return (
@@ -44,6 +48,7 @@ export function CategoryCard({
           {hoverLabel}
         </p>
       )}
+      {href && <CardLink href={href} label={category.title} />}
     </article>
   );
 }

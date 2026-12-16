@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
 import { parseEventForm } from "@/lib/event-input";
 import { alreadyDecided, NOTE_MAX, parseDecision } from "@/lib/review";
-import { refreshSiteEvents } from "@/lib/site-refresh";
 import {
   EVENT_PICTURE_UPLOAD_MAX_BYTES,
   pictureFromPage,
@@ -41,7 +41,7 @@ export async function reviewEvent(id: string, state: FormState, formData: FormDa
   const saved = await eventServices().events.review(id, parsed.decision);
   if (!saved) return formFailure(state, { message: "This event no longer exists." });
   await logDecision(admin, "event", id, parsed.decision);
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${eventPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -131,7 +131,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
       await logDecision(admin, "event", id, decision);
     }
   }
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${eventPath(id)}?saved=1${pictureNote ? `&nopicture=${encodeURIComponent(pictureNote)}` : ""}`);
 }
 
@@ -160,7 +160,7 @@ export async function fetchEventPicture(id: string, _state: PictureFetchState): 
       error: error instanceof PictureError ? error.message : "The picture couldn’t be fetched. Try again in a moment.",
     };
   }
-  await refreshSiteEvents();
+  refreshSite();
   revalidatePath(eventPath(id));
   return { done: true };
 }
@@ -205,7 +205,7 @@ export async function savePictureCrops(
     return { error: error instanceof PictureError ? error.message : "The crop couldn’t be saved. Try again." };
   }
   await events.update(id, { ...event, ...crops });
-  await refreshSiteEvents();
+  refreshSite();
   revalidatePath(eventPath(id));
   return { saved: true };
 }
@@ -216,7 +216,7 @@ export async function removeEvent(id: string, formData: FormData) {
   const note = text(formData, "note").slice(0, NOTE_MAX) || undefined;
   await eventServices().events.remove(id, note);
   await logDecision(admin, "event", id, { status: "removed", note });
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`${eventPath(id)}?decided=removed`);
 }
 
@@ -226,7 +226,7 @@ export async function deleteEvent(id: string, title: string) {
   const event = await events.getById(id);
   await events.delete(id);
   if (event) await quietly(removeEventPicture(eventPictureStores(), event));
-  await refreshSiteEvents();
+  refreshSite();
   redirect(`/events?status=all&deleted=${encodeURIComponent(title)}`);
 }
 

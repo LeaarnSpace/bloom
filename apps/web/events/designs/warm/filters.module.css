@@ -322,6 +322,8 @@ fieldset.section > .heading,
   /* "Filter sheet - mobile" (2970:46102): docked under the header, rounded
      top corners; header and buttons stay put while the groups scroll. */
   .panel[popover] {
+    --sheet-side: max(1.25rem, var(--safe-side));
+
     position: fixed;
     inset: 4rem 0 0;
     gap: 0;
@@ -330,7 +332,7 @@ fieldset.section > .heading,
     height: auto;
     max-height: none;
     margin: 0;
-    padding: 0 1.25rem;
+    padding: 0 var(--sheet-side);
     overflow-y: auto;
     border: 0;
     border-radius: 1.625rem 1.625rem 0 0;
@@ -354,8 +356,8 @@ fieldset.section > .heading,
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 0;
-    margin: 0 -1.25rem;
-    padding: 0.5rem 1.25rem 0.75rem;
+    margin: 0 calc(-1 * var(--sheet-side));
+    padding: 0.5rem var(--sheet-side) 0.75rem;
     border-bottom: 1px solid #d8d3c4;
     background: var(--page);
   }
@@ -525,8 +527,8 @@ fieldset.section > .heading,
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin: auto -1.25rem 0;
-    padding: 0.75rem 1.25rem 1.75rem;
+    margin: auto calc(-1 * var(--sheet-side)) 0;
+    padding: 0.75rem var(--sheet-side) max(1.75rem, var(--safe-bottom));
     border-top: 1px solid #d8d3c4;
     background: var(--page);
   }
@@ -592,4 +594,22 @@ fieldset.section > .heading,
 /* On a ticked (filled) chip. */
 .chip:has(:checked) .count {
   background: color-mix(in srgb, #ffffff 22%, transparent);
+}
+
+/* A phone held sideways: wide, but hardly any height: leave most of it to the groups. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .panel[popover] {
+    inset: 0.5rem 0 0;
+  }
+
+  .top {
+    /* The groups are taller than the sheet here; without this it's squashed. */
+    flex: none;
+    padding-bottom: 0.25rem;
+  }
+
+  .applyBar {
+    padding-top: 0.5rem;
+    padding-bottom: max(0.5rem, var(--safe-bottom));
+  }
 }

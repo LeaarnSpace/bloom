@@ -248,6 +248,8 @@ details[open] > summary .toggle [data-plus] {
   }
 
   .card[popover] {
+    --sheet-side: max(1.25rem, var(--safe-side));
+
     position: fixed;
     inset: 0;
     width: 100%;
@@ -255,7 +257,7 @@ details[open] > summary .toggle [data-plus] {
     height: 100%;
     max-height: none;
     margin: 0;
-    padding: 0 1.25rem;
+    padding: 0 var(--sheet-side);
     overflow-y: auto;
     border: 0;
     border-radius: 0;
@@ -286,8 +288,8 @@ details[open] > summary .toggle [data-plus] {
     gap: 1.25rem;
     box-sizing: border-box;
     height: 4.5rem;
-    margin: 0 -1.25rem;
-    padding: 0 0.625rem 0 1.25rem;
+    margin: 0 calc(-1 * var(--sheet-side));
+    padding: 0 max(0.625rem, var(--safe-side)) 0 var(--sheet-side);
     border-bottom: 1px solid var(--soft-line);
     background: #ffffff;
   }
@@ -437,8 +439,8 @@ details[open] > summary .toggle [data-plus] {
     bottom: 0;
     display: flex;
     gap: 0.75rem;
-    margin: auto -1.25rem 0;
-    padding: 1rem 1.25rem;
+    margin: auto calc(-1 * var(--sheet-side)) 0;
+    padding: 1rem var(--sheet-side) max(1rem, var(--safe-bottom));
     border-top: 1px solid var(--soft-line);
     background: #ffffff;
   }
@@ -554,4 +556,21 @@ details[open] > summary .toggle [data-plus] {
 }
 .sub > summary .count + .toggle {
   margin-left: 0;
+}
+
+/* A phone held sideways: wide, but hardly any height: leave most of it to the groups. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .head {
+    height: 3.25rem;
+  }
+
+  .applyBar {
+    padding-top: 0.5rem;
+    padding-bottom: max(0.5rem, var(--safe-bottom));
+  }
+
+  .applyClear,
+  .apply {
+    height: 2.5rem;
+  }
 }

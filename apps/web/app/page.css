@@ -1,0 +1,19 @@
+/* For every page: home, What's on and activities, both designs.
+
+   iPhones held sideways. The page runs under the notch and the home bar
+   (viewportFit "cover" in each layout), so its colours reach the edges; these
+   are how far content keeps in. Both are 0 on every other screen. Safari gives
+   both sides the same inset, whichever side the notch is on.
+
+   What's on and activities use them through --side (tokens.module.css), the
+   home page in packages/designs (layout.module.css), so anything in a container,
+   the header, the footer or a sheet is clear of the notch already. */
+
+html {
+  --safe-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Safari enlarges some of the text when a phone is turned. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}

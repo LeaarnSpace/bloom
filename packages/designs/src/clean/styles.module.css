@@ -19,6 +19,11 @@
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
 
+/* Safari paints beside the notch, and past the ends of the page, in this. */
+body:has(> .page) {
+  background: #ffffff;
+}
+
 /* Zero specificity so section rules below can set margins. */
 :where(.page) :where(h1, h2, h3, p, ul) {
   margin: 0;

@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 
-// Saved events live in this browser only (there are no parent accounts yet).
+// Saved events and activities live in this browser only (there are no parent
+// accounts yet). Their ids never clash, so one list holds both.
 const KEY = "bloom-saved-events";
 const listeners = new Set<() => void>();
 
