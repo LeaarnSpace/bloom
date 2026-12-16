@@ -41,7 +41,7 @@ export function periodOfView(view: View, date: LocalDate | undefined, today: Loc
 export const periodHref = (period: Period, today: LocalDate) => withBase(`/${period}?d=${today}`);
 
 export interface PeriodText {
-  /** "What’s on for kids this weekend" */
+  /** "Fun events for kids this weekend", as the page's heading says. */
   title: string;
   /** "this weekend" */
   when: string;
@@ -56,7 +56,7 @@ export function periodText(period: Period, today: LocalDate): PeriodText {
   // The weekends view goes on to later weekends; the period is only the first.
   const to = period === "this-weekend" ? plan.groups[0]!.to : plan.to;
   return {
-    title: `What’s on for kids ${plan.titleEnd}`,
+    title: `Fun events for kids ${plan.titleEnd}`,
     when: plan.titleEnd,
     range: rangeLabel(plan.from, to),
     from: plan.from,
@@ -64,31 +64,23 @@ export function periodText(period: Period, today: LocalDate): PeriodText {
   };
 }
 
-/** The events on in a period, each once: Spotlight ones first, then the soonest. */
-export function periodEvents(events: CardEvent[], period: Period, today: LocalDate): CardEvent[] {
+/** How many events are on in a period (one on several days counts once). */
+export function periodCount(events: CardEvent[], period: Period, today: LocalDate): number {
   const { from, to } = periodText(period, today);
   const weekdays = period === "this-weekend" ? WEEKEND : undefined;
   const { occurrences } = searchCards(events, { from, to, weekdays, sort: "soonest" });
-  const once = [...new Map(occurrences.map(({ event }) => [event.id, event])).values()];
-  const spotlight = (e: CardEvent) => Number(e.tier === "spotlight");
-  return once.sort((a, b) => spotlight(b) - spotlight(a));
+  return new Set(occurrences.map(({ event }) => event.id)).size;
 }
 
-const NAMED = 3;
-
-/** The line under the preview's title: "Sip & Paint, Little Splash, Chess Club and 9 more". */
-export function periodSummary(events: CardEvent[]): string {
-  if (!events.length) return "New events are added every week. See what’s coming up on Bloom.";
-  const names = events.slice(0, NAMED).map((e) => e.title);
-  const more = events.length - names.length;
-  if (more) return `${names.join(", ")} and ${more} more`;
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!;
+/** The bold line under the preview picture: "There are 12 events this week". */
+export function periodHeadline(count: number, when: string): string {
+  if (!count) return `See what’s on for kids ${when}`;
+  return count === 1 ? `There is 1 event ${when}` : `There are ${count} events ${when}`;
 }
 
 /** Pages and files kept per day are only made for days around now, so nobody can fill the cache with others. */
 export const isNearToday = (day: string, today: LocalDate): day is LocalDate =>
   isLocalDate(day) && day >= addDays(today, -1) && day <= addDays(today, 1);
 
-/** The preview picture's address; `count` changes it when events come or go. */
-export const periodImageUrl = (period: Period, day: LocalDate, count: number) =>
-  withBase(`/share/when/${period}/${day}?v=${count}`);
+/** The preview picture's address. */
+export const periodImageUrl = (period: Period, day: LocalDate) => withBase(`/share/when/${period}/${day}`);

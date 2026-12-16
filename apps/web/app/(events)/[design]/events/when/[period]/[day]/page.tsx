@@ -7,10 +7,10 @@ import { lagosToday } from "@/events/lib/listing";
 import {
   isNearToday,
   isPeriod,
-  periodEvents,
+  periodCount,
+  periodHeadline,
   periodImageUrl,
   periodSearch,
-  periodSummary,
   periodText,
 } from "@/events/lib/periods";
 import { sharePreview } from "@/lib/share-preview";
@@ -31,12 +31,16 @@ function checked({ period, day }: Params) {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { period, day } = checked(await params);
-  const events = periodEvents(await loadCatalogue(day), period, day);
-  const { title, range } = periodText(period, day);
+  const count = periodCount(await loadCatalogue(day), period, day);
+  const { title, when, range } = periodText(period, day);
   return {
     title,
-    description: periodSummary(events),
-    ...sharePreview({ title, url: periodImageUrl(period, day, events.length), alt: `${title}, ${range}` }),
+    description: "Explore on Bloom",
+    ...sharePreview({
+      title: periodHeadline(count, when),
+      url: periodImageUrl(period, day),
+      alt: `${title}, ${range}`,
+    }),
   };
 }
 

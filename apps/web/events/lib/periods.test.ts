@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { CardEvent } from "./card-event";
 import {
   isNearToday,
-  periodEvents,
+  periodCount,
+  periodHeadline,
   periodHref,
   periodOfPath,
   periodOfView,
   periodSearch,
-  periodSummary,
   periodText,
 } from "./periods";
 import { paramsFrom } from "./params";
@@ -34,27 +34,22 @@ const events = [
   event("Next Sat", "2026-12-26"),
   event("Daily", "2026-12-01", { repeats: "daily", repeatUntil: "2026-12-31" }),
 ];
-const names = (period: Parameters<typeof periodEvents>[1], day = today) =>
-  periodEvents(events, period, day).map((e) => e.id);
-
 describe("periods", () => {
   it("cover today, the rest of the week, or this weekend only", () => {
-    expect(periodText("today", today)).toMatchObject({ title: "What’s on for kids today", range: "Wed 16 Dec" });
+    expect(periodText("today", today)).toMatchObject({ title: "Fun events for kids today", range: "Wed 16 Dec" });
     expect(periodText("this-week", today).range).toBe("Wed 16 – Sun 20 Dec");
     expect(periodText("this-weekend", today)).toMatchObject({ when: "this weekend", range: "Sat 19 – Sun 20 Dec" });
     expect(periodText("this-weekend", "2026-12-20").range).toBe("Sun 20 Dec");
   });
-  it("list each event once, Spotlight first", () => {
-    expect(names("today").sort()).toEqual(["Daily", "Wed"]);
-    expect(names("this-week")[0]).toBe("Sun");
-    expect(names("this-week").sort()).toEqual(["Daily", "Fri", "Sat", "Sun", "Wed"]);
-    expect(names("this-weekend").sort()).toEqual(["Daily", "Sat", "Sun"]);
+  it("count each event once", () => {
+    expect(periodCount(events, "today", today)).toBe(2);
+    expect(periodCount(events, "this-week", today)).toBe(5);
+    expect(periodCount(events, "this-weekend", today)).toBe(3);
   });
-  it("name a few events", () => {
-    expect(periodSummary(events)).toBe("Wed, Fri, Sat and 3 more");
-    expect(periodSummary(events.slice(0, 2))).toBe("Wed and Fri");
-    expect(periodSummary(events.slice(0, 1))).toBe("Wed");
-    expect(periodSummary([])).toContain("New events");
+  it("say how many events there are", () => {
+    expect(periodHeadline(12, "this week")).toBe("There are 12 events this week");
+    expect(periodHeadline(1, "today")).toBe("There is 1 event today");
+    expect(periodHeadline(0, "today")).toBe("See what’s on for kids today");
   });
   it("match paths and date views", () => {
     expect(periodOfPath("/events/this-week")).toBe("this-week");
