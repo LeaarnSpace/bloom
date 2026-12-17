@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Sparkline } from "./Sparkline";
 import type { ChartTone } from "./TrendChart";
+import { cx } from "@bloom/core";
 import s from "./Display.module.css";
 
 // Summary tile (Figma 439:9493): the figure over a muted label, with an
@@ -31,7 +32,7 @@ export function StatTile({
   density?: "regular" | "compact";
 }) {
   const compact = density === "compact";
-  const className = [s.stat, tone && s[`stat-${tone}`], compact && s.statCompact].filter(Boolean).join(" ");
+  const className = cx(s.stat, tone && s[`stat-${tone}`], compact && s.statCompact);
   const body = (
     <>
       <span className={s.statLabel}>

@@ -3,6 +3,7 @@
 // only while the record they belong to is approved, and taken down otherwise.
 import type { PublicFiles } from "./ads";
 import type { FileStorage, StoredFile } from "./files";
+import type { ProviderRepository } from "./ports";
 
 /** Widths made for each kind of picture: card/phone size and twice that for sharp screens. */
 export const PICTURE_SIZES = {
@@ -20,6 +21,16 @@ export const pictureUrl = (baseUrl: string, file: StoredFile, width: number) =>
 interface PictureServices {
   files: FileStorage;
   publicFiles?: PublicFiles;
+  // When given, pictures of a provider hidden from the site (deactivated, or
+  // an account suspected of fraud: isHiddenFromSite) are never published,
+  // whatever the record's status. Services always has it.
+  providers?: Pick<ProviderRepository, "getPublicById">;
+}
+
+// False when the provider is hidden from the site (getPublicById is null for those).
+async function providerOnSite(services: PictureServices, providerId: string | undefined): Promise<boolean> {
+  if (!services.providers || !providerId) return true;
+  return !!(await services.providers.getPublicById(providerId));
 }
 
 async function publish({ files, publicFiles }: PictureServices, file: StoredFile) {
@@ -46,15 +57,29 @@ export async function syncPicture(services: PictureServices, file: StoredFile | 
   await (visible ? publish(services, file) : unpublish(services, file));
 }
 
-/** A listing's cover is public only while the listing is approved and not paused. */
-export const syncListingPictures = (
+/**
+ * A listing's cover is public only while the listing is approved and not
+ * paused, and its provider is on the site.
+ */
+export async function syncListingPictures(
   services: PictureServices,
-  listing: { status: string; pausedAt?: string; cover?: StoredFile },
-) => syncPicture(services, listing.cover, listing.status === "approved" && !listing.pausedAt);
+  listing: { providerId?: string; status: string; pausedAt?: string; cover?: StoredFile },
+) {
+  if (!listing.cover) return;
+  const visible =
+    listing.status === "approved" && !listing.pausedAt && (await providerOnSite(services, listing.providerId));
+  await syncPicture(services, listing.cover, visible);
+}
 
-/** A provider's logo is public only while the provider is approved. */
-export const syncProviderPictures = (services: PictureServices, provider: { status: string; logo?: StoredFile }) =>
-  syncPicture(services, provider.logo, provider.status === "approved");
+/** A provider's logo is public only while the provider is approved and on the site. */
+export async function syncProviderPictures(
+  services: PictureServices,
+  provider: { id?: string; status: string; logo?: StoredFile },
+) {
+  if (!provider.logo) return;
+  const visible = provider.status === "approved" && (await providerOnSite(services, provider.id));
+  await syncPicture(services, provider.logo, visible);
+}
 
 /** Deletes an upload everywhere: its public copies, its sizes and the file. */
 export async function removeUpload(services: PictureServices, file: StoredFile | undefined): Promise<void> {

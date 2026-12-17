@@ -13,6 +13,7 @@ import type {
 } from "@bloom/core";
 import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
 import type { Database } from "./client";
+import { toId } from "./ids";
 import { adDailyStats, ads } from "./schema";
 
 type AdRow = typeof ads.$inferSelect;
@@ -37,9 +38,6 @@ function toAd(row: AdRow): Ad {
     reviewedAt: row.reviewedAt?.toISOString(),
   };
 }
-
-// Ids are bigints; anything else can't match a row.
-const toId = (id: string) => (/^\d{1,18}$/.test(id) ? Number(id) : null);
 
 const columns = (input: AdInput) => ({
   ...input,
@@ -153,6 +151,18 @@ export function createPostgresAdStats(db: Database): AdStats {
       return Object.fromEntries(
         rows.map((r) => [String(r.adId), { impressions: r.impressions, clicks: r.clicks }]),
       ) as Record<string, AdTotals>;
+    },
+    async totalsByAd(from, to) {
+      const rows = await db
+        .select({
+          adId: adDailyStats.adId,
+          impressions: sql<number>`sum(${adDailyStats.impressions})::int`,
+          clicks: sql<number>`sum(${adDailyStats.clicks})::int`,
+        })
+        .from(adDailyStats)
+        .where(and(gte(adDailyStats.day, from), lte(adDailyStats.day, to)))
+        .groupBy(adDailyStats.adId);
+      return new Map(rows.map((r) => [String(r.adId), { impressions: r.impressions, clicks: r.clicks }]));
     },
   };
 }

@@ -3,14 +3,15 @@
    Sizes in rem (Figma px / 16); borders in px. Breakpoints in em. */
 
 .page {
-  --page: #fffbe8;
-  --surface: #fffcee;
-  --ink: #0e1b34;
-  --muted: #4a4d6a;
-  --sky: #b4dcf1;
-  --butter: #faeeae;
-  --marigold: #fae784;
-  --endorsement: #004bad;
+  composes: palette from "./palette.module.css";
+  --page: var(--warm-page);
+  --surface: var(--warm-surface);
+  --ink: var(--warm-ink);
+  --muted: var(--warm-muted);
+  --sky: var(--warm-sky);
+  --butter: var(--warm-butter);
+  --marigold: var(--warm-marigold);
+  --endorsement: var(--warm-endorsement);
 
   min-height: 100vh;
   background: var(--page);
@@ -257,12 +258,6 @@ body:has(> .page) {
 
 .needs {
   align-items: end;
-}
-
-.infoIcon {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
 }
 
 /* Email sign-up */

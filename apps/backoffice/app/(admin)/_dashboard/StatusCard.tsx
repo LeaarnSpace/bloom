@@ -1,6 +1,6 @@
+import { formatCount } from "@bloom/core";
 import Link from "next/link";
 import { ClickableCard, NavIcon } from "@/ui";
-import { formatCount } from "@/lib/format";
 import s from "./dashboard.module.css";
 
 export type StatusTone = "green" | "amber" | "red" | "grey";

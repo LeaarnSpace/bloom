@@ -1,20 +1,19 @@
 import Link from "next/link";
-import { categoryBySlug } from "@bloom/core";
-import { routes } from "@bloom/design-kit";
+import { cx } from "@bloom/core";
 import { ActivityPicture } from "@/activities/components/ActivityPicture";
 import { ShareActivity } from "@/activities/components/ShareActivity";
 import { placeText } from "@/activities/lib/card";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
 import type { ActivityPage } from "@/activities/lib/detail";
-import { activityFacts, basisText, DETAIL_COPY } from "@/activities/lib/detail-copy";
+import { RatingScore } from "@/activities/components/DetailParts";
+import { activityCrumbs, activityEyebrow, activityFacts, basisText, DETAIL_COPY } from "@/activities/lib/detail-copy";
 import { providerHref } from "@/activities/lib/paths";
-import { Crumbs } from "@/events/components/Crumbs";
-import { EventMap } from "@/events/components/EventMap";
-import { BookmarkIcon, ShareIcon } from "@/events/components/icons";
-import { SaveButton } from "@/events/components/SaveButton";
-import { CleanPage } from "@/events/designs/clean/Shell";
-import t from "@/events/designs/clean/tokens.module.css";
-import { cx } from "@/events/lib/cx";
+import { Crumbs } from "@/site/components/Crumbs";
+import { EventMap } from "@/site/components/EventMap";
+import { BookmarkIcon, ShareIcon } from "@/site/components/icons";
+import { SaveButton } from "@/site/components/SaveButton";
+import { CleanPage } from "@/site/designs/clean/Shell";
+import t from "@/site/designs/clean/tokens.module.css";
 import { ActivityGrid } from "./ActivityCard";
 import { ContactButtons } from "./Contact";
 import { Avatar, Checks, Place, Rating, Report, Verified } from "./parts";
@@ -25,21 +24,13 @@ import s from "./detail.module.css";
 // then the price card, then the rest; side by side on wide screens.
 export function CleanActivity({ page }: { page: ActivityPage }) {
   const { card, provider } = page;
-  const category = routes.activities(card.category);
   return (
     <CleanPage events={false}>
-      <Crumbs
-        back={category}
-        path={[
-          { label: "Activities", href: routes.activities() },
-          { label: categoryBySlug(card.category)!.short, href: category },
-          { label: card.title },
-        ]}
-      />
+      <Crumbs {...activityCrumbs(card)} />
 
       <article className={cx(t.container, s.columns)} aria-labelledby="activity-title">
         <div className={s.head}>
-          <p className={cx(t.eyebrow, s.eyebrow)}>{[page.categoryName, card.tags[0]].filter(Boolean).join(" · ")}</p>
+          <p className={cx(t.eyebrow, s.eyebrow)}>{activityEyebrow(page)}</p>
           <h1 id="activity-title" className={s.title}>
             {card.title}
           </h1>
@@ -134,23 +125,10 @@ export function CleanActivity({ page }: { page: ActivityPage }) {
               <h2 id="reviews" className={cx(b.sectionTitle, s.eyebrowed)}>
                 {DETAIL_COPY.reviews}
               </h2>
-              <p className={s.score}>
-                <span className={s.average}>{card.rating.average.toFixed(1)}</span>
-                <span>
-                  {/* Five stars, coloured as far as the average. */}
-                  <span
-                    className={s.stars}
-                    style={{ "--stars": `${card.rating.average * 20}%` } as React.CSSProperties}
-                    role="img"
-                    aria-label={`${card.rating.average.toFixed(1)} out of 5`}
-                  >
-                    ★★★★★
-                  </span>
-                  <span className={s.small}>
-                    {card.rating.count} {card.rating.count === 1 ? "review" : "reviews"}
-                  </span>
-                </span>
-              </p>
+              <RatingScore
+                rating={card.rating}
+                classes={{ root: s.score, average: s.average, stars: s.stars, count: s.small }}
+              />
             </section>
           )}
 

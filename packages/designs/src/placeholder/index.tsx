@@ -6,9 +6,9 @@ import {
   type SearchBarProps,
   type ShellProps,
 } from "@bloom/design-kit";
+import { formatPrice, PRICE_ON_REQUEST } from "@bloom/core";
 import { BloomLogo } from "@bloom/brand-icon/logo";
 import { trackAttrs } from "@bloom/tracking";
-import { formatMoney } from "../format";
 import s from "./styles.module.css";
 
 // Placeholder for the home page after launch (search and listings). Activity and
@@ -53,7 +53,7 @@ function ListingCards({ listings }: { listings: ListingListProps["listings"] }) 
             <span className={s.tag}>{l.category}</span>
             <h3 className={s.title}>{l.title}</h3>
             <p className={s.meta}>{l.city}</p>
-            <p className={s.price}>{formatMoney(l.price)}</p>
+            <p className={s.price}>{formatPrice(l.price, PRICE_ON_REQUEST)}</p>
           </a>
         </li>
       ))}

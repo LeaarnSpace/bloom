@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { platformToday } from "@bloom/core";
 import { DESIGN_COOKIE } from "@bloom/design-kit";
-import { designFromCookie } from "@/events/lib/design";
+import { designFromCookie } from "@/site/lib/design";
 import { periodOfPath } from "@/events/lib/periods";
 
 export function proxy(request: NextRequest) {

@@ -1,5 +1,6 @@
-import { siteUrl } from "@/events/lib/site";
-import t from "@/events/designs/warm/tokens.module.css";
+import { PROVIDER_STRIP_COPY as COPY } from "@/activities/lib/copy";
+import { siteUrl } from "@/site/lib/site";
+import t from "@/site/designs/warm/tokens.module.css";
 import s from "./activities.module.css";
 
 /** The green "Run a children's programme?" strip (Figma 703:16144). */
@@ -9,12 +10,12 @@ export function ProviderStrip() {
       <div className={`${t.container} ${s.stripInner}`}>
         <div>
           <h2 id="run-a-programme" className={s.stripTitle}>
-            Run a children’s programme?
+            {COPY.title}
           </h2>
-          <p className={s.stripText}>Reach families looking for meaningful activities and experiences.</p>
+          <p className={s.stripText}>{COPY.lead}</p>
         </div>
         <a href={siteUrl.providerApp()} className={`${t.button} ${s.outline} ${s.stripButton}`}>
-          Become a provider&nbsp; →
+          {COPY.button}&nbsp; →
         </a>
       </div>
     </section>

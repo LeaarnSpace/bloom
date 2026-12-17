@@ -9,10 +9,13 @@ import s from "../_components/account.module.css";
 export const metadata: Metadata = { title: "Delete account" };
 
 export default async function DeleteAccountPage() {
-  await requireUser();
-  const provider = await getCurrentProvider();
+  const [, provider, retentionDays] = await Promise.all([
+    requireUser(),
+    getCurrentProvider(),
+    services.accounts.retentionDays(),
+  ]);
+  // The port has no count, so this reads the provider's listings to count them.
   const listings = provider ? (await services.listings.listByProvider(provider.id)).length : 0;
-  const retentionDays = await services.accounts.retentionDays();
 
   return (
     <>

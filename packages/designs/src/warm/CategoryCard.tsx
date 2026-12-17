@@ -1,3 +1,4 @@
+import { cx } from "@bloom/core";
 import { type CategoryCopy, comingSoonHover, exploreLabel, openHover } from "../shared/content";
 import { hoverGroup } from "../shared/hover-group";
 import { CardLink } from "../shared/card-link";
@@ -6,8 +7,6 @@ import { ArrowUpRight } from "./icons";
 import s from "./styles.module.css";
 
 export type CardIcon = { src: string };
-
-const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
 
 // Figma: "Category" component (310 x 250; 300 tall in the special-needs panel).
 // Hover follows Figma's "Coming soon animation" (set 1926:33315): the yellow dot
@@ -19,15 +18,14 @@ export function CategoryCard({
   icon,
   tall,
   href,
-  hoverLabel = (href ? openHover : comingSoonHover).explore,
 }: {
   category: CategoryCopy;
   icon: CardIcon;
   tall?: boolean;
   /** The category's activities; the whole card links there. */
   href?: string;
-  hoverLabel?: string;
 }) {
+  const hoverLabel = (href ? openHover : comingSoonHover).explore;
   return (
     <article {...reveal("rise", cx(s.card, tall && s.cardTall))} {...hoverGroup}>
       <span className={s.cardDot} aria-hidden="true" />

@@ -1,10 +1,10 @@
 "use client";
 
+import { cx } from "@bloom/core";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ToggleIcon } from "@/events/components/icons";
-import { cx } from "@/events/lib/cx";
-import { WIDE } from "@/events/components/FilterSheet";
-import f from "@/events/designs/clean/filters.module.css";
+import { ToggleIcon } from "@/site/components/icons";
+import { WIDE } from "@/site/components/FilterSheet";
+import f from "@/site/designs/clean/filters.module.css";
 import s from "./filters.module.css";
 
 /**

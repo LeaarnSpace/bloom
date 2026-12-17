@@ -1,6 +1,6 @@
 import { RoundupSignup } from "@/events/components/RoundupSignup";
-import s from "./landing.module.css";
-import t from "./tokens.module.css";
+import s from "@/site/designs/warm/landing.module.css";
+import t from "@/site/designs/warm/tokens.module.css";
 
 const CLASSES = {
   root: s.subscribe,

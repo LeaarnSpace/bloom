@@ -1,6 +1,5 @@
-import { ButtonLink, ButtonRow, Card, Lead, PageTitle, Section } from "@bloom/app-ui";
+import { ButtonLink, ButtonRow, Card, Lead, PageTitle, Section, SubmitButton } from "@bloom/app-ui";
 import type { Metadata } from "next";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import { deleteListing } from "@/app/actions/listings";
 import { requireListing } from "@/lib/session";
 import s from "../../_components/result.module.css";

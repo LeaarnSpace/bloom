@@ -1,0 +1,896 @@
+/* Hero: butter card, 2px ink border, 26 radius, a hard 8px shadow. */
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding: 2.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.625rem;
+  background: var(--butter);
+  box-shadow: 0 0.5rem 0 #0f1f40;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  max-width: 47.5rem;
+  min-width: 0;
+}
+
+.heroChip {
+  font-size: 0.625rem;
+  font-weight: 700;
+  cursor: default;
+}
+
+.heroChip:hover {
+  background: transparent;
+}
+
+.heroTitle {
+  font-size: clamp(2.75rem, 1.4rem + 3.6vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.0833;
+  letter-spacing: -0.03em;
+  color: #0e1b33;
+}
+
+.heroTitle strong {
+  font-weight: 700;
+}
+
+.heroLead {
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.quickChip {
+  min-height: 2.9375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.quickRule {
+  align-self: stretch;
+  width: 1px;
+  min-height: 2.9375rem;
+  background: #aaa485;
+}
+
+/* "Pick a date" and the share pill: always side by side, the same height. */
+.pickRow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.625rem;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.9375rem;
+  padding: 0.75rem 1.375rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pick:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.pick[aria-expanded="true"] {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* The same pill, with just the icon; dark while its panel is open, too. */
+.share {
+  composes: pick;
+  justify-content: center;
+  min-width: 2.9375rem;
+  padding-inline: 0.75rem;
+}
+
+.share:has(+ :popover-open) {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* "Subscribe card": 420 wide */
+.subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  box-sizing: border-box;
+  flex: none;
+  width: 26.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--page);
+}
+
+.subscribeEyebrow {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.subscribeIntro {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.subscribeTitle {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.subscribeLead {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+.subscribeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.channels {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fieldLabel {
+  color: var(--muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.fieldInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 3.625rem;
+  padding: 0.9375rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.5625rem;
+}
+
+.fieldInput::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.fieldInput:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.fieldError {
+  color: #b42318;
+  font-size: 0.8125rem;
+}
+
+.subscribeButton {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+/* Email and WhatsApp in one spot (the taller sets the height), each with its
+   button at the bottom, so nothing moves when switching. */
+.subscribePanels {
+  display: grid;
+}
+
+.subscribePanel {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.subscribePanel:not([data-active]) {
+  visibility: hidden;
+}
+
+/* WhatsApp: the channel, in a box the size and style of the email field
+   (clean's layout in warm's field style). */
+.channel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* The field's height; grows rather than crowds if the note wraps. */
+  min-height: 3.625rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #ffffff;
+}
+
+.channelIcon {
+  flex: none;
+  color: #25d366;
+}
+
+.channelName {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.channelNote {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* The thank-you that replaces the form. */
+.subscribeDone {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3125rem;
+}
+
+/* Filters beside the results: 380 + 48 + 882 at 1440. */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 4.5rem;
+}
+
+.resultsTitle {
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 3rem);
+  font-weight: 300;
+  line-height: 1.25;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 23.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 3rem;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-width: 0;
+}
+
+/* Below 1024: filter button and active filters, then the sort on the right
+   ("Filters + sort" 2966:47333). */
+.toolbar {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.chipRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.625rem;
+}
+
+/* With filters on, they get the row and the sort goes under, on the right. */
+.chipRow:has(.activeChips) {
+  flex-basis: 100%;
+}
+
+/* Runs off the right edge and scrolls sideways. */
+.activeChips {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0 calc(-1 * min(1rem, var(--bleed))) 0 0;
+  padding: 0 min(1rem, var(--bleed)) 0 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.activeChips::-webkit-scrollbar {
+  display: none;
+}
+
+.activeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.activeChip:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.sortForm {
+  display: flex;
+  margin-left: auto;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.sort svg {
+  flex: none;
+}
+
+.sortPrefix {
+  color: var(--placeholder);
+  font-weight: 500;
+}
+
+.sort select {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-weight: 500;
+  appearance: none;
+  cursor: pointer;
+}
+
+.sort:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* The round-up card sits in the hero, or after the results on phones. */
+.roundupPhone,
+.phoneSearch {
+  display: none;
+}
+
+/* Day strip: 64 high days, 11 apart, round see-through arrows over the ends. */
+.strip {
+  position: relative;
+}
+
+.stripTrack {
+  display: flex;
+  gap: 0.6875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.stripTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.stripButton {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.1875rem;
+  height: 2.1875rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(14 27 52 / 0.2);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.stripButton:first-child {
+  left: calc(-1 * min(1.125rem, var(--bleed)));
+}
+
+.stripButton:last-child {
+  right: calc(-1 * min(1.125rem, var(--bleed)));
+  color: #33363f;
+}
+
+.stripButton:disabled {
+  visibility: hidden;
+}
+
+.day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  min-width: 4.4375rem;
+  height: 4rem;
+  padding: 0.75rem 1.375rem;
+  border: 1px solid var(--strip-line);
+  border-radius: 0.5rem;
+  background: var(--page);
+  font-size: 0.8125rem;
+  scroll-snap-align: start;
+}
+
+.dayName {
+  font-weight: 600;
+}
+
+.day:hover {
+  border-color: var(--ink);
+}
+
+.day[aria-current] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* Result groups */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.groupTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  color: #0e1b33;
+}
+
+.groupRange {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* No results */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.emptyArt {
+  width: 20.75rem;
+  max-width: 80%;
+  height: auto;
+}
+
+.emptyTitle {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+}
+
+.emptyText {
+  max-width: 43.125rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.375rem;
+}
+
+/* "Clear all filters" and "Show this month", then other dates and places. */
+.emptyActions,
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.suggestions {
+  gap: 0.5rem;
+}
+
+/* "Show next week", once every result is shown. */
+.more {
+  display: flex;
+  justify-content: center;
+}
+
+/* "Showing 12 Events", at the end of the column (more load on scroll) */
+.showing {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: end;
+}
+
+/* Below 1440 the hero stacks its card; below 1024 filters become a sheet. */
+
+@media (max-width: 79.9375em) {
+  .columns {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subscribe {
+    width: auto;
+  }
+}
+
+@media (max-width: 63.9375em) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Only the sheet is left, and it lives in the top layer. */
+  .filters {
+    display: contents;
+  }
+
+  .toolbar {
+    display: flex;
+  }
+
+  .body {
+    margin-top: 3rem;
+  }
+
+  .sort {
+    font-size: 0.875rem;
+  }
+}
+
+/* Phones (Figma 2888:42108 and the other phone frames). */
+@media (max-width: 47.9375em) {
+  .hero {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .heroCopy {
+    gap: 1rem;
+  }
+
+  .heroTitle {
+    font-size: 2.25rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .heroLead {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .when {
+    gap: 0.5rem;
+    align-self: stretch;
+    margin-top: 0.5rem;
+  }
+
+  .when > :first-child {
+    flex-basis: 100%;
+  }
+
+  .quick {
+    gap: 0.5rem;
+  }
+
+  .quickChip {
+    min-height: 0;
+    font-weight: 500;
+  }
+
+  .quickRule {
+    display: none;
+  }
+
+  /* "Pick a date" and the share pill span the card. */
+  .when > :last-child {
+    width: 100%;
+  }
+
+  .pick {
+    flex: 1;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .share {
+    flex: none;
+  }
+
+  .roundupWide {
+    display: none;
+  }
+
+  .roundupPhone {
+    display: flex;
+  }
+
+  .subscribe {
+    padding: 1.75rem;
+  }
+
+  /* "Search": a 61px pill that opens the search panel. */
+  .phoneSearch {
+    display: block;
+    margin-top: 1.125rem;
+  }
+
+  .searchBar {
+    display: flex;
+    align-items: center;
+    gap: 1.0625rem;
+    box-sizing: border-box;
+    width: 100%;
+    height: 3.8125rem;
+    padding: 0 0.5rem 0 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: none;
+    color: var(--placeholder);
+    font-size: 0.9375rem;
+    text-align: start;
+    cursor: text;
+  }
+
+  .searchBar svg {
+    flex: none;
+    color: var(--ink);
+  }
+
+  .searchBar:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  .body {
+    margin-top: 1.5rem;
+  }
+
+  /* The day strip runs edge to edge, its arrows 14px in. */
+  .strip {
+    margin-inline: calc(-1 * var(--bleed));
+  }
+
+  .stripTrack {
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+  }
+
+  .stripButton:first-child {
+    left: 0.875rem;
+  }
+
+  .stripButton:last-child {
+    right: 0.875rem;
+  }
+
+  .day {
+    align-items: center;
+  }
+
+  .results {
+    gap: 2rem;
+  }
+
+  .group {
+    gap: 1rem;
+  }
+
+  .groupTitle {
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .showing {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .heroChip {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .subscribeEyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0;
+  }
+
+  .subscribeTitle {
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .subscribeLead {
+    line-height: normal;
+  }
+
+  .fieldLabel {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .channels > button {
+    font-size: 0.875rem;
+  }
+
+  .resultsTitle {
+    font-size: 2.25rem;
+    line-height: normal;
+  }
+
+  .spotlightTitle {
+    font-size: 1.375rem;
+  }
+
+  .emptyTitle {
+    font-size: 1.25rem;
+    line-height: normal;
+  }
+
+  .activeChip {
+    font-weight: 500;
+  }
+}
+
+/* Phones, upright or sideways */
+@media (max-width: 47.9375em), (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  /* The calendar opens under both pills, as wide as the row. */
+  .pickRow {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+
+  .pickRow:has([aria-expanded="true"]) {
+    flex-basis: 100%;
+  }
+
+  .pickRow > :first-child {
+    display: contents;
+  }
+
+  .pickRow > :first-child > [role="dialog"] {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* A phone held sideways: wide, but hardly any height, so the title
+   takes one line, the events start on the first screen and the round-up card
+   comes after them, as on an upright phone. */
+@media (orientation: landscape) and (max-height: 30em) and (max-width: 63.9375em) {
+  .hero {
+    margin-top: 0.75rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .heroCopy {
+    gap: 0.625rem;
+  }
+
+  .heroTitle {
+    font-size: 2.25rem;
+    line-height: normal;
+    letter-spacing: 0;
+  }
+
+  .titleBreak {
+    display: none;
+  }
+
+  .heroLead {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  /* "When", the views and "Pick a date" on one row where they fit. */
+  .when > :first-child {
+    flex-basis: auto;
+  }
+
+  .when > :last-child {
+    width: auto;
+  }
+
+  .quickChip,
+  .pick {
+    min-height: 2.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .quickChip {
+    padding-inline: 0.875rem;
+  }
+
+  .quickRule {
+    min-height: 0;
+  }
+
+  .roundupWide,
+  .phoneSearch {
+    display: none;
+  }
+
+  .roundupPhone {
+    display: flex;
+  }
+
+  .body {
+    margin-top: 1.5rem;
+  }
+}

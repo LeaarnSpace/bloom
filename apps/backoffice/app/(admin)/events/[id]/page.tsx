@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
   ageRangeLabel,
   EVENT_TYPE_LABELS,
@@ -39,12 +40,13 @@ import s from "../events.module.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const isId = (id: string) => /^\d+$/.test(id);
+// Read once per request: the title and the page share it.
+const getEvent = cache((id: string) => eventServices().events.getById(id));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await requireAdmin();
   const { id } = await params;
-  const event = isId(id) ? await eventServices().events.getById(id) : null;
+  const event = await getEvent(id);
   return { title: `${event?.title ?? "Event"} · Bloom back office` };
 }
 
@@ -64,15 +66,15 @@ const STATUS_SENTENCE: Record<string, string> = {
 export default async function EventPage({ params, searchParams }: Props) {
   await requireAdmin();
   const { id } = await params;
-  if (!isId(id)) notFound();
   const query = await searchParams;
   const decided = firstParam(query.decided);
   const saved = firstParam(query.saved) === "1";
   const noPicture = firstParam(query.nopicture);
+  const alreadyRemoved = firstParam(query.already) === "removed";
 
   const { events, eventReports } = eventServices();
   const [event, reports, history, pending] = await Promise.all([
-    events.getById(id),
+    getEvent(id),
     eventReports.listForEvent(id),
     services.reviewLog.history("event", id),
     events.listByStatus("pending"),
@@ -160,6 +162,7 @@ export default async function EventPage({ params, searchParams }: Props) {
             <strong>No picture from the organiser’s page.</strong> {noPicture.slice(0, 200)}
           </Notice>
         )}
+        {alreadyRemoved && <Notice>Nothing changed: this event was already off the site.</Notice>}
         {decided && DECIDED[decided] && (
           <Notice tone="success">
             {DECIDED[decided]}{" "}

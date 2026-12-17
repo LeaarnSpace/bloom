@@ -21,6 +21,16 @@ import { logDecision } from "../_components/decide";
 
 const listingPath = (id: string) => `/listings/${encodeURIComponent(id)}`;
 
+// Approving or saving would put the cover back on the public bucket while the
+// provider's profile is off Bloom.
+// Only approved listings are public, so the site is refreshed only when one
+// was or becomes approved.
+const refreshIfPublic = (...statuses: (string | undefined)[]) => {
+  if (statuses.includes("approved")) refreshSite("activities");
+};
+
+const PROVIDER_DEACTIVATED = "This listing’s provider is deactivated. Reactivate the provider first.";
+
 export async function reviewListing(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData);
@@ -28,6 +38,8 @@ export async function reviewListing(id: string, state: FormState, formData: Form
 
   const listing = await services.listings.getById(id);
   if (!listing) return formFailure(state, { message: "This listing no longer exists." });
+  const provider = await services.providers.getById(listing.providerId);
+  if (provider?.deletedAt) return formFailure(state, { message: PROVIDER_DEACTIVATED });
   // Drafts are private to the provider until they submit them.
   if (listing.status === "draft")
     return formFailure(state, { message: "This listing is still a draft. The provider has to submit it first." });
@@ -44,7 +56,7 @@ export async function reviewListing(id: string, state: FormState, formData: Form
   const reviewed = await services.listings.review(id, parsed.decision);
   if (reviewed) await syncListingPictures(services, reviewed);
   await logDecision(admin, "listing", id, parsed.decision);
-  refreshSite();
+  refreshIfPublic(listing.status, reviewed?.status);
   redirect(`${listingPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -57,15 +69,19 @@ export async function saveListing(listingId: string | null, state: FormState, fo
   const existing = listingId ? await services.listings.getById(listingId) : null;
   if (listingId && !existing) return formFailure(state, { message: "This listing no longer exists.", values });
   const providerId = existing?.providerId ?? text(formData, "providerId");
-  const provider = providerId ? await services.providers.getById(providerId) : null;
+  const [provider, areas] = await Promise.all([
+    providerId ? services.providers.getById(providerId) : null,
+    locations().all(),
+  ]);
   if (!provider)
     return formFailure(state, {
       message: "Check the highlighted fields.",
       errors: { providerId: "Choose the provider this listing belongs to." },
       values,
     });
+  if (provider.deletedAt) return formFailure(state, { message: PROVIDER_DEACTIVATED, values });
 
-  const parsed = parseListingInput(formData, await locations().all(), existing ?? undefined);
+  const parsed = parseListingInput(formData, areas, existing ?? undefined);
   if (!parsed.ok)
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const approve = formData.get("approve") === "on";
@@ -87,7 +103,7 @@ export async function saveListing(listingId: string | null, state: FormState, fo
   }
   // An edit without approval sends the listing back to the queue: cover off the public site.
   await syncListingPictures(services, saved);
-  refreshSite();
+  refreshIfPublic(existing?.status, saved.status);
   redirect(`${listingPath(saved.id)}?saved=1`);
 }
 
@@ -98,6 +114,6 @@ export async function deleteListing(id: string) {
   // The price list stays when a provider deletes a listing (enquiry chats link
   // to it); here the team removes the listing outright, so its cover goes.
   await removeUpload(services, listing?.cover);
-  refreshSite();
+  refreshIfPublic(listing?.status);
   redirect(`/listings?status=all&deleted=${encodeURIComponent(listing?.title ?? "Listing")}`);
 }

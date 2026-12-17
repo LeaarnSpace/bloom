@@ -106,17 +106,7 @@
   visibility: hidden;
 }
 
-.small {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
 @media (min-width: 56rem) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    gap: 4rem;
-    padding-top: 4rem;
-  }
   .title {
     font-size: 3.5rem;
   }

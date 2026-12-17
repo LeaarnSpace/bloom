@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "@bloom/core";
 import s from "./Button.module.css";
 
 // Figma "Button" (primary, 1206:33856 hover fill) and "Button / Secondary".
@@ -21,9 +22,7 @@ export function buttonClass(
   { variant = "primary", size = "md", density = "regular", block }: ButtonStyleProps,
   extra?: string,
 ): string {
-  return [s.button, s[variant], s[size], density === "compact" && s.compact, block && s.block, extra]
-    .filter(Boolean)
-    .join(" ");
+  return cx(s.button, s[variant], s[size], density === "compact" && s.compact, block && s.block, extra);
 }
 
 function Label({ children }: { children: ReactNode }) {

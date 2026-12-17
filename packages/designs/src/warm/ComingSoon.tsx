@@ -1,3 +1,4 @@
+import type { CategorySlug } from "@bloom/core";
 import type { ComingSoonProps } from "@bloom/design-kit";
 import { BrandLockup, FooterColumns, FooterTagline } from "../shared/Footer";
 import { SignupForm } from "../shared/SignupForm";
@@ -31,7 +32,7 @@ import s from "./styles.module.css";
 // plain text until their pages exist.
 // Sections reveal on scroll (shared/motion): titles word by word, the rest rises in.
 
-const interestIcons: Record<string, CardIcon> = {
+const categoryIcons: Record<CategorySlug, CardIcon> = {
   physical: dumbbell,
   creative: dumbbell,
   cognitive: book,
@@ -40,9 +41,6 @@ const interestIcons: Record<string, CardIcon> = {
   "social-emotional": faces,
   spiritual: lotus,
   "socio-cultural": globe,
-};
-
-const specialNeedsIcons: Record<string, CardIcon> = {
   "physical-medical": wheelchair,
   sensory: eye,
   learning: brain,
@@ -74,7 +72,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
                 <CategoryCard
                   key={c.key}
                   category={c}
-                  icon={interestIcons[c.key]!}
+                  icon={categoryIcons[c.key]}
                   href={categoryHref(c.key, openCategories)}
                 />
               ))}
@@ -94,7 +92,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
                   key={c.key}
                   category={c}
                   href={categoryHref(c.key, openCategories)}
-                  icon={specialNeedsIcons[c.key]!}
+                  icon={categoryIcons[c.key]}
                   tall
                 />
               ))}

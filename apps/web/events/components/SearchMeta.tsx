@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { useUrlSearch } from "./url-search";
+import { BROWSE_COPY } from "@/events/lib/browse";
+import { useUrlSearch } from "@/site/components/url-search";
 
 // A search's results page: its own tab title, and kept out of search engines.
 // Set in the browser, as the page itself is static. Next.js may write the
@@ -11,7 +12,7 @@ export function SearchMeta() {
   useEffect(() => {
     if (!text) return;
     const title = document.title;
-    const wanted = `Results for “${text}” · Bloom`;
+    const wanted = `${BROWSE_COPY.resultsFor(text)} · Bloom`;
     const keep = () => {
       if (document.title !== wanted) document.title = wanted;
     };

@@ -3,15 +3,9 @@
   padding-bottom: 6rem;
 }
 
+/* The confirmation pages' stack; .columns sets the third child's spacing. */
 .stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.stack > :nth-child(2) {
-  max-width: 40rem;
-  margin-top: 0.875rem;
+  composes: stack from "../../listings/_components/result.module.css";
 }
 
 .columns {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import type { LocalDate } from "@bloom/core";
 import type { CardEvent } from "@/events/lib/card-event";
 import { buildListing, firstOccurrences, type Listing, type ListingLayout } from "@/events/lib/listing";
 import { paramsFrom, toSearch } from "@/events/lib/params";
 import { catalogueUrl } from "@/events/lib/paths";
-import { useToday, useUrlSearch } from "./url-search";
+import { useToday, useUrlSearch } from "@/site/components/url-search";
+import { createCatalogue, useCatalogue, useReveal, useShown } from "@/site/components/useCatalogue";
 
 /** What the static page is built with: its own listing, first results only. */
 export interface ListingSeed {
@@ -30,17 +31,13 @@ export function useListing(seed: ListingSeed, layout: ListingLayout) {
   const state = toSearch(params);
   const [count, more] = useReveal(layout.step, state);
   const seedFits = state === seed.search && today === seed.today;
-  const events = useCatalogue(today, !seedFits || count > layout.step);
+  const events = useCatalogue(eventsCatalogue, today, !seedFits || count > layout.step);
 
   const fresh = useMemo(
     () => (events ? buildListing(events, params, layout, today) : undefined),
     [events, params, layout, today],
   );
-  const last = useRef(seed.listing);
-  const listing = fresh ?? (seedFits ? seed.listing : last.current);
-  useEffect(() => {
-    last.current = listing;
-  });
+  const listing = useShown(fresh, seed.listing, seedFits);
 
   const groups = useMemo(() => firstOccurrences(listing.groups, count), [listing.groups, count]);
   const shown = Math.min(count, listing.total);
@@ -60,58 +57,5 @@ export function useListing(seed: ListingSeed, layout: ListingLayout) {
   };
 }
 
-// How many results are shown: `step` at first, then `step` more each time.
-// Starts again whenever the choices (`key`) change.
-function useReveal(step: number, key: string): [number, () => void] {
-  const [state, setState] = useState({ key, count: step });
-  const count = state.key === key ? state.count : step;
-  return [count, () => setState({ key, count: count + step })];
-}
-
-// The upcoming events, fetched once per page load and only when needed. A
-// press on any listing control (marked data-listing) starts the fetch early.
-let catalogue: Promise<CardEvent[]> | undefined;
-
-export function loadCatalogue(today: LocalDate): Promise<CardEvent[]> {
-  catalogue ??= fetch(catalogueUrl(today))
-    .then((response) => {
-      if (!response.ok) throw new Error(`Loading events failed: ${response.status}`);
-      return response.json() as Promise<CardEvent[]>;
-    })
-    .catch((error: unknown) => {
-      catalogue = undefined;
-      throw error;
-    });
-  return catalogue;
-}
-
-function useCatalogue(today: LocalDate, needed: boolean): CardEvent[] | undefined {
-  const [events, setEvents] = useState<CardEvent[]>();
-
-  useEffect(() => {
-    if (events) return;
-    const early = (e: Event) => {
-      if (e.target instanceof Element && e.target.closest("[data-listing]")) loadCatalogue(today).catch(() => {});
-    };
-    document.addEventListener("pointerdown", early, true);
-    document.addEventListener("focusin", early, true);
-    return () => {
-      document.removeEventListener("pointerdown", early, true);
-      document.removeEventListener("focusin", early, true);
-    };
-  }, [events, today]);
-
-  useEffect(() => {
-    if (!needed || events) return;
-    let live = true;
-    loadCatalogue(today).then(
-      (loaded) => live && setEvents(loaded),
-      (error: unknown) => console.error(error),
-    );
-    return () => {
-      live = false;
-    };
-  }, [needed, events, today]);
-
-  return events;
-}
+// The upcoming events, fetched once per page load and only when needed.
+export const eventsCatalogue = createCatalogue<CardEvent>("events", catalogueUrl);

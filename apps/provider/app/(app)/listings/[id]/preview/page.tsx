@@ -6,13 +6,14 @@ import {
   Card,
   Checklist,
   ChecklistRow,
+  FormSectionLabel,
   Section,
   SideCard,
+  SubmitButton,
 } from "@bloom/app-ui";
 import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
 import { StepIntro } from "@/app/_components/StepIntro";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import { submitListing } from "@/app/actions/listings";
 import { cardProps, readyChecks } from "@/lib/listing-view";
 import { requireListing } from "@/lib/session";
@@ -48,7 +49,7 @@ export default async function ListingPreviewPage({ params }: { params: Promise<{
           </div>
           <div className={s.previewRight}>
             <Card variant="form">
-              <h2 className={s.sideTitle}>READY TO PUBLISH?</h2>
+              <FormSectionLabel>READY TO PUBLISH?</FormSectionLabel>
               {listing.status === "rejected" && listing.reviewNote && (
                 <Alert title="This listing was not approved">{listing.reviewNote}</Alert>
               )}

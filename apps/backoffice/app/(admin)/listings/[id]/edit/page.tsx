@@ -14,7 +14,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const listing = await services.listings.getById(id);
   if (!listing) notFound();
-  const provider = await services.providers.getById(listing.providerId);
+  const [provider, areas] = await Promise.all([services.providers.getById(listing.providerId), locations().all()]);
   const back = `/listings/${encodeURIComponent(listing.id)}`;
 
   return (
@@ -25,13 +25,22 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
         description={`For ${provider?.name ?? "an unknown provider"}.`}
       />
       <PageBody>
-        <Notice>Saving sends the listing back to the review queue, unless you approve it straight away.</Notice>
-        <ListingForm
-          action={saveListing.bind(null, listing.id)}
-          listing={listing}
-          locations={await locations().all()}
-          cancelHref={back}
-        />
+        {provider?.deletedAt ? (
+          // Saving would put the cover back on the site.
+          <Notice>
+            {provider.name} is deactivated, so this listing can’t be edited until the provider is reactivated.
+          </Notice>
+        ) : (
+          <>
+            <Notice>Saving sends the listing back to the review queue, unless you approve it straight away.</Notice>
+            <ListingForm
+              action={saveListing.bind(null, listing.id)}
+              listing={listing}
+              locations={areas}
+              cancelHref={back}
+            />
+          </>
+        )}
       </PageBody>
     </>
   );

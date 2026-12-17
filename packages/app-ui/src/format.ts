@@ -2,12 +2,10 @@
 // Dates are formatted in the given IANA time zone (a provider's local day);
 // stored instants are UTC ISO strings.
 
-import { formatNaira } from "@bloom/core";
+import { formatCount, formatNaira, PLATFORM_TIME_ZONE } from "@bloom/core";
 
 // Times and calendar dates read the same on the website: core date-text.ts.
 export { formatDate, formatDay, formatDayRange, formatShortDay, formatTime, formatTimeRange } from "@bloom/core";
-
-const DEFAULT_TZ = "Africa/Lagos";
 
 export interface MoneyLike {
   amount: number;
@@ -16,14 +14,7 @@ export interface MoneyLike {
 
 // "₦45,000" (core formatNaira). Whole units only; Bloom prices are not quoted in kobo.
 export function formatMoney({ amount, currency }: MoneyLike): string {
-  return currency === "NGN" ? formatNaira(amount) : `${currency} ${Math.round(amount).toLocaleString("en-NG")}`;
-}
-
-// "7 – 9" from age-band ids like "7-9"; several bands become one span.
-export function formatAgeBands(bands: readonly string[]): string {
-  const nums = bands.flatMap((b) => b.split("-").map(Number)).filter((n) => !Number.isNaN(n));
-  if (nums.length === 0) return "";
-  return `${Math.min(...nums)} – ${Math.max(...nums)}`;
+  return currency === "NGN" ? formatNaira(amount) : `${currency} ${formatCount(Math.round(amount))}`;
 }
 
 function parts(date: Date, timeZone: string, opts: Intl.DateTimeFormatOptions): string {
@@ -31,14 +22,14 @@ function parts(date: Date, timeZone: string, opts: Intl.DateTimeFormatOptions): 
 }
 
 // The local calendar day of an instant, as "YYYY-MM-DD".
-export function localDay(iso: string | Date, timeZone = DEFAULT_TZ): string {
+export function localDay(iso: string | Date, timeZone = PLATFORM_TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
     new Date(iso),
   );
 }
 
 // Inbox-style stamp: "10:42" today, "Yesterday", "Mon" this week, else "3 Nov".
-export function formatStamp(iso: string, timeZone = DEFAULT_TZ, now = new Date()): string {
+export function formatStamp(iso: string, timeZone = PLATFORM_TIME_ZONE, now = new Date()): string {
   const date = new Date(iso);
   const day = localDay(date, timeZone);
   const today = localDay(now, timeZone);
@@ -50,7 +41,7 @@ export function formatStamp(iso: string, timeZone = DEFAULT_TZ, now = new Date()
 }
 
 // "Today, 10:42" / "Mon 14 Dec, 09:00" for message threads.
-export function formatMessageTime(iso: string, timeZone = DEFAULT_TZ, now = new Date()): string {
+export function formatMessageTime(iso: string, timeZone = PLATFORM_TIME_ZONE, now = new Date()): string {
   const date = new Date(iso);
   const time = parts(date, timeZone, { hour: "2-digit", minute: "2-digit", hour12: false });
   const day = localDay(date, timeZone);

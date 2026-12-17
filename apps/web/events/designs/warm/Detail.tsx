@@ -1,17 +1,16 @@
-import Link from "next/link";
 import { ChosenDateText, ChosenDateTile, DateChips, ShareChosenDate } from "@/events/components/ChosenDate";
-import { Crumbs } from "@/events/components/Crumbs";
-import { EventMap } from "@/events/components/EventMap";
+import { Crumbs } from "@/site/components/Crumbs";
+import { EventMap } from "@/site/components/EventMap";
 import { EventPicture, hasEventPicture } from "@/events/components/EventPicture";
 import { EventFacts } from "@/events/components/Fact";
 import { PriceTiers } from "@/events/components/PriceTiers";
-import { SaveButton } from "@/events/components/SaveButton";
+import { SaveButton } from "@/site/components/SaveButton";
 import { SimilarSection as Similar } from "@/events/components/SimilarSection";
-import { pastelFor } from "@/events/lib/art";
+import { pastelFor } from "@/site/lib/art";
 import type { CardOccurrence } from "@/events/lib/card-event";
 import { shortDate } from "@/events/lib/dates";
 import { toCardEvent } from "@/events/lib/card-event";
-import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
+import { EVENT_DETAIL_COPY as C, eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import type { EventPage } from "@/events/lib/event";
 import {
   BookmarkIcon,
@@ -24,10 +23,10 @@ import {
   PictureIcon,
   ShareIcon,
   TickIcon,
-} from "./icons";
-import { WarmPage } from "./Shell";
+} from "@/site/designs/warm/icons";
+import { WarmPage } from "@/site/designs/warm/Shell";
 import s from "./detail.module.css";
-import t from "./tokens.module.css";
+import t from "@/site/designs/warm/tokens.module.css";
 
 // "Bloom What's on Event detail — Desktop" (Figma 1884:43439; phones 2931:45180):
 // clean's layout (and words) in warm's look.
@@ -103,7 +102,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
               <PriceBox box={m.priceBox} />
             )}
             <div className={s.sessionDates}>
-              <p className={`${s.label} ${s.datesLabel}`}>UPCOMING DATES</p>
+              <p className={`${s.label} ${s.datesLabel}`}>{C.datesLabel}</p>
               <DateChips
                 slug={event.slug}
                 choice={choice}
@@ -112,13 +111,10 @@ export function WarmDetail({ page }: { page: EventPage }) {
                 mark={<TickIcon />}
               />
             </div>
-            <p className={s.disclaimer}>
-              Bloom lists events for information only. We do not take bookings or payment, so check details with the
-              organiser before you go.
-            </p>
+            <p className={s.disclaimer}>{C.disclaimer}</p>
             {event.websiteUrl && (
               <a href={event.websiteUrl} target="_blank" rel="noreferrer" className={`${t.button} ${s.visit}`}>
-                Visit organiser website
+                {C.visit}
                 <ExternalIcon />
               </a>
             )}
@@ -150,7 +146,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
 
           <section className={s.block} aria-labelledby="dates">
             <h2 id="dates" className={s.sectionTitle}>
-              Upcoming dates
+              {C.datesTitle}
             </h2>
             <ul className={s.dates}>
               {dates.map((d) => (
@@ -165,15 +161,15 @@ export function WarmDetail({ page }: { page: EventPage }) {
           {!event.online && (
             <section className={`${s.box} ${s.where}`} aria-labelledby="location">
               <h2 id="location" className={s.sectionTitle}>
-                Where it happens
+                {C.where}
               </h2>
               <div className={s.location}>
                 <EventMap address={m.address} className={s.map} />
                 <div className={s.locationText}>
                   <p className={s.address}>{m.address}</p>
-                  <p className={s.addressSub}>Address as provided by the organiser.</p>
+                  <p className={s.addressSub}>{C.addressNote}</p>
                   <a href={m.directions} target="_blank" rel="noreferrer" className={s.directions}>
-                    Get directions
+                    {C.directions}
                     <ExternalIcon />
                   </a>
                 </div>
@@ -185,7 +181,7 @@ export function WarmDetail({ page }: { page: EventPage }) {
 
       {similar.length > 0 && (
         <div className={`${t.container} ${s.similarBand}`}>
-          <SimilarSection eyebrow="MORE THIS WEEK" title="Similar events" occurrences={similar} />
+          <SimilarSection eyebrow={C.similarEyebrow} title={C.similarTitle} occurrences={similar} />
         </div>
       )}
     </WarmPage>
@@ -229,7 +225,7 @@ function PriceBox({ box }: { box: EventDetailModel["priceBox"] }) {
 
 // "Additional details": what to bring, arrival, and safety, with the report
 // link always there.
-function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; reportHref: string }) {
+function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; reportHref?: string }) {
   return (
     <section className={s.box} aria-labelledby="details">
       <h2 id="details" className={`${s.sectionTitle} ${s.boxTitle}`}>
@@ -237,7 +233,7 @@ function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; r
       </h2>
       {event.whatToBring.length > 0 && (
         <div className={s.detail}>
-          <h3 className={s.detailTitle}>What to bring</h3>
+          <h3 className={s.detailTitle}>{C.whatToBring}</h3>
           <ul className={s.bullets}>
             {event.whatToBring.map((item) => (
               <li key={item}>{item}</li>
@@ -254,7 +250,7 @@ function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; r
       <div className={s.detail}>
         {event.safetyPoints.length > 0 && (
           <>
-            <h3 className={s.detailTitle}>Safety and trust</h3>
+            <h3 className={s.detailTitle}>{C.safety}</h3>
             <ul className={s.safety}>
               {event.safetyPoints.map((point) => (
                 <li key={point}>{point}</li>
@@ -262,13 +258,15 @@ function AdditionalDetails({ event, reportHref }: { event: EventPage["event"]; r
             </ul>
           </>
         )}
-        <p className={s.report}>
-          <FlagIcon />
-          Something not right about this event?
-          <Link href={reportHref} className={s.reportLink}>
-            Report a concern
-          </Link>
-        </p>
+        {reportHref && (
+          <p className={s.report}>
+            <FlagIcon />
+            {C.report.lead}
+            <a href={reportHref} className={s.reportLink}>
+              {C.report.link}
+            </a>
+          </p>
+        )}
       </div>
     </section>
   );

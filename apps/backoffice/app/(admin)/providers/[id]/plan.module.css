@@ -1,8 +1,3 @@
-.current {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
 .muted {
   color: var(--muted);
   font-size: 0.8125rem;
@@ -81,17 +76,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-}
-
-.done,
-.error {
-  font-size: 0.8125rem;
-}
-
-.done {
-  color: var(--tile-green-ink);
-}
-
-.error {
-  color: var(--danger);
 }

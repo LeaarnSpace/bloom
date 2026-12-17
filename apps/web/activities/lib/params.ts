@@ -1,5 +1,6 @@
 import {
   AGE_BANDS,
+  formatNaira,
   isAgeBand,
   LISTING_FORMAT_LABELS,
   LISTING_FORMATS,
@@ -13,18 +14,15 @@ import {
 } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
 import { categoryOfPath } from "./paths";
+import type { SortChoice } from "@/site/components/SortSelect";
+import { sortOptions } from "@/site/lib/sort";
 
 // Every choice on the activities page is in its address, so results can be
 // shared and the back button works: the category is the path, the rest the
 // query. Changing one only changes the address; the page reworks the results
 // in the browser (components/useActivities.ts).
 
-export const SORTS = [
-  { id: "soonest", label: "Soonest start" },
-  { id: "price_asc", label: "Price: low to high" },
-  { id: "price_desc", label: "Price: high to low" },
-  { id: "newest", label: "Newest" },
-] as const;
+export const SORTS = sortOptions(["soonest", "price_asc", "price_desc", "newest"]);
 export type ActivitySort = (typeof SORTS)[number]["id"];
 
 /** The warm design's price slider; its top means no limit. */
@@ -89,6 +87,18 @@ export function fields(p: ActivityParams): [string, string][] {
   ] as [string, string][];
 }
 
+/** The hidden fields a form sends so the choices it doesn't show are kept. `omit`: its own fields' names. */
+export const keptFields = (p: ActivityParams, omit: string[]) => fields(p).filter(([name]) => !omit.includes(name));
+
+/** The sort above the results, keeping every other choice. */
+export const sortChoice = (p: ActivityParams): SortChoice => ({
+  options: SORTS,
+  value: p.sort,
+  state: href(p),
+  keep: keptFields(p, ["sort"]),
+  action: routes.activities(p.category),
+});
+
 /** The address for some choices, with changes: href(params, { category: "stem" }). */
 export function href(p: ActivityParams, changes: Partial<ActivityParams> = {}): string {
   const next = { ...p, ...changes };
@@ -102,13 +112,22 @@ export const clearFiltersHref = (p: ActivityParams) => href(p, FILTERS);
 /** Nothing chosen at all, keeping the category. */
 export const clearAllHref = (p: ActivityParams) => href(p, { ...FILTERS, text: undefined });
 
-export interface FilterChip {
+interface FilterChip {
   label: string;
   /** The address without it. */
   remove: string;
 }
 
 /** The filters in use, each with a link that takes it off. */
+/** Every choice in use as a removable chip: the search (“swimming”) first, then the filters. */
+export const activeChips = (p: ActivityParams): FilterChip[] => [
+  ...(p.text ? [{ label: `“${p.text}”`, remove: href(p, { text: undefined }) }] : []),
+  ...filterChips(p),
+];
+
+/** How many filters are ticked, for the filter button; the search doesn't count. */
+export const activeFilterCount = (p: ActivityParams) => filterChips(p).length;
+
 export function filterChips(p: ActivityParams): FilterChip[] {
   const without = <K extends "ageBands" | "areas" | "formats" | "seasons" | "days">(
     key: K,
@@ -124,11 +143,12 @@ export function filterChips(p: ActivityParams): FilterChip[] {
     ...without("formats", (v) => LISTING_FORMAT_LABELS[v]),
     ...without("seasons", (v) => v),
     ...without("days", (v) => WEEKDAY_SHORT_LABELS[v]),
-    ...(p.priceMax
-      ? [{ label: `Up to ₦${p.priceMax.toLocaleString("en-NG")}`, remove: href(p, { priceMax: undefined }) }]
-      : []),
+    ...(p.priceMax ? [{ label: upToLabel(p.priceMax), remove: href(p, { priceMax: undefined }) }] : []),
   ];
 }
+
+/** "Up to ₦50,000": the price filter, chosen. */
+export const upToLabel = (naira: number) => `Up to ${formatNaira(naira)}`;
 
 export function ageLabel(id: AgeBand): string {
   const band = AGE_BANDS.find((b) => b.id === id)!;

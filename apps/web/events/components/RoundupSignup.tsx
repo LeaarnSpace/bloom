@@ -2,10 +2,10 @@
 
 import { useId } from "react";
 import { Honeypot } from "@bloom/designs/honeypot";
-import { CheckIcon, DoneIcon, WhatsAppIcon } from "./icons";
+import { CheckIcon, DoneIcon, WhatsAppIcon } from "@/site/components/icons";
 import { ROUNDUP_CHANNEL_IDS, ROUNDUP_CHANNELS, useSignup, WHATSAPP_CHANNEL_URL } from "./useSignup";
 
-export interface RoundupClasses {
+interface RoundupClasses {
   root?: string;
   eyebrow?: string;
   /** Wraps the title and lead when given (warm). */

@@ -1,4 +1,5 @@
 import type { ElementType, ReactNode } from "react";
+import { cx } from "@bloom/core";
 import s from "./Display.module.css";
 
 // White bordered surface. "form" is the onboarding/listing form card (radius
@@ -20,7 +21,7 @@ export function Card({
   children: ReactNode;
 } & Record<string, unknown>) {
   return (
-    <Tag className={[s.card, s[`card_${variant}`], className].filter(Boolean).join(" ")} {...rest}>
+    <Tag className={cx(s.card, s[`card_${variant}`], className)} {...rest}>
       {children}
     </Tag>
   );

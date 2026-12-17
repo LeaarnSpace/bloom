@@ -92,16 +92,3 @@
     padding-top: 1.6rem;
   }
 }
-
-.done,
-.error {
-  font-size: 0.8125rem;
-}
-
-.done {
-  color: var(--tile-green-ink);
-}
-
-.error {
-  color: var(--danger);
-}

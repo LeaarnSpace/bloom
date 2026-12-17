@@ -18,7 +18,9 @@ export default async function NewListingPage({
 }) {
   await requireAdmin();
   const providerId = firstParam((await searchParams).provider);
-  const providers = (await allProviders()).sort((a, b) => a.name.localeCompare(b.name));
+  // Deactivated providers can't take new listings (saveListing refuses them).
+  const [all, areas] = await Promise.all([allProviders(), locations().all()]);
+  const providers = all.filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <>
@@ -44,7 +46,7 @@ export default async function NewListingPage({
             action={saveListing.bind(null, null)}
             providers={providers.map(({ id, name, status }) => ({ id, name, status }))}
             providerId={providers.some((p) => p.id === providerId) ? providerId : undefined}
-            locations={await locations().all()}
+            locations={areas}
             cancelHref="/listings"
           />
         )}

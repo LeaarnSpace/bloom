@@ -2,15 +2,15 @@ import { EventPicture } from "@/events/components/EventPicture";
 import Link from "next/link";
 import { ageRangeLabel } from "@bloom/core";
 import type { CardOccurrence } from "@/events/lib/card-event";
-import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/events/components/icons";
-import { SaveButton } from "@/events/components/SaveButton";
+import { BookmarkIcon, ImagePlaceholderIcon, ShareIcon } from "@/site/components/icons";
+import { SaveButton } from "@/site/components/SaveButton";
 import { ShareButton } from "@/events/components/ShareButton";
-import { pastelFor } from "@/events/lib/art";
+import { pastelFor } from "@/site/lib/art";
 import { dayOfMonth, runLabel, timeRange, weekdayShort } from "@/events/lib/dates";
 import { discount, placeLabel, priceSummary, frequencyPill } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import s from "./card.module.css";
-import t from "./tokens.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 
 // One event on one day: "Event — …" (190 high) and "Spotlight — …" (210 high).
 // Phones stack the same parts (1905:33154).

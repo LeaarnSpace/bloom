@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { findPlan, trialOffer, TRIAL_DAYS_MAX, type Plan, type PlanKey } from "@bloom/core";
-import { SubmitButton, TextArea } from "@/ui";
+import { ActionStatus, SubmitButton, TextArea } from "@/ui";
 import type { PlanFormState } from "../../plans/actions";
 import s from "./plan.module.css";
 
@@ -80,9 +80,7 @@ export function PlanForm({
       />
       <div className={s.buttons}>
         <SubmitButton>Save plan</SubmitButton>
-        <span role="status" className={state.error ? s.error : s.done}>
-          {state.error ?? state.done ?? ""}
-        </span>
+        <ActionStatus error={state.error} done={state.done} />
       </div>
     </form>
   );

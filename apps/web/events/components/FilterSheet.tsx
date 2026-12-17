@@ -1,45 +1,12 @@
-import type { ReactNode } from "react";
-import { CloseIcon } from "@/events/components/icons";
-import { ListingLink } from "@/events/components/ListingLink";
+import { CloseIcon } from "@/site/components/icons";
+import { ListingLink } from "@/site/components/ListingLink";
 import { clearFiltersHref } from "@/events/lib/listing";
-import { hasFilters, keptFields, type ListingParams } from "@/events/lib/params";
+import { BROWSE_COPY } from "@/events/lib/browse";
+import { hasFilters, type ListingParams } from "@/events/lib/params";
 
-// The parts both designs' filter panels share. Each design passes its own
-// classes; the panel is a GET <FilterForm> that, on phones, is a popover sheet
-// opened by <FiltersButton> and applied with <ApplyBar>.
-
-/** Wide screens apply every change straight away; below, the sheet's button does. */
-export const WIDE = "(min-width: 64em)";
-
-export function FiltersButton({
-  sheetId,
-  active,
-  className,
-  children,
-}: {
-  sheetId: string;
-  active: number;
-  className?: string;
-  /** Drawn instead of the words (an icon); the words become its label. */
-  children?: ReactNode;
-}) {
-  const label = `Filters${active > 0 ? ` (${active})` : ""}`;
-  return (
-    <button type="button" popoverTarget={sheetId} className={className} aria-label={children ? label : undefined}>
-      {children ?? label}
-    </button>
-  );
-}
-
-/**
- * Hidden fields for the choices a panel doesn't show (date view, search, sort,
- * and the other design's filters), so applying it keeps them.
- */
-export function KeepParams({ params, omit }: { params: ListingParams; omit: (keyof ListingParams)[] }) {
-  return keptFields(params, omit).map(([name, value], i) => (
-    <input key={`${name}-${value}-${i}`} type="hidden" name={name} value={value} />
-  ));
-}
+// The parts both designs' What's on filter panels share (with
+// site/components/FilterSheet.tsx). Each design passes its own classes; the
+// sheet is applied with <ApplyBar>.
 
 /** The sheet's top row: close (phones only), title and "Clear all". */
 export function SheetHead({
@@ -69,7 +36,7 @@ export function SheetHead({
       <h2 className={classes.title}>Filters</h2>
       {(filtered || alwaysClear) && (
         <ListingLink href={clearFiltersHref(params)} className={classes.clear} aria-disabled={!filtered || undefined}>
-          Clear all
+          {BROWSE_COPY.clearAll}
         </ListingLink>
       )}
     </div>
@@ -96,7 +63,7 @@ export function ApplyBar({
           className={classes.clear}
           aria-disabled={!hasFilters(clear) || undefined}
         >
-          Clear all
+          {BROWSE_COPY.clearAll}
         </ListingLink>
       )}
       <button type="submit" className={classes.button}>

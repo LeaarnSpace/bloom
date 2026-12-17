@@ -6,15 +6,16 @@ import {
   Card,
   Checklist,
   ChecklistRow,
+  FormSectionLabel,
   Pill,
   Section,
   SideCard,
   SplitLayout,
+  SubmitButton,
 } from "@bloom/app-ui";
 import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import { publishProfile } from "@/app/actions/profile";
 import { experienceLine, profileChecklist, trustBadge } from "@/lib/provider-view";
 import { requireProvider } from "@/lib/session";
@@ -81,7 +82,7 @@ export default async function ProfilePreviewPage() {
                   <Alert title="Verification was not approved">{provider.reviewNote}</Alert>
                 )}
                 <div className={s.checklistBlock}>
-                  <h2 className={s.sideTitle}>{published ? "PROFILE CHECKLIST" : "PUBLISH CHECKLIST"}</h2>
+                  <FormSectionLabel>{published ? "PROFILE CHECKLIST" : "PUBLISH CHECKLIST"}</FormSectionLabel>
                   <Checklist>
                     {checks.map((c) => (
                       <ChecklistRow

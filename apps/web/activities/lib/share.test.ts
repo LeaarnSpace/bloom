@@ -6,8 +6,9 @@ import {
   categoryHeadline,
   categoryShareHref,
   categoryShareText,
+  providerImageUrl,
 } from "./share";
-import { shareLine } from "@/events/lib/share";
+import { shareLine } from "@/site/lib/share";
 
 const card = {
   run: "14 – 18 Dec",
@@ -29,6 +30,15 @@ describe("a shared activity", () => {
   });
   it("has a new picture address after a change", () => {
     expect(activityImageUrl("l1", "2026-12-16T10:00:00Z")).not.toBe(activityImageUrl("l1", "2026-12-16T11:00:00Z"));
+  });
+});
+
+describe("a shared provider", () => {
+  it("has a new picture address when what the picture shows changes", () => {
+    const p = { slug: "kite", name: "Kite", place: "Gbagada, Lagos" };
+    expect(providerImageUrl(p)).toBe(providerImageUrl({ ...p }));
+    expect(providerImageUrl(p)).not.toBe(providerImageUrl({ ...p, name: "Kite & Co" }));
+    expect(providerImageUrl(p)).not.toBe(providerImageUrl({ ...p, place: "Yaba, Lagos" }));
   });
 });
 

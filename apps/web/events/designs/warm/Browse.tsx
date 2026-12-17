@@ -1,29 +1,28 @@
 "use client";
 
-import Image from "next/image";
 import { DayStrip, QuickViews } from "@/events/components/BrowseNav";
-import busy from "@/events/components/busy.module.css";
+import busy from "@/site/components/busy.module.css";
 import { DatePicker } from "@/events/components/DatePicker";
-import { ListingLink } from "@/events/components/ListingLink";
+import { ListingLink } from "@/site/components/ListingLink";
 import { LoadMore } from "@/events/components/LoadMore";
 import { SearchButton } from "@/events/components/SearchPanel";
 import { SharePeriod } from "@/events/components/SharePeriod";
-import { SortMenu } from "@/events/components/SortMenu";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing, type ListingSeed } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
-import { BROWSE_COPY, emptyCopy, LAYOUTS, viewLabel } from "@/events/lib/browse";
+import { BROWSE_COPY, emptyActions, emptyCopy, LAYOUTS, nextLink, viewLabel } from "@/events/lib/browse";
 import type { CardOccurrence } from "@/events/lib/card-event";
 import { DEFAULT_VIEW } from "@/events/lib/dates";
 import { plural, stateOf, type Listing, type ResultGroup } from "@/events/lib/listing";
-import { activeChips, activeFilterCount, toSearch, type ListingParams } from "@/events/lib/params";
+import { activeChips, activeFilterCount, type ListingParams, sortChoice, toSearch } from "@/events/lib/params";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
-import { CalendarIcon, SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "./icons";
+import { CalendarIcon, SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "@/site/designs/warm/icons";
 import { RoundupCard } from "./RoundupCard";
-import noResults from "./images/no-results.png";
-import s from "./landing.module.css";
-import t from "./tokens.module.css";
+import s from "@/site/designs/warm/landing.module.css";
+import t from "@/site/designs/warm/tokens.module.css";
+import { withBase } from "@/events/lib/paths";
+import { SortSelect } from "@/site/components/SortSelect";
 
 // The warm What's on page below the header. The server draws the first view;
 // every other date and filter view is worked out in the browser (useListing). Figma:
@@ -49,12 +48,12 @@ export function WarmBrowse({
       <div className={`${t.container} ${s.phoneSearch}`}>
         <SearchButton className={s.searchBar}>
           <SearchIcon />
-          Search events or experiences
+          {BROWSE_COPY.phoneSearch}
         </SearchButton>
       </div>
       <div className={`${t.container} ${s.body}`}>
         {/* Only for a search: a heading that came and went with each filter would shift the results. */}
-        {params.text && <h2 className={s.resultsTitle}>Results for “{params.text}”</h2>}
+        {params.text && <h2 className={s.resultsTitle}>{BROWSE_COPY.resultsFor(params.text)}</h2>}
         <div className={s.columns}>
           <div className={s.filters}>
             <Filters params={params} places={listing.places} />
@@ -70,7 +69,7 @@ export function WarmBrowse({
             {listing.total === 0 ? (
               <Empty params={params} listing={listing} ad={ad} />
             ) : (
-              <Results listing={listing} groups={groups} shown={shown} more={more} ad={ad} />
+              <Results params={params} listing={listing} groups={groups} shown={shown} more={more} ad={ad} />
             )}
           </div>
         </div>
@@ -106,7 +105,7 @@ function Hero({ params, listing }: { params: ListingParams; listing: Listing }) 
                 label={
                   <>
                     <CalendarIcon />
-                    Pick a date
+                    {BROWSE_COPY.pickDate}
                   </>
                 }
               />
@@ -142,8 +141,8 @@ function Toolbar({ params, listing }: { params: ListingParams; listing: Listing 
           </ul>
         )}
       </div>
-      <SortMenu
-        params={params}
+      <SortSelect
+        {...sortChoice(params)}
         classes={{ form: s.sortForm, label: s.sort, prefix: s.sortPrefix }}
         arrow={<SortIcon />}
       />
@@ -152,12 +151,14 @@ function Toolbar({ params, listing }: { params: ListingParams; listing: Listing 
 }
 
 function Results({
+  params,
   listing,
   groups,
   shown,
   more,
   ad,
 }: {
+  params: ListingParams;
   listing: Listing;
   /** The results shown so far, and how many. */
   groups: ResultGroup[];
@@ -167,9 +168,10 @@ function Results({
   ad: ShownAd | null;
 }) {
   const hot = listing.spotlight;
+  const next = nextLink(params, listing);
   return (
     <>
-      {hot.length > 0 && <Hot occurrences={hot} title={SPOTLIGHT} />}
+      {hot.length > 0 && <Hot occurrences={hot} title={BROWSE_COPY.spotlight} />}
       {ad && <SponsoredAd ad={ad} />}
       {groups.map(({ group, occurrences }) => (
         <section key={group.key} className={s.group} aria-labelledby={`warm-day-${group.key}`}>
@@ -185,6 +187,13 @@ function Results({
         </section>
       ))}
       {more && <LoadMore onMore={more} />}
+      {!more && next && (
+        <div className={s.more}>
+          <ListingLink href={next.href} className={t.chip}>
+            {next.label}
+          </ListingLink>
+        </div>
+      )}
       {/* Phones: the round-up card comes after the results. */}
       <RoundupCard className={s.roundupPhone} />
       <p className={s.showing}>Showing {plural(shown + hot.length)}</p>
@@ -192,12 +201,13 @@ function Results({
   );
 }
 
-const SPOTLIGHT = "Spotlight";
-
 function Hot({ occurrences, title }: { occurrences: CardOccurrence[]; title: string }) {
   return (
     <section className={s.group} aria-labelledby="warm-hot">
-      <h2 id="warm-hot" className={title === SPOTLIGHT ? `${s.groupTitle} ${s.spotlightTitle}` : s.groupTitle}>
+      <h2
+        id="warm-hot"
+        className={title === BROWSE_COPY.spotlight ? `${s.groupTitle} ${s.spotlightTitle}` : s.groupTitle}
+      >
         {title}
       </h2>
       <div className={s.cards}>
@@ -209,24 +219,46 @@ function Hot({ occurrences, title }: { occurrences: CardOccurrence[]; title: str
   );
 }
 
-// No results (worded as in the clean design), then the spotlight or what's
-// popular, with the ad under it as in clean.
+// No results (worded and offering what the clean design does, in warm's look),
+// then the spotlight or what's popular, with the ad under it as in clean.
 function Empty({ params, listing, ad }: { params: ListingParams; listing: Listing; ad: ShownAd | null }) {
   const spotlight = listing.spotlight.length > 0;
   const hot = spotlight ? listing.spotlight : (listing.empty?.popular ?? []);
   const when = listing.plan.titleEnd;
   const { title, lead } = emptyCopy(params, listing);
+  const { buttons, suggestions } = emptyActions(params, listing);
   return (
     <>
       <div className={s.empty}>
-        <Image src={noResults} alt="" className={s.emptyArt} sizes="20.75rem" loading="eager" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={withBase("/no-results.webp")} alt="" width={332} height={332} className={s.emptyArt} />
         <h2 className={s.emptyTitle}>{title}</h2>
         <p className={s.emptyText}>{lead}</p>
+        {buttons.length > 0 && (
+          <div className={s.emptyActions}>
+            {buttons.map((b) => (
+              <ListingLink key={b.label} href={b.href} className={b.primary ? t.button : t.chip}>
+                {b.label}
+              </ListingLink>
+            ))}
+          </div>
+        )}
+        {suggestions.length > 0 && (
+          <ul className={s.suggestions} aria-label="Suggestions">
+            {suggestions.map((sg) => (
+              <li key={sg.label}>
+                <ListingLink href={sg.href} className={t.chip}>
+                  {sg.label}
+                </ListingLink>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {hot.length > 0 && (
         <Hot
           occurrences={hot}
-          title={spotlight ? SPOTLIGHT : `Popular ${when} in ${stateOf(params, listing.places)}`}
+          title={spotlight ? BROWSE_COPY.spotlight : BROWSE_COPY.popular(when, stateOf(params, listing.places))}
         />
       )}
       {ad && <SponsoredAd ad={ad} />}

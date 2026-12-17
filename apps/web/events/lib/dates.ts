@@ -20,7 +20,7 @@ export const weekdayShort = format({ weekday: "short" }); // "Sat"
 export const weekdayLong = format({ weekday: "long" }); // "Saturday"
 export const dayOfMonth = (date: LocalDate) => String(Number(date.slice(8)));
 export const monthShort = format({ month: "short" }); // "Nov"
-export const monthLong = format({ month: "long" }); // "November"
+const monthLong = format({ month: "long" }); // "November"
 
 /** "Sat 7 Nov" */
 export const shortDate = (date: LocalDate) => `${weekdayShort(date)} ${dayOfMonth(date)} ${monthShort(date)}`;
@@ -48,17 +48,13 @@ export function rangeLabel(from: LocalDate, to: LocalDate): string {
 
 /** Saturday and Sunday, as ISO weekdays (core's day sets). */
 export const WEEKEND: number[] = [...EVENT_DAY_SETS.weekends];
-export const sundayOf = (date: LocalDate) => addDays(date, 7 - isoWeekday(date));
+const sundayOf = (date: LocalDate) => addDays(date, 7 - isoWeekday(date));
 export const mondayOf = (date: LocalDate) => addDays(date, 1 - isoWeekday(date));
-export const isWeekend = (date: LocalDate) => WEEKEND.includes(isoWeekday(date));
+const isWeekend = (date: LocalDate) => WEEKEND.includes(isoWeekday(date));
 
 export function endOfMonth(date: LocalDate): LocalDate {
   const d = utc(date);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
-}
-
-export function isLocalDate(value: string | undefined): value is LocalDate {
-  return !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(utc(value).getTime());
 }
 
 /** 12-hour clock as drawn: "9:00", "10:30". */

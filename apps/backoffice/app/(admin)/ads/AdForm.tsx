@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { AD_IMAGE_MAX_BYTES, AD_IMAGE_TYPES, AD_SLOTS, type Ad, initialFormState, type FormState } from "@bloom/core";
-import { ButtonLink, Card, CardHeader, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
+import { useEffect, useState } from "react";
+import { AD_IMAGE_MAX_BYTES, AD_IMAGE_TYPES, AD_SLOTS, cx, type Ad, type FormState } from "@bloom/core";
+import { Card, CardHeader, SelectField, TextArea, TextField } from "@/ui";
+import { AdminForm, useAdminForm } from "../_components/AdminForm";
+import f from "../_components/forms.module.css";
 import s from "./ads.module.css";
 
 // Adding or editing a sponsored ad: the picture and its link, where and when
@@ -21,25 +23,19 @@ export function AdForm({
   cancelHref: string;
   today: string;
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
-  const v = state.values;
-  const e = state.errors ?? {};
-  // After a failed submit show what was typed; otherwise the saved ad.
-  const value = (name: string, saved?: string) => (v ? v[name] : saved);
+  const { state, formAction, errors: e, value } = useAdminForm(action);
   const [preview, setPreview] = useState<string>();
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
   const slot = AD_SLOTS.find((x) => x.id === (value("slot", ad?.slot) ?? AD_SLOTS[0].id)) ?? AD_SLOTS[0];
   const shown = preview ?? imageSrc;
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.message && <Notice tone="error">{state.message}</Notice>}
-
+    <AdminForm state={state} action={formAction} submitLabel={ad ? "Save changes" : "Add ad"} cancelHref={cancelHref}>
       <Card aria-labelledby="creative">
         <CardHeader id="creative" eyebrow="1" title="The ad" />
-        <div className={s.fields}>
+        <div className={f.fields}>
           {shown && (
-            <figure className={s.preview}>
+            <figure className={cx(s.preview, s.previewInForm)}>
               <figcaption className={s.previewLabel}>{preview ? "New picture" : "Current picture"}</figcaption>
               {/* A local preview or an admin-only route, so not next/image. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,7 +75,7 @@ export function AdForm({
 
       <Card aria-labelledby="placement">
         <CardHeader id="placement" eyebrow="2" title="Where and when" />
-        <div className={s.fields}>
+        <div className={f.fields}>
           <SelectField name="slot" label="Shows on" defaultValue={slot.id} error={e.slot}>
             {AD_SLOTS.map((x) => (
               <option key={x.id} value={x.id}>
@@ -87,7 +83,7 @@ export function AdForm({
               </option>
             ))}
           </SelectField>
-          <div className={s.row}>
+          <div className={f.row}>
             <TextField
               name="startsOn"
               type="date"
@@ -109,8 +105,8 @@ export function AdForm({
 
       <Card aria-labelledby="advertiser">
         <CardHeader id="advertiser" eyebrow="3" title="Advertiser" />
-        <div className={s.fields}>
-          <div className={s.row}>
+        <div className={f.fields}>
+          <div className={f.row}>
             <TextField
               name="advertiser"
               label="Advertiser"
@@ -146,13 +142,6 @@ export function AdForm({
           />
         </div>
       </Card>
-
-      <div className={s.buttons}>
-        <SubmitButton>{ad ? "Save changes" : "Add ad"}</SubmitButton>
-        <ButtonLink href={cancelHref} variant="secondary">
-          Cancel
-        </ButtonLink>
-      </div>
-    </form>
+    </AdminForm>
   );
 }

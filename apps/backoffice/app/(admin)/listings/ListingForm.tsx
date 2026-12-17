@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   AGE_BANDS,
   CATEGORIES,
@@ -13,26 +12,16 @@ import {
   SEASONS,
   WEEKDAYS,
   WEEKDAY_SHORT_LABELS,
-  initialFormState,
   listingCategories,
   type FormState,
   type Listing,
   type Location,
 } from "@bloom/core";
 import { FREQUENCY_LABELS } from "@/lib/listing-labels";
-import {
-  ButtonLink,
-  Card,
-  CardHeader,
-  Checkbox,
-  ChoiceGroup,
-  Notice,
-  SelectField,
-  SubmitButton,
-  TextArea,
-  TextField,
-} from "@/ui";
+import { Card, CardHeader, Checkbox, ChoiceGroup, SelectField, TextArea, TextField } from "@/ui";
+import { AdminForm, useAdminForm } from "../_components/AdminForm";
 import { StateAreaFields } from "../_components/StateAreaFields";
+import f from "../_components/forms.module.css";
 import s from "./listing.module.css";
 
 const categorySlugs = (names: readonly string[]) => CATEGORIES.filter((c) => names.includes(c.name)).map((c) => c.slug);
@@ -63,24 +52,23 @@ export function ListingForm({
   locations: Location[];
   cancelHref: string;
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
+  const { state, formAction, errors: e, value } = useAdminForm(action);
   const v = state.values;
-  const e = state.errors ?? {};
-  // After a failed submit show what was typed; otherwise the saved listing.
-  const value = (name: string, saved?: string | number) =>
-    v ? v[name] : saved === undefined ? undefined : String(saved);
   const values = (name: string, saved?: readonly string[]) => (v ? (v[name]?.split(",") ?? []) : [...(saved ?? [])]);
   const schedule = listing?.schedule;
   const recurring = schedule?.kind === "recurring" ? schedule : undefined;
   const oneOff = schedule?.kind === "one_off" ? schedule : undefined;
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.message && <Notice tone="error">{state.message}</Notice>}
-
+    <AdminForm
+      state={state}
+      action={formAction}
+      submitLabel={listing ? "Save changes" : "Create listing"}
+      cancelHref={cancelHref}
+    >
       <Card aria-labelledby="step-basics">
         <CardHeader id="step-basics" eyebrow="Step 1" title={LISTING_STEP_LABELS.basics} />
-        <div className={s.fields}>
+        <div className={f.fields}>
           {providers && (
             <SelectField
               name="providerId"
@@ -131,7 +119,7 @@ export function ListingForm({
             maxLength={LISTING_LIMITS.description.max}
             error={e.description}
           />
-          <div className={s.row}>
+          <div className={f.row}>
             <TextField
               name="websiteUrl"
               label="Programme page (optional)"
@@ -155,7 +143,7 @@ export function ListingForm({
 
       <Card aria-labelledby="step-audience">
         <CardHeader id="step-audience" eyebrow="Step 2" title={LISTING_STEP_LABELS.audience} />
-        <div className={s.fields}>
+        <div className={f.fields}>
           <ChoiceGroup
             name="ageBands"
             legend="Age range"
@@ -163,7 +151,7 @@ export function ListingForm({
             options={AGE_BANDS.map((b) => ({ value: b.id, label: `${b.min}–${b.max} years` }))}
             defaultValue={values("ageBands", listing?.ageBands)}
           />
-          <div className={s.row}>
+          <div className={f.row}>
             <SelectField
               name="format"
               label="Format"
@@ -189,7 +177,7 @@ export function ListingForm({
               ))}
             </SelectField>
           </div>
-          <div className={s.row}>
+          <div className={f.row}>
             <StateAreaFields
               locations={locations}
               state={value("city", listing?.city)}
@@ -210,8 +198,8 @@ export function ListingForm({
 
       <Card aria-labelledby="step-schedule">
         <CardHeader id="step-schedule" eyebrow="Step 3" title={LISTING_STEP_LABELS.schedule} />
-        <div className={s.fields}>
-          <div className={s.row}>
+        <div className={f.fields}>
+          <div className={f.row}>
             <SelectField
               name="season"
               label="Season"
@@ -243,7 +231,7 @@ export function ListingForm({
               defaultValue={values("days", recurring?.days)}
               error={e.days}
             />
-            <div className={s.row}>
+            <div className={f.row}>
               <TextField
                 name="startTime"
                 label="Starts"
@@ -259,7 +247,7 @@ export function ListingForm({
                 error={e.endTime}
               />
             </div>
-            <div className={s.row}>
+            <div className={f.row}>
               <TextField
                 name="firstSession"
                 label="First session"
@@ -291,7 +279,7 @@ export function ListingForm({
           </fieldset>
           <fieldset className={s.subsection}>
             <legend className={s.subheading}>One-day event</legend>
-            <div className={s.row}>
+            <div className={f.row}>
               <TextField
                 name="date"
                 label="Date"
@@ -320,8 +308,8 @@ export function ListingForm({
 
       <Card aria-labelledby="step-price">
         <CardHeader id="step-price" eyebrow="Step 4" title={LISTING_STEP_LABELS.price} />
-        <div className={s.fields}>
-          <div className={s.row}>
+        <div className={f.fields}>
+          <div className={f.row}>
             <TextField
               name="price"
               label="Price in naira"
@@ -366,13 +354,6 @@ export function ListingForm({
           <p className={s.error}>{e.approve}</p>
         )}
       </Card>
-
-      <div className={s.buttons}>
-        <SubmitButton>{listing ? "Save changes" : "Create listing"}</SubmitButton>
-        <ButtonLink href={cancelHref} variant="secondary">
-          Cancel
-        </ButtonLink>
-      </div>
-    </form>
+    </AdminForm>
   );
 }

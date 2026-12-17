@@ -1,0 +1,25 @@
+/* The provider's logo, avatar-like, at the top of their details. */
+.logo {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--surface-highlight);
+  object-fit: cover;
+}
+
+/* An uploaded document: a thumbnail when it's a picture, then its name. */
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.thumb {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.5rem;
+  background: var(--surface-highlight);
+  object-fit: cover;
+}

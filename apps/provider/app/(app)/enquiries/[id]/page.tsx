@@ -1,4 +1,4 @@
-import { datesLine } from "@bloom/core";
+import { cx, datesLine } from "@bloom/core";
 import {
   ActivityCard,
   Avatar,
@@ -17,9 +17,8 @@ import type { Metadata } from "next";
 import { sendReply } from "@/app/actions/enquiries";
 import { ENQUIRY_STATUS, ageBandLabel, firstName } from "@/lib/enquiry-view";
 import { cardProps } from "@/lib/listing-view";
-import { requireEnquiry } from "@/lib/session";
+import { findOwnListing, requireEnquiry } from "@/lib/session";
 import { fileUrl } from "@/lib/uploads";
-import { services } from "@/services";
 import { ReplyForm } from "../_components/EnquiryForms";
 import s from "../_components/enquiries.module.css";
 
@@ -30,8 +29,7 @@ export const metadata: Metadata = { title: "Enquiry" };
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { provider, enquiry } = await requireEnquiry(id);
-  const found = await services.listings.getById(enquiry.listingId);
-  const listing = found?.providerId === provider.id ? found : null;
+  const listing = await findOwnListing(provider, enquiry.listingId);
   const name = firstName(enquiry.parent.name);
   const status = ENQUIRY_STATUS[enquiry.status];
   const tz = provider.timeZone;
@@ -75,7 +73,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
                     {dates ? ` (${dates})` : ""}. {age}
                   </li>
                   {enquiry.messages.map((m) => (
-                    <li key={m.id} className={`${s.msg} ${m.from === "provider" ? s.msgMine : ""}`}>
+                    <li key={m.id} className={cx(s.msg, m.from === "provider" && s.msgMine)}>
                       <div className={s.bubble}>
                         {m.body}
                         {m.attachment && (

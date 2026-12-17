@@ -152,3 +152,15 @@ describe("isEventImageCrop", () => {
     expect(isEventImageCrop({ x: 0.5, y: 0, width: 500, height: 500 })).toBe(false);
   });
 });
+
+describe("eventInputErrors dates", () => {
+  it("accepts real dates", () => {
+    expect(eventInputErrors({ ...input, repeats: "daily", repeatUntil: "2026-12-20" })).toEqual({});
+  });
+  it("turns down dates that don't exist as field errors", () => {
+    expect(eventInputErrors({ ...input, startDate: "2026-02-31" })).toEqual({ startDate: "Choose the date." });
+    expect(eventInputErrors({ ...input, repeats: "daily", repeatUntil: "2026-12-32" })).toEqual({
+      repeatUntil: "Choose the last date.",
+    });
+  });
+});

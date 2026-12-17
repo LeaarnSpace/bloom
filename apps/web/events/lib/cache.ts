@@ -8,7 +8,7 @@ export const ADS_TAG = "ads";
 export const KEEP_SECONDS = 12 * 60 * 60;
 
 /**
- * Ads are kept for an hour: the back office doesn't yet ask for a refresh when
- * an ad changes, so a removed ad goes within the hour.
+ * Ads are kept for an hour. The back office asks for a refresh when an ad
+ * changes; if that call doesn't arrive, a removed ad still goes within the hour.
  */
 export const ADS_KEEP_SECONDS = 60 * 60;

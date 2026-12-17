@@ -1,4 +1,4 @@
-import { Avatar, Card, Pill } from "@bloom/app-ui";
+import { Avatar, Card, FormSectionLabel, Pill } from "@bloom/app-ui";
 import s from "./profile.module.css";
 
 // Figma "Public profile preview" side card (439:9221).
@@ -17,7 +17,7 @@ export function ProfilePreviewCard({
 }) {
   return (
     <Card variant="side" as="aside" aria-label="How parents will see you">
-      <h2 className={s.sideTitle}>HOW PARENTS WILL SEE YOU</h2>
+      <FormSectionLabel>HOW PARENTS WILL SEE YOU</FormSectionLabel>
       <div className={s.previewHead}>
         <Avatar name={name || "Your name"} size={56} />
         <div className={s.previewName}>

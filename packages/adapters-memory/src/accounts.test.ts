@@ -225,6 +225,20 @@ describe("anonymiseDueAccounts", () => {
     expect((await s.providers.getById("p1"))?.logo).toBeUndefined();
   });
 
+  it("removes listing files without sending approved listings back for review", async () => {
+    const { s } = setup();
+    const [first] = await s.listings.listByProvider("p1");
+    const { id, providerId: _p, status: _s, createdAt: _c, updatedAt: _u, ...input } = first!;
+    const cover = { key: "documents/cover", name: "c.webp", contentType: "image/webp", size: 1, uploadedAt: "" };
+    await s.listings.update(id, { ...input, cover });
+    const approved = (await s.listings.review(id, { status: "approved", note: "Looks good" }))!;
+    await deactivateAccount(s, { providerId: "p1" }, { reason: "Gone", riskStatus: "CLEAR", by: "self" }, now);
+    await anonymiseDueAccounts(s, new Date("2028-01-01T00:00:00Z"));
+    const after = (await s.listings.getById(id))!;
+    expect(after.cover).toBeUndefined();
+    expect(after).toMatchObject({ status: "approved", reviewNote: "Looks good", updatedAt: approved.updatedAt });
+  });
+
   it("can't reactivate an anonymised account", async () => {
     const { s } = setup();
     expect(await anonymiseDueAccounts(s, new Date("2028-01-01T00:00:00Z"))).toBe(1); // seed p4

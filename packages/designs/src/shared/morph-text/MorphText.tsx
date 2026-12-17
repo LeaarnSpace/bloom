@@ -1,9 +1,29 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { cx } from "../class-names";
 import s from "./morph-text.module.css";
 
-const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
+// One ResizeObserver for every MorphText on the page: each watched text maps to
+// its MorphText's measure, run once per batch however many of its texts changed.
+const onResize = new Map<Element, () => void>();
+let observer: ResizeObserver | undefined;
+
+function watch(elements: Element[], measure: () => void): () => void {
+  observer ??= new ResizeObserver((entries) => {
+    for (const run of new Set(entries.map((e) => onResize.get(e.target)))) run?.();
+  });
+  for (const element of elements) {
+    onResize.set(element, measure);
+    observer.observe(element);
+  }
+  return () => {
+    for (const element of elements) {
+      onResize.delete(element);
+      observer?.unobserve(element);
+    }
+  };
+}
 
 type MorphTextProps = {
   /** The text shown at rest. */
@@ -43,10 +63,7 @@ export function MorphText({ children, to, toClassName, anchor = "top" }: MorphTe
       root.style.setProperty("--morph-x", String(target.offsetWidth / from.offsetWidth));
       root.style.setProperty("--morph-y", String(target.offsetHeight / from.offsetHeight));
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(from);
-    observer.observe(target);
-    return () => observer.disconnect();
+    return watch([from, target], measure);
   }, []);
 
   return (

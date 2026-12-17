@@ -3,14 +3,15 @@
    Sizes in rem (Figma px / 16); hairlines in px. Breakpoints in em. */
 
 .page {
-  --ink: #0e1b33;
-  --muted: #4d5c73;
-  --line: #dbe3ed;
-  --link: #144a9c;
-  --accent: #e8f0fa;
-  --button: #305dab;
-  --field: #f5f7fb;
-  --endorsement: #004bad;
+  composes: palette from "./palette.module.css";
+  --ink: var(--clean-ink);
+  --muted: var(--clean-muted);
+  --line: var(--clean-line);
+  --link: var(--clean-link);
+  --accent: var(--clean-accent);
+  --button: var(--clean-button);
+  --field: var(--clean-field);
+  --endorsement: var(--clean-endorsement);
   --masthead-rule: var(--line);
 
   min-height: 100vh;

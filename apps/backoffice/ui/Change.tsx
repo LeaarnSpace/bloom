@@ -1,6 +1,5 @@
+import { formatCount } from "@bloom/core";
 import s from "./Change.module.css";
-
-const count = (n: number) => n.toLocaleString("en-NG");
 
 // "▲ 67% vs prev. 30 days": how a count moved on the period before. Green up,
 // red down, grey when unchanged; the arrow and words carry the direction too,
@@ -26,10 +25,10 @@ export function Change({
   const percent = ratio === null ? null : `${(ratio * 100).toFixed(ratio < 0.1 ? 1 : 0).replace(/\.0$/, "")}%`;
   const shown = way === "flat" ? "no change" : percent;
   const said =
-    `${what}: ${count(current)}, ` +
+    `${what}: ${formatCount(current)}, ` +
     (way === "flat"
       ? `the same as the previous ${period}`
-      : `${percent ? `${way} ${percent}` : "up"} from ${count(previous)} in the previous ${period}`);
+      : `${percent ? `${way} ${percent}` : "up"} from ${formatCount(previous)} in the previous ${period}`);
   return (
     <span className={s.change}>
       <span className={s[way]} aria-hidden>

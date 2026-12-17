@@ -1,7 +1,8 @@
 "use client";
 
+import { formatCount } from "@bloom/core";
 import { useId } from "react";
-import { ChartTable, count, tipPlace, useChartCursor, ValueGrid, yLabelChars } from "./chart-parts";
+import { ChartTable, tipPlace, useChartCursor, ValueGrid, yLabelChars } from "./chart-parts";
 import { labelIndexes, niceTicks, smoothPath } from "./chart-scale";
 import c from "./Chart.module.css";
 import s from "./TrendChart.module.css";
@@ -56,8 +57,8 @@ export function TrendChart({
   const last = data[n - 1];
   const summary =
     first && last
-      ? `${title}: ${count(total)} ${valueName} from ${first.label} to ${last.label}` +
-        (empty ? "." : `. Highest ${count(max)} on ${data.find((d) => d.value === max)!.label}.`)
+      ? `${title}: ${formatCount(total)} ${valueName} from ${first.label} to ${last.label}` +
+        (empty ? "." : `. Highest ${formatCount(max)} on ${data.find((d) => d.value === max)!.label}.`)
       : `${title}: no data.`;
   const { active, plotProps } = useChartCursor(n, empty, (f) =>
     area ? Math.round(f * (n - 1)) : Math.min(n - 1, Math.floor(f * n)),
@@ -72,7 +73,7 @@ export function TrendChart({
       <figcaption className={s.head}>
         <span className={s.title}>{title}</span>
         <span className={s.total}>
-          {count(total)}
+          {formatCount(total)}
           <span className={s.totalUnit}> {valueName}</span>
         </span>
       </figcaption>
@@ -125,7 +126,7 @@ export function TrendChart({
                 <span className={s.tipValue}>
                   <span className={s.swatch} />
                   {valueName.charAt(0).toUpperCase() + valueName.slice(1)}
-                  <strong>{count(current.value)}</strong>
+                  <strong>{formatCount(current.value)}</strong>
                 </span>
               </span>
             </>
@@ -150,7 +151,7 @@ export function TrendChart({
       </div>
 
       <span className="visually-hidden" aria-live="polite">
-        {current ? `${current.label}, ${title}: ${count(current.value)}` : ""}
+        {current ? `${current.label}, ${title}: ${formatCount(current.value)}` : ""}
       </span>
 
       {!empty && (

@@ -54,8 +54,6 @@ export interface ResultGroup {
   occurrences: CardOccurrence[];
 }
 
-export { platformToday as lagosToday } from "@bloom/core";
-
 export function buildListing(events: CardEvent[], p: ListingParams, layout: ListingLayout, today: LocalDate): Listing {
   const plan = planView(p.view, today, p.date);
   const query = { ...toQuery(p), from: plan.from, to: plan.to, weekdays: plan.weekendsOnly ? WEEKEND : undefined };

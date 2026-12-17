@@ -17,8 +17,11 @@ import {
   type EventType,
   type LocalDate,
 } from "@bloom/core";
-import { DEFAULT_VIEW, isLocalDate, VIEWS, type View } from "./dates";
+import { DEFAULT_VIEW, VIEWS, type View } from "./dates";
+import { isLocalDate } from "@/site/lib/days";
 import { withBase } from "@/events/lib/paths";
+import type { SortChoice } from "@/site/components/SortSelect";
+import { sortOptions } from "@/site/lib/sort";
 
 // The What's on page keeps every choice in the URL, so results can be shared
 // and the back button works. Filters are GET forms; in the browser they only
@@ -30,16 +33,12 @@ export const PRICE_BANDS = [
   { id: "5000-15000", label: "₦5,000 – ₦15,000", min: 5_000, max: 15_000 },
   { id: "over-15000", label: "Over ₦15,000", min: 15_001, max: undefined },
 ] as const;
-export type PriceBand = (typeof PRICE_BANDS)[number]["id"];
+type PriceBand = (typeof PRICE_BANDS)[number]["id"];
 
 // The warm design's price slider: ₦0 to "₦60,000+" (the top means no limit).
 export const PRICE_RANGE = { min: 0, max: 60_000, step: 2_500 } as const;
 
-export const SORTS: { id: EventSort; label: string }[] = [
-  { id: "soonest", label: "Soonest start" },
-  { id: "price_asc", label: "Price: low to high" },
-  { id: "price_desc", label: "Price: high to low" },
-];
+export const SORTS = sortOptions<EventSort>(["soonest", "price_asc", "price_desc"]);
 
 export interface ListingParams {
   view: View;
@@ -59,7 +58,7 @@ export interface ListingParams {
   sort: EventSort;
 }
 
-export type SearchParams = Record<string, string | string[] | undefined>;
+type SearchParams = Record<string, string | string[] | undefined>;
 
 const all = (value: string | string[] | undefined) =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -244,3 +243,11 @@ export function keptFields(p: ListingParams, omit: (keyof ListingParams)[]): [st
   const cleared = Object.fromEntries(omit.map((key) => [key, DEFAULT_PARAMS[key]]));
   return [...new URLSearchParams(toSearch({ ...p, ...cleared }))];
 }
+
+/** The sort above the results, keeping every other choice. */
+export const sortChoice = (p: ListingParams): SortChoice => ({
+  options: SORTS,
+  value: p.sort,
+  state: toSearch(p),
+  keep: keptFields(p, ["sort"]),
+});

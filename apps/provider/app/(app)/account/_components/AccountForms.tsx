@@ -1,8 +1,16 @@
 "use client";
 
-import { Alert, ButtonLink, ButtonRow, ChipOption, ChoiceGroup, TextAreaField, TextField } from "@bloom/app-ui";
+import {
+  Alert,
+  ButtonLink,
+  ButtonRow,
+  ChipOption,
+  ChoiceGroup,
+  SubmitButton,
+  TextAreaField,
+  TextField,
+} from "@bloom/app-ui";
 import { useActionState } from "react";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import f from "@/app/_components/formParts.module.css";
 import { DELETION_REASON_MAX, initialFormState, SELF_DELETE_REASONS, type FormState } from "@bloom/core";
 import s from "./account.module.css";

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   listingEdited,
+  listingFilesRemoved,
   listingPaused,
   listingReviewed,
   listingSubmitted,
@@ -12,8 +13,9 @@ import {
   type ListingRepository,
   type ListingSearch,
 } from "@bloom/core";
-import type { Executor } from "./client";
+import type { Database } from "./client";
 import { listings, providers } from "./schema";
+import { inStatusOrder, unique } from "./order";
 import { onSite } from "./visibility";
 
 type Row = typeof listings.$inferSelect;
@@ -45,15 +47,23 @@ function columns(l: Listing) {
   };
 }
 
-export function createPostgresListings(db: Executor): ListingRepository & ListingSearch {
+// Not from deactivated providers (back-office lists).
+const notDeactivated = () =>
+  sql`not exists (select 1 from ${providers} where ${providers.id} = ${listings.providerId} and ${providers.deletedAt} is not null)`;
+
+export function createPostgresListings(db: Database): ListingRepository & ListingSearch {
   const one = async (id: string) => (await db.select().from(listings).where(eq(listings.id, id)))[0];
 
-  async function change(id: string, fn: (l: Listing) => Listing): Promise<Listing | null> {
-    const row = await one(id);
-    if (!row) return null;
-    const next = fn(toListing(row));
-    await db.update(listings).set(columns(next)).where(eq(listings.id, id));
-    return next;
+  // Read, change and write back inside one transaction with the row locked, so
+  // two changes at once can't overwrite each other.
+  function change(id: string, fn: (l: Listing) => Listing): Promise<Listing | null> {
+    return db.transaction(async (tx) => {
+      const [row] = await tx.select().from(listings).where(eq(listings.id, id)).for("update");
+      if (!row) return null;
+      const next = fn(toListing(row));
+      await tx.update(listings).set(columns(next)).where(eq(listings.id, id));
+      return next;
+    });
   }
 
   async function insert(providerId: string, input: ListingInput, status: "draft" | "pending"): Promise<Listing> {
@@ -73,15 +83,40 @@ export function createPostgresListings(db: Executor): ListingRepository & Listin
       return (await db.select().from(listings).where(eq(listings.providerId, providerId))).map(toListing);
     },
     async listByStatus(status) {
-      // Not from deactivated providers.
-      const live = sql`not exists (select 1 from ${providers} where ${providers.id} = ${listings.providerId} and ${providers.deletedAt} is not null)`;
       return (
         await db
           .select()
           .from(listings)
-          .where(and(eq(listings.status, status), live))
+          .where(and(eq(listings.status, status), notDeactivated()))
           .orderBy(asc(listings.updatedAt))
       ).map(toListing);
+    },
+    async listByStatuses(statuses) {
+      const wanted = unique(statuses);
+      if (!wanted.length) return [];
+      const rows = await db
+        .select()
+        .from(listings)
+        .where(and(inArray(listings.status, wanted), notDeactivated()))
+        .orderBy(asc(listings.updatedAt));
+      return inStatusOrder(rows.map(toListing), wanted);
+    },
+    async countByProvider() {
+      const rows = await db
+        .select({ providerId: listings.providerId, count: sql<number>`count(*)::int` })
+        .from(listings)
+        .where(notDeactivated())
+        .groupBy(listings.providerId);
+      return new Map(rows.map((r) => [r.providerId, r.count]));
+    },
+    async ownersOf(ids) {
+      const wanted = unique(ids);
+      if (!wanted.length) return new Map();
+      const rows = await db
+        .select({ id: listings.id, providerId: listings.providerId })
+        .from(listings)
+        .where(inArray(listings.id, wanted));
+      return new Map(rows.map((r) => [r.id, r.providerId]));
     },
     create: (providerId, input) => insert(providerId, input, "pending"),
     createDraft: (providerId, input) => insert(providerId, input, "draft"),
@@ -99,6 +134,18 @@ export function createPostgresListings(db: Executor): ListingRepository & Listin
     },
     review(id, decision) {
       return change(id, (l) => listingReviewed(l, decision));
+    },
+    removeFiles(id) {
+      return change(id, listingFilesRemoved);
+    },
+    // The area is only inside `data`; the state is the `city` column.
+    async renameArea(state, from, to) {
+      const rows = await db
+        .update(listings)
+        .set({ data: sql`jsonb_set(${listings.data}, '{area}', to_jsonb(${to}::text))` })
+        .where(and(eq(listings.city, state), sql`lower(${listings.data}->>'area') = lower(${from})`))
+        .returning({ id: listings.id });
+      return rows.length;
     },
     // Only public listings are read, then filtered, faceted and sorted by the
     // shared rules in core. Fine for thousands of listings; past that, the

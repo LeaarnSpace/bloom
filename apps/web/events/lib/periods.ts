@@ -1,6 +1,6 @@
-import { addDays, type LocalDate } from "@bloom/core";
+import type { LocalDate } from "@bloom/core";
 import { searchCards, type CardEvent } from "./card-event";
-import { isLocalDate, planView, rangeLabel, WEEKEND, type View } from "./dates";
+import { planView, rangeLabel, WEEKEND, type View } from "./dates";
 import { BASE_PATH, withBase } from "./paths";
 
 // The shareable pages of What's on: /events/today, /events/this-week,
@@ -78,10 +78,6 @@ export function periodHeadline(count: number, when: string): string {
   if (!count) return `See what’s on for kids ${when}`;
   return count === 1 ? `There is 1 event ${when}` : `There are ${count} events ${when}`;
 }
-
-/** Pages and files kept per day are only made for days around now, so nobody can fill the cache with others. */
-export const isNearToday = (day: string, today: LocalDate): day is LocalDate =>
-  isLocalDate(day) && day >= addDays(today, -1) && day <= addDays(today, 1);
 
 /** The preview picture's address. */
 export const periodImageUrl = (period: Period, day: LocalDate) => withBase(`/share/when/${period}/${day}`);

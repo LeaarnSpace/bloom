@@ -1,0 +1,12 @@
+/* Clean's colours, the same on the home page and What's on. A page composes
+   `palette` and names them for its own use (--ink: var(--clean-ink)). */
+.palette {
+  --clean-ink: #0e1b33;
+  --clean-muted: #4d5c73;
+  --clean-line: #dbe3ed;
+  --clean-link: #144a9c;
+  --clean-accent: #e8f0fa;
+  --clean-button: #305dab;
+  --clean-field: #f5f7fb;
+  --clean-endorsement: #004bad;
+}

@@ -14,17 +14,18 @@ export interface ImportState {
 // Server actions take bodies up to 4 MB (next.config.ts); a sheet of events is far smaller.
 const MAX_BYTES = 3 * 1024 * 1024;
 
-/** The import itself, given where events are kept. Never throws: every failure comes back as `error`. */
 // Pages fetched at once when looking for pictures.
 const PICTURE_FETCHES = 4;
 
 /**
+ * The import itself, given where events are kept. Never throws: every failure comes back as `error`.
+ *
  * `findPicture` (optional) takes an event's website and returns Bloom's copy of
  * its picture (address and suggested crops), or throws with the reason there isn't one.
  */
 export async function importFile(
   file: FormDataEntryValue | null,
-  events: Pick<EventRepository, "listByStatus" | "create">,
+  events: Pick<EventRepository, "listByStatuses" | "create">,
   findPicture?: (pageUrl: string) => Promise<Pick<EventInput, "imageUrl" | "imageCardCrop" | "imagePageCrop">>,
   /** Areas are matched to each state's list, and new ones added to it. */
   locations?: Pick<Locations, "all" | "addArea">,
@@ -37,7 +38,7 @@ export async function importFile(
     const parsed = parseEventSheet(readSheet(fileName, Buffer.from(await file.arrayBuffer())));
     if (!parsed.ok) return { fileName, error: parsed.error };
 
-    const existing = (await Promise.all(EVENT_STATUSES.map((st) => events.listByStatus(st)))).flat();
+    const existing = await events.listByStatuses(EVENT_STATUSES);
     const seen = new Set(existing.map(sameEventKey));
     const report: ImportReport = { added: [], duplicates: [], problems: [] };
 

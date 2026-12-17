@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  formatCount,
   addDays,
   adState,
   clickRate,
   eachLocalDate,
   EVENT_STATUSES,
-  type BloomEvent,
   type EventStatus,
   lastLocalDays,
-  localDate,
   PLATFORM_TIME_ZONE,
   type LocalDate,
   firstParam,
+  platformToday,
 } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { EVENT_STATUS_LABELS, splitPast } from "@/lib/event-labels";
-import { formatCount, formatLocalDay } from "@/lib/format";
+import { formatLocalDay } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/review";
 import { adServices, eventServices, services } from "@/services";
 import { Change, ClickableCard, FilterTabs, NavIcon, PageBody, PageHeader, StatCard, type NavIconName } from "@/ui";
@@ -54,7 +54,7 @@ function greeting(name: string, now = new Date()) {
 function perDay(dates: LocalDate[], instants: string[]): number[] {
   const counts = new Map<LocalDate, number>();
   for (const at of instants) {
-    const day = localDate(new Date(at), PLATFORM_TIME_ZONE);
+    const day = platformToday(new Date(at));
     counts.set(day, (counts.get(day) ?? 0) + 1);
   }
   return dates.map((d) => counts.get(d) ?? 0);
@@ -86,7 +86,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const dates = eachLocalDate(range);
   // The same number of days just before, for the ▲/▼ changes.
   const before = { ...range, from: addDays(range.from, -days), to: addDays(range.from, -1) };
-  const today = localDate(new Date(), PLATFORM_TIME_ZONE);
+  const today = platformToday();
   const period = `last ${days} days`;
 
   const { events, eventReports } = eventServices();
@@ -94,7 +94,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   // Every read at once.
   const [
     stats,
-    eventsByStatus,
+    eventOverview,
+    pendingEvents,
     openReports,
     allAds,
     adDays,
@@ -104,7 +105,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     adDaysBefore,
   ] = await Promise.all([
     services.platformStats.overview(range),
-    Promise.all(EVENT_STATUSES.map((st) => events.listByStatus(st))),
+    // Counts and trends need only each event's status, dates and schedule;
+    // the queue needs the full pending events.
+    events.listOverview(),
+    events.listByStatus("pending"),
     eventReports.openCounts(),
     ads.list(),
     adStats.dailyTotals(range.from, range.to),
@@ -116,19 +120,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const { totals, daily, providersByStatus, listingsByStatus } = stats;
   // Per status, only events still to happen (as on the Events page); ended ones
   // are counted once, as Past, so they don't sit in the queue or "Live events".
-  const { current: currentEvents, past: pastEvents } = splitPast(eventsByStatus.flat(), today);
+  const { current: currentEvents, past: pastEvents } = splitPast(eventOverview, today);
   const eventCount = Object.fromEntries(
-    EVENT_STATUSES.map((st) => [st, currentEvents.filter((e) => e.status === st)]),
-  ) as Record<EventStatus, BloomEvent[]>;
-  const newEvents = perDay(
-    dates,
-    eventsByStatus.flat().map((e) => e.createdAt),
-  );
+    EVENT_STATUSES.map((st) => [st, currentEvents.filter((e) => e.status === st).length]),
+  ) as Record<EventStatus, number>;
+  const queuedEvents = splitPast(pendingEvents, today).current;
+  const eventCreated = eventOverview.map((e) => e.createdAt);
+  const newEvents = perDay(dates, eventCreated);
   const newEventTotal = newEvents.reduce((a, b) => a + b, 0);
-  const newEventsBefore = perDay(
-    eachLocalDate(before),
-    eventsByStatus.flat().map((e) => e.createdAt),
-  ).reduce((a, b) => a + b, 0);
+  const newEventsBefore = perDay(eachLocalDate(before), eventCreated).reduce((a, b) => a + b, 0);
 
   // Ads: totals per day for the range, and per ad for the ads that ran in it.
   const adByDay = new Map(adDays.map((d) => [d.date, d]));
@@ -141,16 +141,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const ranInRange = allAds.filter(
     (ad) => (ad.status === "approved" || ad.status === "paused") && ad.startsOn <= range.to && ad.endsOn >= range.from,
   );
-  const adRows = (
-    await Promise.all(
-      ranInRange.map(async (ad) => {
-        const inRange = (await adStats.daily(ad.id)).filter((d) => d.date >= range.from && d.date <= range.to);
-        const impressions = inRange.reduce((a, d) => a + d.impressions, 0);
-        const clicks = inRange.reduce((a, d) => a + d.clicks, 0);
-        return { ad, impressions, clicks };
-      }),
-    )
-  )
+  const adTotalsByAd = await adStats.totalsByAd(range.from, range.to);
+  const adRows = ranInRange
+    .map((ad) => ({ ad, impressions: 0, clicks: 0, ...adTotalsByAd.get(ad.id) }))
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, AD_ROWS);
 
@@ -174,7 +167,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       since: l.updatedAt,
       href: `/listings/${l.id}`,
     })),
-    ...eventCount.pending.map((e): QueueItem => ({
+    ...queuedEvents.map((e): QueueItem => ({
       key: `e${e.id}`,
       kind: "Event",
       icon: "events",
@@ -200,7 +193,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       ? "/providers?status=pending"
       : pendingListings.length > 0
         ? "/listings?status=pending"
-        : eventCount.pending.length > 0
+        : eventCount.pending > 0
           ? "/events"
           : pendingAds.length > 0
             ? "/ads?state=pending"
@@ -299,7 +292,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             />
             <StatCard
               label="Live events"
-              value={formatCount(eventCount.approved.length)}
+              value={formatCount(eventCount.approved)}
               tone="amber"
               trend={newEvents}
               href="/events?status=approved"
@@ -354,7 +347,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   ...EVENT_STATUSES.map((st) => ({
                     key: st,
                     label: EVENT_STATUS_LABELS[st],
-                    count: eventCount[st].length,
+                    count: eventCount[st],
                     href: `/events?status=${st}`,
                     tone: EVENT_TONES[st],
                   })),

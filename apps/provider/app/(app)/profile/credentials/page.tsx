@@ -5,6 +5,7 @@ import { saveCredentials } from "@/app/actions/profile";
 import { BUSINESS_TYPE_OPTIONS, YEARS_OPTIONS } from "@/lib/options";
 import { locationLine, sideBadgeLabel } from "@/lib/provider-view";
 import { requireProvider } from "@/lib/session";
+import { fileUrl } from "@/lib/uploads";
 import { CredentialsForm } from "../_components/CredentialsForm";
 import { StepIntro } from "@/app/_components/StepIntro";
 import { ProfilePreviewCard } from "../_components/ProfilePreviewCard";
@@ -57,7 +58,7 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
                     title: q.title,
                     file: { name: q.file.name },
                   })),
-                  logo: provider.logo && { name: provider.logo.name },
+                  logo: provider.logo && { name: provider.logo.name, src: fileUrl(provider.logo) },
                   cacNumber: provider.cac?.registrationNumber ?? "",
                   businessType: provider.cac?.businessType ?? "",
                   cacCertificate: provider.cac?.certificate && { name: provider.cac.certificate.name },

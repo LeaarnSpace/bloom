@@ -73,6 +73,17 @@ describe("memory ads", () => {
       [b.id]: { impressions: 1, clicks: 0 },
     });
 
+    expect(await adStats.totalsByAd("2026-12-10", "2026-12-31")).toEqual(
+      new Map([
+        [a.id, { impressions: 2, clicks: 1 }],
+        [b.id, { impressions: 1, clicks: 0 }],
+      ]),
+    );
+    expect(await adStats.totalsByAd("2026-12-09", "2026-12-09")).toEqual(
+      new Map([[a.id, { impressions: 1, clicks: 0 }]]),
+    );
+    expect(await adStats.totalsByAd("2026-12-11", "2026-12-31")).toEqual(new Map());
+
     expect((await ads.delete(a.id))?.id).toBe(a.id);
     expect(await ads.getById(a.id)).toBeNull();
     expect(await adStats.totals()).toEqual({ [b.id]: { impressions: 1, clicks: 0 } });

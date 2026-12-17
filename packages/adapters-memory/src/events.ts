@@ -1,10 +1,9 @@
 import {
-  daysWithEvents,
+  EVENT_STATUSES,
   nextOccurrences,
   platformToday,
-  RESERVED_EVENT_SLUGS,
-  searchEvents,
-  slugify,
+  eventSlug,
+  toEventCard,
   withTierPrices,
   type BloomEvent,
   type EventInput,
@@ -12,12 +11,13 @@ import {
   type EventReports,
   type EventRepository,
   type EventServices,
+  type EventStatus,
 } from "@bloom/core";
 import { seedWhatsOnEvents } from "./events-seed";
 
 // What's on in memory: for local runs without a database, and for tests.
-// Behaves like the Postgres adapter (adapters-postgres/src/events.ts) and uses
-// core's in-memory search, so results match. Ids are numeric strings, as there.
+// Behaves like the Postgres adapter (adapters-postgres/src/events.ts). Ids are
+// numeric strings, as there.
 
 // The record's own fields, which an edit never changes.
 type EventRecord = Omit<BloomEvent, keyof EventInput>;
@@ -34,28 +34,26 @@ const recordOf = ({
 }: BloomEvent) =>
   ({ id, slug, status, reviewNote, source, sourceUrl, submitterEmail, createdAt, reviewedAt }) as EventRecord;
 
-const SEARCH_LIMIT = 50; // as the Postgres search
-
 interface Store {
   events: BloomEvent[];
   reports: EventReport[];
 }
+
+const oldestFirst = (a: BloomEvent, b: BloomEvent) =>
+  a.createdAt.localeCompare(b.createdAt) || Number(a.id) - Number(b.id);
 
 const nextIdAfter = (rows: { id: string }[]) => Math.max(0, ...rows.map((r) => Number(r.id) || 0)) + 1;
 
 function createMemoryEvents(store: Store): EventRepository {
   let nextId = nextIdAfter(store.events);
   const approved = () => store.events.filter((e) => e.status === "approved");
-
-  // Same rule as Postgres: the title, then with the organiser's name, then a number.
-  function uniqueSlug(title: string, organiserName: string): string {
-    const taken = new Set([...store.events.map((e) => e.slug), ...RESERVED_EVENT_SLUGS]);
-    const base = slugify(title);
-    if (!taken.has(base)) return base;
-    const withOrganiser = `${base}-${slugify(organiserName)}`;
-    if (!taken.has(withOrganiser)) return withOrganiser;
-    for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
-  }
+  // Same test as the Postgres query: starts on or after `from`, or repeats past it.
+  const upcoming = (from: string) =>
+    approved()
+      .filter((e) => e.startDate >= from || (e.repeats !== "none" && (!e.repeatUntil || e.repeatUntil >= from)))
+      .sort((a, b) => Number(a.id) - Number(b.id));
+  // Oldest first: the review queue is first come, first served.
+  const byStatus = (status: EventStatus) => store.events.filter((e) => e.status === status).sort(oldestFirst);
 
   function replace(id: string, change: (e: BloomEvent) => BloomEvent): BloomEvent | null {
     const i = store.events.findIndex((e) => e.id === id);
@@ -71,19 +69,12 @@ function createMemoryEvents(store: Store): EventRepository {
     });
 
   return {
-    async search(q) {
-      return searchEvents(approved(), { ...q, limit: q.limit ?? SEARCH_LIMIT });
-    },
-
     async upcoming(from) {
-      // Same test as the Postgres query: starts on or after `from`, or repeats past it.
-      return approved()
-        .filter((e) => e.startDate >= from || (e.repeats !== "none" && (!e.repeatUntil || e.repeatUntil >= from)))
-        .sort((a, b) => Number(a.id) - Number(b.id));
+      return upcoming(from);
     },
 
-    async datesWithEvents(q) {
-      return daysWithEvents(approved(), q);
+    async upcomingCards(from) {
+      return upcoming(from).map(toEventCard);
     },
 
     async getBySlug(slug, from, dates = 4) {
@@ -96,7 +87,7 @@ function createMemoryEvents(store: Store): EventRepository {
       const event: BloomEvent = {
         ...withTierPrices(input),
         id: String(nextId++),
-        slug: uniqueSlug(input.title, input.organiserName),
+        slug: eventSlug(input.title, input.organiserName, (slug) => store.events.some((e) => e.slug === slug)),
         status: "pending",
         source: origin.source,
         sourceUrl: origin.sourceUrl,
@@ -113,10 +104,31 @@ function createMemoryEvents(store: Store): EventRepository {
     },
 
     async listByStatus(status) {
-      // Oldest first: the review queue is first come, first served.
-      return store.events
-        .filter((e) => e.status === status)
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || Number(a.id) - Number(b.id));
+      return byStatus(status);
+    },
+
+    async listByStatuses(statuses) {
+      return [...new Set(statuses)].flatMap(byStatus);
+    },
+
+    async countByStatus() {
+      const counts = Object.fromEntries(EVENT_STATUSES.map((st) => [st, 0])) as Record<EventStatus, number>;
+      for (const e of store.events) counts[e.status]++;
+      return counts;
+    },
+
+    async listOverview() {
+      return [...store.events]
+        .sort(oldestFirst)
+        .map(({ id, status, createdAt, startDate, repeats, repeatUntil, days }) => ({
+          id,
+          status,
+          createdAt,
+          startDate,
+          repeats,
+          ...(repeatUntil !== undefined && { repeatUntil }),
+          ...(days !== undefined && { days }),
+        }));
     },
 
     async review(id, decision) {

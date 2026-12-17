@@ -1,4 +1,4 @@
-import { findArea, locationOfArea, type Location } from "@bloom/core";
+import { parseStateArea, type Location } from "@bloom/core";
 import type { SelectOptions } from "@bloom/app-ui";
 import { cache } from "react";
 import { services } from "@/services";
@@ -26,8 +26,8 @@ export async function getAreaOptions(): Promise<SelectOptions> {
 // The posted "State|Area" as saved, or null when it isn't in the table.
 export async function parseArea(value: string): Promise<{ city: string; area: string } | null> {
   const [state = "", area = ""] = value.split("|");
-  const location = locationOfArea(await getLocations(), state, area);
-  return location ? { city: location.state, area: findArea(location.areas, area)! } : null;
+  const saved = parseStateArea(await getLocations(), state, area);
+  return saved && { city: saved.state, area: saved.area };
 }
 
 export function areaValue(city?: string, area?: string): string {

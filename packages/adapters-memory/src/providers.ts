@@ -1,5 +1,6 @@
 import {
   anonymisedProvider,
+  isInArea,
   newProvider,
   providerEdited,
   providerPublished,
@@ -9,6 +10,7 @@ import {
   uniqueSlug,
   type ProviderRepository,
   type Provider,
+  type ProviderStatus,
 } from "@bloom/core";
 
 /** The memory store, plus a quick check the memory listings use for search. */
@@ -29,6 +31,7 @@ export function createMemoryProviders(
   const isHidden = (id: string) => isDeactivated(id) || hiddenByAccount(id);
   const visible = (p: Provider | undefined) => (p && !isHidden(p.id) ? p : null);
   let nextId = Math.max(0, ...providers.map((p) => Number(p.id.slice(1)) || 0)) + 1;
+  const byStatus = (status: ProviderStatus) => providers.filter((p) => p.status === status && !p.deletedAt);
 
   function replace(id: string, change: (p: Provider) => Provider): Provider | null {
     const i = providers.findIndex((p) => p.id === id);
@@ -50,8 +53,19 @@ export function createMemoryProviders(
     async getPublicBySlug(slug) {
       return visible(providers.find((p) => p.slug === slug));
     },
+    async getPublicByIds(ids) {
+      const wanted = new Set(ids);
+      return new Map(providers.filter((p) => wanted.has(p.id) && !isHidden(p.id)).map((p) => [p.id, p]));
+    },
+    async existingIds(ids) {
+      const wanted = new Set(ids);
+      return new Set(providers.filter((p) => wanted.has(p.id)).map((p) => p.id));
+    },
     async listByStatus(status) {
-      return providers.filter((p) => p.status === status && !p.deletedAt);
+      return byStatus(status);
+    },
+    async listByStatuses(statuses) {
+      return [...new Set(statuses)].flatMap(byStatus);
     },
     async listDeactivated() {
       return providers.filter((p) => p.deletedAt).sort((a, b) => b.deletedAt!.localeCompare(a.deletedAt!));
@@ -79,6 +93,15 @@ export function createMemoryProviders(
     },
     async anonymise(id) {
       replace(id, anonymisedProvider);
+    },
+    async renameArea(state, from, to) {
+      let changed = 0;
+      providers.forEach((p, i) => {
+        if (!isInArea(p, state, from)) return;
+        providers[i] = { ...p, area: to };
+        changed++;
+      });
+      return changed;
     },
     isHidden,
     isDeactivated,

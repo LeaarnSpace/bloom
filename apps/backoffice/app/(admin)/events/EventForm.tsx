@@ -1,34 +1,24 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   EVENT_AGE_MAX,
   EVENT_AGE_MIN,
   EVENT_GENRES,
   NIGERIAN_STATES,
-  stateLabel,
   type Location,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
   daySetOf,
   type BloomEvent,
-  initialFormState,
+  cx,
   type FormState,
 } from "@bloom/core";
 import { shrinkPicture } from "@/ui/shrinkPicture";
-import {
-  ButtonLink,
-  Card,
-  CardHeader,
-  Checkbox,
-  FileDrop,
-  Notice,
-  SelectField,
-  SubmitButton,
-  TextArea,
-  TextField,
-} from "@/ui";
-import { AreaField } from "../_components/AreaField";
+import { Card, CardHeader, Checkbox, FileDrop, SelectField, TextArea, TextField } from "@/ui";
+import { AdminForm, useAdminForm } from "../_components/AdminForm";
+import { StateAreaFields } from "../_components/StateAreaFields";
+import f from "../_components/forms.module.css";
 import s from "./events.module.css";
 import { PriceTiersField, tierRows } from "./PriceTiersField";
 
@@ -46,25 +36,22 @@ export function EventForm({
   locations: Location[];
   cancelHref: string;
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
+  const { state, formAction, errors: e, value } = useAdminForm(action);
   const v = state.values;
-  const e = state.errors ?? {};
-  // After a failed submit show what was typed; otherwise the saved event.
-  const value = (name: string, saved?: string | number) =>
-    v ? v[name] : saved === undefined ? undefined : String(saved);
   const [online, setOnline] = useState(v ? v.online === "on" : (event?.online ?? false));
   const [repeats, setRepeats] = useState<string>(v?.repeats ?? event?.repeats ?? "none");
   const [tiered, setTiered] = useState(v ? v.tiered === "on" : !!event?.priceTiers);
-  const [stateName, setStateName] = useState(value("state", event?.state) ?? "Lagos");
-  const areas = locations.find((l) => l.state === stateName)?.areas ?? [];
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.message && <Notice tone="error">{state.message}</Notice>}
-
+    <AdminForm
+      state={state}
+      action={formAction}
+      submitLabel={event ? "Save changes" : "Add event"}
+      cancelHref={cancelHref}
+    >
       <Card aria-labelledby="basics">
         <CardHeader id="basics" eyebrow="1" title="The event" />
-        <div className={s.fields}>
+        <div className={f.fields}>
           <TextField
             name="title"
             label="Title"
@@ -81,7 +68,7 @@ export function EventForm({
             error={e.organiserName}
             required
           />
-          <div className={s.row}>
+          <div className={f.row}>
             <SelectField
               name="type"
               label="Kind of event"
@@ -150,8 +137,8 @@ export function EventForm({
 
       <Card aria-labelledby="when">
         <CardHeader id="when" eyebrow="2" title="When" />
-        <div className={s.fields}>
-          <div className={s.row3}>
+        <div className={f.fields}>
+          <div className={f.row3}>
             <TextField
               name="startDate"
               type="date"
@@ -174,7 +161,7 @@ export function EventForm({
               error={e.endTime}
             />
           </div>
-          <div className={s.row}>
+          <div className={f.row}>
             <SelectField
               name="repeats"
               label="Repeats"
@@ -214,7 +201,7 @@ export function EventForm({
 
       <Card aria-labelledby="where">
         <CardHeader id="where" eyebrow="3" title="Where" />
-        <div className={s.fields}>
+        <div className={f.fields}>
           <Checkbox
             name="online"
             label="It’s online"
@@ -236,29 +223,16 @@ export function EventForm({
                 defaultValue={value("venueAddress", event?.venueAddress)}
                 error={e.venueAddress}
               />
-              <div className={s.row}>
-                <SelectField
+              <div className={f.row}>
+                <StateAreaFields
+                  locations={locations}
                   name="state"
-                  label="State"
-                  value={stateName}
-                  onChange={(ev) => setStateName(ev.target.value)}
-                  error={e.state}
-                >
-                  {NIGERIAN_STATES.map((st) => (
-                    <option key={st} value={st}>
-                      {stateLabel(st)}
-                    </option>
-                  ))}
-                </SelectField>
-                <AreaField
-                  key={stateName}
-                  state={stateName}
-                  areas={areas}
+                  states={NIGERIAN_STATES}
+                  defaultState="Lagos"
                   allowNew
-                  defaultValue={
-                    stateName === (value("state", event?.state) ?? "Lagos") ? value("area", event?.area) : undefined
-                  }
-                  error={e.area}
+                  state={value("state", event?.state)}
+                  area={value("area", event?.area)}
+                  errors={e}
                 />
               </div>
             </>
@@ -268,8 +242,8 @@ export function EventForm({
 
       <Card aria-labelledby="who">
         <CardHeader id="who" eyebrow="4" title="Ages and price" />
-        <div className={s.fields}>
-          <div className={s.row}>
+        <div className={f.fields}>
+          <div className={f.row}>
             <TextField
               name="ageMin"
               type="number"
@@ -305,7 +279,7 @@ export function EventForm({
             onChange={(e) => setTiered(e.target.checked)}
           />
           {tiered && <PriceTiersField initial={tierRows(v?.priceTiers, event?.priceTiers)} error={e.priceTiers} />}
-          <div className={s.row3}>
+          <div className={f.row3}>
             {!tiered && (
               <>
                 <TextField
@@ -344,7 +318,7 @@ export function EventForm({
 
       <Card aria-labelledby="extras">
         <CardHeader id="extras" eyebrow="5" title="Good to know" />
-        <div className={s.fields}>
+        <div className={f.fields}>
           <TextArea
             name="whatToBring"
             label="What to bring"
@@ -385,7 +359,7 @@ export function EventForm({
       {!event && (
         <Card aria-labelledby="origin">
           <CardHeader id="origin" eyebrow="6" title="Where it came from" />
-          <div className={s.fields}>
+          <div className={f.fields}>
             <TextField
               name="submitterEmail"
               type="email"
@@ -410,14 +384,7 @@ export function EventForm({
           </div>
         </Card>
       )}
-
-      <div className={s.buttons}>
-        <SubmitButton>{event ? "Save changes" : "Add event"}</SubmitButton>
-        <ButtonLink href={cancelHref} variant="secondary">
-          Cancel
-        </ButtonLink>
-      </div>
-    </form>
+    </AdminForm>
   );
 }
 
@@ -443,13 +410,13 @@ function PictureField({
       ? { url: "imageUrl", remove: "removePicture" }
       : { url: "pageImageUrl", remove: "removePagePicture" };
   return (
-    <div className={s.fields}>
+    <div className={f.fields}>
       {current && (
         <>
           <input type="hidden" name={names.url} value={current} />
           {/* Bloom's own copy, from the public bucket or the site. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current} alt="" className={`${s.image} ${removing ? s.imageRemoved : ""}`} />
+          <img src={current} alt="" className={cx(s.image, removing && s.imageRemoved)} />
           <Checkbox
             name={names.remove}
             label="Remove this picture"

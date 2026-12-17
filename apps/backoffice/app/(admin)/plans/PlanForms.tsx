@@ -2,19 +2,11 @@
 
 import { useActionState } from "react";
 import { FEATURE_TEXT_MAX, isGatedFeature, PLAN_NAME_MAX, TRIAL_DAYS_MAX, type Feature, type Plan } from "@bloom/core";
-import { SubmitButton, TextField } from "@/ui";
+import { ActionStatus, SubmitButton, TextField } from "@/ui";
 import type { PlanFormState } from "./actions";
 import s from "./plans.module.css";
 
 type Save = (state: PlanFormState, formData: FormData) => Promise<PlanFormState>;
-
-function Status({ state }: { state: PlanFormState }) {
-  return (
-    <span role="status" className={state.error ? s.error : s.done}>
-      {state.error ?? state.done ?? ""}
-    </span>
-  );
-}
 
 // One plan: its name, prices, trial length and the features it includes.
 export function PlanForm({ plan, features, save }: { plan: Plan; features: Feature[]; save: Save }) {
@@ -80,7 +72,7 @@ export function PlanForm({ plan, features, save }: { plan: Plan; features: Featu
       </fieldset>
       <div className={s.buttons}>
         <SubmitButton>Save {plan.name}</SubmitButton>
-        <Status state={state} />
+        <ActionStatus error={state.error} done={state.done} />
       </div>
     </form>
   );
@@ -111,7 +103,7 @@ export function FeatureForm({ feature, save }: { feature: Feature; save: Save })
         <SubmitButton size="sm" variant="secondary">
           Save
         </SubmitButton>
-        <Status state={state} />
+        <ActionStatus error={state.error} done={state.done} />
       </div>
     </form>
   );

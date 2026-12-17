@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
+import { quietly } from "@/lib/quietly";
 import { parseEventForm } from "@/lib/event-input";
 import { alreadyDecided, NOTE_MAX, parseDecision } from "@/lib/review";
 import {
@@ -21,6 +22,7 @@ import {
   isEventImageCrop,
   type EventImageShape,
   formFailure,
+  formFile,
   formValues,
   formText as text,
   type FormState,
@@ -29,6 +31,12 @@ import { eventPictureStores, eventServices, locations } from "@/services";
 import { logDecision } from "../_components/decide";
 
 const eventPath = (id: string) => `/events/${encodeURIComponent(id)}`;
+
+// Only approved events are ever public, so the site is refreshed only when one
+// was or becomes approved.
+const refreshIfPublic = (...statuses: (string | undefined)[]) => {
+  if (statuses.includes("approved")) refreshSite("events");
+};
 
 export async function reviewEvent(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
@@ -41,7 +49,7 @@ export async function reviewEvent(id: string, state: FormState, formData: FormDa
   const saved = await eventServices().events.review(id, parsed.decision);
   if (!saved) return formFailure(state, { message: "This event no longer exists." });
   await logDecision(admin, "event", id, parsed.decision);
-  refreshSite();
+  refreshIfPublic(current.status, saved.status);
   redirect(`${eventPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -77,7 +85,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
 
   const pictureFailed = (field: string, message: string) =>
     formFailure(state, { message: "Check the highlighted fields.", errors: { [field]: message }, values });
-  const pageUpload = uploaded(formData, "pagePicture");
+  const pageUpload = formFile(formData, "pagePicture");
   if (pageUpload) {
     const problem = uploadProblem(pageUpload);
     if (problem) return pictureFailed("pagePicture", problem);
@@ -90,7 +98,7 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
   }
   // With its own page picture, the main one is only cut for cards.
   const shapes: EventImageShape[] = input.pageImageUrl ? ["card"] : ["card", "page"];
-  const upload = uploaded(formData, "picture");
+  const upload = formFile(formData, "picture");
   if (upload) {
     const problem = uploadProblem(upload);
     if (problem) return pictureFailed("picture", problem);
@@ -112,26 +120,29 @@ export async function saveEvent(eventId: string | null, state: FormState, formDa
     input.imagePageCrop = await suggestCrop(stores, input.imageUrl, "page").catch(() => undefined);
 
   let id: string;
+  let approved = existing?.status === "approved";
   if (eventId && existing) {
     // Fields the form doesn't show are kept as they are.
     const saved = await events.update(eventId, { ...input, category: existing.category, language: existing.language });
     if (!saved) return formFailure(state, { message: "This event no longer exists.", values });
     id = saved.id;
     // Pictures replaced or removed, and the main picture's page copy once the page has its own.
-    if (existing.imageUrl !== input.imageUrl) await quietly(removePicture(stores, existing.imageUrl, existing));
+    if (existing.imageUrl !== input.imageUrl)
+      await quietly(removePicture(stores, existing.imageUrl, existing), CLEAN_UP);
     if (existing.pageImageUrl && existing.pageImageUrl !== input.pageImageUrl)
-      await quietly(removePicture(stores, existing.pageImageUrl, existing));
+      await quietly(removePicture(stores, existing.pageImageUrl, existing), CLEAN_UP);
     else if (!existing.pageImageUrl && input.pageImageUrl && existing.imageUrl === input.imageUrl)
-      await quietly(removeCrop(stores, existing.imageUrl, "page", existing.imagePageCrop));
+      await quietly(removeCrop(stores, existing.imageUrl, "page", existing.imagePageCrop), CLEAN_UP);
   } else {
     id = (await events.create(input, { source: "backoffice", submitterEmail, sourceUrl })).id;
     if (formData.get("approve") === "on") {
       const decision = { status: "approved" as const, note: "Added by the Bloom team." };
       await events.review(id, decision);
       await logDecision(admin, "event", id, decision);
+      approved = true;
     }
   }
-  refreshSite();
+  if (approved) refreshSite("events");
   redirect(`${eventPath(id)}?saved=1${pictureNote ? `&nopicture=${encodeURIComponent(pictureNote)}` : ""}`);
 }
 
@@ -153,14 +164,14 @@ export async function fetchEventPicture(id: string, _state: PictureFetchState): 
     // Only the main picture is replaced; a page picture of its own stays.
     const shapes: EventImageShape[] = event.pageImageUrl ? ["card"] : ["card", "page"];
     await events.update(id, { ...event, ...(await pictureFromPage(stores, event.websiteUrl, shapes)) });
-    await quietly(removePicture(stores, event.imageUrl, event));
+    await quietly(removePicture(stores, event.imageUrl, event), CLEAN_UP);
   } catch (error) {
     if (!(error instanceof PictureError)) console.error("Event picture fetch failed", error);
     return {
       error: error instanceof PictureError ? error.message : "The picture couldn’t be fetched. Try again in a moment.",
     };
   }
-  refreshSite();
+  refreshIfPublic(event.status);
   revalidatePath(eventPath(id));
   return { done: true };
 }
@@ -205,7 +216,7 @@ export async function savePictureCrops(
     return { error: error instanceof PictureError ? error.message : "The crop couldn’t be saved. Try again." };
   }
   await events.update(id, { ...event, ...crops });
-  refreshSite();
+  refreshIfPublic(event.status);
   revalidatePath(eventPath(id));
   return { saved: true };
 }
@@ -214,9 +225,14 @@ export async function savePictureCrops(
 export async function removeEvent(id: string, formData: FormData) {
   const admin = await requireAdmin();
   const note = text(formData, "note").slice(0, NOTE_MAX) || undefined;
-  await eventServices().events.remove(id, note);
+  const { events } = eventServices();
+  const event = await events.getById(id);
+  if (!event) notFound();
+  // Already off (another tab got there first): nothing to log twice.
+  if (event.status === "removed") redirect(`${eventPath(id)}?already=removed`);
+  if (!(await events.remove(id, note))) notFound();
   await logDecision(admin, "event", id, { status: "removed", note });
-  refreshSite();
+  refreshIfPublic(event.status);
   redirect(`${eventPath(id)}?decided=removed`);
 }
 
@@ -224,10 +240,12 @@ export async function deleteEvent(id: string, title: string) {
   await requireAdmin();
   const { events } = eventServices();
   const event = await events.getById(id);
+  // Deleted already (another tab): the event page shows it's gone.
+  if (!event) notFound();
   await events.delete(id);
-  if (event) await quietly(removeEventPicture(eventPictureStores(), event));
-  refreshSite();
-  redirect(`/events?status=all&deleted=${encodeURIComponent(title)}`);
+  await quietly(removeEventPicture(eventPictureStores(), event), CLEAN_UP);
+  refreshIfPublic(event.status);
+  redirect(`/events?status=all&deleted=${encodeURIComponent(event.title || title)}`);
 }
 
 export async function resolveReport(eventId: string, reportId: string) {
@@ -237,20 +255,9 @@ export async function resolveReport(eventId: string, reportId: string) {
 }
 
 // Tidying up after the change is made; a failure there never undoes it.
-async function quietly(work: Promise<void>) {
-  try {
-    await work;
-  } catch (error) {
-    console.error("Picture clean-up failed", error);
-  }
-}
+const CLEAN_UP = "Picture clean-up failed";
 
 // ---- Picture uploads
-
-const uploaded = (formData: FormData, name: string) => {
-  const file = formData.get(name);
-  return file instanceof File && file.size > 0 ? file : undefined;
-};
 
 const uploadProblem = (file: File) =>
   file.size > EVENT_PICTURE_UPLOAD_MAX_BYTES

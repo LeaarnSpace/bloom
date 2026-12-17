@@ -1,17 +1,18 @@
 import { LISTING_STATUSES, PROVIDER_STATUSES, type Listing, type Provider } from "@bloom/core";
 import { services } from "@/services";
 
-// Admin lists show every status. The ports list by status, so this is one call
-// per status, never one per row.
+// Admin lists show every status: one read for all of them, never one per row.
 
 export async function allProviders(): Promise<Provider[]> {
-  const groups = await Promise.all(PROVIDER_STATUSES.map((s) => services.providers.listByStatus(s)));
-  return groups.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (await services.providers.listByStatuses(PROVIDER_STATUSES)).sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
 }
 
 export async function allListings(): Promise<Listing[]> {
-  const groups = await Promise.all(LISTING_STATUSES.map((s) => services.listings.listByStatus(s)));
-  return groups.flat().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return (await services.listings.listByStatuses(LISTING_STATUSES)).sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
 }
 
 // Review queues are first come, first served: providers by sign-up time,
@@ -39,5 +40,3 @@ export function matchesQuery(query: string | undefined, fields: (string | undefi
   const haystack = fields.filter(Boolean).join(" ").toLowerCase();
   return words.every((w) => haystack.includes(w));
 }
-
-// Kept for pages outside (admin) that still import it from here.

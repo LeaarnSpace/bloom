@@ -2,6 +2,7 @@ import { AGE_BANDS } from "./catalog";
 import {
   datesBetween,
   eventPrices,
+  isoWeekday,
   type BloomEvent,
   type EventOccurrence,
   type EventQuery,
@@ -9,12 +10,9 @@ import {
 } from "./events";
 import type { LocalDate } from "./time";
 
-// EventRepository.search, over events already in memory (the What's on page
-// loads the upcoming events once and filters them in the browser). Matches
-// the Postgres search: same filters, same order. Only pass approved events.
-
-/** 1 = Monday … 7 = Sunday. */
-const isoWeekday = (date: LocalDate) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+// Event search over events already in memory: the What's on page loads the
+// upcoming events once (EventRepository.upcoming) and filters them in the
+// browser. Only pass approved events.
 
 // Conditions on the event itself (not on which day it happens).
 export function eventMatches(event: BloomEvent, q: Omit<EventQuery, "from" | "to">): boolean {

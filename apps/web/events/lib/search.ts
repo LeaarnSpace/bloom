@@ -29,7 +29,7 @@ export function busiestAreas(events: CardEvent[]): string[] {
     .map(([area]) => area);
 }
 
-export interface TopicMatch {
+interface TopicMatch {
   genre: string;
   /** Events the listing shows for it. */
   count: number;

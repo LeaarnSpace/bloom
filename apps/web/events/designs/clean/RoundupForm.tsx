@@ -5,8 +5,8 @@ import { Honeypot } from "@bloom/designs/honeypot";
 import { RoundupSignup } from "@/events/components/RoundupSignup";
 import { useSignup } from "@/events/components/useSignup";
 import s from "./roundup.module.css";
-import shell from "./shell.module.css";
-import t from "./tokens.module.css";
+import shell from "@/site/designs/clean/shell.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 
 // The round-up card in clean's look.
 const CARD = {

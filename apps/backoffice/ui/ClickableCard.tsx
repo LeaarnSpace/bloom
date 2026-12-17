@@ -1,5 +1,6 @@
 "use client";
 
+import { cx } from "@bloom/core";
 import type { ReactNode } from "react";
 import s from "./ClickableCard.module.css";
 import { useOpenOnClick } from "./useOpenOnClick";
@@ -22,7 +23,7 @@ export function ClickableCard({
   const open = useOpenOnClick(href);
 
   return (
-    <section className={[s.card, className].filter(Boolean).join(" ")} aria-labelledby={labelledBy} {...open}>
+    <section className={cx(s.card, className)} aria-labelledby={labelledBy} {...open}>
       {children}
     </section>
   );

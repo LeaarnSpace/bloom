@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import { cx } from "@bloom/core";
 import s from "./Layout.module.css";
 
 // Full-width page band with the 100px (desktop) / 16px (phone) gutters.
@@ -22,9 +23,7 @@ export function Section({
 } & HTMLAttributes<HTMLElement>) {
   return (
     <section
-      className={[s.section, s[`tone_${tone}`], s[`space_${spacing}`], bordered && s.bordered, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={cx(s.section, s[`tone_${tone}`], s[`space_${spacing}`], bordered && s.bordered, className)}
       {...rest}
     >
       <div className={s.sectionInner}>{children}</div>
@@ -38,14 +37,6 @@ export function SplitLayout({ main, side, sideOffset = 0 }: { main: ReactNode; s
     <div className={s.split} style={{ "--side-offset": `${sideOffset / 16}rem` } as CSSProperties}>
       <div className={s.splitMain}>{main}</div>
       <div className={s.splitSide}>{side}</div>
-    </div>
-  );
-}
-
-export function Stack({ gap = 24, children, className }: { gap?: number; children: ReactNode; className?: string }) {
-  return (
-    <div className={[s.stack, className].filter(Boolean).join(" ")} style={{ gap: `${gap / 16}rem` }}>
-      {children}
     </div>
   );
 }

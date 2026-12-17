@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { type CardHoverCopy, type CategoryCopy, comingSoonHover, exploreLabel, openHover } from "../shared/content";
+import { cx } from "@bloom/core";
+import { type CategoryCopy, comingSoonHover, exploreLabel, openHover } from "../shared/content";
 import { CardLink } from "../shared/card-link";
 import { CursorGlow } from "../shared/cursor-glow";
 import { MorphText } from "../shared/morph-text";
@@ -16,27 +17,21 @@ import s from "./styles.module.css";
 // (the ball hits the racket, a chess piece moves: art/*.module.css) and the
 // text morphs into `hover`: for now "Coming soon", at the bottom where
 // "Explore" was, in the title's type. The card fades to a colour that suits
-// its illustration (art/index.ts), else `hoverColor`.
+// its illustration (art/index.ts).
 export function CategoryCard({
   category,
-  title = category.title,
   href,
-  hover = href ? openHover : comingSoonHover,
   art,
-  hoverColor,
 }: {
   category: CategoryCopy;
-  title?: string;
   /** The category's activities; the whole card links there. */
   href?: string;
-  hover?: CardHoverCopy;
   /** The illustration at the top (decorative). */
   art?: CardArt;
-  /** Background on hover; the card stays white without it. */
-  hoverColor?: string;
 }) {
+  const hover = href ? openHover : comingSoonHover;
   const motion = reveal("rise", s.cardScene);
-  const background = art?.hover ?? hoverColor;
+  const background = art?.hover;
   const style = {
     ...motion.style,
     ...(background && { "--card-hover": background }),
@@ -51,12 +46,12 @@ export function CategoryCard({
           src={art.drawing.src}
           width={art.drawing.width}
           height={art.drawing.height}
-          className={[s.art, art.motion].filter(Boolean).join(" ")}
+          className={cx(s.art, art.motion)}
         />
       )}
       <div className={s.cardCopy}>
         <h3 className={s.cardTitle}>
-          <MorphText to={hover.title}>{title}</MorphText>
+          <MorphText to={hover.title}>{category.title}</MorphText>
         </h3>
         <p className={s.cardText}>
           <MorphText to={hover.examples}>{category.examples}</MorphText>

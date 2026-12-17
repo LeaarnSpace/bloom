@@ -1,12 +1,18 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { AD_IMAGE_WIDTHS, adImageUrl, type AdImageWidth, type AdSlot, type LocalDate } from "@bloom/core";
+import {
+  AD_IMAGE_WIDTHS,
+  adImageUrl,
+  type AdImageWidth,
+  type AdSlot,
+  type LocalDate,
+  platformToday,
+} from "@bloom/core";
 import { isBotUserAgent } from "@bloom/tracking";
 import { adServices } from "@/events/services";
 import { contactEmail } from "@/lib/contact";
 import { adPath, type ShownAd } from "./ad-urls";
 import { ADS_KEEP_SECONDS, ADS_TAG } from "./cache";
-import { lagosToday } from "./listing";
 import { withBase } from "./paths";
 
 // Days since 1970, so ads take turns one day at a time and filtering
@@ -27,7 +33,7 @@ export const isServableAd = (ad: { status: string } | null | undefined) =>
  * (the pages built from it are static); the back office refreshes it after an
  * ad changes (app/api/revalidate), and a new day is a new entry.
  */
-export const adFor = cache(async (slot: AdSlot, today: LocalDate = lagosToday()): Promise<ShownAd | null> =>
+export const adFor = cache(async (slot: AdSlot, today: LocalDate = platformToday()): Promise<ShownAd | null> =>
   // An ad is never worth breaking the page for (and a failure isn't cached).
   todaysAd(slot, today).catch((error: unknown) => {
     console.error("Could not load ads", error);

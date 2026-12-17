@@ -10,7 +10,7 @@ import {
   Sparkline,
   TextLink,
 } from "@bloom/app-ui";
-import { hasFeature, lastLocalDays } from "@bloom/core";
+import { formatCount, hasFeature, lastLocalDays } from "@bloom/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PlanPill } from "@/app/_components/PlanPill";
@@ -51,7 +51,13 @@ export default async function DashboardPage({
   }
   const params = await searchParams;
   const range = RANGES.find((r) => String(r.days) === params.days) ?? RANGES[1]!;
-  const entitlement = await getEntitlement(provider);
+  // Days are calendar days in the provider's zone; the port turns them into UTC bounds.
+  const period = lastLocalDays(range.days, provider.timeZone);
+  const [entitlement, allListings, stats] = await Promise.all([
+    getEntitlement(provider),
+    services.listings.listByProvider(provider.id),
+    services.providerStats.summary(provider.id, period),
+  ]);
   const can = {
     leads: hasFeature(entitlement, "lead_inbox"),
     insights: hasFeature(entitlement, "insights"),
@@ -59,12 +65,8 @@ export default async function DashboardPage({
     trials: hasFeature(entitlement, "trials_open_days"),
     whatsapp: hasFeature(entitlement, "whatsapp_handoff"),
   };
-  // Days are calendar days in the provider's zone; the port turns them into UTC bounds.
-  const period = lastLocalDays(range.days, provider.timeZone);
-  const [allListings, stats, enquiries, leads] = await Promise.all([
-    services.listings.listByProvider(provider.id),
-    services.providerStats.summary(provider.id, period),
-    // Only the insights blocks read these.
+  // Only the insights blocks read these.
+  const [enquiries, leads] = await Promise.all([
     can.insights ? services.enquiries.listByProvider(provider.id) : [],
     can.insights ? services.enquiries.listLeads(provider.id) : [],
   ]);
@@ -119,7 +121,7 @@ export default async function DashboardPage({
           <div className={s.two}>
             <Card variant="panel" className={s.tile}>
               <CardHeading eyebrow="LEADS" title="Parents who showed interest" />
-              <p className={s.count}>{interested.toLocaleString("en-NG")}</p>
+              <p className={s.count}>{formatCount(interested)}</p>
               <p className={s.countUnit}>
                 {range.unit}
                 {listing && ` · ${listing.title}`}

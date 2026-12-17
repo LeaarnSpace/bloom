@@ -1,5 +1,4 @@
 import type { Provider } from "@bloom/core";
-import { siteUrl } from "@/events/lib/site";
 
 /** The ways to reach a provider, as links. There are no parent accounts yet, so contact happens off Bloom. */
 export interface Contacts {
@@ -35,10 +34,4 @@ function website(raw: string | undefined): Contacts["website"] {
   } catch {
     return undefined;
   }
-}
-
-/** "Report a concern": an email to Bloom about an activity or provider; undefined without an address. */
-export function reportHref(about: string): string | undefined {
-  const email = siteUrl.contactEmail();
-  return email && `mailto:${email}?subject=${encodeURIComponent(`A concern about ${about}`)}`;
 }

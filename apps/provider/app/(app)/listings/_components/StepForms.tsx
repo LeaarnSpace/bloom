@@ -11,39 +11,31 @@ import {
   FileRow,
   FormHint,
   FormSectionLabel,
+  ImageCropField,
   OptionCard,
   SelectField,
+  type SelectOptions,
+  SubmitButton,
   TextAreaField,
   TextField,
   UploadZone,
-  type SelectOptions,
 } from "@bloom/app-ui";
-import { useActionState, useRef, type ChangeEvent, type ReactNode, type RefObject } from "react";
-import { SubmitButton } from "@/app/_components/SubmitButton";
-import { useFormVersion } from "@/app/_components/useFormVersion";
-import { LISTING_LIMITS, initialFormState, type FormState } from "@bloom/core";
+import type { ReactNode, RefObject } from "react";
+import {
+  COVER_CROP,
+  DOC_ACCEPT,
+  FieldError,
+  FileActions,
+  IMAGE_ACCEPT,
+  UploadStatus,
+  useAutoSaveForm as useStepForm,
+} from "@/app/_components/FormParts";
+import { LISTING_LIMITS, type FormState } from "@bloom/core";
 import f from "@/app/_components/formParts.module.css";
 import s from "./listings.module.css";
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 type Option = { value: string; label: string };
-
-const DOC_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
-const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp";
-
-// Shared state for each step: re-fills from what was typed after an error,
-// remounts after each save so selects show saved values, and lets a picked
-// file save straight away through the hidden "stay" submitter.
-function useStepForm<V extends object>(action: Action, initial: V) {
-  const [state, formAction] = useActionState(action, initialFormState);
-  const version = useFormVersion(state);
-  const stay = useRef<HTMLButtonElement>(null);
-  const v = { ...initial, ...(state.values as Partial<V> | undefined) } as V;
-  const autoSave = (ev: ChangeEvent<HTMLInputElement>) => {
-    if (ev.target.files?.length) ev.target.form?.requestSubmit(stay.current);
-  };
-  return { state, formAction, version, stay, v, e: state.errors ?? {}, autoSave };
-}
 
 // Multi-value fields come back from a failed submit as "a,b".
 function list(value: string | string[] | undefined): string[] {
@@ -99,47 +91,13 @@ function StepActions({ back, draft }: { back: "cancel" | "back"; draft: boolean 
   );
 }
 
-function FileActions({
-  label,
-  name,
-  accept,
-  removeIntent,
-  onPick,
-}: {
-  label: string;
-  name: string;
-  accept: string;
-  removeIntent: string;
-  onPick: (e: ChangeEvent<HTMLInputElement>) => void;
-}) {
-  return (
-    <>
-      <label className={f.fileAction}>
-        Replace<span className="visually-hidden"> {label}</span>
-        <input type="file" name={name} accept={accept} onChange={onPick} />
-      </label>
-      <button type="submit" name="intent" value={removeIntent} formNoValidate className={f.textAction}>
-        Remove<span className="visually-hidden"> {label}</span>
-      </button>
-    </>
-  );
-}
-
-function FieldError({ children }: { children?: string }) {
-  return children ? (
-    <p className={f.error} role="alert">
-      {children}
-    </p>
-  ) : null;
-}
-
 export interface BasicsValues {
   title: string;
   categories: string[];
   tags: string;
   description: string;
   websiteUrl: string;
-  cover?: string;
+  cover?: { name: string; src: string };
 }
 
 // Step 1, Figma 439:9835.
@@ -154,7 +112,7 @@ export function BasicsForm({
   draft: boolean;
   categories: Option[];
 }) {
-  const { state, formAction, version, stay, v, e, autoSave } = useStepForm(action, initial);
+  const { state, formAction, version, stay, v, e, saveFile } = useStepForm(action, initial);
   const chosen = list(v.categories);
   return (
     <StepShell formAction={formAction} version={version} stay={stay} message={state.message}>
@@ -211,29 +169,25 @@ export function BasicsForm({
       <FormHint>Parents are taken here from this listing. If you leave it empty, we use your profile website.</FormHint>
       <div className={s.group}>
         <FormSectionLabel as="p">COVER IMAGE</FormSectionLabel>
-        {initial.cover ? (
-          <FileRow
-            name={initial.cover}
-            meta="Cover image"
-            actions={
-              <FileActions
-                label="cover image"
-                name="cover"
-                accept={IMAGE_ACCEPT}
-                removeIntent="remove-cover"
-                onPick={autoSave}
-              />
-            }
-          />
-        ) : (
-          <UploadZone
-            label="Upload a cover image"
-            hint="JPG or PNG, at least 1200 × 800 px"
-            name="cover"
-            accept={IMAGE_ACCEPT}
-            onChange={autoSave}
-          />
-        )}
+        <ImageCropField
+          name="cover"
+          label="cover image"
+          {...COVER_CROP}
+          opaque
+          accept={IMAGE_ACCEPT}
+          current={initial.cover}
+          emptyLabel="Upload a cover image"
+          hint="JPG, PNG or WebP, at least 1280 px wide. You can crop it next."
+          onPicked={saveFile}
+          actions={
+            initial.cover && (
+              <button type="submit" name="intent" value="remove-cover" formNoValidate className={f.textAction}>
+                Remove<span className="visually-hidden"> cover image</span>
+              </button>
+            )
+          }
+          status={<UploadStatus name="cover" />}
+        />
         <FieldError>{e.cover}</FieldError>
       </div>
       <StepActions back="cancel" draft={draft} />
@@ -582,6 +536,7 @@ export function PriceForm({
           onChange={autoSave}
         />
       )}
+      {!initial.priceList && <UploadStatus name="priceList" />}
       <FieldError>{e.priceList}</FieldError>
       <StepActions back="back" draft={draft} />
     </StepShell>

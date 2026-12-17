@@ -6,8 +6,7 @@ import { agreeTrial } from "@/app/actions/enquiries";
 import { firstName, trialMessage } from "@/lib/enquiry-view";
 import { DURATION_OPTIONS, TIME_OPTIONS } from "@/lib/options";
 import { StepIntro } from "@/app/_components/StepIntro";
-import { requireEnquiry } from "@/lib/session";
-import { services } from "@/services";
+import { findOwnListing, requireEnquiry } from "@/lib/session";
 import { TrialForm, type TrialValues } from "../../_components/EnquiryForms";
 import s from "../../_components/enquiries.module.css";
 
@@ -18,8 +17,7 @@ export default async function TrialPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const { provider, enquiry } = await requireEnquiry(id);
   if (enquiry.trial) redirect(`/enquiries/${id}`);
-  const found = await services.listings.getById(enquiry.listingId);
-  const listing = found?.providerId === provider.id ? found : null;
+  const listing = await findOwnListing(provider, enquiry.listingId);
   const name = firstName(enquiry.parent.name);
 
   // Start from the listing's next session where there is one.

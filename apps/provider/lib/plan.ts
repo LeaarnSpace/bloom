@@ -1,11 +1,13 @@
 import {
   entitlementFor,
+  PLANS_TAG,
   providerEntitlement,
   type Entitlement,
   type Plan,
   type PlanCatalog,
   type Provider,
 } from "@bloom/core";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { services } from "@/services";
 
@@ -15,8 +17,16 @@ import { services } from "@/services";
 // gates on a feature (hasFeature from @bloom/core) rather than on "is Pro", so
 // moving a feature between plans in the back office is all it takes.
 
-// Once per request, however many components ask.
-export const getPlanCatalog = cache((): Promise<PlanCatalog> => services.plans.catalog());
+// Plans and prices change rarely (only in the back office), so the catalog is
+// kept across requests for a minute (tagged PLANS_TAG) instead of being read on
+// every page, and once per request on top of that, however many components ask.
+// Who is on which plan (subscriptions) is never cached.
+const PLAN_CATALOG_SECONDS = 60;
+const cachedCatalog = unstable_cache((): Promise<PlanCatalog> => services.plans.catalog(), ["plan-catalog-v1"], {
+  tags: [PLANS_TAG],
+  revalidate: PLAN_CATALOG_SECONDS,
+});
+export const getPlanCatalog = cache((): Promise<PlanCatalog> => cachedCatalog());
 
 // Keyed by id (not the provider object) so every caller in a request shares one lookup.
 const entitlementById = cache(async (providerId: string | null): Promise<Entitlement> => {

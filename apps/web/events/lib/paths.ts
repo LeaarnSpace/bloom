@@ -1,4 +1,4 @@
-// What's on lives at bloom.ng/events (app/(events)/events). Every link the
+// What's on lives at bloom.ng/events (app/(browse)/events). Every link the
 // events pages build goes through withBase, so the prefix is in one place:
 // withBase("/") is "/events", withBase("/?view=month") is "/events?view=month",
 // withBase("/some-event") is "/events/some-event".

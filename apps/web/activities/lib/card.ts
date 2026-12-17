@@ -51,6 +51,9 @@ export const placeText = ({ place, city, format }: Pick<ActivityCard, "place" | 
 export const priceText = ({ priceLabel, priceBasis }: Pick<ActivityCard, "priceLabel" | "priceBasis">): string =>
   priceBasis ? `${priceLabel} per ${priceBasis}` : priceLabel;
 
+/** "24 reviews" */
+export const reviewCount = (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`;
+
 /** "4.8 · 24 reviews", or "No reviews yet". The star is the design's own. */
 export const ratingText = ({ rating }: Pick<ActivityCard, "rating">): string =>
-  rating ? `${rating.average.toFixed(1)}  ·  ${rating.count} review${rating.count === 1 ? "" : "s"}` : "No reviews yet";
+  rating ? `${rating.average.toFixed(1)}  ·  ${reviewCount(rating.count)}` : "No reviews yet";

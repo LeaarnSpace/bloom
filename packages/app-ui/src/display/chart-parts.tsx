@@ -1,10 +1,10 @@
+import { formatCount } from "@bloom/core";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import s from "./Chart.module.css";
 
 // Pieces shared by TrendChart and LineChart: number formats, the value grid,
 // the tooltip position, the pointer / arrow-key cursor and "Show as table".
 
-export const count = (n: number) => n.toLocaleString("en-NG");
 export const compact = new Intl.NumberFormat("en-NG", { notation: "compact", maximumFractionDigits: 1 });
 
 // Characters in the longest value label, to size the gutter beside the plot.
@@ -103,7 +103,7 @@ export function ChartTable({
               <tr key={d.key}>
                 <td>{d.label}</td>
                 {columns.map((c) => (
-                  <td key={c.key}>{count(c.values[i] ?? 0)}</td>
+                  <td key={c.key}>{formatCount(c.values[i] ?? 0)}</td>
                 ))}
               </tr>
             ))}

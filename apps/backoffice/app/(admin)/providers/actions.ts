@@ -27,12 +27,17 @@ import type { PlanFormState } from "../plans/actions";
 
 const providerPath = (id: string) => `/providers/${encodeURIComponent(id)}`;
 
+// Approving or saving a deactivated provider would put its logo back on the
+// public bucket, so both wait until it is reactivated.
+const DEACTIVATED = "This provider is deactivated. Reactivate it under Account risk first.";
+
 export async function reviewProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = parseDecision(formData);
   if (!parsed.ok) return formFailure(state, { errors: { note: parsed.error }, values: formValues(formData) });
   const current = await services.providers.getById(id);
   if (!current) return formFailure(state, { message: "This provider no longer exists." });
+  if (current.deletedAt) return formFailure(state, { message: DEACTIVATED });
   const repeat = alreadyDecided(current.status, parsed.decision);
   if (repeat) return formFailure(state, { message: repeat });
 
@@ -40,7 +45,7 @@ export async function reviewProvider(id: string, state: FormState, formData: For
   if (!provider) return formFailure(state, { message: "This provider no longer exists." });
   await syncProviderPictures(services, provider);
   await logDecision(admin, "provider", id, parsed.decision);
-  refreshSite();
+  refreshSite("activities");
   redirect(`${providerPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -48,12 +53,15 @@ export async function reviewProvider(id: string, state: FormState, formData: For
 export async function updateProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const values = formValues(formData);
-  const parsed = parseProviderChanges(formData, await locations().all());
+  const [current, areas] = await Promise.all([services.providers.getById(id), locations().all()]);
+  if (!current) return formFailure(state, { message: "This provider no longer exists.", values });
+  if (current.deletedAt) return formFailure(state, { message: DEACTIVATED, values });
+  const parsed = parseProviderChanges(formData, areas);
   if (!parsed.ok)
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const provider = await services.providers.update(id, parsed.changes);
   if (!provider) return formFailure(state, { message: "This provider no longer exists.", values });
-  refreshSite();
+  refreshSite("activities");
   redirect(`${providerPath(id)}?saved=1`);
 }
 
@@ -67,7 +75,7 @@ export async function deactivateProvider(id: string, state: FormState, formData:
   if (!provider) return formFailure(state, { message: "This provider no longer exists." });
   if (provider.deletedAt) return formFailure(state, { message: "This provider is already deactivated." });
   await deactivateAccount(services, { providerId: id }, { ...parsed.value, by: admin.email });
-  refreshSite();
+  refreshSite("activities");
   revalidatePath("/providers");
   redirect(`${providerPath(id)}?deactivated=1`);
 }
@@ -93,7 +101,7 @@ export async function setProviderRisk(id: string, state: RiskFormState, formData
       values: formValues(formData),
     });
   // Some statuses take a provider off the site.
-  refreshSite();
+  refreshSite("activities");
   revalidatePath(providerPath(id));
   revalidatePath("/providers");
   const holder = result.emailInUse;
@@ -108,7 +116,7 @@ export async function reactivateProvider(id: string, state: RiskFormState): Prom
   const admin = await requireAdmin();
   const result = await reactivateAccount(services, id, admin.email);
   if (result.ok) {
-    refreshSite();
+    refreshSite("activities");
     revalidatePath("/providers");
     redirect(`${providerPath(id)}?reactivated=1`);
   }

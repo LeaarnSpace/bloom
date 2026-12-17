@@ -1,33 +1,33 @@
 "use client";
 
+import { cx } from "@bloom/core";
 import { useEffect, useRef } from "react";
 import { routes } from "@bloom/design-kit";
 import { ActivitySearch } from "@/activities/components/ActivitySearch";
-import { ActivitySort } from "@/activities/components/ActivitySort";
 import { ShareCategory } from "@/activities/components/ShareCategory";
 import { useActivities, type ActivitiesSeed } from "@/activities/components/useActivities";
 import {
   ACTIVITIES_COPY,
-  CATEGORY_CHIPS,
+  categoryChips,
+  emptyActions,
   emptyLead,
   emptyTitle,
-  chosen,
   resultsTitle,
   showMoreLabel,
   sortNote,
 } from "@/activities/lib/copy";
 import type { ActivityListing } from "@/activities/lib/listing";
-import { clearAllHref, DEFAULT_PARAMS, filterChips, href, type ActivityParams } from "@/activities/lib/params";
-import busy from "@/events/components/busy.module.css";
-import { Crumbs } from "@/events/components/Crumbs";
-import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/events/components/icons";
-import { ListingLink } from "@/events/components/ListingLink";
-import { cx } from "@/events/lib/cx";
-import l from "@/events/designs/clean/landing.module.css";
-import t from "@/events/designs/clean/tokens.module.css";
+import { activeChips, type ActivityParams, clearAllHref, sortChoice } from "@/activities/lib/params";
+import busy from "@/site/components/busy.module.css";
+import { Crumbs } from "@/site/components/Crumbs";
+import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/site/components/icons";
+import { ListingLink } from "@/site/components/ListingLink";
+import l from "@/site/designs/clean/landing.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 import { ActivityGrid } from "./ActivityCard";
 import { Filters, FiltersButton } from "./Filters";
 import s from "./activities.module.css";
+import { SortSelect } from "@/site/components/SortSelect";
 
 const SEARCH_ID = "activities-search";
 
@@ -68,7 +68,7 @@ export function CleanBrowse({ seed }: { seed: ActivitiesSeed }) {
             </div>
             <div className={s.controls}>
               <FiltersButton params={params} />
-              <ActivitySort params={params} classes={{ form: l.sortForm, label: l.sort }} />
+              <SortSelect {...sortChoice(params)} classes={{ form: l.sortForm, label: l.sort }} />
               <ShareCategory category={params.category} today={listing.today} className={s.share}>
                 <ShareIcon />
               </ShareCategory>
@@ -107,8 +107,7 @@ export function CleanBrowse({ seed }: { seed: ActivitiesSeed }) {
  * never moves the results.
  */
 function ActiveFilters({ params }: { params: ActivityParams }) {
-  const chips = filterChips(params);
-  if (params.text) chips.unshift({ label: `“${params.text}”`, remove: href(params, { text: undefined }) });
+  const chips = activeChips(params);
   if (chips.length === 0) return <p className={s.sorted}>{sortNote(params)}</p>;
   return (
     <div className={s.sorted}>
@@ -123,7 +122,7 @@ function ActiveFilters({ params }: { params: ActivityParams }) {
         ))}
       </ul>
       <ListingLink href={clearAllHref(params)} className={s.clearAll}>
-        Clear all
+        {ACTIVITIES_COPY.clearAll}
       </ListingLink>
     </div>
   );
@@ -140,20 +139,16 @@ function CategoryChips({ params, open }: { params: ActivityParams; open: Activit
   return (
     <nav aria-label="Categories">
       <ul ref={row} className={s.categories}>
-        {[{ slug: undefined, label: "All categories" }, ...CATEGORY_CHIPS].map(({ slug, label }) => (
-          <li key={label}>
-            {!slug || open.includes(slug) || params.category === slug ? (
-              <ListingLink
-                href={href(params, { category: slug })}
-                className={s.category}
-                aria-current={params.category === slug ? "true" : undefined}
-              >
-                {params.category === slug && <DoneIcon />}
-                {label}
+        {categoryChips(params, open).map((chip) => (
+          <li key={chip.key}>
+            {chip.available ? (
+              <ListingLink href={chip.href} className={s.category} aria-current={chip.current ? "true" : undefined}>
+                {chip.current && <DoneIcon />}
+                {chip.label}
               </ListingLink>
             ) : (
-              <span className={s.category} data-unavailable="" title="No activities yet">
-                {label}
+              <span className={s.category} data-unavailable="" title={ACTIVITIES_COPY.unavailable}>
+                {chip.label}
                 <span className={t.visuallyHidden}>: no activities yet</span>
               </span>
             )}
@@ -185,14 +180,11 @@ function Empty({ params, listing }: { params: ActivityParams; listing: ActivityL
         </ul>
       )}
       <div className={s.emptyActions}>
-        {chosen(params) && (
-          <ListingLink href={clearAllHref(params)} className={t.button}>
-            Clear filters
+        {emptyActions(params).map((action) => (
+          <ListingLink key={action.label} href={action.href} className={action.primary ? t.button : t.buttonSecondary}>
+            {action.label}
           </ListingLink>
-        )}
-        <ListingLink href={href(DEFAULT_PARAMS)} className={chosen(params) ? t.buttonSecondary : t.button}>
-          {ACTIVITIES_COPY.seeAll}
-        </ListingLink>
+        ))}
       </div>
     </section>
   );

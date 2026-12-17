@@ -5,12 +5,12 @@ import type { ActivitiesSeed } from "@/activities/components/useActivities";
 import { loadActivities } from "@/activities/lib/catalogue";
 import { buildListing, STEP } from "@/activities/lib/listing";
 import { paramsFrom } from "@/activities/lib/params";
-import type { EventsDesign } from "@/events/lib/design";
+import type { Design } from "@/site/lib/design";
 import { CleanActivities } from "./clean/Activities";
 import { WarmActivities } from "./warm/Activities";
 
 /** The activities page in a design, for every category or one. */
-export async function ActivitiesPage({ design, category }: { design: EventsDesign; category?: CategorySlug }) {
+export async function ActivitiesPage({ design, category }: { design: Design; category?: CategorySlug }) {
   const today = platformToday();
   const path = routes.activities(category);
   const listing = buildListing(await loadActivities(today), paramsFrom(path, ""), today);

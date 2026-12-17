@@ -1,4 +1,4 @@
-import s from "./signup.module.css";
+import a from "./a11y.module.css";
 
 /**
  * A "Website" field people never see. Bots that fill it in are quietly
@@ -6,7 +6,7 @@ import s from "./signup.module.css";
  */
 export function Honeypot() {
   return (
-    <div className={s.visuallyHidden} aria-hidden="true">
+    <div className={a.visuallyHidden} aria-hidden="true">
       <label>
         Website
         <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />

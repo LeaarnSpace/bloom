@@ -1,19 +1,26 @@
 import {
-  AGE_BANDS,
+  EVENT_CARD_FIELDS,
+  EVENT_STATUSES,
+  eventSlug,
   nextOccurrences,
-  RESERVED_EVENT_SLUGS,
   slugify,
+  toEventCard,
   type BloomEvent,
+  type EventCard,
   type EventInput,
-  type EventQuery,
   type EventReports,
   type EventServices,
+  type EventOverview,
   type EventRepository,
+  type EventStatus,
+  type LocalDate,
   type ReportConcern,
   withTierPrices,
 } from "@bloom/core";
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Database } from "./client";
+import { toId } from "./ids";
+import { inStatusOrder, unique } from "./order";
 import { eventReports, events } from "./schema";
 
 type EventRow = typeof events.$inferSelect;
@@ -23,7 +30,15 @@ type EventInsert = typeof events.$inferInsert;
 const hhmm = (time: string) => time.slice(0, 5);
 const orUndefined = <T>(value: T | null): T | undefined => value ?? undefined;
 
-function toEvent(row: EventRow): BloomEvent {
+type CardField = (typeof EVENT_CARD_FIELDS)[number];
+type CardRow = Pick<EventRow, CardField>;
+
+// Only the card columns, for reads that build cards (upcomingCards).
+const cardColumns = Object.fromEntries(EVENT_CARD_FIELDS.map((key) => [key, events[key]])) as {
+  [K in CardField]: (typeof events)[K];
+};
+
+function toCard(row: CardRow): EventCard {
   return {
     id: String(row.id),
     slug: row.slug,
@@ -33,7 +48,6 @@ function toEvent(row: EventRow): BloomEvent {
     genre: orUndefined(row.genre) as BloomEvent["genre"],
     category: orUndefined(row.category) as BloomEvent["category"],
     summary: row.summary,
-    description: orUndefined(row.description),
     startDate: row.startDate,
     startTime: hhmm(row.startTime),
     endTime: hhmm(row.endTime),
@@ -53,6 +67,15 @@ function toEvent(row: EventRow): BloomEvent {
     priceTiers: orUndefined(row.priceTiers),
     tier: row.tier as BloomEvent["tier"],
     slotsLeft: orUndefined(row.slotsLeft),
+    imageUrl: orUndefined(row.imageUrl),
+    imageCardCrop: orUndefined(row.imageCardCrop),
+  };
+}
+
+function toEvent(row: EventRow): BloomEvent {
+  return {
+    ...toCard(row),
+    description: orUndefined(row.description),
     language: orUndefined(row.language),
     attendanceNote: orUndefined(row.attendanceNote),
     whatToBring: row.whatToBring,
@@ -60,9 +83,7 @@ function toEvent(row: EventRow): BloomEvent {
     arrivalNotes: orUndefined(row.arrivalNotes),
     notes: orUndefined(row.notes),
     websiteUrl: orUndefined(row.websiteUrl),
-    imageUrl: orUndefined(row.imageUrl),
     pageImageUrl: orUndefined(row.pageImageUrl),
-    imageCardCrop: orUndefined(row.imageCardCrop),
     imagePageCrop: orUndefined(row.imagePageCrop),
     status: row.status as BloomEvent["status"],
     reviewNote: orUndefined(row.reviewNote),
@@ -75,84 +96,20 @@ function toEvent(row: EventRow): BloomEvent {
   };
 }
 
+// Approved and still happening on or after `from`: starts on or after it, or repeats past it.
+const isUpcoming = (from: LocalDate) =>
+  and(
+    eq(events.status, "approved"),
+    or(
+      gte(events.startDate, from),
+      and(inArray(events.repeats, ["weekly", "daily"]), or(isNull(events.repeatUntil), gte(events.repeatUntil, from))),
+    ),
+  );
+
+// Oldest first: the review queue is first come, first served.
+const oldestFirst = [asc(events.createdAt), asc(events.id)];
+
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
-
-// Conditions on the event itself (not on which day it happens).
-function filters(q: EventQuery): SQL[] {
-  const where: SQL[] = [eq(events.status, "approved")];
-
-  if (q.text?.trim()) {
-    const pattern = `%${escapeLike(q.text.trim())}%`;
-    where.push(
-      or(
-        ilike(events.title, pattern),
-        ilike(events.organiserName, pattern),
-        ilike(events.summary, pattern),
-        ilike(events.area, pattern),
-        ilike(events.venueName, pattern),
-        ilike(events.venueAddress, pattern),
-      )!,
-    );
-  }
-
-  // An event suits a band when their age ranges overlap.
-  const bands = AGE_BANDS.filter((b) => q.ageBands?.includes(b.id));
-  if (bands.length) {
-    where.push(or(...bands.map((b) => and(lte(events.ageMin, b.max), gte(events.ageMax, b.min))))!);
-  }
-
-  if (q.genres?.length) where.push(inArray(events.genre, q.genres));
-  if (q.categories?.length) where.push(inArray(events.category, q.categories));
-  if (q.types?.length) where.push(inArray(events.type, q.types));
-
-  // Places add up: any chosen area, anywhere in a chosen state, or online.
-  const places: SQL[] = [];
-  if (q.areas?.length) places.push(inArray(events.area, q.areas));
-  if (q.states?.length) places.push(inArray(events.state, q.states));
-  if (q.online) places.push(eq(events.online, true));
-  if (places.length) where.push(or(...places)!);
-
-  // A tiered event matches when any of its prices is in the range.
-  if (q.priceMin !== undefined || q.priceMax !== undefined) {
-    const low = q.priceMin ?? 0;
-    const high = q.priceMax ?? 2147483647;
-    where.push(sql`case when ${events.priceTiers} is null
-      then ${events.price} between ${low} and ${high}
-      else exists (select 1 from jsonb_array_elements(${events.priceTiers}) as tier
-                   where (tier->>'price')::int between ${low} and ${high})
-    end`);
-  }
-  if (q.tier) where.push(eq(events.tier, q.tier));
-  return where;
-}
-
-// The days each event happens on within the range, worked out in the query:
-// one day for a one-off; for a weekly event, every 7th day from its first date
-// on or after `from` (skipping whole weeks, not counting up from the start);
-// for a daily event, every day from `from` or its start. Each runs to its last
-// day or `to`. Used as a lateral join, so no table of dates exists.
-function occurrenceDays(db: Database, q: Pick<EventQuery, "from" | "to">) {
-  const first = sql`case when ${events.repeats} = 'daily'
-    then greatest(${events.startDate}, ${q.from}::date)
-    else ${events.startDate} + ((greatest(0, ${q.from}::date - ${events.startDate}) + 6) / 7) * 7 end`;
-  const last = sql`case when ${events.repeats} in ('weekly', 'daily')
-    then least(coalesce(${events.repeatUntil}, ${q.to}::date), ${q.to}::date)
-    else ${events.startDate} end`;
-  const step = sql`case when ${events.repeats} = 'daily' then interval '1 day' else interval '7 days' end`;
-  return db
-    .select({ date: sql<string>`day::date::text`.as("occurs_on") })
-    .from(sql`generate_series((${first})::timestamp, (${last})::timestamp, ${step}) as day`)
-    .as("days");
-}
-
-// Conditions on the day itself: in range, on the asked weekdays, and on one of
-// a daily event's own days.
-function dayFilters(q: EventQuery, date: SQL.Aliased<string>): SQL[] {
-  const weekday = sql<number>`extract(isodow from ${date}::date)::int`;
-  const where = [gte(date, q.from), lte(date, q.to), sql`(${events.days} is null or ${weekday} = any(${events.days}))`];
-  if (q.weekdays?.length) where.push(inArray(weekday, q.weekdays));
-  return where;
-}
 
 export function createPostgresEvents(db: Database): EventRepository {
   async function uniqueSlug(title: string, organiserName: string): Promise<string> {
@@ -165,75 +122,18 @@ export function createPostgresEvents(db: Database): EventRepository {
           .where(ilike(events.slug, `${escapeLike(base)}%`))
       ).map((r) => r.slug),
     );
-    for (const reserved of RESERVED_EVENT_SLUGS) taken.add(reserved);
-    if (!taken.has(base)) return base;
-    // Same title from another organiser: add their name, then a number.
-    const withOrganiser = `${base}-${slugify(organiserName)}`;
-    if (!taken.has(withOrganiser)) return withOrganiser;
-    for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+    // Every candidate starts with the title's slug, so that prefix finds them all.
+    return eventSlug(title, organiserName, (slug) => taken.has(slug));
   }
 
   return {
-    async search(q) {
-      const days = occurrenceDays(db, q);
-      const order =
-        q.sort === "price_asc"
-          ? [asc(events.price), asc(days.date)]
-          : q.sort === "price_desc"
-            ? [desc(events.price), asc(days.date)]
-            : [asc(days.date)];
-
-      const rows = await db
-        .select({
-          event: events,
-          date: days.date,
-          total: sql<number>`(count(*) over())::int`,
-        })
-        .from(events)
-        .crossJoinLateral(days)
-        .where(and(...filters(q), ...dayFilters(q, days.date)))
-        .orderBy(...order, asc(events.startTime), asc(events.id))
-        .limit(q.limit ?? 50)
-        .offset(q.offset ?? 0);
-
-      return {
-        occurrences: rows.map((r) => ({
-          event: toEvent(r.event),
-          date: r.date,
-        })),
-        total: rows[0]?.total ?? 0,
-      };
-    },
-
     async upcoming(from) {
-      const rows = await db
-        .select()
-        .from(events)
-        .where(
-          and(
-            eq(events.status, "approved"),
-            or(
-              gte(events.startDate, from),
-              and(
-                inArray(events.repeats, ["weekly", "daily"]),
-                or(isNull(events.repeatUntil), gte(events.repeatUntil, from)),
-              ),
-            ),
-          ),
-        )
-        .orderBy(asc(events.id));
-      return rows.map(toEvent);
+      return (await db.select().from(events).where(isUpcoming(from)).orderBy(asc(events.id))).map(toEvent);
     },
 
-    async datesWithEvents(q) {
-      const days = occurrenceDays(db, q);
-      const rows = await db
-        .selectDistinct({ date: days.date })
-        .from(events)
-        .crossJoinLateral(days)
-        .where(and(...filters(q), ...dayFilters(q, days.date)))
-        .orderBy(asc(days.date));
-      return rows.map((r) => r.date);
+    async upcomingCards(from) {
+      const rows = await db.select(cardColumns).from(events).where(isUpcoming(from)).orderBy(asc(events.id));
+      return rows.map((r) => toEventCard(toCard(r)));
     },
 
     async getBySlug(slug, from, dates = 4) {
@@ -260,24 +160,69 @@ export function createPostgresEvents(db: Database): EventRepository {
     },
 
     async getById(id) {
-      const [row] = await db
-        .select()
-        .from(events)
-        .where(eq(events.id, Number(id)));
+      const key = toId(id);
+      if (key === null) return null;
+      const [row] = await db.select().from(events).where(eq(events.id, key));
       return row ? toEvent(row) : null;
     },
 
     async listByStatus(status) {
-      // Oldest first: the review queue is first come, first served.
       const rows = await db
         .select()
         .from(events)
         .where(eq(events.status, status))
-        .orderBy(asc(events.createdAt), asc(events.id));
+        .orderBy(...oldestFirst);
       return rows.map(toEvent);
     },
 
+    async listByStatuses(statuses) {
+      const wanted = unique(statuses);
+      if (!wanted.length) return [];
+      const rows = await db
+        .select()
+        .from(events)
+        .where(inArray(events.status, wanted))
+        .orderBy(...oldestFirst);
+      return inStatusOrder(rows.map(toEvent), wanted);
+    },
+
+    async countByStatus() {
+      const rows = await db
+        .select({ status: events.status, count: sql<number>`count(*)::int` })
+        .from(events)
+        .groupBy(events.status);
+      const counts = Object.fromEntries(EVENT_STATUSES.map((st) => [st, 0])) as Record<EventStatus, number>;
+      for (const r of rows) if (r.status in counts) counts[r.status as EventStatus] = r.count;
+      return counts;
+    },
+
+    async listOverview() {
+      const rows = await db
+        .select({
+          id: events.id,
+          status: events.status,
+          createdAt: events.createdAt,
+          startDate: events.startDate,
+          repeats: events.repeats,
+          repeatUntil: events.repeatUntil,
+          days: events.days,
+        })
+        .from(events)
+        .orderBy(...oldestFirst);
+      return rows.map((r): EventOverview => ({
+        id: String(r.id),
+        status: r.status as EventStatus,
+        createdAt: r.createdAt.toISOString(),
+        startDate: r.startDate,
+        repeats: r.repeats as EventOverview["repeats"],
+        ...(r.repeatUntil !== null && { repeatUntil: r.repeatUntil }),
+        ...(r.days !== null && { days: r.days }),
+      }));
+    },
+
     async review(id, decision) {
+      const key = toId(id);
+      if (key === null) return null;
       const now = new Date();
       const [row] = await db
         .update(events)
@@ -287,22 +232,26 @@ export function createPostgresEvents(db: Database): EventRepository {
           reviewedAt: now,
           updatedAt: now,
         })
-        .where(eq(events.id, Number(id)))
+        .where(eq(events.id, key))
         .returning();
       return row ? toEvent(row) : null;
     },
 
     async update(id, input) {
+      const key = toId(id);
+      if (key === null) return null;
       // The slug stays, so shared links keep working after a title change.
       const [row] = await db
         .update(events)
         .set({ ...nullable(withTierPrices(input)), updatedAt: new Date() })
-        .where(eq(events.id, Number(id)))
+        .where(eq(events.id, key))
         .returning();
       return row ? toEvent(row) : null;
     },
 
     async remove(id, note) {
+      const key = toId(id);
+      if (key === null) return null;
       const now = new Date();
       const [row] = await db
         .update(events)
@@ -312,14 +261,15 @@ export function createPostgresEvents(db: Database): EventRepository {
           reviewedAt: now,
           updatedAt: now,
         })
-        .where(eq(events.id, Number(id)))
+        .where(eq(events.id, key))
         .returning();
       return row ? toEvent(row) : null;
     },
 
     async delete(id) {
       // Reports go with it (on delete cascade).
-      await db.delete(events).where(eq(events.id, Number(id)));
+      const key = toId(id);
+      if (key !== null) await db.delete(events).where(eq(events.id, key));
     },
 
     async renameArea(state, from, to) {
@@ -392,10 +342,12 @@ export function createPostgresEventReports(db: Database): EventReports {
     },
 
     async listForEvent(eventId) {
+      const key = toId(eventId);
+      if (key === null) return [];
       const rows = await db
         .select()
         .from(eventReports)
-        .where(eq(eventReports.eventId, Number(eventId)))
+        .where(eq(eventReports.eventId, key))
         .orderBy(desc(eventReports.createdAt), desc(eventReports.id));
       return rows.map((r) => ({
         id: String(r.id),
@@ -422,10 +374,12 @@ export function createPostgresEventReports(db: Database): EventReports {
     },
 
     async resolve(reportId) {
+      const key = toId(reportId);
+      if (key === null) return;
       await db
         .update(eventReports)
         .set({ resolvedAt: new Date() })
-        .where(and(eq(eventReports.id, Number(reportId)), isNull(eventReports.resolvedAt)));
+        .where(and(eq(eventReports.id, key), isNull(eventReports.resolvedAt)));
     },
   };
 }

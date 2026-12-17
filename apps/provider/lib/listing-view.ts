@@ -44,8 +44,11 @@ export function priceLine(l: ListingInput): string {
   return l.price && l.priceBasis ? `${formatMoney(l.price)} per ${l.priceBasis}` : "";
 }
 
+// Cards are at most ~640px wide, so the 1280 size keeps them sharp on 2x screens.
+const CARD_COVER_WIDTH = 1280;
+
 export function coverUrl(l: ListingInput): string {
-  return l.cover ? fileUrl(l.cover) : DEFAULT_COVER;
+  return l.cover ? fileUrl(l.cover, CARD_COVER_WIDTH) : DEFAULT_COVER;
 }
 
 function ratingLine(l: Partial<Listing>): string {

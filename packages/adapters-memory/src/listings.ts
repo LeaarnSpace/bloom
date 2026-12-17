@@ -1,5 +1,7 @@
 import {
+  isInArea,
   listingEdited,
+  listingFilesRemoved,
   listingPaused,
   listingReviewed,
   listingSubmitted,
@@ -9,6 +11,7 @@ import {
   type ListingInput,
   type ListingRepository,
   type ListingSearch,
+  type ListingStatus,
 } from "@bloom/core";
 
 /** Which providers are deactivated or hidden from the site (the memory providers). */
@@ -40,6 +43,11 @@ export function createMemoryListings(
     return listings[i]!;
   }
 
+  const byStatus = (status: ListingStatus) =>
+    listings
+      .filter((l) => l.status === status && !providers.isDeactivated(l.providerId))
+      .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+
   return {
     async getById(id) {
       return listings.find((l) => l.id === id) ?? null;
@@ -50,9 +58,24 @@ export function createMemoryListings(
     },
 
     async listByStatus(status) {
-      return listings
-        .filter((l) => l.status === status && !providers.isDeactivated(l.providerId))
-        .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+      return byStatus(status);
+    },
+
+    async listByStatuses(statuses) {
+      return [...new Set(statuses)].flatMap(byStatus);
+    },
+
+    async countByProvider() {
+      const counts = new Map<string, number>();
+      for (const l of listings) {
+        if (!providers.isDeactivated(l.providerId)) counts.set(l.providerId, (counts.get(l.providerId) ?? 0) + 1);
+      }
+      return counts;
+    },
+
+    async ownersOf(ids) {
+      const wanted = new Set(ids);
+      return new Map(listings.filter((l) => wanted.has(l.id)).map((l) => [l.id, l.providerId]));
     },
 
     async create(providerId, input) {
@@ -82,6 +105,20 @@ export function createMemoryListings(
 
     async review(id, decision) {
       return replace(id, (l) => listingReviewed(l, decision));
+    },
+
+    async removeFiles(id) {
+      return replace(id, listingFilesRemoved);
+    },
+
+    async renameArea(state, from, to) {
+      let changed = 0;
+      listings.forEach((l, i) => {
+        if (!isInArea(l, state, from)) return;
+        listings[i] = { ...l, area: to };
+        changed++;
+      });
+      return changed;
     },
 
     async search(q) {

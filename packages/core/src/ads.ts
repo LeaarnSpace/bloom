@@ -115,6 +115,8 @@ export interface AdStats {
   daily(adId: string): Promise<AdDay[]>;
   /** All-time counts per ad id (ads with none are left out). */
   totals(): Promise<Record<string, AdTotals>>;
+  /** Counts per ad id from `from` to `to` (inclusive), in one read; ads with none are left out. */
+  totalsByAd(from: LocalDate, to: LocalDate): Promise<Map<string, AdTotals>>;
   /** All ads together, day by day from `from` to `to` (inclusive); days without any are left out. */
   dailyTotals(from: LocalDate, to: LocalDate): Promise<AdDay[]>;
 }

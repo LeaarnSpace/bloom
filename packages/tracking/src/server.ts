@@ -1,5 +1,13 @@
 import { cookies } from "next/headers";
-import { isEventName, ONE_YEAR_SECONDS, type ClientEvent, type Services, type TrackedEvent } from "@bloom/core";
+import {
+  isEventName,
+  ONE_YEAR_SECONDS,
+  toTrackedEvents,
+  trackedIds,
+  type ClientEvent,
+  type Services,
+  type TrackedEvent,
+} from "@bloom/core";
 import { isBotUserAgent } from "./index";
 
 const VISITOR_COOKIE = "bloom-vid";
@@ -42,43 +50,23 @@ async function visitorId(): Promise<string> {
   return id;
 }
 
-// Owner is always looked up server-side so a client can't inflate another provider's stats.
+// Owner is always looked up server-side so a client can't inflate another
+// provider's stats: one read for the listings and one for the providers named,
+// however many events the page sent.
 async function enrich(services: Services, events: ClientEvent[], visitor: string): Promise<TrackedEvent[]> {
-  const at = new Date().toISOString();
-  const tracked = await Promise.all(
-    events.map(async (e): Promise<TrackedEvent | null> => {
-      if (e.listingId) {
-        const listing = await services.listings.getById(e.listingId);
-        return (
-          listing && { name: e.name, listingId: listing.id, providerId: listing.providerId, visitorId: visitor, at }
-        );
-      }
-      if (e.providerId) {
-        const provider = await services.providers.getById(e.providerId);
-        return provider && { name: e.name, providerId: provider.id, visitorId: visitor, at };
-      }
-      return null;
-    }),
-  );
-  return tracked.filter((e) => e !== null);
+  const { listingIds, providerIds } = trackedIds(events);
+  const [listingOwners, providers] = await Promise.all([
+    listingIds.length ? services.listings.ownersOf(listingIds) : new Map<string, string>(),
+    providerIds.length ? services.providers.existingIds(providerIds) : new Set<string>(),
+  ]);
+  return toTrackedEvents(events, { listingOwners, providers }, visitor, new Date().toISOString());
 }
 
-export interface EventsHandlerOptions {
-  // Provider the signed-in visitor manages, if any; their own activity is not counted.
-  currentProviderId?: () => Promise<string | undefined>;
-}
-
-export function createEventsHandler(services: Services, { currentProviderId }: EventsHandlerOptions = {}) {
+export function createEventsHandler(services: Services) {
   return async function POST(request: Request): Promise<Response> {
     if (isBotUserAgent(request.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
     const events = parse(await request.text());
-    if (events.length > 0) {
-      const [tracked, ownProvider] = await Promise.all([
-        enrich(services, events, await visitorId()),
-        currentProviderId?.(),
-      ]);
-      await services.analytics.record(tracked.filter((e) => e.providerId !== ownProvider));
-    }
+    if (events.length > 0) await services.analytics.record(await enrich(services, events, await visitorId()));
     return new Response(null, { status: 204 });
   };
 }

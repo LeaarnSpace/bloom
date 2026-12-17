@@ -6,7 +6,7 @@ import { QUICK_VIEWS } from "@/events/lib/browse";
 import { dayOfMonth, weekdayShort } from "@/events/lib/dates";
 import type { Listing } from "@/events/lib/listing";
 import { href, type ListingParams } from "@/events/lib/params";
-import { ListingLink } from "./ListingLink";
+import { ListingLink } from "@/site/components/ListingLink";
 import { ScrollRow } from "./ScrollRow";
 
 // The listing's date controls both designs share, each with its own classes.

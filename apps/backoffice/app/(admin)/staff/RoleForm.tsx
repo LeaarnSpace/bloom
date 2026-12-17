@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { STAFF_ROLE_LABELS, STAFF_ROLES, type StaffRole } from "@bloom/core";
-import { SubmitButton } from "@/ui";
+import { ActionStatus, SubmitButton } from "@/ui";
 import type { RoleFormState } from "./actions";
 import s from "./staff.module.css";
 
@@ -48,9 +48,7 @@ export function RoleForm({
       <SubmitButton size="sm" variant="secondary">
         Save
       </SubmitButton>
-      <span role="status" className={state.error ? s.error : s.saved}>
-        {state.error ?? (state.saved ? "Saved" : "")}
-      </span>
+      <ActionStatus error={state.error} done={state.saved ? "Saved" : undefined} errorClassName={s.wide} />
     </form>
   );
 }

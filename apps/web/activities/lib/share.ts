@@ -1,10 +1,10 @@
 import { categoryBySlug, type CategorySlug, type LocalDate } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
-import type { ShareDetails } from "@/events/lib/share";
+import type { ShareDetails } from "@/site/lib/share";
 import { placeText, priceText, type ActivityCard } from "./card";
 
 // What a shared activity, category or provider says, as events do
-// (events/lib/share.ts): the dates, the location, then the price.
+// (site/lib/share.ts): the dates, the location, then the price.
 
 export const activityShareDetails = (card: ActivityCard): ShareDetails => ({
   dates: card.run,
@@ -17,7 +17,9 @@ export const activityShareDetails = (card: ActivityCard): ShareDetails => ({
 export const activityImageUrl = (id: string, version: string) =>
   `/activities/share/${id}?v=${Date.parse(version).toString(36)}`;
 export const categoryImageUrl = (category?: CategorySlug) => `/activities/share/category/${category ?? ALL}`;
-export const providerImageUrl = (slug: string) => `/activities/share/provider/${slug}`;
+// Providers have no updated time, so `v` is a hash of what their picture shows.
+export const providerImageUrl = ({ slug, name, place }: { slug: string; name: string; place: string }) =>
+  `/activities/share/provider/${slug}?v=${hash(`${name}\n${place}`)}`;
 
 /** Stands for every category in categoryImageUrl. */
 export const ALL = "all";
@@ -49,3 +51,10 @@ export function categoryHeadline(count: number, category?: CategorySlug): string
  */
 export const categoryShareHref = (category: CategorySlug | undefined, today: LocalDate) =>
   `${routes.activities(category)}?d=${today}`;
+
+// FNV-1a: short, stable and the same on server and browser; not for secrets.
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}

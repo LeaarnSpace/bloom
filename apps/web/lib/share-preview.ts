@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const SHARE_IMAGE = { width: 1200, height: 630 } as const;
 
 /** The site's public address, which previews' picture links start with (PUBLIC_SITE_URL, as in emails). */
-export const siteOrigin = () => process.env.PUBLIC_SITE_URL || "https://bloom.ng";
+const siteOrigin = () => process.env.PUBLIC_SITE_URL || "https://bloom.ng";
 
 /**
  * A page's preview tags. `url` is a 1200x630 JPEG on this site; `alt` says what

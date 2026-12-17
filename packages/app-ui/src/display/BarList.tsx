@@ -1,3 +1,4 @@
+import { formatCount } from "@bloom/core";
 import type { ReactNode } from "react";
 import type { ChartTone } from "./TrendChart";
 import s from "./BarList.module.css";
@@ -33,7 +34,7 @@ export function BarList({
         <li key={item.key} className={s.item}>
           <span className={s.label}>{item.label}</span>
           <span className={s.value}>
-            {item.value.toLocaleString("en-NG")}
+            {formatCount(item.value)}
             {item.note && <span className={s.note}> · {item.note}</span>}
           </span>
           <span className={s.track} aria-hidden="true">

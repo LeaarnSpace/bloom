@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "../icons/Icon";
+import { cx } from "@bloom/core";
 import s from "./Feedback.module.css";
 
 // Figma error box (754:13021): red tint, alert icon, title and body. "info" is
@@ -20,10 +21,7 @@ export function Alert({
 }) {
   const bar = variant === "bar";
   return (
-    <div
-      className={[s.alert, s[tone], bar && s.bar].filter(Boolean).join(" ")}
-      role={tone === "error" ? "alert" : "status"}
-    >
+    <div className={cx(s.alert, s[tone], bar && s.bar)} role={tone === "error" ? "alert" : "status"}>
       {tone === "error" && !bar && <Icon name="alert" className={s.icon} />}
       <div className={s.text}>
         {title && <p className={s.title}>{title}</p>}

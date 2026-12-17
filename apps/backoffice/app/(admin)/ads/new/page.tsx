@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { localDate, PLATFORM_TIME_ZONE } from "@bloom/core";
+import { platformToday } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { PageBody, PageHeader } from "@/ui";
 import { saveAd } from "../actions";
@@ -18,7 +18,7 @@ export default async function NewAdPage() {
         description="It shows on the site once someone approves it, between its first and last day."
       />
       <PageBody>
-        <AdForm action={saveAd.bind(null, null)} cancelHref="/ads" today={localDate(new Date(), PLATFORM_TIME_ZONE)} />
+        <AdForm action={saveAd.bind(null, null)} cancelHref="/ads" today={platformToday()} />
       </PageBody>
     </>
   );

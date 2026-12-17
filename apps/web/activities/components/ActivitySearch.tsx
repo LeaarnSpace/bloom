@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { FilterForm } from "@/events/components/FilterForm";
+import { FilterForm } from "@/site/components/FilterForm";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
-import { href, type ActivityParams } from "@/activities/lib/params";
+import { type ActivityParams, href, keptFields } from "@/activities/lib/params";
 import { routes } from "@bloom/design-kit";
-import { KeepFields } from "./KeepFields";
+import { HiddenFields } from "@/site/components/HiddenFields";
 
 /** The activities page's search, keeping the other choices. The button goes in `children`. */
 export function ActivitySearch({
@@ -45,7 +45,7 @@ export function ActivitySearch({
       role="search"
       className={classes.form}
     >
-      <KeepFields params={params} omit={["q"]} />
+      <HiddenFields fields={keptFields(params, ["q"])} />
       {icon}
       <input
         ref={ref}

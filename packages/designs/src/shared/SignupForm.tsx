@@ -1,6 +1,6 @@
 import { SIGNUP_CONFIRMATION, type ComingSoonProps } from "@bloom/design-kit";
 import { Honeypot } from "./Honeypot";
-import s from "./signup.module.css";
+import a from "./a11y.module.css";
 
 export interface SignupFormClasses {
   form?: string;
@@ -29,7 +29,7 @@ export function SignupForm({ signup, classes, placeholder, buttonLabel }: Signup
   return (
     <form className={classes.form} action={signup.action}>
       {/* The placeholder is not a label: this names the field for screen readers. */}
-      <label htmlFor="signup-email" className={s.visuallyHidden}>
+      <label htmlFor="signup-email" className={a.visuallyHidden}>
         Email address
       </label>
       <input

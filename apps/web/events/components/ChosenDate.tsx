@@ -7,7 +7,7 @@ import { dayOfMonth, longDate, monthShort, shortDate, weekdayLong, weekdayShort 
 import type { CardEvent } from "@/events/lib/card-event";
 import { eventHref } from "@/events/lib/links";
 import { ShareButton } from "./ShareButton";
-import { useChosenDate } from "./url-search";
+import { useChosenDate } from "@/site/components/url-search";
 
 // The parts of an event page that depend on which day is being looked at
 // (?date=, read in the browser so the page itself can be static). The rest of
@@ -41,7 +41,7 @@ export function ChosenDateText({
   return <>{TEXT[format](useChosenDate(choice.dates, choice.today)) + after}</>;
 }
 
-export interface DateTileClasses {
+interface DateTileClasses {
   root?: string;
   day?: string;
   number?: string;

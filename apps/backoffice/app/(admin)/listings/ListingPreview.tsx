@@ -1,4 +1,5 @@
 import { LISTING_FORMAT_LABELS, PRICE_BASIS_LABELS, categoryShortName, type Listing, type Provider } from "@bloom/core";
+import { adminFileUrl } from "@/lib/files";
 import { formatMoney } from "@/lib/format";
 import { describeSchedule } from "@/lib/listing-labels";
 import s from "./listing.module.css";
@@ -7,14 +8,16 @@ import s from "./listing.module.css";
 // reviewer judges what will actually be published.
 export function ListingPreview({ listing, provider }: { listing: Listing; provider?: Provider | null }) {
   const ages = listing.ageBands?.length ? `${listing.ageBands.map((b) => b.replace("-", "–")).join(", ")} years` : "—";
+  // A linked image first, else the provider's upload through the admin file route.
+  const cover = listing.imageUrl || (listing.cover && adminFileUrl(listing.cover, 640));
   return (
     <article className={s.preview} aria-label="Listing preview">
-      {listing.imageUrl ? (
+      {cover ? (
         // Plain <img>: cover URLs can be on any host, and this is an internal preview.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={listing.imageUrl} alt="" className={s.image} />
+        <img src={cover} alt="" className={s.image} />
       ) : (
-        <div className={s.noImage}>{listing.cover ? `Uploaded cover: ${listing.cover.name}` : "No cover image"}</div>
+        <div className={s.noImage}>No cover image</div>
       )}
       <div className={s.previewBody}>
         <p className={s.category}>

@@ -5,6 +5,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { cx } from "@bloom/core";
 import s from "./Field.module.css";
 
 // Figma "Field", "Check dropdown" and "Textarea": a 10px uppercase label over a
@@ -38,7 +39,7 @@ export function FieldFrame({ label, hint, error, className, id: fixedId, density
     </p>
   );
   return (
-    <div className={[s.field, compact && s.compact, className].filter(Boolean).join(" ")}>
+    <div className={cx(s.field, compact && s.compact, className)}>
       <label htmlFor={id} className={s.label}>
         {label}
       </label>

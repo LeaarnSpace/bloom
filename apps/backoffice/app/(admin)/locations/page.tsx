@@ -9,8 +9,9 @@ import s from "./locations.module.css";
 
 export const metadata: Metadata = { title: "Areas · Bloom back office" };
 
-// The areas staff pick from on an event, state by state. They grow as events
-// arrive (typing a new area on an event adds it here too); tidy them here.
+// The areas staff pick from on an event, and providers and listings choose
+// from, state by state. They grow as events arrive (typing a new area on an
+// event adds it here too); tidy them here.
 export default async function LocationsPage() {
   await requireAdmin();
   const all = await locations().all();
@@ -22,7 +23,7 @@ export default async function LocationsPage() {
       <PageHeader
         eyebrow="Events"
         title="Areas"
-        description="The areas you can pick for an event, in each state. A new area typed on an event is added here too. Renaming an area also renames it on its events."
+        description="The areas events, providers and listings choose from, in each state. A new area typed on an event is added here too. Renaming an area also renames it on its events, providers and listings."
       />
       <PageBody>
         <AddStateForm states={unlisted} save={addLocationState} />

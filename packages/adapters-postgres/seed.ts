@@ -1,15 +1,13 @@
-// Core is loaded file by file: Node runs this script directly and cannot follow
-// the package's extensionless imports.
-import { slugify } from "../core/src/slug.ts";
-import { addDays, localDate, PLATFORM_TIME_ZONE } from "../core/src/time.ts";
+// Node runs this script directly; resolve-ts.mjs (package.json db:seed) lets it
+// follow @bloom/core's extensionless imports.
+import { addDays, platformToday, storeAdImage, syncAdImage, type BloomEvent } from "@bloom/core";
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { eq, like, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { loadLocalEnv, migrationUrl } from "./env.ts";
-import { seedEvents, type SeedEvent } from "./seed/events.ts";
-import { storeAdImage, syncAdImage } from "../core/src/ad-images.ts";
+import { seedWhatsOnEvents } from "../adapters-memory/src/events-seed.ts";
 import { adImageVariants } from "../media/src/index.ts";
 import { r2ConfigFromEnv, createR2Files } from "../adapters-r2/src/files.ts";
 import {
@@ -22,8 +20,9 @@ import {
 } from "../adapters-memory/src/seed.ts";
 import { ads, enquiries, events, leads, listings, providers, trackedEvents, users } from "./src/schema.ts";
 
-// `pnpm db:seed`: fills a LOCAL database with the events drawn in Figma, so the
-// What's on pages have something to show. Safe to run again: events are matched
+// `pnpm db:seed`: fills a LOCAL database with the demo events the apps show
+// without a database (adapters-memory events-seed.ts), so the What's on pages
+// have something to show. Safe to run again: events are matched
 // by slug and refreshed. It refuses to run against anything but this machine.
 // `pnpm db:seed --only p7` adds just that demo provider, its sign-in account
 // and its activities, and leaves everything else as it is.
@@ -42,35 +41,19 @@ if (!LOCAL_HOSTS.has(new URL(url).hostname) || process.env.VERCEL) {
   throw new Error(`db:seed only runs against a local database (got host "${new URL(url).hostname}").`);
 }
 
-const today = localDate(new Date(), PLATFORM_TIME_ZONE);
+const today = platformToday();
 
-// The next `weekday` (0 = Sunday) on or after today, plus whole weeks.
-function upcoming(weekday: number, weeksAhead: number): string {
-  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  return addDays(today, ((weekday - todayWeekday + 7) % 7) + weeksAhead * 7);
-}
-
-function toRow(seed: SeedEvent, slug: string): typeof events.$inferInsert {
-  const { weekday, weeksAhead, ...rest } = seed as SeedEvent & { weekday?: number; weeksAhead?: number };
+// The database numbers events itself, so the memory ids are dropped.
+function toRow({ id: _id, createdAt, updatedAt, reviewedAt, ...event }: BloomEvent): typeof events.$inferInsert {
   return {
-    ...rest,
-    startDate: "startDate" in seed ? seed.startDate : upcoming(weekday!, weeksAhead!),
-    timeZone: PLATFORM_TIME_ZONE,
-    slug,
-    status: "approved",
-    source: "backoffice",
-    reviewedAt: new Date(),
+    ...event,
+    createdAt: new Date(createdAt),
+    updatedAt: new Date(updatedAt),
+    reviewedAt: reviewedAt ? new Date(reviewedAt) : undefined,
   };
 }
 
-// Same rule as the app: a repeated title gets the organiser's name added.
-const slugs = new Set<string>();
-const rows = seedEvents.map((seed) => {
-  let slug = slugify(seed.title);
-  if (slugs.has(slug)) slug = `${slug}-${slugify(seed.organiserName)}`;
-  slugs.add(slug);
-  return toRow(seed, slug);
-});
+const rows = seedWhatsOnEvents(today).map(toRow);
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();

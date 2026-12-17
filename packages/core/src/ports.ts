@@ -22,10 +22,15 @@ import type { PlatformStats } from "./platform-stats";
 import type { ReviewLog } from "./review-log";
 import type { WaitlistSignup } from "./waitlist";
 
-// Ports: every external service the app depends on is described here and
-// implemented by an adapter package. Apps wire adapters in their services file,
-// so swapping a vendor (search engine, database, map/geocoding provider, chat
-// backend...) never touches pages or designs.
+// Ports: every external service the app depends on is an interface in core,
+// implemented by an adapter package. The shared ones are here; the rest sit
+// with their feature, e.g. EventRepository and EventReports in events.ts,
+// AdRepository in ads.ts, PlanStore in plans.ts, AccountStore in accounts.ts,
+// Locations in locations.ts, EnquiryInbox in messaging.ts, FileStorage in
+// files.ts, StaffDirectory in staff.ts, ReviewLog in review-log.ts. Apps wire
+// adapters in their services file, so swapping a vendor (search engine,
+// database, map/geocoding provider, chat backend...) never touches pages or
+// designs.
 
 // Returns listings in any status; callers decide what is public.
 export interface ListingRepository {
@@ -33,6 +38,15 @@ export interface ListingRepository {
   listByProvider(providerId: string): Promise<Listing[]>;
   // Leaves out listings of deactivated providers (back-office lists).
   listByStatus(status: ListingStatus): Promise<Listing[]>;
+  // listByStatus for several statuses in one read: grouped in the order given,
+  // each group ordered as listByStatus orders it.
+  listByStatuses(statuses: readonly ListingStatus[]): Promise<Listing[]>;
+  // Provider id → how many listings it has, any status, in one read. Like
+  // listByStatus, leaves out deactivated providers; providers with none are left out.
+  countByProvider(): Promise<Map<string, number>>;
+  // Listing id → its provider's id, for the ids that exist (any status, any
+  // provider). One read however many ids, e.g. to check tracked events.
+  ownersOf(ids: readonly string[]): Promise<Map<string, string>>;
   create(providerId: string, input: ListingInput): Promise<Listing>;
   // Edits send the listing back to "pending" for review; a draft stays a draft.
   update(id: string, input: ListingInput): Promise<Listing | null>;
@@ -42,6 +56,12 @@ export interface ListingRepository {
   submit(id: string): Promise<Listing | null>;
   setPaused(id: string, paused: boolean): Promise<Listing | null>;
   remove(id: string): Promise<void>;
+  // Drops the listing's uploads (listingFilesRemoved). Not an edit: the status,
+  // review and updatedAt stay as they were.
+  removeFiles(id: string): Promise<Listing | null>;
+  // Renames an area on every listing in that state (`city`) using it, any
+  // capitals; returns how many changed. Not an edit: nothing goes back to review.
+  renameArea(state: string, from: string, to: string): Promise<number>;
 }
 
 // Only ever returns approved listings, never from a provider hidden from the
@@ -58,8 +78,14 @@ export interface ProviderRepository {
   // Null when the provider is hidden from the site (isHiddenFromSite), whatever its status.
   getPublicById(id: string): Promise<Provider | null>;
   getPublicBySlug(slug: string): Promise<Provider | null>;
+  // getPublicById for many ids in one read, keyed by id; ids not on the site are missing.
+  getPublicByIds(ids: readonly string[]): Promise<Map<string, Provider>>;
+  // Which of these ids are providers (any status, deactivated too). One read.
+  existingIds(ids: readonly string[]): Promise<Set<string>>;
   // Leaves out deactivated providers.
   listByStatus(status: ProviderStatus): Promise<Provider[]>;
+  // listByStatus for several statuses in one read, grouped in the order given.
+  listByStatuses(statuses: readonly ProviderStatus[]): Promise<Provider[]>;
   // Deactivated providers, newest first.
   listDeactivated(): Promise<Provider[]>;
   // New providers start "pending".
@@ -74,6 +100,9 @@ export interface ProviderRepository {
   setDeleted(id: string, deletedAt: string | null): Promise<void>;
   // Removes contact details, documents, name and slug (account-rules anonymisedProvider).
   anonymise(id: string): Promise<void>;
+  // Renames an area on every provider in that state (`city`) using it, any
+  // capitals; returns how many changed.
+  renameArea(state: string, from: string, to: string): Promise<number>;
 }
 
 // Delivers one-time codes. Separate from auth so how codes travel can change
@@ -83,7 +112,9 @@ export interface CodeSender {
   send(to: Identifier, code: string): Promise<void>;
 }
 
-export type RequestCodeResult = { ok: true } | { ok: false; reason: "rate_limited" };
+// "rate_limited": a code went out moments ago. "locked": too many wrong codes,
+// or the day's codes are used up; try again later.
+export type RequestCodeResult = { ok: true } | { ok: false; reason: "rate_limited" | "locked" };
 
 // "closed": the code was right, but the account can't sign in (canSignIn).
 export type VerifyCodeResult = { ok: true; session: Session } | { ok: false; reason: "invalid_code" | "closed" };

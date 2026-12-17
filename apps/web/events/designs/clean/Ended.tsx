@@ -4,9 +4,10 @@ import type { CardOccurrence } from "@/events/lib/card-event";
 import { ENDED_COPY as COPY } from "@/events/lib/detail";
 import { withBase } from "@/events/lib/paths";
 import s from "./ended.module.css";
-import { BloomHero, CleanPage, ProviderCta } from "./Shell";
+import { CleanPage } from "@/site/designs/clean/Shell";
+import { BloomHero, ProviderCta } from "./Bloom";
 import { SimilarSection } from "./Similar";
-import t from "./tokens.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 
 // "Event ended or removed" (1901:33114; phones 1905:33409). Also the app's not-found page.
 export function CleanEnded({ stillOn }: { stillOn: CardOccurrence[] }) {

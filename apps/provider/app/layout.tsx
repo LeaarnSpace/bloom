@@ -2,7 +2,7 @@ import { iconLinks } from "@bloom/brand-icon";
 import "@bloom/app-ui/tokens.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { manrope } from "./fonts";
+import { manrope } from "@bloom/next-app/fonts";
 
 export const metadata: Metadata = {
   icons: iconLinks(),

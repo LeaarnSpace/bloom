@@ -13,6 +13,9 @@ import {
   type ProviderInput,
   type Qualification,
   type StoredFile,
+  type User,
+  PLATFORM_TIME_ZONE,
+  restrictedAccountMessage,
   syncProviderPictures,
 } from "@bloom/core";
 import { refreshSite } from "@bloom/next-app/site-refresh";
@@ -21,22 +24,30 @@ import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { parseArea } from "@/lib/areas";
 import { DEFAULT_STATE } from "@/lib/options";
-import { requireProvider, requireUser } from "@/lib/session";
-import { removeUploads, storeUpload } from "@/lib/uploads";
+import { getCurrentProvider, requireProvider, requireUser } from "@/lib/session";
+import { CONTACT_EMAIL } from "@/lib/site";
+import { removeUploads, replaceUpload, storeUpload } from "@/lib/uploads";
 import { services } from "@/services";
-
-const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
 // Until they publish it, parents can't see a profile.
 function refreshIfPublic(provider: Provider) {
-  if (provider.publishedAt) refreshSite();
+  if (provider.publishedAt) refreshSite("activities");
 }
+
+// A published profile's edits go straight to parents, which restricted accounts can't do.
+const canEditLive = (user: User, provider: Provider) => !provider.publishedAt || canPublish(user);
+
+const restricted = (form: FormData): FormState => ({
+  message: restrictedAccountMessage(CONTACT_EMAIL),
+  values: formValues(form),
+});
 
 // Step 2 (439:9173) and its editing variant (1209:2). The field rules are
 // core's, shared with the back office.
 export async function saveProfileDetails(edit: boolean, _prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
-  const existing = user.providerId ? await services.providers.getById(user.providerId) : null;
+  const existing = await getCurrentProvider();
+  if (existing && !canEditLive(user, existing)) return restricted(form);
   const intent = text(form, "intent");
   // "Save and finish later" keeps whatever is valid; the rest is checked on continue.
   const strict = intent !== "later";
@@ -86,7 +97,7 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
       name: raw.name,
       description: raw.description,
       city: changes.city!,
-      timeZone: PROVIDER_TIME_ZONE,
+      timeZone: PLATFORM_TIME_ZONE,
     });
     await services.auth.linkProvider(user.id, created.id);
   }
@@ -95,6 +106,20 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
   if (edit) redirect("/profile/preview");
   redirect(intent === "later" ? "/dashboard" : "/profile/credentials");
 }
+
+// What the public site shows from the credentials step (apps/web provider
+// pages): the logo, years of experience, the "Bloom Verified" state and which
+// checks are on file. Anything else here (documents, the experience summary,
+// CAC numbers) stays private, so saving it doesn't need the site refreshed.
+const publicCredentials = (p: Provider) =>
+  JSON.stringify([
+    p.status,
+    p.logo?.key,
+    p.yearsExperience,
+    !!p.cac,
+    !!p.safetyPolicy,
+    (p.qualifications ?? []).map((q) => q.title),
+  ]);
 
 function cacChanged(before: Provider["cac"], after: Provider["cac"]): boolean {
   return (
@@ -108,7 +133,8 @@ function cacChanged(before: Provider["cac"], after: Provider["cac"]): boolean {
 // whole form; `intent` says what else to do. File inputs submit on change, so
 // uploads save straight away ("All changes saved").
 export async function saveCredentials(edit: boolean, _prev: FormState, form: FormData): Promise<FormState> {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
+  if (!canEditLive(user, provider)) return restricted(form);
   const intent = text(form, "intent");
   const discarded: StoredFile[] = [];
 
@@ -119,16 +145,14 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
   const errors: Record<string, string> = { ...experience.errors };
 
   // Qualifications: replace, remove, add.
-  let qualifications: Qualification[] = [...(provider.qualifications ?? [])];
-  for (const q of qualifications) {
-    const upload = file(form, `replace:${q.id}`);
-    if (!upload) continue;
-    const stored = await storeUpload(upload, "document");
-    if (!stored.ok) errors[`qual:${q.id}`] = stored.error;
-    else {
-      discarded.push(q.file);
-      qualifications = qualifications.map((x) => (x.id === q.id ? { ...x, file: stored.file } : x));
-    }
+  let qualifications: Qualification[] = [];
+  for (const q of provider.qualifications ?? []) {
+    const replaced = await replaceUpload(q.file, file(form, `replace:${q.id}`), "document", {
+      errors,
+      errorKey: `qual:${q.id}`,
+      discard: discarded,
+    });
+    qualifications.push({ ...q, file: replaced ?? q.file });
   }
   if (intent.startsWith("remove-qual:")) {
     const id = intent.slice("remove-qual:".length);
@@ -150,16 +174,11 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
     }
   }
 
-  let logo = provider.logo;
-  const logoUpload = file(form, "logo");
-  if (logoUpload) {
-    const stored = await storeUpload(logoUpload, "logo");
-    if (!stored.ok) errors.logo = stored.error;
-    else {
-      if (logo) discarded.push(logo);
-      logo = stored.file;
-    }
-  }
+  const logo = await replaceUpload(provider.logo, file(form, "logo"), "logo", {
+    errors,
+    errorKey: "logo",
+    discard: discarded,
+  });
 
   const registrationNumber = text(form, "cacNumber").toUpperCase();
   const businessType = text(form, "businessType");
@@ -167,35 +186,22 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
   if (registrationNumber && !/^(RC|BN|IT)?\s?\d{4,8}$/.test(registrationNumber)) {
     errors.cacNumber = "Enter the number on your certificate, for example RC 1234567.";
   }
-  let certificate = provider.cac?.certificate;
-  const certUpload = file(form, "cacCertificate");
-  if (certUpload) {
-    const stored = await storeUpload(certUpload, "document");
-    if (!stored.ok) errors.cacCertificate = stored.error;
-    else {
-      if (certificate) discarded.push(certificate);
-      certificate = stored.file;
-    }
-  }
-  if (intent === "remove-cac-cert" && certificate) {
-    discarded.push(certificate);
-    certificate = undefined;
-  }
+  // A new file wins over "Remove" in the same submit.
+  const cacUpload = file(form, "cacCertificate");
+  const certificate = await replaceUpload(provider.cac?.certificate, cacUpload, "document", {
+    errors,
+    errorKey: "cacCertificate",
+    discard: discarded,
+    remove: intent === "remove-cac-cert" && !cacUpload,
+  });
 
-  let safetyPolicy = provider.safetyPolicy;
-  const policyUpload = file(form, "safetyPolicy");
-  if (policyUpload) {
-    const stored = await storeUpload(policyUpload, "document");
-    if (!stored.ok) errors.safetyPolicy = stored.error;
-    else {
-      if (safetyPolicy) discarded.push(safetyPolicy);
-      safetyPolicy = stored.file;
-    }
-  }
-  if (intent === "remove-safety" && safetyPolicy) {
-    discarded.push(safetyPolicy);
-    safetyPolicy = undefined;
-  }
+  const safetyUpload = file(form, "safetyPolicy");
+  const safetyPolicy = await replaceUpload(provider.safetyPolicy, safetyUpload, "document", {
+    errors,
+    errorKey: "safetyPolicy",
+    discard: discarded,
+    remove: intent === "remove-safety" && !safetyUpload,
+  });
 
   // Verification is optional, but half-filled CAC details are a mistake.
   const finishing = intent === "submit" || intent === "save";
@@ -216,8 +222,12 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
     cac: errors.cacNumber || errors.businessType ? provider.cac : cac,
     safetyPolicy,
   });
-  await Promise.all([removeUploads(discarded), updated && syncProviderPictures(services, updated)]);
-  refreshIfPublic(provider);
+  // The logo only needs (un)publishing when it changed; a replaced one is taken down by removeUploads.
+  const logoChanged = updated?.logo?.key !== provider.logo?.key;
+  await Promise.all([removeUploads(discarded), updated && logoChanged && syncProviderPictures(services, updated)]);
+  // Auto-save runs on every change, so the site is only told when parents would see a difference.
+  const refreshed = !!updated && publicCredentials(updated) !== publicCredentials(provider);
+  if (refreshed) refreshIfPublic(provider);
   revalidatePath("/", "layout");
 
   if (Object.keys(errors).length)
@@ -228,8 +238,9 @@ export async function saveCredentials(edit: boolean, _prev: FormState, form: For
     if (cac && (!provider.verificationSubmittedAt || cacChanged(provider.cac, cac))) {
       const pending = await services.providers.submitForVerification(provider.id);
       if (pending) await syncProviderPictures(services, pending);
+      // Back to "pending": the Verified badge and logo come off the public profile.
+      if (!refreshed) refreshIfPublic(provider);
     }
-    revalidatePath("/", "layout");
     redirect("/profile/preview");
   }
   if (intent === "back") redirect(edit ? "/profile/preview" : "/profile/details");
@@ -242,7 +253,7 @@ export async function publishProfile() {
   // Restricted accounts can't publish (the layout says why).
   if (!canPublish(user)) redirect("/profile/preview");
   await services.providers.publish(provider.id);
-  refreshSite();
+  refreshSite("activities");
   revalidatePath("/", "layout");
   redirect("/profile/live");
 }

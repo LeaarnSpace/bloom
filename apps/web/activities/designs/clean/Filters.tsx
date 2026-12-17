@@ -1,5 +1,6 @@
 import {
   AGE_BANDS,
+  cx,
   LISTING_FORMAT_LABELS,
   LISTING_FORMATS,
   SEASONS,
@@ -7,25 +8,26 @@ import {
   WEEKDAYS,
 } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
-import { KeepFields } from "@/activities/components/KeepFields";
 import { ACTIVITIES_COPY, FILTER_COPY } from "@/activities/lib/copy";
 import {
+  type ActivityParams,
   ageLabel,
   clearFiltersHref,
   filterChips,
   href,
+  keptFields,
   PRICE_LIMITS,
-  type ActivityParams,
+  upToLabel,
 } from "@/activities/lib/params";
-import { FilterForm } from "@/events/components/FilterForm";
-import { FiltersButton as SheetButton, WIDE } from "@/events/components/FilterSheet";
-import { CloseIcon } from "@/events/components/icons";
-import { ListingLink } from "@/events/components/ListingLink";
-import f from "@/events/designs/clean/filters.module.css";
-import t from "@/events/designs/clean/tokens.module.css";
-import { cx } from "@/events/lib/cx";
+import { FilterForm } from "@/site/components/FilterForm";
+import { FiltersButton as SheetButton, WIDE } from "@/site/components/FilterSheet";
+import { CloseIcon } from "@/site/components/icons";
+import { ListingLink } from "@/site/components/ListingLink";
+import f from "@/site/designs/clean/filters.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 import { FilterGroup } from "./FilterGroup";
 import s from "./filters.module.css";
+import { HiddenFields } from "@/site/components/HiddenFields";
 
 // The filters: a row of dropdowns in the "Find your fit" panel on wide
 // screens, each change applied straight away; on phones and tablets the same
@@ -69,7 +71,7 @@ export function Filters({
       aria-label="Filters"
       className={cx(f.card, s.fields)}
     >
-      <KeepFields params={p} omit={NAMES} />
+      <HiddenFields fields={keptFields(p, NAMES)} />
       <div className={s.sheetOnly}>
         <div className={f.head}>
           <button
@@ -121,7 +123,7 @@ export function Filters({
       </FilterGroup>
       <FilterGroup
         {...group("more", [
-          ...(p.priceMax ? [upTo(p.priceMax)] : []),
+          ...(p.priceMax ? [upToLabel(p.priceMax)] : []),
           ...p.days.map((day) => WEEKDAY_SHORT_LABELS[day]),
         ])}
       >
@@ -137,7 +139,7 @@ export function Filters({
             <option value="">Any price</option>
             {limits.map((limit) => (
               <option key={limit} value={limit}>
-                {upTo(limit)}
+                {upToLabel(limit)}
               </option>
             ))}
           </select>
@@ -166,8 +168,6 @@ export function Filters({
     </FilterForm>
   );
 }
-
-const upTo = (naira: number) => `Up to ₦${naira.toLocaleString("en-NG")}`;
 
 function group(name: keyof typeof FILTER_COPY, choices: string[]) {
   const { title, none } = FILTER_COPY[name];

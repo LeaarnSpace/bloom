@@ -4,14 +4,16 @@ import { useState, type ReactNode } from "react";
 import { AGE_BANDS, EVENT_GENRES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { CountBubble } from "@/events/components/CountBubble";
 import { Disclosure } from "@/events/components/Disclosure";
-import { FilterForm } from "@/events/components/FilterForm";
-import { ApplyBar, FiltersButton as SheetButton, KeepParams, SheetHead, WIDE } from "@/events/components/FilterSheet";
+import { FilterForm } from "@/site/components/FilterForm";
+import { ApplyBar, SheetHead } from "@/events/components/FilterSheet";
+import { FiltersButton as SheetButton, WIDE } from "@/site/components/FilterSheet";
 import type { Places } from "@/events/lib/listing";
-import { priceRangeLabel, toSearch, type ListingParams } from "@/events/lib/params";
-import { ArrowLeftIcon, ChevronRightIcon, FilterIcon } from "./icons";
+import { keptFields, type ListingParams, priceRangeLabel, toSearch } from "@/events/lib/params";
+import { ArrowLeftIcon, ChevronRightIcon, FilterIcon } from "@/site/designs/warm/icons";
 import { PriceSlider } from "./PriceSlider";
-import s from "./filters.module.css";
-import t from "./tokens.module.css";
+import s from "@/site/designs/warm/filters.module.css";
+import t from "@/site/designs/warm/tokens.module.css";
+import { HiddenFields } from "@/site/components/HiddenFields";
 
 // "Filter panel — What's on" (Figma 1884:39347). Every change applies straight
 // away on wide screens. Below 1024 the panel is a bottom sheet (opened by
@@ -39,7 +41,7 @@ export function Filters({ params: p, places }: { params: ListingParams; places: 
   return (
     <FilterForm state={toSearch(p)} auto={WIDE} id={SHEET_ID} popover="auto" className={s.panel} aria-label="Filters">
       {/* Keep the date view, search, sort and the other design's filters. */}
-      <KeepParams params={p} omit={SHOWN} />
+      <HiddenFields fields={keptFields(p, SHOWN)} />
       {/* "Clear all" is always there, as drawn. */}
       <SheetHead
         sheetId={SHEET_ID}

@@ -14,8 +14,7 @@ export const metadata: Metadata = { title: "Your profile details" };
 
 // Figma 439:9173 "Create profile" and 1209:2 "Create profile (editing)".
 export default async function ProfileDetailsPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
-  await requireUser();
-  const provider = await getCurrentProvider();
+  const [, provider, areas] = await Promise.all([requireUser(), getCurrentProvider(), getAreaOptions()]);
   // Editing applies once the details were submitted (step 3 reached).
   const editing = (await searchParams).edit === "1" && !!provider?.verificationSubmittedAt;
 
@@ -56,7 +55,7 @@ export default async function ProfileDetailsPage({ searchParams }: { searchParam
                 action={saveProfileDetails.bind(null, editing)}
                 editing={editing}
                 areaLabel={provider?.city ? `Area in ${provider.city}` : "Area"}
-                options={{ categories: CATEGORY_OPTIONS, areas: await getAreaOptions() }}
+                options={{ categories: CATEGORY_OPTIONS, areas }}
                 initial={{
                   name: provider?.name ?? "",
                   category: provider?.category ?? "",

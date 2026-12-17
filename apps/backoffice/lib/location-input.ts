@@ -1,4 +1,4 @@
-import { findArea, formText as text, locationOfArea, type Location } from "@bloom/core";
+import { formText as text, parseStateArea as savedStateArea, type Location } from "@bloom/core";
 
 // The state and (optional) area posted by the provider and listing forms,
 // checked against the Areas page's list. The state is posted as "city", the
@@ -12,7 +12,7 @@ export function parseStateArea(
   if (!city) return { errors: { city: "Choose a state." } };
   const area = text(formData, "area");
   if (!area) return { city, errors: {} };
-  const location = locationOfArea(locations, city, area);
-  if (!location) return { city, errors: { area: `Choose an area in ${city}.` } };
-  return { city, area: findArea(location.areas, area), errors: {} };
+  const saved = savedStateArea(locations, city, area);
+  if (!saved) return { city, errors: { area: `Choose an area in ${city}.` } };
+  return { city, area: saved.area, errors: {} };
 }

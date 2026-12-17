@@ -15,12 +15,23 @@ import {
 import { adImageVariants, UnreadableImageError } from "@bloom/media";
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
+import { quietly } from "@/lib/quietly";
 import { parseAdForm } from "@/lib/ad-input";
 import { alreadyDecided, parseDecision } from "@/lib/review";
 import { adServices } from "@/services";
 import { logDecision } from "../_components/decide";
 
 const adPath = (id: string) => `/ads/${encodeURIComponent(id)}`;
+
+// The site only shows approved ads, so a picture left behind by a clean-up is
+// never linked: log it rather than fail the action.
+const AD_CLEAN_UP = "Ad picture clean-up failed";
+
+// The site serves approved ads (and paused ones still open on a page), so it is
+// refreshed only when an ad was or becomes one of those.
+const refreshIfPublic = (...statuses: (string | undefined)[]) => {
+  if (statuses.some((s) => s === "approved" || s === "paused")) refreshSite("ads");
+};
 
 // Pictures: every upload is kept privately (original plus small WebP copies);
 // an approved ad's copies are also published to the CDN bucket, and taken off
@@ -30,6 +41,7 @@ const adPath = (id: string) => `/ads/${encodeURIComponent(id)}`;
 // Creates an ad (adId null) or edits one. New ads wait for approval. Changing
 // the picture, its description or the link of an approved ad sends it back
 // for review, so nothing reaches parents unchecked.
+
 export async function saveAd(adId: string | null, state: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const values = formValues(formData);
@@ -69,8 +81,8 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
   const input: AdInput = { ...fields, imageKey: newImageKey ?? existing!.imageKey };
 
   if (!existing) {
+    // New ads wait for approval: nothing public changes.
     const created = await ads.create(input);
-    refreshSite();
     redirect(`${adPath(created.id)}?saved=1`);
   }
 
@@ -83,9 +95,9 @@ export async function saveAd(adId: string | null, state: FormState, formData: Fo
   }
   // The old picture is no longer used by anything; going back to review takes
   // the ad off the CDN.
-  if (newImageKey) await quietly(deleteAdImage(services, existing.imageKey));
-  else if (resubmitted) await quietly(syncAdImage(services, saved));
-  refreshSite();
+  if (newImageKey) await quietly(deleteAdImage(services, existing.imageKey), AD_CLEAN_UP);
+  else if (resubmitted) await quietly(syncAdImage(services, saved), AD_CLEAN_UP);
+  refreshIfPublic(existing.status, saved.status);
   redirect(`${adPath(saved.id)}?saved=${resubmitted ? "review" : "1"}`);
 }
 
@@ -108,9 +120,9 @@ export async function reviewAd(id: string, state: FormState, formData: FormData)
   }
   const saved = await services.ads.review(id, parsed.decision);
   if (!saved) return formFailure(state, { message: "This ad no longer exists." });
-  if (saved.status !== "approved") await quietly(syncAdImage(services, saved));
+  if (saved.status !== "approved") await quietly(syncAdImage(services, saved), AD_CLEAN_UP);
   await logDecision(admin, "ad", id, parsed.decision);
-  refreshSite();
+  refreshIfPublic(ad.status, saved.status);
   redirect(`${adPath(id)}?decided=${parsed.decision.status}`);
 }
 
@@ -119,13 +131,17 @@ export async function setAdPaused(id: string, paused: boolean) {
   const services = adServices();
   const ad = await services.ads.getById(id);
   if (!ad) redirect("/ads");
+  // Only an approved ad can be paused and only a paused one resumed: a button
+  // from a stale tab (the ad since rejected or sent back for review) does
+  // nothing, so no picture goes public for an ad that isn't live.
+  if (ad.status !== (paused ? "approved" : "paused")) redirect(`${adPath(id)}?stale=1`);
   // The picture stays public while paused (pages already open keep it, and
   // views and clicks still count); resuming makes sure it's published.
-  if (!paused) await syncAdImage(services, { status: "approved", imageKey: ad.imageKey });
+  if (!paused) await syncAdImage(services, ad);
   const saved = await services.ads.setPaused(id, paused);
   if (!saved) redirect("/ads");
   await logDecision(admin, "ad", id, { status: paused ? "paused" : "resumed" });
-  refreshSite();
+  refreshSite("ads");
   redirect(`${adPath(id)}?decided=${paused ? "paused" : "resumed"}`);
 }
 
@@ -134,17 +150,7 @@ export async function deleteAd(id: string) {
   await requireAdmin();
   const services = adServices();
   const deleted = await services.ads.delete(id);
-  if (deleted) await quietly(deleteAdImage(services, deleted.imageKey));
-  refreshSite();
+  if (deleted) await quietly(deleteAdImage(services, deleted.imageKey), AD_CLEAN_UP);
+  refreshIfPublic(deleted?.status);
   redirect(`/ads?deleted=${encodeURIComponent(deleted?.name ?? "the ad")}`);
-}
-
-// Clean-up after the record has changed. The site only shows approved ads, so
-// a picture left behind is never linked; log it rather than fail the action.
-async function quietly(work: Promise<void>) {
-  try {
-    await work;
-  } catch (error) {
-    console.error("Ad picture clean-up failed", error);
-  }
 }

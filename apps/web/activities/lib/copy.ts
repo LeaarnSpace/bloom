@@ -1,5 +1,5 @@
-import { categoryBySlug, CATEGORIES } from "@bloom/core";
-import { ageLabel, clearAllHref, href, SORTS, type ActivityParams } from "./params";
+import { categoryBySlug, CATEGORIES, type CategorySlug } from "@bloom/core";
+import { ageLabel, clearAllHref, DEFAULT_PARAMS, href, SORTS, type ActivityParams } from "./params";
 
 // The words both designs show (clean's, Figma 434:5395 and 434:5457).
 
@@ -14,13 +14,38 @@ export const ACTIVITIES_COPY = {
   relatedLead: "Other activities your child might enjoy.",
   allCategories: "All categories",
   clear: "Clear filters",
+  clearAll: "Clear all",
+  searchButton: "Search",
+  unavailable: "No activities yet",
   seeAll: "See all activities",
   noPayment: "No payment is taken on Bloom. Fees are agreed directly with the provider.",
 };
 
-export const CATEGORY_CHIPS = CATEGORIES.map(({ slug, short }) => ({ slug, label: short }));
+const CATEGORY_CHIPS = CATEGORIES.map(({ slug, short }) => ({ slug, label: short }));
 
-export const pluralActivities = (n: number) => `${n} ${n === 1 ? "activity" : "activities"}`;
+/**
+ * The category row: "All categories", then each category. One with no
+ * activities yet is shown but not a link, unless it's the one being looked at.
+ */
+export function categoryChips(p: ActivityParams, open: CategorySlug[]) {
+  return [{ slug: undefined, label: ACTIVITIES_COPY.allCategories }, ...CATEGORY_CHIPS].map(({ slug, label }) => ({
+    key: slug ?? "all",
+    label,
+    href: href(p, { category: slug }),
+    current: p.category === slug,
+    available: !slug || open.includes(slug) || p.category === slug,
+  }));
+}
+
+/** The buttons when nothing matches; the first is the main one. */
+export function emptyActions(p: ActivityParams): { label: string; href: string; primary: boolean }[] {
+  return [
+    ...(chosen(p) ? [{ label: ACTIVITIES_COPY.clear, href: clearAllHref(p), primary: true }] : []),
+    { label: ACTIVITIES_COPY.seeAll, href: href(DEFAULT_PARAMS), primary: !chosen(p) },
+  ];
+}
+
+const pluralActivities = (n: number) => `${n} ${n === 1 ? "activity" : "activities"}`;
 
 /** "3 activities in STEM" */
 export function resultsTitle(p: ActivityParams, total: number): string {
@@ -47,7 +72,7 @@ export function emptyTitle(p: ActivityParams): string {
   return `Nothing matches ${what}${ages}${where}.`;
 }
 
-export const EMPTY_LEAD =
+const EMPTY_LEAD =
   "That is a narrow search, and it does not mean there is nothing for your child. Here is what usually helps.";
 
 /** For an empty category with nothing else chosen, a "narrow search" would be wrong. */
@@ -56,6 +81,13 @@ export const emptyLead = (p: ActivityParams) =>
 
 /** "Sorted by soonest start" */
 export const sortNote = (p: ActivityParams) => `Sorted by ${SORTS.find((s) => s.id === p.sort)!.label.toLowerCase()}`;
+
+/** The "Run a children's programme?" strip (warm). */
+export const PROVIDER_STRIP_COPY = {
+  title: "Run a children’s programme?",
+  lead: "Reach families looking for meaningful activities and experiences.",
+  button: "Become a provider",
+};
 
 /** The words on the filters: each group's title, and what it says with nothing chosen. */
 export const FILTER_COPY = {

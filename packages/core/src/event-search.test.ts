@@ -88,7 +88,7 @@ describe("searchEvents", () => {
     ]);
   });
 
-  it("filters like the database", () => {
+  it("filters by text, place, weekday, price and age", () => {
     const ids = (q: Parameters<typeof searchEvents>[1]) => [
       ...new Set(searchEvents(events, q).occurrences.map((o) => o.event.id)),
     ];

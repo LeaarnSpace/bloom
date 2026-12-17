@@ -1,11 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { addDays, type BloomEvent, type LocalDate } from "@bloom/core";
+import { addDays, type BloomEvent, type LocalDate, platformToday } from "@bloom/core";
 import { services } from "@/events/services";
 import { EVENTS_TAG, KEEP_SECONDS } from "./cache";
 import { searchCards, type CardEvent, type CardOccurrence } from "./card-event";
 import { loadCatalogue } from "./catalogue";
-import { lagosToday } from "./listing";
 
 const DATES_SHOWN = 4;
 const SIMILAR_SHOWN = 3;
@@ -26,7 +25,7 @@ const eventBySlug = unstable_cache(
 );
 
 /** An event and its next dates; undefined when it's unknown, removed, or has no dates left. */
-export async function findEvent(slug: string, today = lagosToday()) {
+export async function findEvent(slug: string, today = platformToday()) {
   const found = await eventBySlug(slug, today);
   return found?.dates.length ? found : undefined;
 }
@@ -36,14 +35,14 @@ export async function findEvent(slug: string, today = lagosToday()) {
  * the request, so the page and its metadata share one load.
  */
 export const loadEventPage = cache(async function loadEventPage(slug: string): Promise<EventPage | null> {
-  const today = lagosToday();
+  const today = platformToday();
   const found = await findEvent(slug, today);
   if (!found) return null;
   return { event: found.event, dates: found.dates, similar: await similarTo(found.event, today), today };
 });
 
 /** Other events this week, the same kind first. */
-export async function similarTo(event: CardEvent | undefined, today = lagosToday()): Promise<CardOccurrence[]> {
+export async function similarTo(event: CardEvent | undefined, today = platformToday()): Promise<CardOccurrence[]> {
   const { occurrences } = searchCards(await loadCatalogue(today), { from: today, to: addDays(today, 6), limit: 40 });
   const seen = new Set(event ? [event.id] : []);
   const unique = occurrences.filter((o) => !seen.has(o.event.id) && seen.add(o.event.id));

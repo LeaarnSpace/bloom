@@ -1,22 +1,17 @@
 "use server";
 
-import { formText as text, formValues, type Enquiry, type FormState, type Provider } from "@bloom/core";
+import { formatCount, formText as text, formValues, type FormState } from "@bloom/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { trialMessage } from "@/lib/enquiry-view";
 import { DURATIONS } from "@/lib/options";
-import { requireProvider } from "@/lib/session";
+import { findOwnListing, requireEnquiry } from "@/lib/session";
 import { services } from "@/services";
 
 const MAX_MESSAGE = 1000;
 
 // Every action re-checks that the enquiry belongs to the signed-in provider.
-async function ownEnquiry(id: string): Promise<{ provider: Provider; enquiry: Enquiry }> {
-  const { provider } = await requireProvider();
-  const enquiry = await services.enquiries.getById(id);
-  if (!enquiry || enquiry.providerId !== provider.id) redirect("/enquiries");
-  return { provider, enquiry };
-}
+const ownEnquiry = (id: string) => requireEnquiry(id, "/enquiries");
 
 function done(id: string) {
   revalidatePath("/enquiries", "layout");
@@ -30,13 +25,8 @@ export async function sendReply(id: string, _prev: FormState, form: FormData): P
   const body = text(form, "body");
 
   if (intent === "send-safety" || intent === "send-price") {
-    const listing = await services.listings.getById(enquiry.listingId);
     const attachment =
-      intent === "send-safety"
-        ? provider.safetyPolicy
-        : listing?.providerId === provider.id
-          ? listing.priceList
-          : undefined;
+      intent === "send-safety" ? provider.safetyPolicy : (await findOwnListing(provider, enquiry.listingId))?.priceList;
     if (!attachment) return { message: "That file is no longer available.", values: { body } };
     await services.enquiries.reply(id, {
       body: body || (intent === "send-safety" ? "Our safety policy is attached." : "Our price list is attached."),
@@ -46,7 +36,7 @@ export async function sendReply(id: string, _prev: FormState, form: FormData): P
     if (!body) return { errors: { body: "Write a reply first." } };
     if (body.length > MAX_MESSAGE)
       return {
-        errors: { body: `Keep replies under ${MAX_MESSAGE.toLocaleString("en-NG")} characters.` },
+        errors: { body: `Keep replies under ${formatCount(MAX_MESSAGE)} characters.` },
         values: { body },
       };
     await services.enquiries.reply(id, { body });

@@ -78,3 +78,20 @@ export function parseIdentifier(raw: string): Identifier | null {
 
 /** How long a sign-in code works. The code email says so. */
 export const SIGN_IN_CODE_MINUTES = 10;
+export const SIGN_IN_CODE_TTL_MS = SIGN_IN_CODE_MINUTES * 60 * 1000;
+/** How soon another code can be sent to the same address. */
+export const RESEND_COOLDOWN_MS = 30 * 1000;
+/**
+ * Wrong guesses before a code stops working. Also counted per address across
+ * new codes: this many within SIGN_IN_FAILURE_WINDOW_MS locks the address.
+ */
+export const MAX_ATTEMPTS = 5;
+/** How long wrong guesses count towards a lock. */
+export const SIGN_IN_FAILURE_WINDOW_MS = 15 * 60 * 1000;
+/** How long a locked address can't get or use a code (requestCode says "rate_limited"). */
+export const SIGN_IN_LOCKOUT_MS = 15 * 60 * 1000;
+/** Codes sent to one address in 24 hours, at most. */
+export const MAX_CODES_PER_DAY = 10;
+export const CODE_DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a signed-in session lasts (30 days). */
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;

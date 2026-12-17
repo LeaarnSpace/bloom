@@ -2,7 +2,7 @@ import type { AgeBand, Category } from "./catalog";
 import type { ReviewDecision } from "./domain";
 import { addDays, type LocalDate } from "./time";
 
-export { slugify, uniqueSlug } from "./slug";
+export { eventSlug, RESERVED_EVENT_SLUGS, slugify, uniqueSlug } from "./slug";
 
 // "What's on": dated things for children to do (weekly sessions, open days,
 // family events), browsed by date at bloom.ng/events. Bloom lists them for
@@ -44,10 +44,6 @@ export const EVENT_GENRES = [
 ] as const;
 
 export type EventGenre = (typeof EVENT_GENRES)[number]["genres"][number];
-
-export function isEventGenre(value: string): value is EventGenre {
-  return EVENT_GENRES.some((g) => (g.genres as readonly string[]).includes(value));
-}
 
 export function genreGroup(genre: string): string | undefined {
   return EVENT_GENRES.find((g) => (g.genres as readonly string[]).includes(genre))?.group;
@@ -316,6 +312,60 @@ export interface BloomEvent extends EventInput {
   reviewedAt?: string;
 }
 
+/**
+ * What a card, the filters and the in-memory search read of an event: nothing
+ * private (the submitter's email, review notes) and none of the page-only text.
+ */
+export const EVENT_CARD_FIELDS = [
+  "id",
+  "slug",
+  "title",
+  "organiserName",
+  "summary",
+  "type",
+  "tier",
+  "genre",
+  "category",
+  "ageMin",
+  "ageMax",
+  "online",
+  "state",
+  "area",
+  "venueName",
+  "venueAddress",
+  "price",
+  "originalPrice",
+  "priceTiers",
+  "slotsLeft",
+  "imageUrl",
+  "imageCardCrop",
+  "startDate",
+  "startTime",
+  "endTime",
+  "timeZone",
+  "repeats",
+  "repeatUntil",
+  "days",
+] as const satisfies readonly (keyof BloomEvent)[];
+
+export type EventCard = Pick<BloomEvent, (typeof EVENT_CARD_FIELDS)[number]>;
+
+/** The card fields of an event, leaving out the ones it doesn't have (none is undefined). */
+export function toEventCard(event: EventCard): EventCard {
+  const card: Partial<Record<keyof EventCard, unknown>> = {};
+  for (const key of EVENT_CARD_FIELDS) if (event[key] !== undefined) card[key] = event[key];
+  return card as EventCard;
+}
+
+/**
+ * Enough of an event to sort it into current or past (hasEnded) and to count
+ * it by status and by the day it was added, without its text.
+ */
+export type EventOverview = Pick<
+  BloomEvent,
+  "id" | "status" | "createdAt" | "startDate" | "repeats" | "repeatUntil" | "days"
+>;
+
 // One day an event happens on. A weekly event has one per week.
 export interface EventOccurrence {
   event: BloomEvent;
@@ -382,14 +432,13 @@ export interface EventReport extends EventReportInput {
 
 // Public reads only ever return approved events.
 export interface EventRepository {
-  search(query: EventQuery): Promise<EventSearchResult>;
   /**
    * Every approved event still happening on or after `from` (one-offs from
    * that day, weekly events not yet ended), for browsing in memory.
    */
   upcoming(from: LocalDate): Promise<BloomEvent[]>;
-  /** The days in the query's range with at least one matching event (for the date picker). */
-  datesWithEvents(query: EventQuery): Promise<LocalDate[]>;
+  /** The same events as upcoming, only their card fields (toEventCard), read without the rest. */
+  upcomingCards(from: LocalDate): Promise<EventCard[]>;
   /** Approved event by slug, with its next dates on or after `from`. */
   getBySlug(slug: string, from: LocalDate, dates?: number): Promise<{ event: BloomEvent; dates: LocalDate[] } | null>;
   /** New events start "pending". */
@@ -404,6 +453,12 @@ export interface EventRepository {
   // Back office.
   getById(id: string): Promise<BloomEvent | null>;
   listByStatus(status: EventStatus): Promise<BloomEvent[]>;
+  /** listByStatus for several statuses in one read: grouped in the order given, each oldest first. */
+  listByStatuses(statuses: readonly EventStatus[]): Promise<BloomEvent[]>;
+  /** How many events have each status (every status, past events included). */
+  countByStatus(): Promise<Record<EventStatus, number>>;
+  /** Every event, any status, as an overview (oldest first). */
+  listOverview(): Promise<EventOverview[]>;
   review(id: string, decision: ReviewDecision): Promise<BloomEvent | null>;
   /** Staff edits. The status stays as it is. */
   update(id: string, input: EventInput): Promise<BloomEvent | null>;
@@ -495,9 +550,6 @@ export function datesBetween(schedule: Repeating, from: LocalDate, to: LocalDate
   }
   return dates;
 }
-
-/** Paths the What's on app uses itself, so no event page can take them. */
-export const RESERVED_EVENT_SLUGS: readonly string[] = ["sponsored", "pictures"];
 
 /**
  * Keeps `price` and `originalPrice` equal to the cheapest tier's, and drops a

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeChips,
   clearAllHref,
   clearFiltersHref,
   DEFAULT_PARAMS,
@@ -61,5 +62,12 @@ describe("choices in the address", () => {
     expect(read(yaba.remove)).toEqual({ ...everything, areas: ["Victoria Island"] });
     const price = chips.find((c) => c.label === "Up to ₦50,000")!;
     expect(read(price.remove)).toEqual({ ...everything, priceMax: undefined });
+  });
+
+  it("puts the search first among the chips, removable like a filter", () => {
+    const [search, ...rest] = activeChips(everything);
+    expect(search!.label).toBe("“robots & code”");
+    expect(read(search!.remove)).toEqual({ ...everything, text: undefined });
+    expect(rest).toEqual(filterChips(everything));
   });
 });

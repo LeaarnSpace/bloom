@@ -1,7 +1,9 @@
 import { ageRangeLabel, type BloomEvent } from "@bloom/core";
 import { runLabel, timeRange } from "./dates";
-import { discount, fullAddress, initials, mapsUrl, perLabel, price, priceSummary, frequencyPill } from "./format";
+import { initials, mapsUrl } from "@/site/lib/format";
+import { discount, fullAddress, perLabel, price, priceSummary, frequencyPill } from "./format";
 import { withBase } from "./paths";
+import { siteUrl } from "@/site/lib/site";
 
 /**
  * Everything an event page says about the event, worded once for both designs
@@ -38,7 +40,8 @@ export interface EventDetailModel {
     discount?: { percent: number; was: string; saving: string };
   };
   backHref: string;
-  reportHref: string;
+  /** "Report a concern": an email to Bloom; undefined without an address (the line is left out). */
+  reportHref?: string;
 }
 
 export function eventDetailModel(event: BloomEvent): EventDetailModel {
@@ -69,9 +72,26 @@ export function eventDetailModel(event: BloomEvent): EventDetailModel {
       discount: off && { percent: off.percent, was: price(event.originalPrice!), saving: `Save ${price(off.saving)}` },
     },
     backHref: withBase("/"),
-    reportHref: withBase(`/${event.slug}/report`),
+    reportHref: siteUrl.report(event.title),
   };
 }
+
+/** The event page's headings and notes, the same on both designs. */
+export const EVENT_DETAIL_COPY = {
+  datesLabel: "UPCOMING DATES",
+  datesTitle: "Upcoming dates",
+  whatToBring: "What to bring",
+  where: "Where it happens",
+  addressNote: "Address as provided by the organiser.",
+  directions: "Get directions",
+  safety: "Safety and trust",
+  disclaimer:
+    "Bloom lists events for information only. We do not take bookings or payment, so check details with the organiser before you go.",
+  visit: "Visit organiser website",
+  report: { lead: "Something not right about this event?", link: "Report a concern" },
+  similarEyebrow: "MORE THIS WEEK",
+  similarTitle: "Similar events",
+} as const;
 
 /** The ended or removed page's words, the same on both designs. */
 export const ENDED_COPY = {

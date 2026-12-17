@@ -1,4 +1,4 @@
-import { ActivityCard, Section, SideCard, SplitLayout } from "@bloom/app-ui";
+import { ActivityCard, FormSectionLabel, Section, SideCard, SplitLayout } from "@bloom/app-ui";
 import type { ListingInput, Listing } from "@bloom/core";
 import type { ReactNode } from "react";
 import { StepIntro } from "@/app/_components/StepIntro";
@@ -47,7 +47,7 @@ export function StepFrame({
             <div className={s.sideColumn}>
               {/* The preview reflects the last save. */}
               <div className={s.livePreview}>
-                <h2 className={s.sideTitle}>LISTING PREVIEW</h2>
+                <FormSectionLabel>LISTING PREVIEW</FormSectionLabel>
                 <ActivityCard {...cardProps(listing ?? draftInput)} headingLevel="h3" />
               </div>
               <SideCard title="TIPS" items={tips} />

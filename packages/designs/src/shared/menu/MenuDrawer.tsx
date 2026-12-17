@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "../class-names";
 import { SITE_NAV, siteNavHref, type SiteNavId } from "@bloom/design-kit";
 import { footerColumns } from "../content";
 import { CloseIcon, MenuIcon, NextIcon } from "./icons";
@@ -17,8 +18,6 @@ export interface MenuClasses {
   button?: string;
   legal?: string;
 }
-
-const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 /** The id the menu button opens. One menu per page. */
 export const MENU_ID = "site-menu";

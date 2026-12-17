@@ -8,7 +8,7 @@ export interface Picture {
 }
 
 // Covers and logos of approved records are on the CDN (core pictures.ts).
-// Without a public bucket (local development) app/activities/pictures serves
+// Without a public bucket (local development) app/pictures serves
 // them from the private store.
 export function storedPicture(file: StoredFile | undefined): Picture | undefined {
   if (!file?.sizes?.length) return undefined;
