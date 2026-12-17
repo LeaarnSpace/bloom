@@ -27,6 +27,8 @@ describe("listingInputErrors", () => {
   it("checks lists and choices", () => {
     expect(listingInputErrors({ tags: ["a", "b", "c", "d", "e", "f"] }).tags).toBe("Use up to 5 tags.");
     expect(listingInputErrors({ category: "Not a category" }).category).toBeDefined();
+    expect(listingInputErrors({ categories: ["STEM", "Nope"] }).categories).toBeDefined();
+    expect(listingInputErrors({ categories: ["Sensory Needs"] }).categories).toBeUndefined();
     expect(listingInputErrors({ inclusions: ["x".repeat(61)] }).inclusions).toBeDefined();
     expect(
       listingInputErrors({ extraCosts: [{ label: "", amount: { amount: 100, currency: "NGN" } }] }).extraCosts,

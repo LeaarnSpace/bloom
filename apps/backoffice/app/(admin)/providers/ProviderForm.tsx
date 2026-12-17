@@ -1,17 +1,28 @@
 "use client";
 
 import { useActionState } from "react";
-import { CATEGORIES, CITIES, PROVIDER_LIMITS, type Provider, initialFormState, type FormState } from "@bloom/core";
+import {
+  CATEGORIES,
+  PROVIDER_LIMITS,
+  type Location,
+  type Provider,
+  initialFormState,
+  type FormState,
+} from "@bloom/core";
 import { ButtonLink, Card, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
+import { StateAreaFields } from "../_components/StateAreaFields";
 import s from "../listings/listing.module.css";
 
 export function ProviderForm({
   action,
   provider,
+  locations,
   cancelHref,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   provider: Provider;
+  /** The saved areas of each state (the Areas page). */
+  locations: Location[];
   cancelHref: string;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
@@ -40,23 +51,7 @@ export function ProviderForm({
             error={e.description}
           />
           <div className={s.row}>
-            <SelectField name="city" label="City" defaultValue={value("city") ?? ""} error={e.city}>
-              {CITIES.map((c) => (
-                <option key={c.name}>{c.name}</option>
-              ))}
-            </SelectField>
-            <SelectField name="area" label="Area" defaultValue={value("area") ?? ""} error={e.area}>
-              <option value="">Not set</option>
-              {CITIES.map((c) => (
-                <optgroup key={c.name} label={c.name}>
-                  {c.areas.map((a) => (
-                    <option key={`${c.name}-${a}`} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </SelectField>
+            <StateAreaFields locations={locations} state={value("city")} area={value("area")} errors={e} />
           </div>
           <SelectField name="category" label="Main category" defaultValue={value("category") ?? ""} error={e.category}>
             <option value="">Not set</option>

@@ -2,7 +2,8 @@ import { SideCard, SplitLayout, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
 import { saveProfileDetails } from "@/app/actions/profile";
-import { AREA_OPTIONS, CATEGORY_OPTIONS, areaValue } from "@/lib/options";
+import { areaValue, getAreaOptions } from "@/lib/areas";
+import { CATEGORY_OPTIONS } from "@/lib/options";
 import { displayPhone, locationLine, sideBadgeLabel } from "@/lib/provider-view";
 import { getCurrentProvider, requireUser } from "@/lib/session";
 import { StepIntro } from "@/app/_components/StepIntro";
@@ -55,7 +56,7 @@ export default async function ProfileDetailsPage({ searchParams }: { searchParam
                 action={saveProfileDetails.bind(null, editing)}
                 editing={editing}
                 areaLabel={provider?.city ? `Area in ${provider.city}` : "Area"}
-                options={{ categories: CATEGORY_OPTIONS, areas: AREA_OPTIONS }}
+                options={{ categories: CATEGORY_OPTIONS, areas: await getAreaOptions() }}
                 initial={{
                   name: provider?.name ?? "",
                   category: provider?.category ?? "",

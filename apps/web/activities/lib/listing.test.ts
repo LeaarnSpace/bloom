@@ -27,10 +27,17 @@ const card = (id: string, changes: Partial<ActivityCard> = {}): ActivityCard => 
   priceLabel: "",
   createdAt: "2026-12-01T09:00:00Z",
   ...changes,
+  categories: changes.categories ?? [changes.category ?? "physical"],
 });
 
 const all = [
-  card("swim", { title: "Swim Club", tags: ["Swimming"], price: 20_000, next: "2026-12-19" }),
+  card("swim", {
+    title: "Swim Club",
+    tags: ["Swimming"],
+    categories: ["physical", "sensory"],
+    price: 20_000,
+    next: "2026-12-19",
+  }),
   card("chess", {
     category: "cognitive",
     ageBands: ["10-12"],
@@ -56,6 +63,12 @@ describe("filtering activities", () => {
     expect(ids({ formats: ["online"] })).toEqual(["online"]);
     expect(ids({ seasons: ["School term"] })).toEqual(["chess"]);
     expect(ids({ days: ["wed", "sun"] })).toEqual(["chess"]);
+  });
+
+  it("finds an activity in each of its categories", () => {
+    expect(ids({ category: "physical" })).toEqual(["swim"]);
+    expect(ids({ category: "sensory" })).toEqual(["swim"]);
+    expect(ids({ text: "sensory" })).toEqual(["swim"]);
   });
 
   it("matches any choice within a filter, and every filter", () => {
@@ -94,7 +107,7 @@ describe("sorting activities", () => {
 describe("what the page offers beside the results", () => {
   it("keeps every open category and area, whatever is chosen", () => {
     const listing = buildListing(all, { ...DEFAULT_PARAMS, category: "cognitive" }, today);
-    expect(listing.open).toEqual(["physical", "cognitive", "stem"]);
+    expect(listing.open).toEqual(["physical", "sensory", "cognitive", "stem"]);
     expect(listing.areas).toEqual(["Ikeja", "Yaba"]);
     expect(listing.related).toEqual([]);
   });

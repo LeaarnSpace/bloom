@@ -1,24 +1,27 @@
 import {
   AGE_BANDS,
-  CITIES,
+  CATEGORIES,
   FREQUENCIES,
+  chosenCategories,
   LISTING_FORMATS,
   PRICE_BASES,
   WEEKDAYS,
   formText as text,
   formTexts,
   isAgeBand,
-  isCategory,
   listingInputErrors,
   listingScheduleErrors,
   oneOf,
   parseNaira,
+  stateCentre,
   type Listing,
   type ListingInput,
   type ListingSchedule,
   type ListingScheduleDraft,
+  type Location,
   type Weekday,
 } from "@bloom/core";
+import { parseStateArea } from "./location-input";
 
 // Builds a ListingInput from the admin listing form (all of the provider app's
 // add-listing steps on one page). Error keys are the form field names. The
@@ -84,15 +87,17 @@ function readSchedule(formData: FormData, errors: ListingFieldErrors): ListingSc
 // extra costs) and the listing's own location.
 export function parseListingInput(
   formData: FormData,
+  locations: readonly Location[],
   existing?: Listing,
 ): { ok: true; input: ListingInput } | { ok: false; errors: ListingFieldErrors } {
-  const errors: ListingFieldErrors = {};
-  const city = CITIES.find((c) => c.name === text(formData, "city"));
-  if (!city) errors.city = "Choose a city.";
-  const category = text(formData, "category");
-  if (!isCategory(category)) errors.category = "Choose a category.";
-  const area = text(formData, "area");
-  if (area && city && !city.areas.includes(area)) errors.area = `Choose an area in ${city.name}.`;
+  const { city, area, errors: placeErrors } = parseStateArea(formData, locations);
+  const errors: ListingFieldErrors = { ...placeErrors };
+  // The form posts category slugs; the listing keeps names.
+  const slugs = formTexts(formData, "categories");
+  const { category, categories } = chosenCategories(
+    CATEGORIES.filter((c) => slugs.includes(c.slug)).map((c) => c.name),
+  );
+  if (!category) errors.categories = "Tick at least one category.";
 
   const format = oneOf(LISTING_FORMATS, text(formData, "format"));
   const address = text(formData, "address");
@@ -121,11 +126,12 @@ export function parseListingInput(
     title: text(formData, "title"),
     description: text(formData, "description"),
     category,
-    city: city?.name ?? "",
-    area: area || undefined,
-    // Keep the listing's own location unless its city changed; otherwise use
-    // the city centre until there is a map picker / geocoder.
-    location: existing && existing.city === city?.name ? existing.location : (city ?? CITIES[0]!).centre,
+    categories,
+    city: city ?? "",
+    area,
+    // Keep the listing's own location unless its state changed; otherwise use
+    // the state's middle until there is a map picker / geocoder.
+    location: existing && existing.city === city ? existing.location : stateCentre(city ?? ""),
     tags: list(text(formData, "tags")),
     websiteUrl: text(formData, "websiteUrl") || undefined,
     imageUrl: text(formData, "imageUrl") || undefined,

@@ -1,4 +1,5 @@
-import { CITIES, formText as text, parseProviderProfile, type ProviderInput } from "@bloom/core";
+import { formText as text, parseProviderProfile, type Location, type ProviderInput } from "@bloom/core";
+import { parseStateArea } from "./location-input";
 
 // The profile fields an admin may correct. Documents, logo and CAC details
 // stay with the provider, who uploads them. The rules are core's, shared with
@@ -32,13 +33,11 @@ const FIELDS = [
 
 export function parseProviderChanges(
   formData: FormData,
+  locations: readonly Location[],
 ): { ok: true; changes: ProviderProfileChanges } | { ok: false; errors: Record<string, string> } {
   const { values, errors } = parseProviderProfile(Object.fromEntries(FIELDS.map((f) => [f, text(formData, f)])));
-  const city = CITIES.find((c) => c.name === text(formData, "city"));
-  const area = text(formData, "area");
-  const failed: Record<string, string> = { ...errors };
-  if (!city) failed.city = "Choose a city.";
-  else if (area && !city.areas.includes(area)) failed.area = `Choose an area in ${city.name}.`;
+  const { city, area, errors: placeErrors } = parseStateArea(formData, locations);
+  const failed: Record<string, string> = { ...errors, ...placeErrors };
 
   if (Object.keys(failed).length > 0 || !city) return { ok: false, errors: failed };
   return {
@@ -46,8 +45,8 @@ export function parseProviderChanges(
     changes: {
       name: values.name!,
       description: values.description!,
-      city: city.name,
-      area: area || undefined,
+      city,
+      area,
       category: values.category,
       phone: values.phone,
       whatsapp: values.whatsapp,

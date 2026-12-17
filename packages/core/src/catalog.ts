@@ -1,33 +1,9 @@
-import type { GeoPoint } from "./domain";
-
 // Shared vocabulary for providers and listings. Forms offer these as choices
 // and server actions validate against them, so an unknown value is never stored.
+// States and areas are in the database instead (locations.ts), kept by staff.
 
-// Supported cities with a centre point and the areas parents search by.
-// Listings use the city centre until a map picker / geocoder is chosen.
-export const CITIES: { name: string; centre: GeoPoint; areas: string[] }[] = [
-  {
-    name: "Lagos",
-    centre: { lat: 6.5244, lng: 3.3792 },
-    areas: ["Ajah", "Gbagada", "Ikeja", "Ikoyi", "Lekki", "Magodo", "Ojodu", "Surulere", "Victoria Island", "Yaba"],
-  },
-  {
-    name: "Abuja",
-    centre: { lat: 9.0765, lng: 7.3986 },
-    areas: ["Asokoro", "Garki", "Gwarinpa", "Jabi", "Maitama", "Wuse 2"],
-  },
-  { name: "Port Harcourt", centre: { lat: 4.8156, lng: 7.0498 }, areas: ["GRA", "Rumuola", "Trans-Amadi"] },
-  { name: "Ibadan", centre: { lat: 7.3775, lng: 3.947 }, areas: ["Bodija", "Jericho", "Ring Road"] },
-  { name: "Kano", centre: { lat: 12.0022, lng: 8.592 }, areas: ["Nassarawa GRA", "Sabon Gari"] },
-  { name: "Enugu", centre: { lat: 6.4584, lng: 7.5464 }, areas: ["GRA", "Independence Layout", "New Haven"] },
-  { name: "Benin City", centre: { lat: 6.335, lng: 5.6037 }, areas: ["GRA", "Ugbowo"] },
-];
-
-export function cityOfArea(area: string, city?: string): (typeof CITIES)[number] | undefined {
-  return CITIES.find((c) => (city === undefined || c.name === city) && c.areas.includes(area));
-}
-
-// Interest categories, as parents browse them. `short` is the label on cards,
+// Categories, as parents browse them: the interests, then the inclusive
+// programmes for children with additional needs (the home page's two sections). `short` is the label on cards,
 // `slug` its web address (/activities/stem) and its key on the home page.
 export const CATEGORIES = [
   { slug: "physical", name: "Physical & Athletic Development", short: "Physical & Athletic" },
@@ -38,6 +14,10 @@ export const CATEGORIES = [
   { slug: "social-emotional", name: "Social & Emotional Development", short: "Social & Emotional" },
   { slug: "spiritual", name: "Spiritual & Soulical Development", short: "Spiritual" },
   { slug: "socio-cultural", name: "Socio-Cultural Development", short: "Socio-Cultural" },
+  { slug: "physical-medical", name: "Physical & Medical Needs", short: "Physical & Medical" },
+  { slug: "sensory", name: "Sensory Needs", short: "Sensory Needs" },
+  { slug: "learning", name: "Learning & Intellectual Differences", short: "Learning Differences" },
+  { slug: "neurodevelopmental", name: "Neurodevelopmental & Mental Health", short: "Neurodevelopmental" },
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]["name"];
@@ -52,6 +32,19 @@ export function isCategory(value: string): value is Category {
 
 export function categoryShortName(name: string): string {
   return CATEGORIES.find((c) => c.name === name)?.short ?? name;
+}
+
+/** Every category a listing is in (older listings have only `category`). */
+export const listingCategories = (l: { category: string; categories?: string[] }): string[] =>
+  l.categories?.length ? l.categories : l.category ? [l.category] : [];
+
+/**
+ * A listing's categories as chosen in a form: known ones only, once each, in
+ * CATEGORIES order, with `category` the first ("" when none are chosen).
+ */
+export function chosenCategories(names: readonly string[]): { category: string; categories: string[] } {
+  const categories: string[] = CATEGORIES.filter((c) => names.includes(c.name)).map((c) => c.name);
+  return { category: categories[0] ?? "", categories };
 }
 
 export const AGE_BANDS = [

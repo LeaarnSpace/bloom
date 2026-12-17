@@ -1,7 +1,6 @@
 "use server";
 
 import {
-  CITIES,
   FREQUENCIES,
   LISTING_FORMATS,
   LISTING_STEPS,
@@ -31,12 +30,15 @@ import {
   type Weekday,
   syncListingPictures,
   canPublish,
+  chosenCategories,
   restrictedAccountMessage,
+  stateCentre,
 } from "@bloom/core";
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseArea } from "@/lib/options";
+import { parseArea } from "@/lib/areas";
+import { DEFAULT_STATE } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
 import { requireProvider } from "@/lib/session";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -117,7 +119,7 @@ async function fileField(
   return stored.file;
 }
 
-// Step 1 (439:9797): title, category, tags, description, website, cover.
+// Step 1 (439:9797): title, categories, tags, description, website, cover.
 async function parseBasics(form: FormData, current: ListingInput, intent: string): Promise<Parsed> {
   const errors: Errors = {};
   const required: Errors = {};
@@ -134,9 +136,9 @@ async function parseBasics(form: FormData, current: ListingInput, intent: string
   const title = text(form, "title");
   if (title) patch.title = title;
   else required.title = "Give the activity a title parents would search for.";
-  const category = text(form, "category");
-  if (category) patch.category = category;
-  else required.category = "Choose the category that fits best.";
+  // Every ticked category is saved, none included, as the form shows it.
+  Object.assign(patch, chosenCategories(texts(form, "categories")));
+  if (!patch.categories?.length) required.categories = "Tick at least one category.";
   const description = text(form, "description");
   if (description) patch.description = description;
   else required.description = "Describe what a child will do and gain.";
@@ -169,11 +171,11 @@ async function parseAudience(form: FormData, provider: Provider): Promise<Parsed
     required.address = "Enter the venue address. Parents see it once you agree a trial.";
 
   const areaRaw = text(form, "area");
-  const area = areaRaw ? parseArea(areaRaw) : null;
+  const area = areaRaw ? await parseArea(areaRaw) : null;
   if (areaRaw && !area) errors.area = "Choose an area from the list.";
   else if (!area && format !== "online")
     required.area = format === "home" ? "Choose the area you cover." : "Choose the area the venue is in.";
-  const city = area?.city ?? provider.city ?? CITIES[0]!.name;
+  const city = area?.city ?? provider.city ?? DEFAULT_STATE;
 
   const patch: Partial<ListingInput> = {
     ageBands,
@@ -182,7 +184,7 @@ async function parseAudience(form: FormData, provider: Provider): Promise<Parsed
     address: format === "venue" ? address || undefined : undefined,
     city,
     area: area?.area,
-    location: CITIES.find((c) => c.name === city)?.centre ?? CITIES[0]!.centre,
+    location: stateCentre(city),
     season: text(form, "season") || undefined,
   };
   check(patch, errors);

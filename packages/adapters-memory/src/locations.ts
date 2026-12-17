@@ -1,13 +1,14 @@
 import { byStateOrder, findArea, sortAreas, tidyAreaName, withArea, type Location, type Locations } from "@bloom/core";
 
 // The areas Bloom starts with (the same as the database's first rows, see
-// adapters-postgres drizzle/0011_locations.sql).
+// adapters-postgres drizzle/0011_locations.sql and 0014_provider_areas.sql).
 export const SEED_LOCATIONS: { state: string; areas: string[] }[] = [
   {
     state: "Lagos",
     areas: [
       "Agbado/Oke-Odo",
       "Agboyi-Ketu",
+      "Ajah",
       "Ayobo-Ipaja",
       "Bariga",
       "Egbe-Idimu",
@@ -17,13 +18,35 @@ export const SEED_LOCATIONS: { state: string; areas: string[] }[] = [
       "Ikoyi",
       "Lagos Island",
       "Lekki",
+      "Magodo",
       "Ojodu",
       "Surulere",
       "Victoria Island",
       "Yaba",
     ],
   },
-  { state: "Abuja", areas: ["Abaji", "Abuja Municipal (AMAC)", "Bwari", "Gwagwalada", "Kuje", "Kwali"] },
+  {
+    state: "Abuja",
+    areas: [
+      "Abaji",
+      "Abuja Municipal (AMAC)",
+      "Asokoro",
+      "Bwari",
+      "Garki",
+      "Gwagwalada",
+      "Gwarinpa",
+      "Jabi",
+      "Kuje",
+      "Kwali",
+      "Maitama",
+      "Wuse 2",
+    ],
+  },
+  { state: "Rivers", areas: ["GRA", "Rumuola", "Trans-Amadi"] },
+  { state: "Oyo", areas: ["Bodija", "Jericho", "Ring Road"] },
+  { state: "Kano", areas: ["Nassarawa GRA", "Sabon Gari"] },
+  { state: "Enugu", areas: ["GRA", "Independence Layout", "New Haven"] },
+  { state: "Edo", areas: ["GRA", "Ugbowo"] },
 ];
 
 // Locations in memory: for local runs without a database, and for tests.

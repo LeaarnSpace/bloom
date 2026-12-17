@@ -17,6 +17,7 @@ import { useActionState } from "react";
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
 import { PROVIDER_LIMITS, initialFormState, type FormState } from "@bloom/core";
+import f from "@/app/_components/formParts.module.css";
 import s from "./profile.module.css";
 
 export interface ProfileFormValues {
@@ -83,7 +84,7 @@ export function ProfileForm({
         maxLength={PROVIDER_LIMITS.description.max}
         placeholder="Who you teach, what children will gain, and how sessions run."
       />
-      <hr className={s.divider} />
+      <hr className={f.divider} />
       <FormSectionLabel>CONTACT DETAILS</FormSectionLabel>
       <FieldRow>
         <TextField

@@ -2,6 +2,7 @@ import type { ProviderStatsSummary, TrackedEvent } from "./analytics";
 import type { AccountStore } from "./accounts";
 import type { Identifier, Session, User } from "./auth";
 import type { FileStorage } from "./files";
+import type { Locations } from "./locations";
 import type { PublicFiles } from "./ads";
 import type { EnquiryInbox } from "./messaging";
 import type { PlanStore } from "./plans";
@@ -142,4 +143,6 @@ export interface Services {
   plans: PlanStore;
   // Deactivation, risk status and retention of sign-in accounts (core accounts.ts).
   accounts: AccountStore;
+  // States and their areas, for events, providers and listings (core locations.ts).
+  locations: Locations;
 }

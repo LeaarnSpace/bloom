@@ -76,7 +76,12 @@ export type ListingStatus = "draft" | "pending" | "approved" | "rejected";
 export interface ListingInput {
   title: string;
   description: string;
+  // The first of `categories`: the card's label, picture and share preview.
   category: string;
+  // Every category parents find it in (core CATEGORIES names, in that order).
+  // Listings saved before there could be several have only `category`; read
+  // both through listingCategories.
+  categories?: string[];
   city: string;
   price?: Money;
   location: GeoPoint;

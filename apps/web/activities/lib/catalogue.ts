@@ -26,11 +26,11 @@ export const loadActivities: (today: LocalDate) => Promise<ActivityCard[]> = uns
       return (provider && toActivityCard(l, provider, today)) ?? [];
     });
   },
-  ["activities-v2"],
+  ["activities-v3"],
   { tags: [ACTIVITIES_TAG], revalidate: KEEP_SECONDS },
 );
 
 /** The categories with at least one activity to see: their home page cards open. */
 export async function openCategories(): Promise<CategorySlug[]> {
-  return [...new Set((await loadActivities(platformToday())).map((a) => a.category))];
+  return [...new Set((await loadActivities(platformToday())).flatMap((a) => a.categories))];
 }

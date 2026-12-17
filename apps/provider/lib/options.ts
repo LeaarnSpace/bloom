@@ -1,8 +1,6 @@
 import {
   BUSINESS_TYPES,
   CATEGORIES,
-  CITIES,
-  cityOfArea,
   FREQUENCIES,
   GROUP_SIZES,
   PRICE_BASES,
@@ -15,21 +13,9 @@ import { yearsLabel } from "./provider-view";
 // Select options built from the core vocabulary, so forms and server-side
 // validation always agree.
 
-// Values are "City|Area" (area names repeat across cities).
-export const AREA_OPTIONS: SelectOptions = CITIES.map((c) => ({
-  group: c.name,
-  options: c.areas.map((a) => ({ value: `${c.name}|${a}`, label: a })),
-}));
-
-// Area selects post "City|Area" because area names repeat across cities (GRA).
-export function parseArea(value: string): { city: string; area: string } | null {
-  const [city = "", area = ""] = value.split("|");
-  return cityOfArea(area, city) ? { city, area } : null;
-}
-
-export function areaValue(city?: string, area?: string): string {
-  return city && area ? `${city}|${area}` : "";
-}
+// Area options come from the database (./areas). Until a provider or listing
+// has an area, it sits in this state.
+export const DEFAULT_STATE = "Lagos";
 
 export const CATEGORY_OPTIONS: SelectOptions = CATEGORIES.map((c) => c.name);
 

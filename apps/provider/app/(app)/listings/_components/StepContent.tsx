@@ -1,5 +1,6 @@
 import {
   AGE_BANDS,
+  CATEGORIES,
   LISTING_STEP_LABELS,
   LISTING_STEPS,
   WEEKDAYS,
@@ -8,18 +9,17 @@ import {
   type ListingInput,
   type ListingStep,
   type Provider,
+  listingCategories,
 } from "@bloom/core";
 import { formatMoney } from "@bloom/app-ui";
 import type { ReactNode } from "react";
 import { saveListingStep } from "@/app/actions/listings";
+import { areaValue, getAreaOptions } from "@/lib/areas";
 import {
-  AREA_OPTIONS,
-  CATEGORY_OPTIONS,
   FREQUENCY_OPTIONS,
   GROUP_SIZE_OPTIONS,
   PRICE_BASIS_OPTIONS,
   SEASON_OPTIONS,
-  areaValue,
   durationOptions,
 } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
@@ -60,8 +60,9 @@ const COPY: Record<ListingStep, { title?: string; lead: string; tips: string[] }
 
 const DAY_LABELS = WEEKDAYS.map((d) => ({ value: d, label: WEEKDAY_SHORT_LABELS[d] }));
 const AGE_OPTIONS = AGE_BANDS.map((b) => ({ value: b.id, label: `${b.min}–${b.max} years` }));
+const CATEGORY_CHOICES = CATEGORIES.map((c) => ({ value: c.name, label: c.short }));
 
-function form(step: ListingStep, listing: Listing | null, input: ListingInput): ReactNode {
+async function form(step: ListingStep, listing: Listing | null, input: ListingInput): Promise<ReactNode> {
   const action = saveListingStep.bind(null, step, listing?.id ?? null);
   const draft = !listing || listing.status === "draft";
   switch (step) {
@@ -70,10 +71,10 @@ function form(step: ListingStep, listing: Listing | null, input: ListingInput): 
         <BasicsForm
           action={action}
           draft={draft}
-          categories={CATEGORY_OPTIONS}
+          categories={CATEGORY_CHOICES}
           initial={{
             title: input.title,
-            category: input.category,
+            categories: listingCategories(input),
             tags: (input.tags ?? []).join(", "),
             description: input.description,
             websiteUrl: input.websiteUrl ?? "",
@@ -89,7 +90,7 @@ function form(step: ListingStep, listing: Listing | null, input: ListingInput): 
           options={{
             ageBands: AGE_OPTIONS,
             groupSizes: GROUP_SIZE_OPTIONS,
-            areas: AREA_OPTIONS,
+            areas: await getAreaOptions(),
             seasons: SEASON_OPTIONS,
           }}
           initial={{
@@ -146,7 +147,7 @@ function form(step: ListingStep, listing: Listing | null, input: ListingInput): 
   }
 }
 
-export function StepContent({
+export async function StepContent({
   step,
   listing,
   provider,
@@ -170,7 +171,7 @@ export function StepContent({
       listing={listing}
       draftInput={input}
     >
-      {form(step, listing, input)}
+      {await form(step, listing, input)}
     </StepFrame>
   );
 }

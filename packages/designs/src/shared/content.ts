@@ -55,10 +55,10 @@ export const interestCategories: CategoryCopy[] = [
   },
 ];
 
-// The inclusive programmes, in clean's order.
+// The inclusive programmes, in clean's order. Keys are core CATEGORIES slugs, like the interests'.
 export const specialNeedsCategories: CategoryCopy[] = [
   {
-    key: "physical",
+    key: "physical-medical",
     title: "Physical & Medical Needs",
     examples: "Cerebral palsy, muscular dystrophy, spina bifida, epilepsy, chronic asthma, juvenile arthritis",
   },
@@ -69,12 +69,12 @@ export const specialNeedsCategories: CategoryCopy[] = [
       "Visual impairment or blindness, hearing impairment or deafness, deaf-blindness, sensory processing disorders",
   },
   {
-    key: "cognitive",
+    key: "learning",
     title: "Learning & Intellectual Differences",
     examples: "Dyslexia, dyscalculia, dysgraphia, Down syndrome and other intellectual disabilities",
   },
   {
-    key: "seb",
+    key: "neurodevelopmental",
     title: "Neurodevelopmental & Mental Health",
     examples:
       "Autism spectrum disorder (ASD), ADHD, anxiety disorders, depression, oppositional defiant disorder (ODD)",

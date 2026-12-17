@@ -1,13 +1,14 @@
 import {
-  CITIES,
   LISTING_FORMAT_LABELS,
   LISTING_STEP_LABELS,
   agesLine,
   categoryShortName,
+  chosenCategories,
   datesLine,
   endTimeOf,
   formatDays,
   isListingStepComplete,
+  stateCentre,
   whenLine,
   type Listing,
   type ListingInput,
@@ -23,6 +24,7 @@ import {
   type IconName,
   type PillTone,
 } from "@bloom/app-ui";
+import { DEFAULT_STATE } from "./options";
 import { fileUrl } from "./uploads";
 
 // How listings read in the provider app (cards, status chips, ready check).
@@ -116,8 +118,16 @@ export function readyChecks(l: ListingInput): ReadyCheck[] {
   ];
 }
 
-// A new listing before its first save: the provider's city and area.
+// A new listing before its first save: the provider's city and area, and
+// their own category ticked (they can untick it).
 export function blankListing(provider: Provider): ListingInput {
-  const city = CITIES.find((c) => c.name === provider.city) ?? CITIES[0]!;
-  return { title: "", description: "", category: "", city: city.name, area: provider.area, location: city.centre };
+  const city = provider.city ?? DEFAULT_STATE;
+  return {
+    title: "",
+    description: "",
+    ...chosenCategories(provider.category ? [provider.category] : []),
+    city,
+    area: provider.area,
+    location: stateCentre(city),
+  };
 }

@@ -1,13 +1,7 @@
-import {
-  createMemoryAdServices,
-  createMemoryEventServices,
-  createMemoryLocations,
-  createMemoryStaffDirectory,
-} from "@bloom/adapters-memory";
+import { createMemoryAdServices, createMemoryEventServices, createMemoryStaffDirectory } from "@bloom/adapters-memory";
 import {
   createPostgresAdServices,
   createPostgresEventServices,
-  createPostgresLocations,
   createPostgresStaffDirectory,
 } from "@bloom/adapters-postgres";
 import { r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
@@ -55,9 +49,5 @@ const gs = globalThis as { bloomStaff?: StaffDirectory };
 export const staffDirectory = (): StaffDirectory =>
   (gs.bloomStaff ??= app.database ? createPostgresStaffDirectory(app.database) : createMemoryStaffDirectory());
 
-// The areas staff pick for events, one row per state (the Areas page). In
-// memory without a database, starting from Lagos and Abuja's areas.
-const gl = globalThis as { bloomLocations?: Locations };
-export const locations = (): Locations =>
-  (gl.bloomLocations ??= app.database ? createPostgresLocations(app.database) : createMemoryLocations());
-
+// The states and areas staff keep on the Areas page, for events, providers and listings.
+export const locations = (): Locations => services.locations;

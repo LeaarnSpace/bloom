@@ -99,6 +99,13 @@
       "when": 1796908391122,
       "tag": "0013_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797503847390,
+      "tag": "0014_provider_areas",
+      "breakpoints": true
     }
   ]
 }

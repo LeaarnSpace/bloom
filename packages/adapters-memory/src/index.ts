@@ -6,6 +6,7 @@ import { createMemoryEnquiries } from "./enquiries";
 import { createMemoryFiles } from "./files";
 import { createMemoryListings } from "./listings";
 import { createMemoryPlatformStats } from "./platform-stats";
+import { createMemoryLocations } from "./locations";
 import { createMemoryPlans } from "./plans";
 import { createMemoryProviders } from "./providers";
 import { createMemoryReviewLog } from "./review-log";
@@ -75,5 +76,6 @@ export function createMemoryServices(auth: Pick<MemoryAuthOptions, "sender"> & P
     reviewLog: createMemoryReviewLog(),
     plans: createMemoryPlans(),
     accounts: createMemoryAccounts(users),
+    locations: createMemoryLocations(),
   };
 }

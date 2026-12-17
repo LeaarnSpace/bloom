@@ -43,10 +43,10 @@ const interestIcons: Record<string, CardIcon> = {
 };
 
 const specialNeedsIcons: Record<string, CardIcon> = {
-  physical: wheelchair,
+  "physical-medical": wheelchair,
   sensory: eye,
-  cognitive: brain,
-  seb: faces,
+  learning: brain,
+  neurodevelopmental: faces,
 };
 
 export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUrl, openCategories }: ComingSoonProps) {
@@ -90,7 +90,13 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
             </div>
             <div className={`${s.grid} ${s.needs}`}>
               {specialNeedsCategories.map((c) => (
-                <CategoryCard key={c.key} category={c} icon={specialNeedsIcons[c.key]!} tall />
+                <CategoryCard
+                  key={c.key}
+                  category={c}
+                  href={categoryHref(c.key, openCategories)}
+                  icon={specialNeedsIcons[c.key]!}
+                  tall
+                />
               ))}
             </div>
           </section>

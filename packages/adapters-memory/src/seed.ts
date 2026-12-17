@@ -522,7 +522,7 @@ export const seedProviders: Provider[] = [
     description:
       "Piano, violin and choir for children aged 5 and up, taught by graduates of the Musical Society of Nigeria.",
     category: "Creative & Expressive Arts",
-    city: "Port Harcourt",
+    city: "Rivers",
     area: "GRA",
     timeZone: "Africa/Lagos",
     yearsExperience: 12,
@@ -790,7 +790,7 @@ export const seedListings: Listing[] = [
     description: "One-to-one piano lessons covering reading music, rhythm and a first recital piece.",
     category: "Creative & Expressive Arts",
     tags: ["Piano", "Music"],
-    city: "Port Harcourt",
+    city: "Rivers",
     area: "GRA",
     address: "5 Tombia Street, GRA Phase 2, Port Harcourt",
     location: { lat: 4.8156, lng: 7.0498 },

@@ -19,6 +19,7 @@ import { useActionState, useRef, type ChangeEvent, type ReactNode } from "react"
 import { SubmitButton } from "@/app/_components/SubmitButton";
 import { useFormVersion } from "@/app/_components/useFormVersion";
 import { PROVIDER_LIMITS, initialFormState, type FormState } from "@bloom/core";
+import f from "@/app/_components/formParts.module.css";
 import s from "./profile.module.css";
 
 export interface StoredDoc {
@@ -65,7 +66,7 @@ function DocRow({
         <span className={s.docActions}>{actions}</span>
       </div>
       {error && (
-        <p className={s.error} role="alert">
+        <p className={f.error} role="alert">
           {error}
         </p>
       )}
@@ -95,13 +96,13 @@ export function CredentialsForm({
     if (ev.target.files?.length) ev.target.form?.requestSubmit(stay.current);
   };
   const replace = (name: string, label: string, accept = DOC_ACCEPT) => (
-    <label className={s.fileAction}>
+    <label className={f.fileAction}>
       Replace<span className="visually-hidden"> {label}</span>
       <input type="file" name={name} accept={accept} onChange={autoSave} />
     </label>
   );
   const remove = (intent: string, label: string) => (
-    <button type="submit" name="intent" value={intent} formNoValidate className={s.textAction}>
+    <button type="submit" name="intent" value={intent} formNoValidate className={f.textAction}>
       Remove<span className="visually-hidden"> {label}</span>
     </button>
   );
@@ -132,7 +133,7 @@ export function CredentialsForm({
         placeholder="Your coaching or teaching background, in a sentence or two."
       />
 
-      <hr className={s.divider} />
+      <hr className={f.divider} />
       <FormSectionLabel>
         <span id="qualifications" className={s.anchor}>
           QUALIFICATIONS
@@ -152,12 +153,12 @@ export function CredentialsForm({
           }
         />
       ))}
-      <details className={s.addBox} open={!!e.newQual || undefined}>
+      <details className={f.addBox} open={!!e.newQual || undefined}>
         <summary>
           <Icon name="plus" size={15} strokeWidth={1.6} />
           Add a qualification
         </summary>
-        <div className={s.addBody}>
+        <div className={f.addBody}>
           <TextField
             label="Qualification"
             name="newQualTitle"
@@ -167,7 +168,7 @@ export function CredentialsForm({
           />
           <UploadZone label="Choose the certificate (PDF or image)" name="newQualFile" accept={DOC_ACCEPT} />
           {e.newQual && (
-            <p className={s.error} role="alert">
+            <p className={f.error} role="alert">
               {e.newQual}
             </p>
           )}
@@ -179,7 +180,7 @@ export function CredentialsForm({
         </div>
       </details>
 
-      <hr className={s.divider} />
+      <hr className={f.divider} />
       <FormSectionLabel>
         <span id="logo" className={s.anchor}>
           LOGO
@@ -189,19 +190,19 @@ export function CredentialsForm({
         <Avatar name={initial.name} size={72} />
         <div className={s.logoText}>
           <span className={s.logoName}>{initial.logo?.name ?? "No logo yet"}</span>
-          <label className={s.fileAction}>
+          <label className={f.fileAction}>
             {initial.logo ? "Replace logo" : "Upload logo"}
             <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" onChange={autoSave} />
           </label>
         </div>
       </div>
       {e.logo && (
-        <p className={s.error} role="alert">
+        <p className={f.error} role="alert">
           {e.logo}
         </p>
       )}
 
-      <hr className={s.divider} />
+      <hr className={f.divider} />
       <FormSectionLabel>
         <span id="cac" className={s.anchor}>
           CAC VERIFICATION
@@ -250,7 +251,7 @@ export function CredentialsForm({
             onChange={autoSave}
           />
           {e.cacCertificate && (
-            <p className={s.error} role="alert">
+            <p className={f.error} role="alert">
               {e.cacCertificate}
             </p>
           )}
@@ -259,7 +260,7 @@ export function CredentialsForm({
 
       {editing && (
         <>
-          <hr className={s.divider} />
+          <hr className={f.divider} />
           <FormSectionLabel>
             <span id="safety" className={s.anchor}>
               SAFETY POLICY (OPTIONAL)
@@ -286,7 +287,7 @@ export function CredentialsForm({
                 onChange={autoSave}
               />
               {e.safetyPolicy && (
-                <p className={s.error} role="alert">
+                <p className={f.error} role="alert">
                   {e.safetyPolicy}
                 </p>
               )}
