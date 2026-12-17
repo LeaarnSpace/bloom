@@ -1,12 +1,10 @@
 "use client";
 
-import { Alert, Button, CodeInput, TextButton } from "@bloom/app-ui";
+import { Alert, Button, CodeInput, SubmitButton, TextButton } from "@bloom/app-ui";
+import { RESEND_COOLDOWN_MS } from "@bloom/core";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { SubmitButton } from "@/app/_components/SubmitButton";
-import type { VerifyError, VerifyState } from "@/app/actions/auth";
+import type { VerifyError, VerifyState } from "@/lib/pending-login";
 import s from "./AuthForms.module.css";
-
-const COOLDOWN_MS = 30_000;
 
 // Expired is drawn (754:13106); the others reuse its style.
 const ERRORS: Record<VerifyError, { title: string; body: string }> = {
@@ -21,6 +19,7 @@ const ERRORS: Record<VerifyError, { title: string; body: string }> = {
     body: "Another Bloom account signs in with it. Use a different email.",
   },
   rate: { title: "Please wait a moment", body: "You can ask for a new code 30 seconds after the last one." },
+  locked: { title: "Too many tries", body: "For your safety, this email is paused for a while. Try again later." },
   // The server sends the whole message (it names the support email).
   closed: { title: "This account is closed.", body: "" },
 };
@@ -31,7 +30,7 @@ function useSecondsLeft(sentAt: number) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [sentAt]);
-  return Math.max(0, Math.ceil((sentAt + COOLDOWN_MS - now) / 1000));
+  return Math.max(0, Math.ceil((sentAt + RESEND_COOLDOWN_MS - now) / 1000));
 }
 
 // Figma verify card (754:12930) and its error state (754:13021).
@@ -51,7 +50,7 @@ export function VerifyForm({
   const secondsLeft = useSecondsLeft(sentAt);
   const error = state.error ? ERRORS[state.error] : null;
   // Not a problem with the code: the boxes don't turn red.
-  const codeProblem = !!error && state.error !== "rate" && state.error !== "closed";
+  const codeProblem = !!error && state.error !== "rate" && state.error !== "locked" && state.error !== "closed";
   const expired = state.error === "expired";
   // A fresh code clears the boxes (and their red state).
   const resetKey = `${sentAt}`;

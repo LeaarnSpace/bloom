@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { addDays } from "@bloom/core";
 import { monthGrid } from "@/events/lib/calendar";
-import { ChevronIcon } from "./icons";
+import { ChevronIcon } from "@/site/components/icons";
 import s from "./date-picker.module.css";
-import { goTo } from "@/events/lib/navigate";
+import { goTo } from "@/site/lib/navigate";
 import { withBase } from "@/events/lib/paths";
 
 interface Props {

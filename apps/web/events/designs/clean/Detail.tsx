@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ChosenDateText, ChosenDateTile, DateChips, ShareChosenDate } from "@/events/components/ChosenDate";
-import { Crumbs } from "@/events/components/Crumbs";
-import { EventMap } from "@/events/components/EventMap";
+import { Crumbs } from "@/site/components/Crumbs";
+import { EventMap } from "@/site/components/EventMap";
 import { EventPicture, hasEventPicture } from "@/events/components/EventPicture";
 import { EventFacts } from "@/events/components/Fact";
 import {
@@ -14,18 +13,18 @@ import {
   PinIcon,
   ShareIcon,
   TagIcon,
-} from "@/events/components/icons";
+} from "@/site/components/icons";
 import { PriceTiers } from "@/events/components/PriceTiers";
-import { SaveButton } from "@/events/components/SaveButton";
-import { pastelFor } from "@/events/lib/art";
+import { SaveButton } from "@/site/components/SaveButton";
+import { pastelFor } from "@/site/lib/art";
 import { toCardEvent } from "@/events/lib/card-event";
-import { eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
+import { EVENT_DETAIL_COPY as C, eventDetailModel, type EventDetailModel } from "@/events/lib/detail";
 import { shortDate } from "@/events/lib/dates";
 import type { EventPage } from "@/events/lib/event";
 import s from "./detail.module.css";
-import { CleanPage } from "./Shell";
+import { CleanPage } from "@/site/designs/clean/Shell";
 import { SimilarSection } from "./Similar";
-import t from "./tokens.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 
 // "Event details" (1514:1952; phones "Mobile — Event details" 1939:33216).
 export function CleanDetail({ page }: { page: EventPage }) {
@@ -92,7 +91,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
               <PriceBox box={m.priceBox} />
             )}
             <hr className={s.rule} />
-            <p className={s.rsvpLabel}>UPCOMING DATES</p>
+            <p className={s.rsvpLabel}>{C.datesLabel}</p>
             <DateChips
               slug={event.slug}
               choice={choice}
@@ -100,13 +99,10 @@ export function CleanDetail({ page }: { page: EventPage }) {
               chipClassName={`${t.chip} ${s.chip}`}
               mark={<DoneIcon className={s.tick} />}
             />
-            <p className={s.disclaimer}>
-              Bloom lists events for information only. We do not take bookings or payment, so check details with the
-              organiser before you go.
-            </p>
+            <p className={s.disclaimer}>{C.disclaimer}</p>
             {event.websiteUrl && (
               <a href={event.websiteUrl} target="_blank" rel="noreferrer" className={`${t.button} ${s.visit}`}>
-                Visit organiser website
+                {C.visit}
                 <ExternalIcon aria-hidden />
               </a>
             )}
@@ -132,7 +128,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
 
           {event.whatToBring.length > 0 && (
             <>
-              <h2 className={s.heading}>What to bring</h2>
+              <h2 className={s.heading}>{C.whatToBring}</h2>
               <ul className={s.bullets}>
                 {event.whatToBring.map((item) => (
                   <li key={item}>{item}</li>
@@ -141,7 +137,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
             </>
           )}
 
-          <h2 className={s.heading}>Upcoming dates</h2>
+          <h2 className={s.heading}>{C.datesTitle}</h2>
           <ul className={s.dates}>
             {dates.map((d) => (
               <li key={d} className={s.dateRow}>
@@ -153,14 +149,14 @@ export function CleanDetail({ page }: { page: EventPage }) {
 
           {!event.online && (
             <>
-              <h2 className={s.heading}>Where it happens</h2>
+              <h2 className={s.heading}>{C.where}</h2>
               <div className={s.location}>
                 <EventMap address={m.address} />
                 <div className={s.address}>
                   <p className={s.addressMain}>{m.address}</p>
-                  <p className={s.addressSub}>Address as provided by the organiser.</p>
+                  <p className={s.addressSub}>{C.addressNote}</p>
                   <a href={m.directions} target="_blank" rel="noreferrer" className={s.directions}>
-                    Get directions
+                    {C.directions}
                     <ExternalIcon aria-hidden />
                   </a>
                 </div>
@@ -170,7 +166,7 @@ export function CleanDetail({ page }: { page: EventPage }) {
 
           {event.safetyPoints.length > 0 && (
             <>
-              <h2 className={s.heading}>Safety and trust</h2>
+              <h2 className={s.heading}>{C.safety}</h2>
               <ul className={s.safety}>
                 {event.safetyPoints.map((point) => (
                   <li key={point}>{point}</li>
@@ -179,19 +175,21 @@ export function CleanDetail({ page }: { page: EventPage }) {
             </>
           )}
 
-          <p className={s.report}>
-            <span aria-hidden>⚑</span>
-            Something not right about this event?
-            <Link href={m.reportHref} className={s.reportLink}>
-              Report a concern
-            </Link>
-          </p>
+          {m.reportHref && (
+            <p className={s.report}>
+              <span aria-hidden>⚑</span>
+              {C.report.lead}
+              <a href={m.reportHref} className={s.reportLink}>
+                {C.report.link}
+              </a>
+            </p>
+          )}
         </div>
       </article>
 
       <div className={s.similar}>
         <div className={t.container}>
-          <SimilarSection eyebrow="MORE THIS WEEK" title="Similar events" occurrences={page.similar} phoneCards />
+          <SimilarSection eyebrow={C.similarEyebrow} title={C.similarTitle} occurrences={page.similar} phoneCards />
         </div>
       </div>
     </CleanPage>

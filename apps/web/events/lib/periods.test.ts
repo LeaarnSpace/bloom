@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardEvent } from "./card-event";
 import {
-  isNearToday,
   periodCount,
   periodHeadline,
   periodHref,
@@ -63,9 +62,5 @@ describe("periods", () => {
     expect(periodOfView("date", "2026-12-18", today)).toBeUndefined();
     expect(periodOfView("month", undefined, today)).toBe("this-month");
     expect(periodOfView("month", "2027-01-01", today)).toBeUndefined();
-  });
-  it("only allow days around now", () => {
-    expect(["2026-12-15", today, "2026-12-17"].every((d) => isNearToday(d, today))).toBe(true);
-    expect(["2026-12-14", "2027-01-01", "x"].some((d) => isNearToday(d, today))).toBe(false);
   });
 });

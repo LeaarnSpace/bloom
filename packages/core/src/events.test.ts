@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventFrequency, hasEnded, lastDate, nextOccurrences, slugify } from "./events";
+import { eventFrequency, eventSlug, hasEnded, lastDate, nextOccurrences, slugify } from "./events";
 
 describe("nextOccurrences", () => {
   const weekly = { startDate: "2026-11-07", repeats: "weekly" as const };
@@ -21,6 +21,17 @@ describe("nextOccurrences", () => {
     const once = { startDate: "2026-11-07", repeats: "none" as const };
     expect(nextOccurrences(once, "2026-11-07", 3)).toEqual(["2026-11-07"]);
     expect(nextOccurrences(once, "2026-11-08", 3)).toEqual([]);
+  });
+});
+
+describe("eventSlug", () => {
+  it("adds the organiser, then a number, and skips reserved paths", () => {
+    const taken = new Set(["swim", "swim-splash"]);
+    const isTaken = (slug: string) => taken.has(slug);
+    expect(eventSlug("Dance", "Splash", isTaken)).toBe("dance");
+    expect(eventSlug("Swim", "Kids Club", isTaken)).toBe("swim-kids-club");
+    expect(eventSlug("Swim", "Splash", isTaken)).toBe("swim-2");
+    expect(eventSlug("Sponsored", "Splash", isTaken)).toBe("sponsored-splash");
   });
 });
 

@@ -115,16 +115,3 @@
 .card:hover {
   border-color: var(--accent);
 }
-
-.detail {
-  max-width: 680px;
-  margin-bottom: 24px;
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.detail a:not(.button) {
-  color: var(--accent);
-}

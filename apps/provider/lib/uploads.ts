@@ -66,10 +66,44 @@ export async function storeUpload(upload: File, kind: UploadKind): Promise<Uploa
   }
 }
 
+/**
+ * A stored file with its "Replace" upload and "Remove" button applied. A new
+ * upload takes its place (a failed one is reported in `errors[errorKey]` and
+ * keeps the old file); `remove` then drops whatever is left. Replaced and
+ * removed files go to `discard`, to delete once the change is saved.
+ */
+export async function replaceUpload(
+  current: StoredFile | undefined,
+  upload: File | null,
+  kind: UploadKind,
+  opts: { errors: Record<string, string>; errorKey: string; discard: StoredFile[]; remove?: boolean },
+): Promise<StoredFile | undefined> {
+  let file = current;
+  if (upload) {
+    const stored = await storeUpload(upload, kind);
+    if (!stored.ok) opts.errors[opts.errorKey] = stored.error;
+    else {
+      if (file) opts.discard.push(file);
+      file = stored.file;
+    }
+  }
+  if (opts.remove && file) {
+    opts.discard.push(file);
+    file = undefined;
+  }
+  return file;
+}
+
 /** Deletes uploads everywhere (public copies, sizes, the file). */
 export const removeUploads = (files: (StoredFile | undefined)[]) =>
   Promise.all(files.map((f) => removeUpload(services, f)));
 
-export function fileUrl(file: StoredFile): string {
-  return `/files/${encodeURIComponent(file.key)}`;
+/**
+ * Where the app serves an upload (app/files). With `width`, a picture with
+ * stored sizes comes as the smallest WebP size at least that wide instead of
+ * the full-size original.
+ */
+export function fileUrl(file: StoredFile, width?: number): string {
+  const url = `/files/${encodeURIComponent(file.key)}`;
+  return width && file.sizes?.length ? `${url}?w=${width}` : url;
 }

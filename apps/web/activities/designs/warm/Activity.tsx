@@ -1,20 +1,25 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { categoryBySlug } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
 import { ActivityPicture } from "@/activities/components/ActivityPicture";
 import { ShareActivity } from "@/activities/components/ShareActivity";
 import { placeText } from "@/activities/lib/card";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
 import type { ActivityPage } from "@/activities/lib/detail";
-import { activityFacts, basisText, DETAIL_COPY as COPY } from "@/activities/lib/detail-copy";
+import { RatingScore } from "@/activities/components/DetailParts";
+import {
+  activityCrumbs,
+  activityEyebrow,
+  activityFacts,
+  basisText,
+  DETAIL_COPY as COPY,
+} from "@/activities/lib/detail-copy";
 import { providerHref } from "@/activities/lib/paths";
-import { Crumbs } from "@/events/components/Crumbs";
-import { EventMap } from "@/events/components/EventMap";
-import { SaveButton } from "@/events/components/SaveButton";
-import { BookmarkIcon, ExternalIcon, ShareIcon } from "@/events/designs/warm/icons";
-import { WarmPage } from "@/events/designs/warm/Shell";
-import t from "@/events/designs/warm/tokens.module.css";
+import { Crumbs } from "@/site/components/Crumbs";
+import { EventMap } from "@/site/components/EventMap";
+import { SaveButton } from "@/site/components/SaveButton";
+import { BookmarkIcon, ExternalIcon, ShareIcon } from "@/site/designs/warm/icons";
+import { WarmPage } from "@/site/designs/warm/Shell";
+import t from "@/site/designs/warm/tokens.module.css";
 import { ActivityCard } from "./ActivityCard";
 import { Checks, ContactLinks, Place, ProviderBadge, Rating, Report, Section, Verified } from "./parts";
 import s from "./detail.module.css";
@@ -22,21 +27,13 @@ import s from "./detail.module.css";
 /** "Bloom Activity detail" (Figma 703:16520). */
 export function WarmActivity({ page }: { page: ActivityPage }) {
   const { card, provider } = page;
-  const category = routes.activities(card.category);
   return (
     <WarmPage events={false}>
-      <Crumbs
-        back={category}
-        path={[
-          { label: "Activities", href: routes.activities() },
-          { label: categoryBySlug(card.category)!.short, href: category },
-          { label: card.title },
-        ]}
-      />
+      <Crumbs {...activityCrumbs(card)} />
       <article className={t.container} aria-labelledby="activity-title">
         <header className={s.top}>
           <div className={s.topText}>
-            <p className={s.eyebrow}>{[page.categoryName, card.tags[0]].filter(Boolean).join(" · ")}</p>
+            <p className={s.eyebrow}>{activityEyebrow(page)}</p>
             <h1 id="activity-title" className={s.title}>
               {card.title}
             </h1>
@@ -101,23 +98,10 @@ export function WarmActivity({ page }: { page: ActivityPage }) {
             )}
             {card.rating && (
               <Section id="reviews" title={COPY.reviews} large>
-                <p className={s.score}>
-                  <span className={s.average}>{card.rating.average.toFixed(1)}</span>
-                  <span>
-                    {/* Five stars, coloured as far as the average. */}
-                    <span
-                      className={s.stars}
-                      style={{ "--stars": `${card.rating.average * 20}%` } as CSSProperties}
-                      role="img"
-                      aria-label={`${card.rating.average.toFixed(1)} out of 5`}
-                    >
-                      ★★★★★
-                    </span>
-                    <span className={s.note}>
-                      {card.rating.count} {card.rating.count === 1 ? "review" : "reviews"}
-                    </span>
-                  </span>
-                </p>
+                <RatingScore
+                  rating={card.rating}
+                  classes={{ root: s.score, average: s.average, stars: s.stars, count: s.note }}
+                />
               </Section>
             )}
             {provider.checks.length > 0 && (

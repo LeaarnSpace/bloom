@@ -5,8 +5,8 @@ import { ShareActivity } from "@/activities/components/ShareActivity";
 import { ratingText, type ActivityCard as Card } from "@/activities/lib/card";
 import { basisText } from "@/activities/lib/detail-copy";
 import { activityHref } from "@/activities/lib/paths";
-import { SaveButton } from "@/events/components/SaveButton";
-import { BookmarkIcon, PinIcon, ShareIcon } from "@/events/designs/warm/icons";
+import { SaveButton } from "@/site/components/SaveButton";
+import { BookmarkIcon, PinIcon, ShareIcon } from "@/site/designs/warm/icons";
 import s from "./card.module.css";
 
 /**

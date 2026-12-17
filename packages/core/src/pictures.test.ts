@@ -67,6 +67,25 @@ describe("provider pictures", () => {
     expect(purged).toContain("https://media.example/documents/c/w640.webp");
   });
 
+  it("never publishes for a provider hidden from the site, and takes the pictures down", async () => {
+    const { pub, services, cover } = await setup();
+    const hidden = new Set<string>();
+    const withProviders = {
+      ...services,
+      providers: { getPublicById: async (id: string) => (hidden.has(id) ? null : ({ id } as never)) },
+    };
+    await syncProviderPictures(withProviders, { id: "p1", status: "approved", logo: cover });
+    await syncListingPictures(withProviders, { providerId: "p1", status: "approved", cover });
+    expect(pub.size).toBe(2);
+
+    // Approving again (provider or listing) while hidden unpublishes instead.
+    hidden.add("p1");
+    await syncProviderPictures(withProviders, { id: "p1", status: "approved", logo: cover });
+    expect(pub.size).toBe(0);
+    await syncListingPictures(withProviders, { providerId: "p1", status: "approved", cover });
+    expect(pub.size).toBe(0);
+  });
+
   it("removes an upload everywhere", async () => {
     const { priv, pub, services, cover } = await setup();
     await syncListingPictures(services, { status: "approved", cover });

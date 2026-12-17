@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
+  formatCount,
   adState,
   clickRate,
   eachLocalDate,
-  localDate,
-  PLATFORM_TIME_ZONE,
   type AdDay,
   type LocalDate,
   firstParam,
+  platformToday,
 } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { adImageSrc, adSlotLabel } from "@/lib/ad-labels";
-import { formatCount, formatDateTime, formatLocalDay } from "@/lib/format";
+import { formatDateTime, formatLocalDay } from "@/lib/format";
 import { adServices, services } from "@/services";
 import {
   Button,
@@ -37,9 +38,12 @@ import { AdStateBadge } from "../AdStateBadge";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// Read once per request: the title and the page share it.
+const getAd = cache((id: string) => adServices().ads.getById(id));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await requireAdmin();
-  const ad = await adServices().ads.getById((await params).id);
+  const ad = await getAd((await params).id);
   return { title: `${ad?.name ?? "Ad"} · Bloom back office` };
 }
 
@@ -71,15 +75,12 @@ export default async function AdPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const decided = firstParam(query.decided);
   const saved = firstParam(query.saved);
+  const stale = firstParam(query.stale) === "1";
 
-  const { ads, adStats } = adServices();
-  const [ad, days, history] = await Promise.all([
-    ads.getById(id),
-    adStats.daily(id),
-    services.reviewLog.history("ad", id),
-  ]);
+  const { adStats } = adServices();
+  const [ad, days, history] = await Promise.all([getAd(id), adStats.daily(id), services.reviewLog.history("ad", id)]);
   if (!ad) notFound();
-  const today = localDate(new Date(), PLATFORM_TIME_ZONE);
+  const today = platformToday();
   const state = adState(ad, today);
   const totals = days.reduce((t, d) => ({ impressions: t.impressions + d.impressions, clicks: t.clicks + d.clicks }), {
     impressions: 0,
@@ -129,6 +130,11 @@ export default async function AdPage({ params, searchParams }: Props) {
       <PageBody>
         {saved && SAVED[saved] && <Notice tone="success">{SAVED[saved]}</Notice>}
         {decided && DECIDED[decided] && <Notice tone="success">{DECIDED[decided]}</Notice>}
+        {stale && (
+          <Notice tone="error">
+            Nothing changed: this ad’s status changed since the page was opened. Check it below.
+          </Notice>
+        )}
         <SplitLayout
           main={
             <>

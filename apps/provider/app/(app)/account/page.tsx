@@ -1,6 +1,5 @@
-import { Alert, ButtonLink, Card, PageIntro, Section } from "@bloom/app-ui";
+import { Alert, ButtonLink, Card, PageIntro, Section, SubmitButton } from "@bloom/app-ui";
 import type { Metadata } from "next";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import { requestChangeCode } from "@/app/actions/account";
 import { signOut } from "@/app/actions/auth";
 import { displayPhone } from "@/lib/provider-view";

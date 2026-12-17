@@ -1,3 +1,4 @@
+import { heroHeadline } from "@bloom/designs/content";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { motionBootScript, ScrollReveal } from "@bloom/designs";
@@ -6,11 +7,11 @@ import { Tracker } from "@bloom/tracking/client";
 import { iconLinks } from "@bloom/brand-icon";
 import { siteMode } from "@/lib/site-mode";
 import { setDesign } from "@/lib/design-actions";
-import { manrope } from "./fonts";
+import { manrope } from "@bloom/next-app/fonts";
 import "../page.css";
 
 export const metadata: Metadata = {
-  title: "Bloom — Find what helps your child bloom",
+  title: `Bloom — ${heroHeadline.lead} ${heroHeadline.emphasis}`,
   description:
     "Explore how children grow and learn. Find programmes, providers and available dates for your family in Nigeria.",
   icons: iconLinks(),

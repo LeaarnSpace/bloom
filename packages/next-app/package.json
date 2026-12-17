@@ -6,10 +6,12 @@
   "exports": {
     ".": "./src/config.ts",
     "./fonts": "./src/fonts.ts",
-    "./site-refresh": "./src/site-refresh.ts"
+    "./site-refresh": "./src/site-refresh.ts",
+    "./site-scope": "./src/site-scope.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "next": "^16.4.6"
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "next": "^16.4.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   }
 }

@@ -5,6 +5,7 @@ import {
   type AdInput,
   type AdInputErrors,
   type AdSlot,
+  formFile,
   formText as text,
 } from "@bloom/core";
 export type ParsedAdForm =
@@ -25,8 +26,7 @@ export function parseAdForm(formData: FormData, hasImage: boolean): ParsedAdForm
     contactEmail: optional(text(formData, "contactEmail").toLowerCase()),
     notes: optional(text(formData, "notes")),
   };
-  const file = formData.get("image");
-  const image = file instanceof File && file.size > 0 ? file : undefined;
+  const image = formFile(formData, "image") ?? undefined;
 
   const errors = adInputErrors({ ...input, imageKey: image || hasImage ? "set" : "" });
   if (input.notes && input.notes.length > 2000) errors.notes = "Keep notes under 2,000 characters.";

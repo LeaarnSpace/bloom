@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { areaNameProblem, findArea, isNigerianState, stateLabel, tidyAreaName, formText as text } from "@bloom/core";
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
-import { eventServices, locations } from "@/services";
+import { eventServices, locations, services } from "@/services";
 
 export interface AreaFormState {
   error?: string;
@@ -36,8 +36,8 @@ export async function addArea(state: string, _state: AreaFormState, formData: Fo
   return { done: `${saved} added.` };
 }
 
-// Renames the area on the list and on every event in the state using it, so
-// the website's area filter stays in step.
+// Renames the area on the list and on every event, provider and listing in the
+// state using it, so the website's area filter stays in step.
 export async function renameArea(
   state: string,
   from: string,
@@ -53,11 +53,27 @@ export async function renameArea(
   if (clash && clash.toLowerCase() !== from.toLowerCase())
     return { error: `${clash} is already listed. Remove this one instead.` };
   if (!(await locations().renameArea(state, from, to))) return { error: "This area is no longer listed." };
-  const changed = await eventServices().events.renameArea(state, from, to);
-  if (changed) refreshSite();
+  const [events, providers, listings] = await Promise.all([
+    eventServices().events.renameArea(state, from, to),
+    services.providers.renameArea(state, from, to),
+    services.listings.renameArea(state, from, to),
+  ]);
+  const updated = [
+    count(events, "event", "events"),
+    count(providers, "provider", "providers"),
+    count(listings, "listing", "listings"),
+  ].filter(Boolean);
+  if (updated.length) refreshSite(["events", "activities"]);
   revalidatePath("/locations");
-  return { done: changed ? `Renamed, and ${changed === 1 ? "1 event" : `${changed} events`} updated.` : "Renamed." };
+  return { done: updated.length ? `Renamed, and ${listText(updated)} updated.` : "Renamed." };
 }
+
+// "1 event", "3 events", or "" for none.
+const count = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : "");
+
+// "a", "a and b", "a, b and c".
+const listText = (parts: string[]) =>
+  parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
 
 // Off the list only: events already using the area keep it.
 export async function removeArea(state: string, area: string) {

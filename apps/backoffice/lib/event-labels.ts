@@ -4,6 +4,7 @@ import {
   formatNaira,
   hasEnded,
   type BloomEvent,
+  type EventOverview,
   type EventSource,
   type EventStatus,
   type LocalDate,
@@ -20,10 +21,6 @@ export const EVENT_SOURCE_LABELS: Record<EventSource, string> = {
   scrape: "Found online",
 };
 
-export function parseEventStatus(value: unknown): EventStatus | undefined {
-  return EVENT_STATUSES.find((s) => s === value);
-}
-
 // The events list's tabs: each status shows only events still to happen;
 // "Past" holds every event whose last day has gone (whatever its status), so
 // the queue and counts are about what's current but nothing is lost.
@@ -36,7 +33,7 @@ export function parseEventView(value: unknown): EventView | undefined {
 }
 
 /** Events still to happen, and those whose last day has gone (core hasEnded). */
-export function splitPast<T extends BloomEvent>(events: T[], today: LocalDate): { current: T[]; past: T[] } {
+export function splitPast<T extends EventOverview>(events: T[], today: LocalDate): { current: T[]; past: T[] } {
   const current: T[] = [];
   const past: T[] = [];
   for (const e of events) (hasEnded(e, today) ? past : current).push(e);
@@ -56,9 +53,6 @@ export function formatPrice(p: { price: number; originalPrice?: number; per?: st
 /** The events list's price: the one price, or "From ₦5,000" for tiers. */
 export const formatPriceShort = (event: { price: number; priceTiers?: unknown[] }) =>
   event.priceTiers?.length ? `From ${formatEventPrice(event.price)}` : formatEventPrice(event.price);
-
-/** "9:00–10:30" (24-hour, as staff type it). */
-export const timeSpan = (start: string, end: string) => `${start}–${end}`;
 
 /** How it repeats, after the first date: ", every week until 3 Jan", ", weekdays until 31 Dec", or "". */
 export function repeatLabel(event: Pick<BloomEvent, "repeats" | "repeatUntil" | "days">): string {

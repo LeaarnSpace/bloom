@@ -1,5 +1,5 @@
 import type { ActivitiesSeed } from "@/activities/components/useActivities";
-import { WarmPage } from "@/events/designs/warm/Shell";
+import { WarmPage } from "@/site/designs/warm/Shell";
 import { Browse } from "./Browse";
 import { ProviderStrip } from "./ProviderStrip";
 

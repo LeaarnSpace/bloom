@@ -9,22 +9,30 @@ import {
   FieldRow,
   FormSectionLabel,
   Icon,
+  ImageCropField,
   SelectField,
+  type SelectOptions,
+  SubmitButton,
   TextAreaField,
   TextField,
   UploadZone,
-  type SelectOptions,
 } from "@bloom/app-ui";
-import { useActionState, useRef, type ChangeEvent, type ReactNode } from "react";
-import { SubmitButton } from "@/app/_components/SubmitButton";
-import { useFormVersion } from "@/app/_components/useFormVersion";
-import { PROVIDER_LIMITS, initialFormState, type FormState } from "@bloom/core";
+import type { ReactNode } from "react";
+import {
+  DOC_ACCEPT,
+  FieldError,
+  FileActions,
+  IMAGE_ACCEPT,
+  LOGO_CROP,
+  UploadStatus,
+  useAutoSaveForm,
+} from "@/app/_components/FormParts";
+import { PROVIDER_LIMITS, type FormState } from "@bloom/core";
 import f from "@/app/_components/formParts.module.css";
 import s from "./profile.module.css";
 
 export interface StoredDoc {
   name: string;
-  url?: string;
 }
 
 export interface CredentialsValues {
@@ -32,15 +40,13 @@ export interface CredentialsValues {
   yearsExperience: string;
   experienceSummary: string;
   qualifications: { id: string; title: string; file: StoredDoc }[];
-  logo?: StoredDoc;
+  logo?: StoredDoc & { src: string };
   cacNumber: string;
   businessType: string;
   cacCertificate?: StoredDoc;
   cacStatus?: string;
   safetyPolicy?: StoredDoc;
 }
-
-const DOC_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 
 function DocRow({
   title,
@@ -65,11 +71,7 @@ function DocRow({
         </span>
         <span className={s.docActions}>{actions}</span>
       </div>
-      {error && (
-        <p className={f.error} role="alert">
-          {error}
-        </p>
-      )}
+      <FieldError>{error}</FieldError>
     </div>
   );
 }
@@ -87,24 +89,9 @@ export function CredentialsForm({
   editing: boolean;
   options: { years: SelectOptions; businessTypes: SelectOptions };
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
-  const version = useFormVersion(state);
-  const stay = useRef<HTMLButtonElement>(null);
-  const v = { ...initial, ...(state.values as Partial<CredentialsValues>) };
-  const e = state.errors ?? {};
-  const autoSave = (ev: ChangeEvent<HTMLInputElement>) => {
-    if (ev.target.files?.length) ev.target.form?.requestSubmit(stay.current);
-  };
-  const replace = (name: string, label: string, accept = DOC_ACCEPT) => (
-    <label className={f.fileAction}>
-      Replace<span className="visually-hidden"> {label}</span>
-      <input type="file" name={name} accept={accept} onChange={autoSave} />
-    </label>
-  );
-  const remove = (intent: string, label: string) => (
-    <button type="submit" name="intent" value={intent} formNoValidate className={f.textAction}>
-      Remove<span className="visually-hidden"> {label}</span>
-    </button>
+  const { state, formAction, version, stay, v, e, autoSave, saveFile } = useAutoSaveForm(action, initial);
+  const fileActions = (name: string, label: string, removeIntent: string) => (
+    <FileActions label={label} name={name} accept={DOC_ACCEPT} removeIntent={removeIntent} onPick={autoSave} />
   );
 
   return (
@@ -145,12 +132,7 @@ export function CredentialsForm({
           title={q.title}
           meta={<>Uploaded&nbsp;&nbsp;·&nbsp;&nbsp;{q.file.name}</>}
           error={e[`qual:${q.id}`]}
-          actions={
-            <>
-              {replace(`replace:${q.id}`, q.title)}
-              {remove(`remove-qual:${q.id}`, q.title)}
-            </>
-          }
+          actions={fileActions(`replace:${q.id}`, q.title, `remove-qual:${q.id}`)}
         />
       ))}
       <details className={f.addBox} open={!!e.newQual || undefined}>
@@ -167,11 +149,8 @@ export function CredentialsForm({
             maxLength={80}
           />
           <UploadZone label="Choose the certificate (PDF or image)" name="newQualFile" accept={DOC_ACCEPT} />
-          {e.newQual && (
-            <p className={f.error} role="alert">
-              {e.newQual}
-            </p>
-          )}
+          <UploadStatus name="newQualFile" />
+          <FieldError>{e.newQual}</FieldError>
           <div>
             <SubmitButton name="intent" value="add-qualification" variant="secondary" size="sm">
               Add qualification
@@ -186,21 +165,18 @@ export function CredentialsForm({
           LOGO
         </span>
       </FormSectionLabel>
-      <div className={s.logoRow}>
-        <Avatar name={initial.name} size={72} />
-        <div className={s.logoText}>
-          <span className={s.logoName}>{initial.logo?.name ?? "No logo yet"}</span>
-          <label className={f.fileAction}>
-            {initial.logo ? "Replace logo" : "Upload logo"}
-            <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" onChange={autoSave} />
-          </label>
-        </div>
-      </div>
-      {e.logo && (
-        <p className={f.error} role="alert">
-          {e.logo}
-        </p>
-      )}
+      <ImageCropField
+        name="logo"
+        label="logo"
+        layout="square"
+        {...LOGO_CROP}
+        accept={IMAGE_ACCEPT}
+        current={initial.logo}
+        placeholder={<Avatar name={initial.name} size={72} />}
+        onPicked={saveFile}
+        status={<UploadStatus name="logo" />}
+      />
+      <FieldError>{e.logo}</FieldError>
 
       <hr className={f.divider} />
       <FormSectionLabel>
@@ -235,12 +211,7 @@ export function CredentialsForm({
             </>
           }
           error={e.cacCertificate}
-          actions={
-            <>
-              {replace("cacCertificate", "CAC certificate")}
-              {remove("remove-cac-cert", "CAC certificate")}
-            </>
-          }
+          actions={fileActions("cacCertificate", "CAC certificate", "remove-cac-cert")}
         />
       ) : (
         <>
@@ -250,11 +221,8 @@ export function CredentialsForm({
             accept={DOC_ACCEPT}
             onChange={autoSave}
           />
-          {e.cacCertificate && (
-            <p className={f.error} role="alert">
-              {e.cacCertificate}
-            </p>
-          )}
+          <UploadStatus name="cacCertificate" />
+          <FieldError>{e.cacCertificate}</FieldError>
         </>
       )}
 
@@ -271,12 +239,7 @@ export function CredentialsForm({
               title="Safety policy"
               meta={<>Uploaded&nbsp;&nbsp;·&nbsp;&nbsp;{initial.safetyPolicy.name}</>}
               error={e.safetyPolicy}
-              actions={
-                <>
-                  {replace("safetyPolicy", "safety policy")}
-                  {remove("remove-safety", "safety policy")}
-                </>
-              }
+              actions={fileActions("safetyPolicy", "safety policy", "remove-safety")}
             />
           ) : (
             <>
@@ -286,11 +249,8 @@ export function CredentialsForm({
                 accept={DOC_ACCEPT}
                 onChange={autoSave}
               />
-              {e.safetyPolicy && (
-                <p className={f.error} role="alert">
-                  {e.safetyPolicy}
-                </p>
-              )}
+              <UploadStatus name="safetyPolicy" />
+              <FieldError>{e.safetyPolicy}</FieldError>
             </>
           )}
         </>

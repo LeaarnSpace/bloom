@@ -1,3 +1,5 @@
+import { categoryBySlug } from "@bloom/core";
+import { routes } from "@bloom/design-kit";
 import { priceText, type ActivityCard } from "./card";
 import type { ActivityPage, ProviderPage } from "./detail";
 
@@ -15,6 +17,9 @@ export const DETAIL_COPY = {
   reviewsEyebrow: "TRUST AND REVIEWS",
   reviews: "What parents say",
   checks: "Provider information and checks",
+  /** On a provider's own page. */
+  providerChecks: "Provider checks",
+  contact: "Get in touch",
   seeProvider: "View provider profile",
   related: "More activities",
   whatsapp: "Enquire on WhatsApp",
@@ -27,6 +32,23 @@ export const DETAIL_COPY = {
   reportProvider: "Something not right about this provider?",
   report: "Report a concern",
 };
+
+/** The crumbs over an activity: Activities › its category › its title; back goes to the category. */
+export function activityCrumbs(card: Pick<ActivityCard, "category" | "title">) {
+  const category = routes.activities(card.category);
+  return {
+    back: category,
+    path: [
+      { label: "Activities", href: routes.activities() },
+      { label: categoryBySlug(card.category)!.short, href: category },
+      { label: card.title },
+    ],
+  };
+}
+
+/** Over an activity's title: "Sports · Swimming". */
+export const activityEyebrow = ({ categoryName, card }: Pick<ActivityPage, "categoryName" | "card">) =>
+  [categoryName, card.tags[0]].filter(Boolean).join(" · ");
 
 /** "/ programme", beside a price; "" without one. */
 export const basisText = (a: Pick<ActivityCard, "priceBasis">) => (a.priceBasis ? `/ ${a.priceBasis}` : "");

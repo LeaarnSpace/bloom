@@ -40,9 +40,9 @@ import { redirect } from "next/navigation";
 import { parseArea } from "@/lib/areas";
 import { DEFAULT_STATE } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
-import { requireProvider } from "@/lib/session";
+import { requireProviderAndListing } from "@/lib/session";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { removeUploads, storeUpload, type UploadKind } from "@/lib/uploads";
+import { removeUploads, replaceUpload } from "@/lib/uploads";
 import { services } from "@/services";
 
 type Errors = Record<string, string>;
@@ -57,16 +57,10 @@ interface Parsed {
   discard: StoredFile[];
 }
 
-// Loads one of the signed-in provider's listings; anything else is "not found".
-async function ownListing(provider: Provider, id: string): Promise<Listing | null> {
-  const listing = await services.listings.getById(id);
-  return listing && listing.providerId === provider.id ? listing : null;
-}
-
 // Parents only see approved listings, so only a change to one of those
 // (as it was before) needs the site to look again.
 function refreshIfPublic(before: Listing | null) {
-  if (before?.status === "approved") refreshSite();
+  if (before?.status === "approved") refreshSite("activities");
 }
 
 function inputOf(l: Listing): ListingInput {
@@ -102,23 +96,6 @@ function check(
     errors[rename[key] ?? key] ??= message;
 }
 
-async function fileField(
-  form: FormData,
-  name: string,
-  kind: UploadKind,
-  errors: Errors,
-  errorKey = name,
-): Promise<StoredFile | undefined> {
-  const upload = formFile(form, name);
-  if (!upload) return undefined;
-  const stored = await storeUpload(upload, kind);
-  if (!stored.ok) {
-    errors[errorKey] = stored.error;
-    return undefined;
-  }
-  return stored.file;
-}
-
 // Step 1 (439:9797): title, categories, tags, description, website, cover.
 async function parseBasics(form: FormData, current: ListingInput, intent: string): Promise<Parsed> {
   const errors: Errors = {};
@@ -144,14 +121,14 @@ async function parseBasics(form: FormData, current: ListingInput, intent: string
   else required.description = "Describe what a child will do and gain.";
   check(patch, errors);
 
-  const cover = await fileField(form, "cover", "cover", errors);
-  if (cover) {
-    patch.cover = cover;
-    if (current.cover) discard.push(current.cover);
-  } else if (intent === "remove-cover" && current.cover) {
-    patch.cover = undefined;
-    discard.push(current.cover);
-  }
+  // A new cover wins over "Remove" in the same submit.
+  const upload = formFile(form, "cover");
+  patch.cover = await replaceUpload(current.cover, upload, "cover", {
+    errors,
+    errorKey: "cover",
+    discard,
+    remove: intent === "remove-cover" && !upload,
+  });
   return { patch, errors, required, discard };
 }
 
@@ -276,10 +253,34 @@ async function parsePrice(form: FormData, current: ListingInput, intent: string)
   check(patch, errors, { inclusions: "newInclusion", extraCosts: "extra" });
 
   // Old price lists are kept: they may already be attached in enquiry chats.
-  const priceList = await fileField(form, "priceList", "document", errors);
+  const priceList = await replaceUpload(undefined, formFile(form, "priceList"), "document", {
+    errors,
+    errorKey: "priceList",
+    discard: [],
+  });
   if (priceList) patch.priceList = priceList;
   else if (intent === "remove-price-list") patch.priceList = undefined;
   return { patch, errors, required, discard: [] };
+}
+
+// Files that uploaded fine in a submit with other problems. They're kept on the
+// listing so they needn't be uploaded again; a listing not saved yet has nowhere
+// to keep them, so they're deleted instead of left behind in storage.
+async function keepUploads(existing: Listing | null, current: ListingInput, parsed: Parsed) {
+  const { cover, priceList } = parsed.patch;
+  const files: Partial<ListingInput> = {};
+  if (cover && cover.key !== current.cover?.key) files.cover = cover;
+  if (priceList && priceList.key !== current.priceList?.key) files.priceList = priceList;
+  if (!files.cover && !files.priceList) return;
+  const saved = existing ? await services.listings.update(existing.id, { ...current, ...files }) : null;
+  if (!saved) {
+    await removeUploads([files.cover, files.priceList]);
+    return;
+  }
+  // Only a new cover replaces anything (old price lists are kept for enquiry chats).
+  await Promise.all([removeUploads(files.cover ? parsed.discard : []), syncListingPictures(services, saved)]);
+  refreshIfPublic(existing);
+  revalidatePath("/listings", "layout");
 }
 
 function nextPath(id: string, step: ListingStep, direction: 1 | -1): string {
@@ -297,8 +298,7 @@ export async function saveListingStep(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const { user, provider } = await requireProvider();
-  const existing = id ? await ownListing(provider, id) : null;
+  const { user, provider, listing: existing } = await requireProviderAndListing(id);
   if (id && !existing) redirect("/listings");
   // Saving a submitted listing sends it back for review, which restricted accounts can't do.
   if (existing && existing.status !== "draft" && !canPublish(user))
@@ -318,7 +318,7 @@ export async function saveListingStep(
 
   const errors = intent === "continue" ? { ...parsed.required, ...parsed.errors } : parsed.errors;
   if (Object.keys(errors).length) {
-    // Keep anything that uploaded fine before reporting the rest.
+    await keepUploads(existing, current, parsed);
     return { errors, message: "Check the highlighted fields.", values: formValues(form) };
   }
 
@@ -343,8 +343,7 @@ export async function saveListingStep(
 // "Publish listing" (439:10260): sends a finished draft (or a rejected
 // listing) to the review queue. Admins approve it before parents see it.
 export async function submitListing(id: string): Promise<void> {
-  const { user, provider } = await requireProvider();
-  const listing = await ownListing(provider, id);
+  const { user, listing } = await requireProviderAndListing(id);
   if (!listing) redirect("/listings");
   // Restricted accounts can't send listings for review (the layout says why).
   if (!canPublish(user)) redirect(`/listings/${id}/preview`);
@@ -357,19 +356,18 @@ export async function submitListing(id: string): Promise<void> {
 }
 
 export async function setListingPaused(id: string, paused: boolean): Promise<void> {
-  const { provider } = await requireProvider();
-  const listing = await ownListing(provider, id);
-  if (listing?.status === "approved") {
+  const { user, listing } = await requireProviderAndListing(id);
+  // Resuming puts a listing back in front of parents, which restricted accounts can't do (the layout says why).
+  if (listing?.status === "approved" && (paused || canPublish(user))) {
     const saved = await services.listings.setPaused(id, paused);
     if (saved) await syncListingPictures(services, saved);
-    refreshSite();
+    refreshSite("activities");
   }
   revalidatePath("/listings", "layout");
 }
 
 export async function deleteListing(id: string): Promise<void> {
-  const { provider } = await requireProvider();
-  const listing = await ownListing(provider, id);
+  const { listing } = await requireProviderAndListing(id);
   if (listing) {
     await services.listings.remove(id);
     // The price list stays: enquiry chats may link to it.

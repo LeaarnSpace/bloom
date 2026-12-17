@@ -9,12 +9,12 @@ import { joinList } from "@/events/actions";
 export const WHATSAPP_CHANNEL_URL = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || undefined;
 
 export const ROUNDUP_CHANNELS = { email: "Email", whatsapp: "WhatsApp" } as const;
-export type RoundupChannelId = keyof typeof ROUNDUP_CHANNELS;
+type RoundupChannelId = keyof typeof ROUNDUP_CHANNELS;
 export const ROUNDUP_CHANNEL_IDS = (Object.keys(ROUNDUP_CHANNELS) as RoundupChannelId[]).filter(
   (id) => id !== "whatsapp" || WHATSAPP_CHANNEL_URL,
 );
 
-export const SIGNUP_THANKS: Record<SignupList, string> = {
+const SIGNUP_THANKS: Record<SignupList, string> = {
   roundup: "Thanks, we’ve got your email. The round-up arrives every Friday.",
   loop: "Thanks, we’ve got your email. We’ll keep you in the loop.",
 };

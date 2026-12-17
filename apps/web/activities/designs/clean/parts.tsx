@@ -1,46 +1,29 @@
-import { ratingText } from "@/activities/lib/card";
-import { reportHref } from "@/activities/lib/contact";
+import { cx } from "@bloom/core";
+import * as Shared from "@/activities/components/DetailParts";
 import type { ProviderSummary } from "@/activities/lib/detail";
 import { DETAIL_COPY } from "@/activities/lib/detail-copy";
-import { CheckIcon, PinIcon } from "@/events/components/icons";
-import t from "@/events/designs/clean/tokens.module.css";
-import { cx } from "@/events/lib/cx";
+import { CheckIcon, PinIcon } from "@/site/components/icons";
+import t from "@/site/designs/clean/tokens.module.css";
 import s from "./detail.module.css";
 
 // What the activity and provider pages both show.
 
 export const Verified = () => <span className={cx(t.pill, t.pillDiscount)}>{DETAIL_COPY.verified}</span>;
 
-export function Rating({ rating }: { rating?: { average: number; count: number } }) {
-  return (
-    <span className={rating && s.rating}>
-      {rating && "★ "}
-      {ratingText({ rating })}
-    </span>
-  );
-}
+export const Rating = ({ rating }: { rating?: ProviderSummary["rating"] }) => (
+  <Shared.Rating rating={rating} className={s.rating} />
+);
 
 export const Place = ({ children }: { children: string }) => (
-  <span className={s.place}>
-    <PinIcon />
+  <Shared.Place icon={<PinIcon />} className={s.place}>
     {children}
-  </span>
+  </Shared.Place>
 );
 
 /** The provider's logo, or their initials. */
-export function Avatar({ provider, className }: { provider: ProviderSummary; className?: string }) {
-  return (
-    <span className={cx(s.avatar, className)} aria-hidden>
-      {provider.logo ? (
-        // Logos come from the CDN already sized, so no next/image.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={provider.logo.src} srcSet={provider.logo.srcSet} sizes="7.5rem" alt="" />
-      ) : (
-        provider.initials
-      )}
-    </span>
-  );
-}
+export const Avatar = ({ provider, className }: { provider: ProviderSummary; className?: string }) => (
+  <Shared.ProviderLogo provider={provider} className={cx(s.avatar, className)} />
+);
 
 export function Checks({ checks }: { checks: ProviderSummary["checks"] }) {
   return (
@@ -60,17 +43,11 @@ export function Checks({ checks }: { checks: ProviderSummary["checks"] }) {
   );
 }
 
-/** "Something not right…? Report a concern": an email to Bloom, when there's an address for it. */
-export function Report({ question, about }: { question: string; about: string }) {
-  const href = reportHref(about);
-  if (!href) return null;
-  return (
-    <p className={s.report}>
-      <span aria-hidden>⚑</span>
-      <span>{question}</span>
-      <a href={href} className={s.link}>
-        {DETAIL_COPY.report}
-      </a>
-    </p>
-  );
-}
+export const Report = ({ question, about }: { question: string; about: string }) => (
+  <Shared.Report
+    question={question}
+    about={about}
+    icon={<span aria-hidden>⚑</span>}
+    classes={{ root: s.report, link: s.link }}
+  />
+);

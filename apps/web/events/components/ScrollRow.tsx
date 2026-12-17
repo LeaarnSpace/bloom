@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronIcon } from "./icons";
+import { ChevronIcon } from "@/site/components/icons";
 
 interface Classes {
   root?: string;

@@ -1,13 +1,14 @@
 "use client";
 
+import { BLOOM_PASTEL } from "@/site/lib/art";
 import { useState, type ReactNode } from "react";
 import { BloomIcon } from "@bloom/brand-icon/logo";
 import type { LocalDate } from "@bloom/core";
 import type { ListingParams } from "@/events/lib/params";
 import { PERIODS, periodHref, periodOfView, periodText, type Period } from "@/events/lib/periods";
-import { SharePopover } from "./SharePopover";
-import { ShareSheet } from "./ShareSheet";
-import s from "./share.module.css";
+import { SharePopover } from "@/site/components/SharePopover";
+import { ShareSheet } from "@/site/components/ShareSheet";
+import s from "@/site/components/share.module.css";
 
 /** The share pill beside "Pick a date": a link to what's on today, this week, this weekend or this month. */
 export function SharePeriod({
@@ -54,7 +55,7 @@ function PeriodSheet({
       lines={[range]}
       path={periodHref(period, today)}
       picture={<BloomIcon className={s.bloom} />}
-      pictureColour="#d1e0f7"
+      pictureColour={BLOOM_PASTEL}
       close={close}
     >
       <div className={s.periods} role="group" aria-label="Which events to share">

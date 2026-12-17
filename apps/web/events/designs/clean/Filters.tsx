@@ -1,14 +1,16 @@
 import { AGE_BANDS, EVENT_GENRES, EVENT_TYPE_LABELS, EVENT_TYPES } from "@bloom/core";
 import { Disclosure } from "@/events/components/Disclosure";
-import { FilterForm } from "@/events/components/FilterForm";
+import { FilterForm } from "@/site/components/FilterForm";
 import { CountBubble } from "@/events/components/CountBubble";
-import { ApplyBar, FiltersButton as SheetButton, KeepParams, SheetHead, WIDE } from "@/events/components/FilterSheet";
-import { ToggleIcon } from "@/events/components/icons";
+import { ApplyBar, SheetHead } from "@/events/components/FilterSheet";
+import { FiltersButton as SheetButton, WIDE } from "@/site/components/FilterSheet";
+import { ToggleIcon } from "@/site/components/icons";
 import { Checkbox } from "@/events/components/Indeterminate";
 import type { PlaceCount, Places } from "@/events/lib/listing";
-import { PRICE_BANDS, toSearch, type ListingParams } from "@/events/lib/params";
-import s from "./filters.module.css";
-import t from "./tokens.module.css";
+import { keptFields, type ListingParams, PRICE_BANDS, toSearch } from "@/events/lib/params";
+import s from "@/site/designs/clean/filters.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
+import { HiddenFields } from "@/site/components/HiddenFields";
 
 // The choices this panel has fields for.
 const SHOWN: (keyof ListingParams)[] = ["ageBands", "genres", "states", "areas", "online", "prices", "types"];
@@ -32,7 +34,7 @@ export function Filters({ params, places, listEvent }: { params: ListingParams; 
     <aside className={s.aside} aria-label="Filters">
       <FilterForm state={toSearch(p)} auto={WIDE} id={SHEET_ID} popover="auto" className={s.card}>
         {/* Keep the date view, search, sort and warm's price range when filters change. */}
-        <KeepParams params={p} omit={SHOWN} />
+        <HiddenFields fields={keptFields(p, SHOWN)} />
         <SheetHead
           sheetId={SHEET_ID}
           params={p}

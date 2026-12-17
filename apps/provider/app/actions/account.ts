@@ -13,14 +13,21 @@ import {
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { VerifyState } from "@/app/actions/auth";
-import { clearPending, isExpired, parseSignInEmail, readPending, writePending } from "@/lib/pending-login";
+import {
+  clearPending,
+  parseSignInEmail,
+  readPending,
+  readVerifyForm,
+  SEND_CODE_MESSAGES,
+  sendPendingCode,
+  wrongCode,
+  type VerifyState,
+} from "@/lib/pending-login";
 import { endSession, requireUser } from "@/lib/session";
 import { services } from "@/services";
 
 // Account page: sends a code to the new email. Nothing changes until that
 // code is confirmed on /account/verify.
-//test this feature
 export async function requestChangeCode(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const raw = text(form, "identifier");
@@ -30,15 +37,8 @@ export async function requestChangeCode(_prev: FormState, form: FormData): Promi
   if (user.email === to.value)
     return { errors: { identifier: "That is already on your account." }, values: { identifier: raw } };
 
-  const result = await services.auth.requestCode(to);
-  if (!result.ok) {
-    const pending = await readPending();
-    if (pending?.to.value !== to.value || pending.intent !== "change") {
-      return { message: "Please wait a few seconds before asking for another code.", values: { identifier: raw } };
-    }
-  } else {
-    await writePending({ to, intent: "change", sentAt: Date.now(), attempts: 0 });
-  }
+  const sent = await sendPendingCode(to, "change", { sameIntent: true });
+  if (sent !== "sent") return { message: SEND_CODE_MESSAGES[sent], values: { identifier: raw } };
   redirect("/account/verify");
 }
 
@@ -47,25 +47,11 @@ export async function verifyChangeCode(_prev: VerifyState, form: FormData): Prom
   const pending = await readPending();
   if (!pending || pending.intent !== "change") redirect("/account");
 
-  if (text(form, "intent") === "resend") {
-    const result = await services.auth.requestCode(pending.to);
-    if (!result.ok) return { error: "rate", sentAt: pending.sentAt };
-    const sentAt = Date.now();
-    await writePending({ ...pending, sentAt, attempts: 0 });
-    return { sentAt };
-  }
+  const read = await readVerifyForm(pending, form);
+  if ("state" in read) return read.state;
 
-  const code = text(form, "code").replace(/\s/g, "");
-  if (!/^\d{6}$/.test(code)) return { error: "format", sentAt: pending.sentAt };
-  if (isExpired(pending)) return { error: "expired", sentAt: pending.sentAt };
-
-  const result = await services.auth.changeIdentifier(user.id, pending.to, code);
-  if (!result.ok) {
-    if (result.reason === "taken") return { error: "taken", sentAt: pending.sentAt };
-    const next = { ...pending, attempts: pending.attempts + 1 };
-    await writePending(next);
-    return { error: isExpired(next) ? "expired" : "wrong", sentAt: pending.sentAt };
-  }
+  const result = await services.auth.changeIdentifier(user.id, pending.to, read.code);
+  if (!result.ok) return result.reason === "taken" ? { error: "taken", sentAt: pending.sentAt } : wrongCode(pending);
   await clearPending();
   revalidatePath("/", "layout");
   redirect("/account?changed=email");
@@ -93,7 +79,7 @@ export async function deleteAccount(_prev: FormState, form: FormData): Promise<F
     { userId: user.id, providerId: user.providerId },
     { reason: selfDeletionReason(reason, comment), riskStatus: "CLEAR", by: "self" },
   );
-  if (user.providerId) refreshSite();
+  if (user.providerId) refreshSite("activities");
   await endSession();
   await clearPending();
   redirect("/account-deleted");

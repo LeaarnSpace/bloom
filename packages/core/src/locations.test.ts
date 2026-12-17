@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { eventInputErrors } from "./event-rules";
 import type { EventInput } from "./events";
-import { areaNameProblem, byStateOrder, findArea, isNigerianState, tidyAreaName, withArea } from "./locations";
+import {
+  areaNameProblem,
+  byStateOrder,
+  findArea,
+  isNigerianState,
+  parseStateArea,
+  tidyAreaName,
+  withArea,
+} from "./locations";
 
 describe("area names", () => {
   it("tidies spaces and finds a saved area whatever the capitals", () => {
@@ -19,6 +27,22 @@ describe("area names", () => {
     expect(areaNameProblem("   ")).toBe("Enter the area’s name.");
     expect(areaNameProblem("x".repeat(61))).toMatch(/under 60/);
     expect(areaNameProblem("Wuse 2")).toBeUndefined();
+  });
+});
+
+describe("parseStateArea", () => {
+  const all = [
+    { id: "1", state: "Lagos", areas: ["GRA", "Victoria Island"] },
+    { id: "2", state: "Rivers", areas: ["GRA"] },
+  ];
+  it("gives the saved spelling of an area in that state", () => {
+    expect(parseStateArea(all, "Lagos", "  victoria   island ")).toEqual({ state: "Lagos", area: "Victoria Island" });
+    expect(parseStateArea(all, "Rivers", "gra")).toEqual({ state: "Rivers", area: "GRA" });
+  });
+  it("refuses an area of another state, or an unknown state", () => {
+    expect(parseStateArea(all, "Rivers", "Victoria Island")).toBeNull();
+    expect(parseStateArea(all, "Kano", "GRA")).toBeNull();
+    expect(parseStateArea(all, "Lagos", "")).toBeNull();
   });
 });
 

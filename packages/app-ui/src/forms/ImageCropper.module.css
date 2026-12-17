@@ -1,0 +1,188 @@
+/* Crop dialog: the picture under a fixed-shape frame, a zoom slider and the
+   buttons. Fits a 320px-wide phone and short landscape screens. */
+
+.dialog {
+  box-sizing: border-box;
+  width: min(40rem, calc(100vw - 1rem));
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 1.25rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-shadow: 0 24px 48px -12px rgb(14 27 51 / 0.35);
+}
+
+.dialog::backdrop {
+  background: rgb(14 27 51 / 0.6);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Full width, but short enough that the buttons stay on screen. */
+.frame {
+  position: relative;
+  width: min(100%, max(8rem, calc(var(--aspect) * (100dvh - 17rem))));
+  aspect-ratio: var(--aspect);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.frame[data-ready] {
+  cursor: grab;
+}
+
+.frame[data-ready]:active {
+  cursor: grabbing;
+}
+
+/* The frame's edge, drawn over the picture. */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(14 27 51 / 0.2);
+  pointer-events: none;
+}
+
+.frame:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--primary);
+}
+
+.zoomButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoomButton:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+
+.zoomButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.zoomButton:focus-visible,
+.another:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.another {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.another:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.busy {
+  margin-right: 0.5rem;
+  vertical-align: -2px;
+}
+
+/* Narrow phones: the two buttons share the width. */
+@media (max-width: 24em) {
+  .buttons {
+    flex: 1 1 100%;
+  }
+
+  .buttons > * {
+    flex: 1;
+  }
+}

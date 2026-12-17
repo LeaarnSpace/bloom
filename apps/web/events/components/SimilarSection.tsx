@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ageRangeLabel } from "@bloom/core";
-import { pastelFor } from "@/events/lib/art";
+import { pastelFor } from "@/site/lib/art";
 import type { CardOccurrence } from "@/events/lib/card-event";
 import { dayOfMonth, timeRange, weekdayShort } from "@/events/lib/dates";
 import { priceSummary } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 
-export interface SimilarClasses {
+interface SimilarClasses {
   section?: string;
   eyebrow?: string;
   title?: string;

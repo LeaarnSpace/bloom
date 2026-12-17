@@ -4,19 +4,18 @@ import {
   ButtonRow,
   Card,
   Eyebrow,
+  formatDuration,
+  formatStamp,
   Section,
   SideCard,
   SplitLayout,
-  formatDuration,
-  formatStamp,
+  SubmitButton,
 } from "@bloom/app-ui";
 import type { Metadata } from "next";
 import { StepIntro } from "@/app/_components/StepIntro";
-import { SubmitButton } from "@/app/_components/SubmitButton";
 import { sendFollowUp, setEnquiryStatus } from "@/app/actions/enquiries";
 import { firstName } from "@/lib/enquiry-view";
-import { requireEnquiry } from "@/lib/session";
-import { services } from "@/services";
+import { findOwnListing, requireEnquiry } from "@/lib/session";
 import { FollowUpForm } from "../../_components/EnquiryForms";
 import s from "../../_components/enquiries.module.css";
 
@@ -26,8 +25,7 @@ export const metadata: Metadata = { title: "Follow up or close" };
 export default async function FollowUpPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { provider, enquiry } = await requireEnquiry(id);
-  const found = await services.listings.getById(enquiry.listingId);
-  const title = found?.providerId === provider.id ? found.title : "your programme";
+  const title = (await findOwnListing(provider, enquiry.listingId))?.title ?? "your programme";
   const name = firstName(enquiry.parent.name);
   const tz = provider.timeZone;
   const on = (iso: string) => {

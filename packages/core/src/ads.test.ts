@@ -33,6 +33,10 @@ describe("adInputErrors", () => {
     const e = adInputErrors({ ...valid, linkUrl: "http://x.com", imageKey: "", altText: " ", endsOn: "2026-11-01" });
     expect(Object.keys(e).sort()).toEqual(["altText", "endsOn", "image", "linkUrl"]);
   });
+  it("turns down dates that don't exist", () => {
+    const e = adInputErrors({ ...valid, startsOn: "2026-02-31", endsOn: "2026-13-01" });
+    expect(e).toEqual({ startsOn: "Choose the first day.", endsOn: "Choose the last day." });
+  });
 });
 
 describe("clickRate", () => {

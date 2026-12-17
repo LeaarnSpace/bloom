@@ -35,20 +35,6 @@ function columns(e: Enquiry) {
   };
 }
 
-/** Columns for a new row (used by the seed too). */
-export const enquiryRow = (e: Enquiry) => ({
-  id: e.id,
-  providerId: e.providerId,
-  listingId: e.listingId,
-  createdAt: new Date(e.createdAt),
-  ...columns(e),
-});
-
-export const leadRow = (l: Lead) => {
-  const { id, providerId, listingId, at, ...rest } = l;
-  return { id, providerId, listingId, at: new Date(at), data: JSON.parse(JSON.stringify(rest)) };
-};
-
 const toLead = (r: typeof leads.$inferSelect): Lead => ({
   ...(r.data as Lead),
   id: r.id,

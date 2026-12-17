@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { localDate, PLATFORM_TIME_ZONE } from "@bloom/core";
+import { platformToday } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { adImageSrc } from "@/lib/ad-labels";
 import { adServices } from "@/services";
@@ -16,7 +16,7 @@ export default async function EditAdPage({ params }: { params: Promise<{ id: str
   await requireAdmin();
   const ad = await adServices().ads.getById((await params).id);
   if (!ad) notFound();
-  const today = localDate(new Date(), PLATFORM_TIME_ZONE);
+  const today = platformToday();
   return (
     <>
       <PageHeader

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { listingCategories, missingListingSteps, firstParam, LISTING_STEP_LABELS } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { queueOrder } from "@/lib/data";
@@ -26,9 +27,12 @@ import { ListingPreview } from "../ListingPreview";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// Read once per request: the title and the page share it.
+const getListing = cache((id: string) => services.listings.getById(id));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await requireAdmin();
-  const listing = await services.listings.getById((await params).id);
+  const listing = await getListing((await params).id);
   return { title: `${listing?.title ?? "Listing"} · Bloom back office` };
 }
 
@@ -45,14 +49,16 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const decided = parseStatus(firstParam(query.decided));
   const saved = firstParam(query.saved) === "1";
-  const [listing, history, pending] = await Promise.all([
-    services.listings.getById(id),
-    services.reviewLog.history("listing", id),
-    services.listings.listByStatus("pending"),
-  ]);
+  const [listing, history] = await Promise.all([getListing(id), services.reviewLog.history("listing", id)]);
   if (!listing) notFound();
-  const provider = await services.providers.getById(listing.providerId);
-  const next = queueOrder(pending, (l) => l.updatedAt).find((l) => l.id !== id);
+  // The queue is only read for the "review next" link after a decision, which
+  // a deactivated provider's listing can't get.
+  const [provider, pending] = await Promise.all([
+    services.providers.getById(listing.providerId),
+    decided ? services.listings.listByStatus("pending") : [],
+  ]);
+  const closed = !!provider?.deletedAt;
+  const next = closed ? undefined : queueOrder(pending, (l) => l.updatedAt).find((l) => l.id !== id);
   const missing = missingListingSteps(listing);
 
   return (
@@ -78,9 +84,11 @@ export default async function ListingPage({ params, searchParams }: Props) {
         }
         actions={
           <>
-            <ButtonLink href={`/listings/${encodeURIComponent(listing.id)}/edit`} variant="secondary">
-              Edit listing
-            </ButtonLink>
+            {!closed && (
+              <ButtonLink href={`/listings/${encodeURIComponent(listing.id)}/edit`} variant="secondary">
+                Edit listing
+              </ButtonLink>
+            )}
             <ConfirmDialog
               triggerLabel="Delete listing"
               title={`Delete “${listing.title}”?`}
@@ -95,7 +103,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
       />
       <PageBody>
         {saved && <Notice tone="success">Listing saved. {STATUS_SENTENCE[listing.status]}</Notice>}
-        {decided && (
+        {decided && !closed && (
           <Notice tone="success">
             Listing {decided}.{" "}
             {next ? (
@@ -114,7 +122,13 @@ export default async function ListingPage({ params, searchParams }: Props) {
             filled in.
           </Notice>
         )}
-        {provider && provider.status !== "approved" && (
+        {closed && (
+          <Notice>
+            {provider.name} is deactivated, so this listing is off Bloom and can’t be edited or reviewed until the
+            provider is reactivated.
+          </Notice>
+        )}
+        {provider && !closed && provider.status !== "approved" && (
           <Notice>
             {provider.name} isn’t approved yet. Parents won’t see their listings until the provider is approved.
           </Notice>
@@ -168,7 +182,11 @@ export default async function ListingPage({ params, searchParams }: Props) {
               action={reviewListing.bind(null, listing.id)}
               subjectLabel="provider"
               blockedReason={
-                listing.status === "draft" ? "Drafts can’t be reviewed until the provider submits them." : undefined
+                closed
+                  ? "The provider is deactivated. Reactivate the provider first."
+                  : listing.status === "draft"
+                    ? "Drafts can’t be reviewed until the provider submits them."
+                    : undefined
               }
             />
           }

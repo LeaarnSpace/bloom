@@ -4,13 +4,16 @@ import { redirect } from "next/navigation";
 import { closedAccountMessage, formText as text, type FormState } from "@bloom/core";
 import {
   clearPending,
-  isExpired,
   parseSignInEmail,
   readPending,
-  writePending,
+  readVerifyForm,
+  SEND_CODE_MESSAGES,
+  sendPendingCode,
+  wrongCode,
   type PendingIntent,
+  type VerifyState,
 } from "@/lib/pending-login";
-import { endSession, homePathFor, startSession } from "@/lib/session";
+import { endSession, homePathFor, providerOf, startSession } from "@/lib/session";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { services } from "@/services";
 
@@ -24,32 +27,9 @@ export async function requestSignInCode(
   const raw = text(form, "identifier");
   const parsed = parseSignInEmail(raw, "Enter your email address.");
   if ("error" in parsed) return { errors: { identifier: parsed.error }, values: { identifier: raw } };
-  const { to } = parsed;
-
-  const result = await services.auth.requestCode(to);
-  if (!result.ok) {
-    // A code went out moments ago: carry on to the verify page if it was for
-    // this person, otherwise ask them to wait.
-    const pending = await readPending();
-    if (pending?.to.value !== to.value) {
-      return { message: "Please wait a few seconds before asking for another code.", values: { identifier: raw } };
-    }
-  } else {
-    await writePending({ to, intent, sentAt: Date.now(), attempts: 0 });
-  }
+  const sent = await sendPendingCode(parsed.to, intent);
+  if (sent !== "sent") return { message: SEND_CODE_MESSAGES[sent], values: { identifier: raw } };
   redirect("/verify");
-}
-
-// "taken" only happens when changing sign-in details (account page); "closed"
-// when the code was right but the account can't sign in.
-export type VerifyError = "format" | "wrong" | "expired" | "rate" | "taken" | "closed";
-
-export interface VerifyState {
-  error?: VerifyError;
-  // The full message, for errors that carry one ("closed").
-  message?: string;
-  // When the latest code was sent, for the resend countdown.
-  sentAt?: number;
 }
 
 // One action for the verify card: the submit button verifies, the "Resend
@@ -58,32 +38,19 @@ export async function verifySignInCode(_prev: VerifyState, form: FormData): Prom
   const pending = await readPending();
   if (!pending || pending.intent === "change") redirect("/login");
 
-  if (text(form, "intent") === "resend") {
-    const result = await services.auth.requestCode(pending.to);
-    if (!result.ok) return { error: "rate", sentAt: pending.sentAt };
-    const sentAt = Date.now();
-    await writePending({ ...pending, sentAt, attempts: 0 });
-    return { sentAt };
-  }
+  const read = await readVerifyForm(pending, form);
+  if ("state" in read) return read.state;
 
-  const code = text(form, "code").replace(/\s/g, "");
-  if (!/^\d{6}$/.test(code)) return { error: "format", sentAt: pending.sentAt };
-  if (isExpired(pending)) return { error: "expired", sentAt: pending.sentAt };
-
-  const result = await services.auth.verifyCode(pending.to, code);
+  const result = await services.auth.verifyCode(pending.to, read.code);
   if (!result.ok && result.reason === "closed")
     return { error: "closed", message: closedAccountMessage(CONTACT_EMAIL), sentAt: pending.sentAt };
-  if (!result.ok) {
-    const next = { ...pending, attempts: pending.attempts + 1 };
-    await writePending(next);
-    return { error: isExpired(next) ? "expired" : "wrong", sentAt: pending.sentAt };
-  }
+  if (!result.ok) return wrongCode(pending);
 
   await startSession(result.session.token);
   await clearPending();
+  // Read by token: the session was only just started.
   const user = await services.auth.getUser(result.session.token);
-  const provider = user?.providerId ? await services.providers.getById(user.providerId) : null;
-  redirect(homePathFor(provider));
+  redirect(homePathFor(await providerOf(user)));
 }
 
 export async function signOut() {

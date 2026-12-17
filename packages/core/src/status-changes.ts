@@ -51,6 +51,14 @@ export function listingSubmitted(listing: Listing, now: string): Listing {
     : listing;
 }
 
+/**
+ * Without its uploads (cover, price list), for removing personal data. Not an
+ * edit: the status, review note and updatedAt stay as they were.
+ */
+export function listingFilesRemoved({ cover: _c, priceList: _p, ...listing }: Listing): Listing {
+  return listing;
+}
+
 export function listingPaused(listing: Listing, paused: boolean, now: string): Listing {
   return { ...listing, pausedAt: paused ? now : undefined };
 }

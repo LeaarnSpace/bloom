@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
   entitlementFor,
   entitlementLabel,
@@ -11,6 +12,7 @@ import {
 } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { queueOrder } from "@/lib/data";
+import { adminFileUrl, isImageFile } from "@/lib/files";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { parseStatus, STATUS_LABELS } from "@/lib/review";
 import { services } from "@/services";
@@ -36,26 +38,41 @@ import { DeactivateDialog } from "./AccountForms";
 import { AccountPanel } from "./AccountPanel";
 import { PlanForm } from "./PlanPanel";
 import planStyles from "./plan.module.css";
+import f from "./provider.module.css";
 import s from "../../lists.module.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// Read once per request: the title and the page share it.
+const getProvider = cache((id: string) => services.providers.getById(id));
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await requireAdmin();
-  const provider = await services.providers.getById((await params).id);
+  const provider = await getProvider((await params).id);
   return { title: `${provider?.name ?? "Provider"} · Bloom back office` };
 }
 
-// Opens through the admin-only file route; never a public URL.
+// Opens through the admin-only file route; never a public URL. Pictures also
+// show as a small thumbnail.
 function FileLink({ file }: { file: StoredFile }) {
   const kb = Math.max(1, Math.round(file.size / 1024));
+  const href = adminFileUrl(file);
   return (
-    <span className={s.primary}>
-      <a href={`/files/${file.key.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noopener">
-        {file.name}
-      </a>
-      <span className={s.muted}>
-        {kb.toLocaleString("en-NG")} KB · uploaded {formatDate(file.uploadedAt)}
+    <span className={f.file}>
+      {isImageFile(file) && (
+        <a href={href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true">
+          {/* Admin-only file, so not next/image. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={adminFileUrl(file, 160)} alt="" className={f.thumb} loading="lazy" />
+        </a>
+      )}
+      <span className={s.primary}>
+        <a href={href} target="_blank" rel="noopener">
+          {file.name}
+        </a>
+        <span className={s.muted}>
+          {kb.toLocaleString("en-NG")} KB · uploaded {formatDate(file.uploadedAt)}
+        </span>
       </span>
     </span>
   );
@@ -94,17 +111,22 @@ export default async function ProviderPage({ params, searchParams }: Props) {
   const saved = firstParam(query.saved) === "1";
   const justDeactivated = firstParam(query.deactivated) === "1";
   const reactivated = firstParam(query.reactivated) === "1";
-  const [provider, listings, history, pending, catalog, subscription, accounts] = await Promise.all([
-    services.providers.getById(id),
+  const [provider, listings, history, catalog, subscription, accounts] = await Promise.all([
+    getProvider(id),
     services.listings.listByProvider(id),
     services.reviewLog.history("provider", id),
-    services.providers.listByStatus("pending"),
     services.plans.catalog(),
     services.plans.subscription(id),
     services.accounts.listForProvider(id),
   ]);
   if (!provider) notFound();
-  const riskLog = await services.accounts.riskLog(accounts.map((a) => a.userId));
+  const deactivated = !!provider.deletedAt;
+  // The queue is only read for the "review next" link after a decision, which
+  // a deactivated provider can't get.
+  const [riskLog, pending] = await Promise.all([
+    services.accounts.riskLog(accounts.map((a) => a.userId)),
+    decided && !deactivated ? services.providers.listByStatus("pending") : [],
+  ]);
   const risk = accounts[0]?.riskStatus;
   const next = queueOrder(pending, (p) => p.verificationSubmittedAt ?? p.createdAt).find((p) => p.id !== id);
   const hasDocuments = !!(provider.cac || provider.safetyPolicy || provider.qualifications?.length);
@@ -129,15 +151,17 @@ export default async function ProviderPage({ params, searchParams }: Props) {
         description={`Joined ${formatDateTime(provider.createdAt)} · ${[provider.area, provider.city].filter(Boolean).join(", ")}`}
         actions={
           <>
-            {!provider.deletedAt && (
-              <ButtonLink href={`/listings/new?provider=${encodeURIComponent(provider.id)}`} variant="secondary">
-                Add listing
-              </ButtonLink>
+            {!deactivated && (
+              <>
+                <ButtonLink href={`/listings/new?provider=${encodeURIComponent(provider.id)}`} variant="secondary">
+                  Add listing
+                </ButtonLink>
+                <ButtonLink href={`/providers/${encodeURIComponent(provider.id)}/edit`} variant="secondary">
+                  Edit
+                </ButtonLink>
+              </>
             )}
-            <ButtonLink href={`/providers/${encodeURIComponent(provider.id)}/edit`} variant="secondary">
-              Edit
-            </ButtonLink>
-            {!provider.deletedAt && (
+            {!deactivated && (
               <DeactivateDialog
                 name={provider.name}
                 listings={listings.length}
@@ -155,7 +179,7 @@ export default async function ProviderPage({ params, searchParams }: Props) {
             {`Deactivated on ${formatDateTime(provider.deletedAt)}. The profile and listings are off Bloom and everything is kept. Reactivate it under Account risk.`}
           </Notice>
         )}
-        {decided && (
+        {decided && !deactivated && (
           <Notice tone="success">
             {provider.name} is now {STATUS_LABELS[decided].toLowerCase()}.{" "}
             {next ? (
@@ -174,6 +198,22 @@ export default async function ProviderPage({ params, searchParams }: Props) {
                 <CardHeader id="profile" eyebrow="Profile" title="Business details" />
                 <DescriptionList
                   items={[
+                    {
+                      term: "Logo",
+                      detail: provider.logo ? (
+                        <a href={adminFileUrl(provider.logo)} target="_blank" rel="noopener">
+                          {/* Admin-only file, so not next/image. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={adminFileUrl(provider.logo, 160)}
+                            alt={`${provider.name} logo`}
+                            className={f.logo}
+                          />
+                        </a>
+                      ) : (
+                        "Not uploaded"
+                      ),
+                    },
                     { term: "Public address", detail: `/providers/${provider.slug}` },
                     { term: "Category", detail: provider.category ?? "Not set" },
                     { term: "City and area", detail: [provider.area, provider.city].filter(Boolean).join(", ") },
@@ -285,6 +325,11 @@ export default async function ProviderPage({ params, searchParams }: Props) {
                 history={history}
                 action={reviewProvider.bind(null, provider.id)}
                 subjectLabel="provider"
+                blockedReason={
+                  deactivated
+                    ? "Deactivated providers can’t be reviewed. Reactivate it under Account risk first."
+                    : undefined
+                }
               />
             </>
           }

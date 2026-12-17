@@ -2,15 +2,15 @@
 
 import { panelStyles } from "@bloom/designs/menu";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { AGE_BANDS, platformToday } from "@bloom/core";
-import { pastelFor } from "@/events/lib/art";
+import { AGE_BANDS, cx, platformToday } from "@bloom/core";
+import { pastelFor } from "@/site/lib/art";
 import type { CardEvent } from "@/events/lib/card-event";
-import { cx } from "@/events/lib/cx";
 import { dayOfMonth, shortDate, weekdayShort } from "@/events/lib/dates";
 import { priceSummary } from "@/events/lib/format";
 import { eventHref } from "@/events/lib/links";
 import { plural } from "@/events/lib/listing";
-import { goTo, isListing, isPlainClick } from "@/events/lib/navigate";
+import { isListing } from "@/events/lib/navigate";
+import { goTo, isPlainClick } from "@/site/lib/navigate";
 import { DEFAULT_PARAMS, href } from "@/events/lib/params";
 import {
   busiestAreas,
@@ -21,11 +21,11 @@ import {
   rememberSearch,
   topicMatches,
 } from "@/events/lib/search";
-import a11y from "./a11y.module.css";
-import h from "./site-header.module.css";
-import { ArrowUpRightIcon, BackIcon, ClockIcon, CloseIcon, SearchIcon } from "./icons";
+import a11y from "@bloom/designs/a11y.module.css";
+import h from "@/site/components/site-header.module.css";
+import { ArrowUpRightIcon, BackIcon, ClockIcon, CloseIcon, SearchIcon } from "@/site/components/icons";
 import { SearchForm } from "./SearchForm";
-import { loadCatalogue } from "./useListing";
+import { eventsCatalogue } from "./useListing";
 
 /** The panel's id, for the buttons that open it (popoverTarget). */
 export const SEARCH_PANEL_ID = "search-panel";
@@ -111,7 +111,7 @@ export function SearchPanel({
       setText(input.current?.value ?? "");
       setRecent(recentSearches());
       input.current?.focus();
-      loadCatalogue(platformToday()).then(setEvents, (error: unknown) => console.error(error));
+      eventsCatalogue.load(platformToday()).then(setEvents, (error: unknown) => console.error(error));
     };
     panel.addEventListener("toggle", onToggle);
     return () => panel.removeEventListener("toggle", onToggle);

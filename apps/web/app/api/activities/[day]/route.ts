@@ -1,6 +1,6 @@
 import { platformToday } from "@bloom/core";
 import { loadActivities } from "@/activities/lib/catalogue";
-import { isNearToday } from "@/events/lib/periods";
+import { isNearToday } from "@/site/lib/days";
 
 // The activities (card fields) for choices a page wasn't built with, by Lagos
 // day. Made on its first request and kept, like api/events/upcoming.

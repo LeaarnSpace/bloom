@@ -2,7 +2,7 @@ import { SimilarSection as Similar } from "@/events/components/SimilarSection";
 import type { CardOccurrence } from "@/events/lib/card-event";
 import { EventCard } from "./EventCard";
 import s from "./similar.module.css";
-import t from "./tokens.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
 
 const CLASSES = {
   section: s.section,

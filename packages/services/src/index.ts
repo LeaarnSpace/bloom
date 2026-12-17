@@ -1,7 +1,29 @@
-import { createMemoryFiles, createMemoryServices } from "@bloom/adapters-memory";
-import { createDatabase, createPostgresServices, type Database } from "@bloom/adapters-postgres";
+import {
+  createMemoryAdServices,
+  createMemoryEventServices,
+  createMemoryFiles,
+  createMemoryServices,
+  createMemoryStaffDirectory,
+} from "@bloom/adapters-memory";
+import {
+  createDatabase,
+  createPostgresAdServices,
+  createPostgresEventServices,
+  createPostgresServices,
+  createPostgresStaffDirectory,
+  type Database,
+} from "@bloom/adapters-postgres";
 import { createR2Files, r2ConfigFromEnv, r2FilesFromEnv, r2PublicFilesFromEnv } from "@bloom/adapters-r2";
-import { parseIdentifier, type CodeSender, type FileStorage, type Services } from "@bloom/core";
+import {
+  parseIdentifier,
+  type AdServices,
+  type CodeSender,
+  type EventServices,
+  type FileStorage,
+  type PublicFiles,
+  type Services,
+  type StaffDirectory,
+} from "@bloom/core";
 import { emailCodeSender, emailContextFromEnv, mailerFromEnv, type AfterResponse } from "./email";
 
 // The one place the web, provider and back-office apps get their stores from,
@@ -39,8 +61,17 @@ function uploads(env: Env): FileStorage {
 
 export interface AppServices {
   services: Services;
-  // The shared pool, for the stores that live only in Postgres (events, ads).
+  // The shared pool, when there is a database.
   database?: Database;
+  // What's on: events and ads, shared by the web app and the back office, and
+  // the back office's staff. Created on first use, so building never needs a
+  // database. Without one (local development only) they are demo data in
+  // memory, per process: each app keeps its own copy.
+  events(): EventServices;
+  ads(): AdServices;
+  staff(): StaffDirectory;
+  /** Event pictures: Bloom's own copies, kept under "events/" (private, and the CDN bucket when set). */
+  eventPictures(): { files: FileStorage; publicFiles?: PublicFiles };
 }
 
 export interface AppServicesOptions {
@@ -48,11 +79,21 @@ export interface AppServicesOptions {
   afterResponse?: AfterResponse;
 }
 
+// `make` on the first call, the same store after.
+function once<T>(make: () => T): () => T {
+  let made: { value: T } | undefined;
+  return () => (made ??= { value: make() }).value;
+}
+
 export function createAppServices(env: Env = process.env, options: AppServicesOptions = {}): AppServices {
   const url = env.DATABASE_POOLED_URL;
   const files = uploads(env);
   // Approved logos and covers are copied here (core pictures.ts).
   const publicFiles = r2PublicFilesFromEnv("documents", env);
+  const eventPictures = once(() => ({
+    files: r2FilesFromEnv("events", env),
+    publicFiles: r2PublicFilesFromEnv("events", env),
+  }));
 
   if (url) {
     const database = createDatabase(url).db;
@@ -64,12 +105,22 @@ export function createAppServices(env: Env = process.env, options: AppServicesOp
         files,
         publicFiles,
       }),
+      events: once(() => createPostgresEventServices(database)),
+      ads: once(() => createPostgresAdServices(database, r2FilesFromEnv("ads", env), r2PublicFilesFromEnv("ads", env))),
+      staff: once(() => createPostgresStaffDirectory(database)),
+      eventPictures,
     };
   }
   if (onVercel(env)) throw new Error("DATABASE_POOLED_URL is not set. A deployed app needs the database.");
   const services = createMemoryServices({ sender: codeSender(env, options), adminIdentifiers: adminIdentifiers(env) });
   if (r2ConfigFromEnv(env)) services.files = files;
   services.publicFiles = publicFiles;
-  return { services };
+  return {
+    services,
+    events: once(() => createMemoryEventServices()),
+    ads: once(() => createMemoryAdServices()),
+    staff: once(() => createMemoryStaffDirectory()),
+    eventPictures,
+  };
 }
 export { emailCodeSender, emailContextFromEnv, mailerFromEnv, type AfterResponse } from "./email";

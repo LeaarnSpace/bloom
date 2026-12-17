@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { BloomLogo } from "@bloom/brand-icon/logo";
 import { routes, SITE_NAV, siteNavHref } from "@bloom/design-kit";
 import { HeroIllustration } from "../HeroIllustration";
 import { MenuButton, MenuDrawer, type MenuClasses } from "../menu";
-import { heroLead } from "../content";
+import { heroHeadline, heroLead, listProgrammeLabel } from "../content";
 import { intro, Word } from "../motion";
 import l from "../layout.module.css";
 import s from "./masthead.module.css";
@@ -66,12 +66,15 @@ export function SiteHeader({
       <MenuDrawer
         logo={logo}
         contactEmail={contactEmail}
-        action={providerAppUrl ? { label: "List your programme", href: providerAppUrl } : undefined}
+        action={providerAppUrl ? { label: listProgrammeLabel, href: providerAppUrl } : undefined}
         classes={{ root: s.menu, button: s.menuAction, ...menu }}
       />
     </header>
   );
 }
+
+// Word by word for the entrance; wide screens break the line after "helps".
+const headlineWords = heroHeadline.lead.split(" ");
 
 export function Hero() {
   return (
@@ -79,11 +82,13 @@ export function Hero() {
       <div className={`${l.container} ${s.heroInner}`}>
         <div className={s.heroCopy}>
           <h1 {...intro("words", s.headline, 100)}>
-            <Word index={0}>Find</Word> <Word index={1}>what</Word> <Word index={2}>helps</Word>{" "}
-            <br className={s.headlineBreak} />
-            <Word index={3}>your</Word> <Word index={4}>child</Word>{" "}
+            {headlineWords.map((word, i) => (
+              <Fragment key={i}>
+                <Word index={i}>{word}</Word> {i === 2 && <br className={s.headlineBreak} />}
+              </Fragment>
+            ))}
             <strong>
-              <Word index={5}>bloom</Word>
+              <Word index={headlineWords.length}>{heroHeadline.emphasis}</Word>
             </strong>
           </h1>
           <p {...intro("rise", s.lead, 450)}>{heroLead}</p>

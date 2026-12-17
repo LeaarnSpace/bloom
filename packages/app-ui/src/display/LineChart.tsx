@@ -1,6 +1,7 @@
 "use client";
 
-import { ChartTable, count, tipPlace, useChartCursor, ValueGrid, yLabelChars } from "./chart-parts";
+import { formatCount } from "@bloom/core";
+import { ChartTable, tipPlace, useChartCursor, ValueGrid, yLabelChars } from "./chart-parts";
 import { labelIndexes, niceTicks, smoothPath } from "./chart-scale";
 import type { ChartTone } from "./TrendChart";
 import c from "./Chart.module.css";
@@ -52,7 +53,7 @@ export function LineChart({
   const summary =
     first && last
       ? `${title}, ${first.label} to ${last.label}: ` +
-        series.map((l, i) => `${l.label} ${count(totals[i]!)}`).join(", ") +
+        series.map((l, i) => `${l.label} ${formatCount(totals[i]!)}`).join(", ") +
         "."
       : `${title}: no data.`;
   const { active, plotProps } = useChartCursor(n, empty, (f) => Math.round(f * (n - 1)));
@@ -65,7 +66,7 @@ export function LineChart({
           <li key={l.key} className={s[l.tone]}>
             <span className={s.key} />
             {l.label}
-            <strong>{count(totals[i]!)}</strong>
+            <strong>{formatCount(totals[i]!)}</strong>
           </li>
         ))}
       </ul>
@@ -110,7 +111,7 @@ export function LineChart({
                   <span key={l.key} className={`${s.tipRow} ${s[l.tone]}`}>
                     <span className={s.key} />
                     {l.label}
-                    <strong>{count(l.values[active] ?? 0)}</strong>
+                    <strong>{formatCount(l.values[active] ?? 0)}</strong>
                   </span>
                 ))}
               </span>
@@ -135,7 +136,7 @@ export function LineChart({
 
       <span className="visually-hidden" aria-live="polite">
         {day && active !== null
-          ? `${day.label}: ` + series.map((l) => `${l.label} ${count(l.values[active] ?? 0)}`).join(", ")
+          ? `${day.label}: ` + series.map((l) => `${l.label} ${formatCount(l.values[active] ?? 0)}`).join(", ")
           : ""}
       </span>
 

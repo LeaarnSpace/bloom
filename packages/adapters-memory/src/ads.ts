@@ -94,6 +94,15 @@ function createMemoryAdStats(ads: Map<string, Ad>, counts: Map<string, AdDay & {
       }
       return totals;
     },
+    async totalsByAd(from, to) {
+      const totals = new Map<string, AdTotals>();
+      for (const { adId, date, impressions, clicks } of counts.values()) {
+        if (date < from || date > to) continue;
+        const t = totals.get(adId) ?? { impressions: 0, clicks: 0 };
+        totals.set(adId, { impressions: t.impressions + impressions, clicks: t.clicks + clicks });
+      }
+      return totals;
+    },
   };
 }
 

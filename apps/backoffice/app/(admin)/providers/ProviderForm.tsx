@@ -1,17 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
-import {
-  CATEGORIES,
-  PROVIDER_LIMITS,
-  type Location,
-  type Provider,
-  initialFormState,
-  type FormState,
-} from "@bloom/core";
-import { ButtonLink, Card, Notice, SelectField, SubmitButton, TextArea, TextField } from "@/ui";
+import { CATEGORIES, PROVIDER_LIMITS, type FormState, type Location, type Provider } from "@bloom/core";
+import { Card, SelectField, TextArea, TextField } from "@/ui";
+import { AdminForm, useAdminForm } from "../_components/AdminForm";
 import { StateAreaFields } from "../_components/StateAreaFields";
-import s from "../listings/listing.module.css";
+import s from "../_components/forms.module.css";
 
 export function ProviderForm({
   action,
@@ -25,35 +18,41 @@ export function ProviderForm({
   locations: Location[];
   cancelHref: string;
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
-  const e = state.errors ?? {};
-  const value = (name: keyof Provider) =>
-    state.values ? state.values[name] : (provider[name] as string | number | undefined)?.toString();
+  const { state, formAction, errors: e, value } = useAdminForm(action);
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} className={s.form} noValidate>
-      {state.message && <Notice tone="error">{state.message}</Notice>}
+    <AdminForm state={state} action={formAction} submitLabel="Save changes" cancelHref={cancelHref}>
       <Card>
         <div className={s.fields}>
           <TextField
             name="name"
             label="Business name"
-            defaultValue={value("name")}
+            defaultValue={value("name", provider.name)}
             maxLength={PROVIDER_LIMITS.name.max}
             error={e.name}
           />
           <TextArea
             name="description"
             label="Description"
-            defaultValue={value("description")}
+            defaultValue={value("description", provider.description)}
             rows={4}
             maxLength={PROVIDER_LIMITS.description.max}
             error={e.description}
           />
           <div className={s.row}>
-            <StateAreaFields locations={locations} state={value("city")} area={value("area")} errors={e} />
+            <StateAreaFields
+              locations={locations}
+              state={value("city", provider.city)}
+              area={value("area", provider.area)}
+              errors={e}
+            />
           </div>
-          <SelectField name="category" label="Main category" defaultValue={value("category") ?? ""} error={e.category}>
+          <SelectField
+            name="category"
+            label="Main category"
+            defaultValue={value("category", provider.category) ?? ""}
+            error={e.category}
+          >
             <option value="">Not set</option>
             {CATEGORIES.map((c) => (
               <option key={c.name} value={c.name}>
@@ -62,12 +61,18 @@ export function ProviderForm({
             ))}
           </SelectField>
           <div className={s.row}>
-            <TextField name="phone" label="Phone" type="tel" defaultValue={value("phone")} error={e.phone} />
+            <TextField
+              name="phone"
+              label="Phone"
+              type="tel"
+              defaultValue={value("phone", provider.phone)}
+              error={e.phone}
+            />
             <TextField
               name="whatsapp"
               label="WhatsApp (optional)"
               type="tel"
-              defaultValue={value("whatsapp")}
+              defaultValue={value("whatsapp", provider.whatsapp)}
               error={e.whatsapp}
             />
           </div>
@@ -76,14 +81,14 @@ export function ProviderForm({
               name="publicEmail"
               label="Public email (optional)"
               type="email"
-              defaultValue={value("publicEmail")}
+              defaultValue={value("publicEmail", provider.publicEmail)}
               error={e.publicEmail}
             />
             <TextField
               name="website"
               label="Website (optional)"
               type="url"
-              defaultValue={value("website")}
+              defaultValue={value("website", provider.website)}
               placeholder="https://"
               error={e.website}
             />
@@ -93,26 +98,20 @@ export function ProviderForm({
               name="yearsExperience"
               label="Years of experience"
               inputMode="numeric"
-              defaultValue={value("yearsExperience")}
+              defaultValue={value("yearsExperience", provider.yearsExperience)}
               error={e.yearsExperience}
             />
           </div>
           <TextArea
             name="experienceSummary"
             label="Experience summary (optional)"
-            defaultValue={value("experienceSummary")}
+            defaultValue={value("experienceSummary", provider.experienceSummary)}
             rows={3}
             maxLength={PROVIDER_LIMITS.experienceSummary.max}
             error={e.experienceSummary}
           />
         </div>
       </Card>
-      <div className={s.buttons}>
-        <SubmitButton>Save changes</SubmitButton>
-        <ButtonLink href={cancelHref} variant="secondary">
-          Cancel
-        </ButtonLink>
-      </div>
-    </form>
+    </AdminForm>
   );
 }

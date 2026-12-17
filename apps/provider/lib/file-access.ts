@@ -1,17 +1,28 @@
-import type { Provider, StoredFile } from "@bloom/core";
+import { providerUploads, type Provider, type StoredFile } from "@bloom/core";
 import { services } from "@/services";
 
+/** A file the provider may open, and whether it's a picture (logo or cover) rather than a document. */
+export interface OwnedFile {
+  file: StoredFile;
+  picture: boolean;
+}
+
 // A provider may open a file only if one of their records points to it.
-export async function ownsFile(provider: Provider, key: string): Promise<boolean> {
-  const own: (StoredFile | undefined)[] = [
-    provider.logo,
-    provider.safetyPolicy,
-    provider.cac?.certificate,
-    ...(provider.qualifications ?? []).map((q) => q.file),
-  ];
-  if (own.some((f) => f?.key === key)) return true;
-  const listings = await services.listings.listByProvider(provider.id);
-  if (listings.some((l) => l.cover?.key === key || l.priceList?.key === key)) return true;
-  const enquiries = await services.enquiries.listByProvider(provider.id);
-  return enquiries.some((e) => e.messages.some((m) => m.attachment?.key === key));
+// Cheapest first: the provider's own files (already loaded, no query), then
+// their listings, and their enquiries only when neither has it (attachments
+// sent in a chat, such as an old price list).
+export async function findOwnFile(provider: Provider, key: string): Promise<OwnedFile | null> {
+  const own = providerUploads(provider).find((f) => f.key === key);
+  if (own) return { file: own, picture: own === provider.logo };
+
+  for (const l of await services.listings.listByProvider(provider.id)) {
+    if (l.cover?.key === key) return { file: l.cover, picture: true };
+    if (l.priceList?.key === key) return { file: l.priceList, picture: false };
+  }
+
+  for (const e of await services.enquiries.listByProvider(provider.id)) {
+    const attachment = e.messages.find((m) => m.attachment?.key === key)?.attachment;
+    if (attachment) return { file: attachment, picture: false };
+  }
+  return null;
 }

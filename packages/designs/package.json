@@ -12,7 +12,10 @@
     "./honeypot": "./src/shared/Honeypot.tsx",
     "./menu": "./src/shared/menu/index.ts",
     "./warm-menu": "./src/warm/menu.ts",
-    "./content": "./src/shared/content.ts"
+    "./content": "./src/shared/content.ts",
+    "./a11y.module.css": "./src/shared/a11y.module.css",
+    "./clean/palette.module.css": "./src/clean/palette.module.css",
+    "./warm/palette.module.css": "./src/warm/palette.module.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

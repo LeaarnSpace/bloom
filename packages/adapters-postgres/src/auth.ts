@@ -1,7 +1,14 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
-import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
-  SIGN_IN_CODE_MINUTES,
+  CODE_DAY_MS,
+  MAX_ATTEMPTS,
+  MAX_CODES_PER_DAY,
+  RESEND_COOLDOWN_MS,
+  SIGN_IN_FAILURE_WINDOW_MS,
+  SIGN_IN_LOCKOUT_MS,
+  SESSION_TTL_MS,
+  SIGN_IN_CODE_TTL_MS as CODE_TTL_MS,
   canSignIn,
   type AuthService,
   type CodeSender,
@@ -12,11 +19,7 @@ import {
 import type { Database } from "./client";
 import { loginCodes, sessions, users } from "./schema";
 
-// Same rules as the memory store (adapters-memory/src/auth.ts).
-const CODE_TTL_MS = SIGN_IN_CODE_MINUTES * 60 * 1000;
-const RESEND_COOLDOWN_MS = 30 * 1000;
-const MAX_ATTEMPTS = 5;
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// Same rules as the memory store (adapters-memory/src/auth.ts); the limits live in core auth.ts.
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const keyOf = (id: Identifier) => `${id.kind}:${id.value}`;
@@ -44,20 +47,51 @@ export interface PostgresAuthOptions {
 export function createPostgresAuth(db: Database, { sender, adminIdentifiers = [] }: PostgresAuthOptions): AuthService {
   const column = (kind: Identifier["kind"]) => (kind === "email" ? users.email : users.phone);
 
+  const notLocked = (now: Date) => or(isNull(loginCodes.lockedUntil), lte(loginCodes.lockedUntil, now));
+
   // Checks and uses up a code in one statement, so two guesses at once can't
-  // both get through. A wrong guess still counts towards the limit.
+  // both get through. A wrong guess counts towards the code's limit and the
+  // identifier's; enough of those within the window lock it (core auth.ts).
   async function consumeCode(to: Identifier, code: string): Promise<boolean> {
     const id = keyOf(to);
+    const now = new Date();
     const [counted] = await db
       .update(loginCodes)
       .set({ attempts: sql`${loginCodes.attempts} + 1` })
       .where(
-        and(eq(loginCodes.identifier, id), gt(loginCodes.expiresAt, new Date()), lt(loginCodes.attempts, MAX_ATTEMPTS)),
+        and(
+          eq(loginCodes.identifier, id),
+          gt(loginCodes.expiresAt, now),
+          lt(loginCodes.attempts, MAX_ATTEMPTS),
+          notLocked(now),
+        ),
       )
       .returning({ codeHash: loginCodes.codeHash });
-    if (!counted || counted.codeHash !== sha256(code.trim())) return false;
+    if (!counted) return false;
+    if (counted.codeHash !== sha256(code.trim())) {
+      await recordFailure(id, now);
+      return false;
+    }
+    // A right code clears the counters with it.
     const used = await db.delete(loginCodes).where(eq(loginCodes.identifier, id)).returning();
     return used.length === 1;
+  }
+
+  // One more wrong guess in the window (a new window if the last has passed);
+  // the one that reaches MAX_ATTEMPTS locks the identifier and starts afresh.
+  async function recordFailure(id: string, now: Date) {
+    const windowStart = new Date(now.getTime() - SIGN_IN_FAILURE_WINDOW_MS);
+    const fresh = sql`(${loginCodes.failedSince} is null or ${loginCodes.failedSince} <= ${windowStart})`;
+    const failures = sql`(case when ${fresh} then 1 else ${loginCodes.failedAttempts} + 1 end)`;
+    const locks = sql`${failures} >= ${MAX_ATTEMPTS}`;
+    await db
+      .update(loginCodes)
+      .set({
+        failedAttempts: sql`case when ${locks} then 0 else ${failures} end`,
+        failedSince: sql`case when ${locks} then null when ${fresh} then ${now} else ${loginCodes.failedSince} end`,
+        lockedUntil: sql`case when ${locks} then ${new Date(now.getTime() + SIGN_IN_LOCKOUT_MS)} else ${loginCodes.lockedUntil} end`,
+      })
+      .where(eq(loginCodes.identifier, id));
   }
 
   async function findOrCreateUser(to: Identifier): Promise<UserRow> {
@@ -88,8 +122,11 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
     async requestCode(to) {
       const now = new Date();
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+      const dayStart = new Date(now.getTime() - CODE_DAY_MS);
+      const newDay = sql`${loginCodes.dayStarted} <= ${dayStart}`;
       // One row per identifier; a new code replaces the old one unless the
-      // last was sent within the cooldown.
+      // last was sent within the cooldown, the identifier is locked, or it has
+      // had its codes for the day. The wrong-guess counters carry over.
       const [stored] = await db
         .insert(loginCodes)
         .values({
@@ -98,6 +135,8 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
           expiresAt: new Date(now.getTime() + CODE_TTL_MS),
           sentAt: now,
           attempts: 0,
+          dayCount: 1,
+          dayStarted: now,
         })
         .onConflictDoUpdate({
           target: loginCodes.identifier,
@@ -106,11 +145,30 @@ export function createPostgresAuth(db: Database, { sender, adminIdentifiers = []
             expiresAt: sql`excluded.expires_at`,
             sentAt: sql`excluded.sent_at`,
             attempts: 0,
+            dayCount: sql`case when ${newDay} then 1 else ${loginCodes.dayCount} + 1 end`,
+            dayStarted: sql`case when ${newDay} then excluded.day_started else ${loginCodes.dayStarted} end`,
           },
-          setWhere: lt(loginCodes.sentAt, new Date(now.getTime() - RESEND_COOLDOWN_MS)),
+          setWhere: and(
+            lt(loginCodes.sentAt, new Date(now.getTime() - RESEND_COOLDOWN_MS)),
+            notLocked(now),
+            or(newDay, lt(loginCodes.dayCount, MAX_CODES_PER_DAY)),
+          ),
         })
         .returning({ identifier: loginCodes.identifier });
-      if (!stored) return { ok: false, reason: "rate_limited" };
+      if (!stored) {
+        const [row] = await db
+          .select({
+            lockedUntil: loginCodes.lockedUntil,
+            dayCount: loginCodes.dayCount,
+            dayStarted: loginCodes.dayStarted,
+          })
+          .from(loginCodes)
+          .where(eq(loginCodes.identifier, keyOf(to)));
+        const locked =
+          (row?.lockedUntil && row.lockedUntil > now) ||
+          (row && row.dayStarted > dayStart && row.dayCount >= MAX_CODES_PER_DAY);
+        return { ok: false, reason: locked ? "locked" : "rate_limited" };
+      }
       await sender.send(to, code);
       return { ok: true };
     },

@@ -1,44 +1,28 @@
 import type { ReactNode } from "react";
 import { trackAttrs } from "@bloom/tracking";
-import { ratingText } from "@/activities/lib/card";
-import { reportHref, type Contacts } from "@/activities/lib/contact";
+import * as Shared from "@/activities/components/DetailParts";
+import type { Contacts } from "@/activities/lib/contact";
 import { DETAIL_COPY as COPY } from "@/activities/lib/detail-copy";
 import type { ProviderCheck, ProviderSummary } from "@/activities/lib/detail";
-import { DoneIcon, WhatsAppIcon } from "@/events/components/icons";
-import { ExternalIcon, FlagIcon, PinIcon } from "@/events/designs/warm/icons";
-import t from "@/events/designs/warm/tokens.module.css";
+import { DoneIcon, WhatsAppIcon } from "@/site/components/icons";
+import { ExternalIcon, FlagIcon, PinIcon } from "@/site/designs/warm/icons";
+import t from "@/site/designs/warm/tokens.module.css";
 import s from "./detail.module.css";
 
 // What the activity and provider pages share.
 
 export const Rating = ({ rating }: { rating?: ProviderSummary["rating"] }) => (
-  <span className={rating && s.rating}>
-    {rating && "★ "}
-    {ratingText({ rating })}
-  </span>
+  <Shared.Rating rating={rating} className={s.rating} />
 );
 
 export const Place = ({ children }: { children: string }) => (
-  <span className={s.place}>
-    <PinIcon />
+  <Shared.Place icon={<PinIcon />} className={s.place}>
     {children}
-  </span>
+  </Shared.Place>
 );
 
 /** Their logo, or else their initials. */
-export function ProviderBadge({ provider: p, className }: { provider: ProviderSummary; className?: string }) {
-  return (
-    <span className={className} aria-hidden>
-      {p.logo ? (
-        // Logos come from the CDN already sized, so no next/image.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.logo.src} srcSet={p.logo.srcSet} sizes="7.5rem" alt="" />
-      ) : (
-        p.initials
-      )}
-    </span>
-  );
-}
+export const ProviderBadge = Shared.ProviderLogo;
 
 export const Verified = () => <span className={s.verified}>{COPY.verified}</span>;
 
@@ -100,20 +84,14 @@ export const Checks = ({ checks }: { checks: ProviderCheck[] }) => (
   </ul>
 );
 
-/** "Something not right…? Report a concern", when Bloom has an address to write to. */
-export function Report({ question, about }: { question: string; about: string }) {
-  const href = reportHref(about);
-  if (!href) return null;
-  return (
-    <p className={s.report}>
-      <FlagIcon />
-      {question}
-      <a href={href} className={s.reportLink}>
-        {COPY.report}
-      </a>
-    </p>
-  );
-}
+export const Report = ({ question, about }: { question: string; about: string }) => (
+  <Shared.Report
+    question={question}
+    about={about}
+    icon={<FlagIcon />}
+    classes={{ root: s.report, link: s.reportLink }}
+  />
+);
 
 /** A titled part of a page; `large` for the ones clean gives its big heading. */
 export function Section({

@@ -12,7 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --experimental-strip-types --disable-warning=ExperimentalWarning migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "node --experimental-strip-types --disable-warning=ExperimentalWarning seed.ts"
+    "db:seed": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./resolve-ts.mjs seed.ts"
   },
   "dependencies": {
     "@bloom/adapters-r2": "workspace:*",

@@ -2,19 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { AREA_NAME_MAX, stateLabel } from "@bloom/core";
-import { Button, ConfirmDialog, SubmitButton } from "@/ui";
+import { ActionStatus, Button, ConfirmDialog, SubmitButton } from "@/ui";
 import type { AreaFormState } from "./actions";
 import s from "./locations.module.css";
 
 type Save = (state: AreaFormState, formData: FormData) => Promise<AreaFormState>;
-
-function Status({ state }: { state: AreaFormState }) {
-  return (
-    <span role="status" className={state.error ? s.error : s.done}>
-      {state.error ?? state.done ?? ""}
-    </span>
-  );
-}
 
 // "Add a state": the states not listed yet.
 export function AddStateForm({ states, save }: { states: string[]; save: Save }) {
@@ -38,7 +30,7 @@ export function AddStateForm({ states, save }: { states: string[]; save: Save })
       <SubmitButton size="sm" variant="secondary">
         Add state
       </SubmitButton>
-      <Status state={state} />
+      <ActionStatus error={state.error} done={state.done} />
     </form>
   );
 }
@@ -71,7 +63,7 @@ export function AddAreaForm({ state: stateName, save }: { state: string; save: S
       <SubmitButton size="sm" variant="secondary">
         Add area
       </SubmitButton>
-      <Status state={state} />
+      <ActionStatus error={state.error} done={state.done} />
     </form>
   );
 }
@@ -120,13 +112,13 @@ export function AreaItem({
           <Button size="sm" variant="secondary" onClick={() => setEditing(false)}>
             Cancel
           </Button>
-          <Status state={state} />
+          <ActionStatus error={state.error} done={state.done} />
         </form>
       ) : (
         <>
           <span className={s.areaName}>{area}</span>
           <span className={s.areaActions}>
-            <Status state={state} />
+            <ActionStatus error={state.error} done={state.done} />
             <Button size="sm" variant="link" onClick={startEditing} aria-label={`Edit ${area}`}>
               Edit
             </Button>

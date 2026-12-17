@@ -10,6 +10,7 @@ import {
   type ListingStep,
   type Provider,
   listingCategories,
+  formatCount,
 } from "@bloom/core";
 import { formatMoney } from "@bloom/app-ui";
 import type { ReactNode } from "react";
@@ -23,6 +24,7 @@ import {
   durationOptions,
 } from "@/lib/options";
 import { blankListing } from "@/lib/listing-view";
+import { fileUrl } from "@/lib/uploads";
 import { AudienceForm, BasicsForm, PriceForm, ScheduleForm } from "./StepForms";
 import { StepFrame } from "./StepFrame";
 
@@ -78,7 +80,7 @@ async function form(step: ListingStep, listing: Listing | null, input: ListingIn
             tags: (input.tags ?? []).join(", "),
             description: input.description,
             websiteUrl: input.websiteUrl ?? "",
-            cover: input.cover?.name,
+            cover: input.cover && { name: input.cover.name, src: fileUrl(input.cover) },
           }}
         />
       );
@@ -137,7 +139,7 @@ async function form(step: ListingStep, listing: Listing | null, input: ListingIn
           bases={PRICE_BASIS_OPTIONS}
           initial={{
             priceBasis: input.priceBasis ?? "",
-            price: input.price ? input.price.amount.toLocaleString("en-NG") : "",
+            price: input.price ? formatCount(input.price.amount) : "",
             inclusions: input.inclusions ?? [],
             extraCosts: (input.extraCosts ?? []).map((x) => ({ label: x.label, amount: formatMoney(x.amount) })),
             priceList: input.priceList?.name,

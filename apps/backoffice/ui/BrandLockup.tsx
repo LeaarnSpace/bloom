@@ -1,3 +1,4 @@
+import { cx } from "@bloom/core";
 import { BACK_OFFICE_RED } from "@bloom/brand-icon/icon-svg";
 import { BloomIcon } from "@bloom/brand-icon/logo";
 import s from "./BrandLockup.module.css";
@@ -18,7 +19,7 @@ export function BrandLockup({
   className?: string;
 }) {
   return (
-    <span className={[s.lockup, s[tone], className].filter(Boolean).join(" ")}>
+    <span className={cx(s.lockup, s[tone], className)}>
       <BloomIcon colour={BACK_OFFICE_RED} className={s.icon} />
       <span className={s.words}>
         <span className={s.name}>Bloom</span>

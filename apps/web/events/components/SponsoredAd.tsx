@@ -1,6 +1,6 @@
 import { adViewUrl, type ShownAd } from "@/events/lib/ad-urls";
 import { AdView } from "./AdView";
-import { InfoIcon } from "./icons";
+import { InfoIcon } from "@/site/components/icons";
 import s from "./SponsoredAd.module.css";
 
 // Today's sponsored ad, right under the Spotlight cards, the same on both

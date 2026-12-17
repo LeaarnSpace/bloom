@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatNaira } from "@bloom/core";
 import { PRICE_RANGE, priceRangeLabel } from "@/events/lib/params";
-import s from "./filters.module.css";
+import s from "@/site/designs/warm/filters.module.css";
 
 const { min: LOW, max: HIGH, step: STEP } = PRICE_RANGE;
 

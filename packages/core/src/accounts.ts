@@ -283,11 +283,8 @@ async function anonymiseProvider(services: AccountServices, providerId: string) 
   if (!provider) return;
   await services.providers.anonymise(providerId);
   const withFiles = listings.filter((l) => listingUploads(l).length);
-  await Promise.all(
-    withFiles.map(({ id, providerId: _p, status: _s, createdAt: _c, updatedAt: _u, ...input }) =>
-      services.listings.update(id, { ...input, cover: undefined, priceList: undefined }),
-    ),
-  );
+  // Not an edit: approved listings stay approved (listingFilesRemoved).
+  await Promise.all(withFiles.map((l) => services.listings.removeFiles(l.id)));
   const files = [...providerUploads(provider), ...withFiles.flatMap(listingUploads)];
   await Promise.all(files.map((f) => removeUpload(services, f)));
 }

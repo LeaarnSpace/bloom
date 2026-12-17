@@ -1,4 +1,14 @@
-import { addDays, hasEnded, isoWeekday, type BloomEvent, type EventInput } from "@bloom/core";
+import {
+  addDays,
+  EVENT_CARD_FIELDS,
+  EVENT_STATUSES,
+  hasEnded,
+  isoWeekday,
+  searchEvents,
+  toEventCard,
+  type BloomEvent,
+  type EventInput,
+} from "@bloom/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryEventServices } from "./events";
 import { seedWhatsOnEvents } from "./events-seed";
@@ -43,19 +53,16 @@ describe("memory events", () => {
     const pending = await events.create(input(), { source: "organiser", submitterEmail: "a@example.com" });
     expect(pending).toMatchObject({ status: "pending", slug: "little-splash-saturdays", source: "organiser" });
 
-    const range = { from: TODAY, to: addDays(TODAY, 13) };
-    expect((await events.search(range)).total).toBe(0);
     expect(await events.upcoming(TODAY)).toEqual([]);
     expect(await events.getBySlug(pending.slug, TODAY)).toBeNull();
 
     await events.review(pending.id, { status: "approved" });
-    expect((await events.search(range)).occurrences.map((o) => o.date)).toEqual(["2026-12-12", "2026-12-19"]);
-    expect(await events.datesWithEvents(range)).toEqual(["2026-12-12", "2026-12-19"]);
+    expect((await events.upcoming(TODAY)).map((e) => e.id)).toEqual([pending.id]);
     expect((await events.getBySlug(pending.slug, TODAY, 3))?.dates).toEqual(["2026-12-12", "2026-12-19", "2026-12-26"]);
 
     await events.remove(pending.id, "Cancelled");
     expect(await events.getById(pending.id)).toMatchObject({ status: "removed", reviewNote: "Cancelled" });
-    expect((await events.search(range)).total).toBe(0);
+    expect(await events.upcoming(TODAY)).toEqual([]);
   });
 
   it("lists upcoming events: one-offs from today, repeating ones not yet over", async () => {
@@ -68,34 +75,6 @@ describe("memory events", () => {
     );
     expect((await events.upcoming(TODAY)).map((e) => e.title)).toEqual(["Today", "Open weekly", "Camp"]);
     expect(created.map((e) => e.id)).toEqual(["1", "2", "3", "4", "5"]);
-  });
-
-  it("filters, sorts and pages like the database search", async () => {
-    const { events } = await withApproved(
-      input({ title: "Cheap", price: 1_000, repeats: "none", startDate: "2026-12-12" }),
-      input({ title: "Dear", price: 9_000, repeats: "none", startDate: "2026-12-11" }),
-      input({
-        title: "Tiered",
-        price: 0,
-        repeats: "none",
-        startDate: "2026-12-13",
-        priceTiers: [
-          { name: "Regular", price: 4_000 },
-          { name: "VIP", price: 20_000 },
-        ],
-      }),
-    );
-    const range = { from: TODAY, to: addDays(TODAY, 6) };
-    const titles = async (q: object) => (await events.search({ ...range, ...q })).occurrences.map((o) => o.event.title);
-
-    expect(await titles({})).toEqual(["Dear", "Cheap", "Tiered"]);
-    expect(await titles({ sort: "price_asc" })).toEqual(["Cheap", "Tiered", "Dear"]);
-    expect(await titles({ priceMin: 15_000 })).toEqual(["Tiered"]);
-    expect(await titles({ weekdays: [6, 7] })).toEqual(["Cheap", "Tiered"]);
-    expect(await titles({ text: "dear" })).toEqual(["Dear"]);
-    const page = await events.search({ ...range, limit: 1, offset: 1 });
-    expect(page.total).toBe(3);
-    expect(page.occurrences.map((o) => o.event.title)).toEqual(["Cheap"]);
   });
 
   it("keeps a tiered event's price at its cheapest tier", async () => {
@@ -179,14 +158,16 @@ describe("demo What's on events", () => {
 
   it.each(days)("always has events this week, this weekend and this month (%s)", async (today) => {
     const { events } = createMemoryEventServices(seedWhatsOnEvents(today));
+    const upcoming = await events.upcoming(today);
+    const total = (range: { from: string; to: string }) => searchEvents(upcoming, range).total;
     const weekendStart = addDays(today, (6 - isoWeekday(today) + 7) % 7);
     const weekend =
       isoWeekday(today) === 7 ? { from: today, to: today } : { from: weekendStart, to: addDays(weekendStart, 1) };
 
-    expect((await events.search({ from: today, to: today })).total).toBeGreaterThan(0);
-    expect((await events.search({ from: today, to: addDays(today, 6) })).total).toBeGreaterThan(10);
-    expect((await events.search(weekend)).total).toBeGreaterThan(3);
-    expect((await events.upcoming(today)).length).toBeGreaterThanOrEqual(28);
+    expect(total({ from: today, to: today })).toBeGreaterThan(0);
+    expect(total({ from: today, to: addDays(today, 6) })).toBeGreaterThan(10);
+    expect(total(weekend)).toBeGreaterThan(3);
+    expect(upcoming.length).toBeGreaterThanOrEqual(28);
   });
 
   it("has unique slugs and ids, both cities, online and spotlight events, and some not on the site", () => {
@@ -204,5 +185,63 @@ describe("demo What's on events", () => {
 
     expect(seed.filter((e) => e.status === "approved" && hasEnded(e, TODAY)).length).toBeGreaterThan(0);
     expect(new Set(seed.map((e) => e.status))).toEqual(new Set(["approved", "pending", "rejected", "removed"]));
+  });
+});
+
+describe("memory events, bulk reads", () => {
+  const seeded = () => createMemoryEventServices(seedWhatsOnEvents(TODAY)).events;
+
+  it("gives upcoming events as cards, without the page-only and private fields", async () => {
+    const events = seeded();
+    const full = await events.upcoming(TODAY);
+    const cards = await events.upcomingCards(TODAY);
+    expect(cards).toEqual(full.map(toEventCard));
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(Object.keys(card).every((k) => (EVENT_CARD_FIELDS as readonly string[]).includes(k))).toBe(true);
+      expect(Object.values(card)).not.toContain(undefined);
+    }
+  });
+
+  it("lists several statuses at once, as one listByStatus each would", async () => {
+    const events = seeded();
+    const statuses = ["removed", "pending", "approved"] as const;
+    const one = (await Promise.all(statuses.map((st) => events.listByStatus(st)))).flat();
+    expect(await events.listByStatuses(statuses)).toEqual(one);
+    expect(await events.listByStatuses(["pending", "pending"])).toEqual(await events.listByStatus("pending"));
+    expect(await events.listByStatuses([])).toEqual([]);
+  });
+
+  it("counts every status, and gives an overview of every event oldest first", async () => {
+    const events = seeded();
+    const all = (await Promise.all(EVENT_STATUSES.map((st) => events.listByStatus(st)))).flat();
+    const counts = await events.countByStatus();
+    for (const st of EVENT_STATUSES) expect(counts[st]).toBe(all.filter((e) => e.status === st).length);
+
+    const overview = await events.listOverview();
+    expect(overview).toHaveLength(all.length);
+    const byId = new Map(all.map((e) => [e.id, e]));
+    for (const o of overview) {
+      const e = byId.get(o.id)!;
+      expect(o).toEqual({
+        id: e.id,
+        status: e.status,
+        createdAt: e.createdAt,
+        startDate: e.startDate,
+        repeats: e.repeats,
+        ...(e.repeatUntil && { repeatUntil: e.repeatUntil }),
+        ...(e.days && { days: e.days }),
+      });
+      // Enough to tell past from current.
+      expect(hasEnded(o, TODAY)).toBe(hasEnded(e, TODAY));
+    }
+    const created = overview.map((o) => o.createdAt);
+    expect(created).toEqual([...created].sort());
+  });
+
+  it("counts zero for statuses with no events", async () => {
+    const { events } = createMemoryEventServices([]);
+    expect(await events.countByStatus()).toEqual({ pending: 0, approved: 0, rejected: 0, removed: 0 });
+    expect(await events.listOverview()).toEqual([]);
   });
 });

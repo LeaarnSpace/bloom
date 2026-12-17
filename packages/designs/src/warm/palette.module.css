@@ -1,0 +1,12 @@
+/* Warm's colours, the same on the home page and What's on. A page composes
+   `palette` and names them for its own use (--ink: var(--warm-ink)). */
+.palette {
+  --warm-page: #fffbe8;
+  --warm-surface: #fffcee;
+  --warm-ink: #0e1b34;
+  --warm-muted: #4a4d6a;
+  --warm-sky: #b4dcf1;
+  --warm-butter: #faeeae;
+  --warm-marigold: #fae784;
+  --warm-endorsement: #004bad;
+}

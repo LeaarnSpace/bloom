@@ -1,9 +1,9 @@
+import { cx } from "@bloom/core";
 import { trackAttrs } from "@bloom/tracking";
 import type { Contacts } from "@/activities/lib/contact";
 import { DETAIL_COPY } from "@/activities/lib/detail-copy";
-import { ExternalIcon } from "@/events/components/icons";
-import t from "@/events/designs/clean/tokens.module.css";
-import { cx } from "@/events/lib/cx";
+import { ExternalIcon } from "@/site/components/icons";
+import t from "@/site/designs/clean/tokens.module.css";
 import s from "./detail.module.css";
 
 /** The ways to reach a provider, each only when they gave it; the first is the main button. */

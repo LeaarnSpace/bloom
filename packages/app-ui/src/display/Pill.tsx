@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cx } from "@bloom/core";
 import s from "./Display.module.css";
 
 // Figma "Pill": 11px semibold on a tinted capsule (status chips, plan badges).
@@ -27,9 +28,5 @@ export function Pill({
   density?: PillDensity;
   children: ReactNode;
 }) {
-  return (
-    <span className={[s.pill, s[`pill_${tone}`], density === "compact" && s.pill_compact].filter(Boolean).join(" ")}>
-      {children}
-    </span>
-  );
+  return <span className={cx(s.pill, s[`pill_${tone}`], density === "compact" && s.pill_compact)}>{children}</span>;
 }

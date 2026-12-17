@@ -14,21 +14,8 @@ import {
 } from "@/lib/event-labels";
 import { formatDate } from "@/lib/format";
 import { eventServices } from "@/services";
-import {
-  Badge,
-  ButtonLink,
-  NavIcon,
-  DataTable,
-  EmptyState,
-  FilterTabs,
-  Notice,
-  PageBody,
-  PageHeader,
-  RowTitle,
-  SearchForm,
-  StatusBadge,
-  type Column,
-} from "@/ui";
+import { Badge, ButtonLink, NavIcon, RowTitle, StatusBadge, type Column } from "@/ui";
+import { ListPage } from "../_components/ListPage";
 import s from "../lists.module.css";
 
 export const metadata: Metadata = { title: "Events · Bloom back office" };
@@ -47,14 +34,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const q = firstParam(params.q)?.trim() || undefined;
 
   const { events, eventReports } = eventServices();
-  // One query per status (each oldest first), plus open report counts.
-  const [groups, openReports] = await Promise.all([
-    Promise.all(EVENT_STATUSES.map((st) => events.listByStatus(st))),
-    eventReports.openCounts(),
-  ]);
-  const searched = groups
-    .flat()
-    .filter((e) => matchesQuery(q, [e.title, e.organiserName, e.summary, e.area, e.state, e.genre, e.venueName]));
+  // Every status in one read (grouped by status, each oldest first), plus open report counts.
+  const [all, openReports] = await Promise.all([events.listByStatuses(EVENT_STATUSES), eventReports.openCounts()]);
+  const searched = all.filter((e) =>
+    matchesQuery(q, [e.title, e.organiserName, e.summary, e.area, e.state, e.genre, e.venueName]),
+  );
   const today = platformToday();
   const { current, past } = splitPast(searched, today);
   const ended = new Set(past.map((e) => e.id));
@@ -128,69 +112,52 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   ];
 
   return (
-    <>
-      <PageHeader
-        eyebrow="What’s on"
-        title="Events"
-        description="Events from organisers, the team and imports wait here until approved. Only approved events are on bloom.ng/events."
-        actions={
-          <>
-            <ButtonLink href="/events/import" variant="secondary">
-              <NavIcon name="upload" size={16} />
-              Import
-            </ButtonLink>
-            <ButtonLink href="/events/new">+ Add event</ButtonLink>
-          </>
-        }
-      >
-        <FilterTabs
-          label="Filter by status"
-          tabs={EVENT_VIEW_TABS.map((st) => ({
-            href: href(st),
-            label: EVENT_VIEW_LABELS[st],
-            count: counts[st] ?? 0,
-            current: st === status,
-          }))}
-        />
-      </PageHeader>
-      <PageBody>
-        {deleted && <Notice tone="success">Deleted “{deleted}”.</Notice>}
-        <SearchForm
-          label="Search events"
-          placeholder="Title, organiser, area or genre"
-          defaultValue={q}
-          keep={{ status }}
-        />
-        {shown.length === 0 ? (
-          <EmptyState
-            title={
-              q
-                ? "No events match your search"
-                : status === "pending"
-                  ? "No events waiting for review"
-                  : status === "past"
-                    ? "No past events"
-                    : "No events here yet"
-            }
-          >
-            {q
-              ? "Try another word."
-              : status === "pending"
-                ? "New events from organisers and imports will appear here."
-                : status === "past"
-                  ? "Events move here, from every tab, once their last day has gone. They stay off the site."
-                  : undefined}
-          </EmptyState>
-        ) : (
-          <DataTable
-            caption={`${EVENT_VIEW_LABELS[status]} events${q ? ` matching “${q}”` : ""}, ${shown.length} shown`}
-            columns={columns}
-            rows={shown}
-            rowKey={(e) => e.id}
-            rowHref={(e) => `/events/${e.id}`}
-          />
-        )}
-      </PageBody>
-    </>
+    <ListPage
+      eyebrow="What’s on"
+      title="Events"
+      description="Events from organisers, the team and imports wait here until approved. Only approved events are on bloom.ng/events."
+      actions={
+        <>
+          <ButtonLink href="/events/import" variant="secondary">
+            <NavIcon name="upload" size={16} />
+            Import
+          </ButtonLink>
+          <ButtonLink href="/events/new">+ Add event</ButtonLink>
+        </>
+      }
+      views={EVENT_VIEW_TABS}
+      view={status}
+      viewLabel={(st) => EVENT_VIEW_LABELS[st]}
+      viewCount={(st) => counts[st] ?? 0}
+      viewHref={href}
+      deleted={deleted}
+      searchLabel="Search events"
+      searchPlaceholder="Title, organiser, area or genre"
+      q={q}
+      keep={{ status }}
+      emptyTitle={
+        q
+          ? "No events match your search"
+          : status === "pending"
+            ? "No events waiting for review"
+            : status === "past"
+              ? "No past events"
+              : "No events here yet"
+      }
+      emptyText={
+        q
+          ? "Try another word."
+          : status === "pending"
+            ? "New events from organisers and imports will appear here."
+            : status === "past"
+              ? "Events move here, from every tab, once their last day has gone. They stay off the site."
+              : undefined
+      }
+      noun="events"
+      columns={columns}
+      rows={shown}
+      rowKey={(e) => e.id}
+      rowHref={(e) => `/events/${e.id}`}
+    />
   );
 }

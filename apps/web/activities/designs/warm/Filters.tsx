@@ -11,24 +11,25 @@ import {
   WEEKDAYS,
 } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
-import { KeepFields } from "@/activities/components/KeepFields";
 import { FILTER_COPY } from "@/activities/lib/copy";
 import {
+  type ActivityParams,
   ageLabel,
   clearFiltersHref,
   filterChips,
   href,
+  keptFields,
   PRICE_RANGE,
-  type ActivityParams,
 } from "@/activities/lib/params";
-import { FilterForm } from "@/events/components/FilterForm";
-import { FiltersButton as SheetButton, WIDE } from "@/events/components/FilterSheet";
-import { CloseIcon } from "@/events/components/icons";
-import { ListingLink } from "@/events/components/ListingLink";
-import s from "@/events/designs/warm/filters.module.css";
-import { FilterIcon } from "@/events/designs/warm/icons";
-import t from "@/events/designs/warm/tokens.module.css";
+import { FilterForm } from "@/site/components/FilterForm";
+import { FiltersButton as SheetButton, WIDE } from "@/site/components/FilterSheet";
+import { CloseIcon } from "@/site/components/icons";
+import { ListingLink } from "@/site/components/ListingLink";
+import s from "@/site/designs/warm/filters.module.css";
+import { FilterIcon } from "@/site/designs/warm/icons";
+import t from "@/site/designs/warm/tokens.module.css";
 import own from "./activities.module.css";
+import { HiddenFields } from "@/site/components/HiddenFields";
 
 // "Filter panel" (Figma 703:15813), in the What's on panel's look: beside the
 // results on wide screens, where every change applies straight away, and a
@@ -59,7 +60,7 @@ export function Filters({ params: p, areas }: { params: ActivityParams; areas: s
       className={`${s.panel} ${own.filters}`}
       aria-label="Filters"
     >
-      <KeepFields params={p} omit={["age", "season", "area", "format", "day", "max"]} />
+      <HiddenFields fields={keptFields(p, ["age", "season", "area", "format", "day", "max"])} />
       <div className={s.top}>
         <button
           type="button"

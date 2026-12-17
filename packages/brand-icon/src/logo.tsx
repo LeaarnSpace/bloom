@@ -1,5 +1,9 @@
+/// <reference types="next/image-types/global" />
 import type { CSSProperties } from "react";
-import { BLOOM_ICON_SRC, BLOOM_ICON_SVG, croppedIconSvg, iconSrc, solidIconSvg } from "./icon-svg";
+import { BLOOM_ICON_SVG, croppedIconSvg, iconSrc, solidIconSvg } from "./icon-svg";
+// BLOOM_ICON_SVG as a file: Next serves it at a hashed address, cached for a
+// year, instead of a 9 KB data URL in every page (twice: header and phone menu).
+import bloomIcon from "./bloom-icon.svg";
 
 // The Bloom logo (Figma "Bloom-Gradient-Logo-Black-Wordmark-Transparent-BG",
 // 2842:39825): the gradient icon, then "Bloom" in Manrope Bold. Figma draws it
@@ -39,9 +43,9 @@ export function BloomLogo({
       }}
     >
       {/* The icon square is as tall as the logo; the word sits right after it. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- an inline SVG data URL, nothing to optimise */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- an SVG, nothing to optimise */}
       <img
-        src={colour ? iconSrc(solidIconSvg(colour)) : BLOOM_ICON_SRC}
+        src={colour ? iconSrc(solidIconSvg(colour)) : bloomIcon.src}
         alt=""
         width={100}
         height={100}

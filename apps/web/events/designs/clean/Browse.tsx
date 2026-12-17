@@ -1,28 +1,28 @@
 "use client";
 
 import { DayStrip, QuickViews } from "@/events/components/BrowseNav";
-import busy from "@/events/components/busy.module.css";
+import busy from "@/site/components/busy.module.css";
 import { DatePicker } from "@/events/components/DatePicker";
-import a11y from "@/events/components/a11y.module.css";
-import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/events/components/icons";
-import { ListingLink } from "@/events/components/ListingLink";
+import a11y from "@bloom/designs/a11y.module.css";
+import { CloseIcon, DoneIcon, SearchIcon, ShareIcon } from "@/site/components/icons";
+import { ListingLink } from "@/site/components/ListingLink";
 import { SearchForm } from "@/events/components/SearchForm";
 import { LoadMore } from "@/events/components/LoadMore";
 import { SharePeriod } from "@/events/components/SharePeriod";
-import { SortMenu } from "@/events/components/SortMenu";
 import { SponsoredAd } from "@/events/components/SponsoredAd";
 import { useListing, type ListingSeed } from "@/events/components/useListing";
 import type { ShownAd } from "@/events/lib/ad-urls";
-import { BROWSE_COPY, emptyCopy, LAYOUTS, viewLabel } from "@/events/lib/browse";
+import { BROWSE_COPY, emptyActions, emptyCopy, LAYOUTS, nextLink, viewLabel } from "@/events/lib/browse";
 import { DEFAULT_VIEW } from "@/events/lib/dates";
 import { clearFiltersHref, plural, stateOf, type Listing, type ResultGroup } from "@/events/lib/listing";
-import { activeChips, activeFilterCount, href, toSearch, type ListingParams } from "@/events/lib/params";
+import { activeChips, activeFilterCount, type ListingParams, sortChoice, toSearch } from "@/events/lib/params";
 import { withBase } from "@/events/lib/paths";
 import { EventCard } from "./EventCard";
 import { Filters, FiltersButton } from "./Filters";
-import s from "./landing.module.css";
+import s from "@/site/designs/clean/landing.module.css";
 import { RoundupForm } from "./RoundupForm";
-import t from "./tokens.module.css";
+import t from "@/site/designs/clean/tokens.module.css";
+import { SortSelect } from "@/site/components/SortSelect";
 
 // The clean What's on page below the header. The server draws the first view;
 // every other date and filter view is worked out in the browser (useListing). Figma:
@@ -108,7 +108,7 @@ function EventsHero({ params, listing }: { params: ListingParams; listing: Listi
                   <>
                     <DoneIcon className={s.check} />
                     <span className={s.pickIcon}>▦&nbsp;&nbsp;</span>
-                    Pick a date
+                    {BROWSE_COPY.pickDate}
                   </>
                 }
               />
@@ -137,7 +137,7 @@ function SearchHeading({ params, listing }: { params: ListingParams; listing: Li
         <input id="results-search" name="q" type="search" defaultValue={params.text} autoComplete="off" />
       </SearchForm>
       <p className={t.eyebrow}>SEARCH RESULTS</p>
-      <h2 className={s.searchTitle}>Results for “{params.text}”</h2>
+      <h2 className={s.searchTitle}>{BROWSE_COPY.resultsFor(params.text!)}</h2>
       <p className={s.searchLead}>
         {listing.total === 1 ? "1 event matches" : `${listing.total} events match`} your search.
       </p>
@@ -165,6 +165,7 @@ function Results({
 }) {
   // The search term is in the page title, so it isn't a chip.
   const chips = activeChips({ ...params, text: undefined }, viewLabel(params, listing));
+  const next = nextLink(params, listing);
   return (
     <div className={`${s.resultsColumn} ${working ? busy.busy : ""}`} aria-busy={working || undefined}>
       <div className={s.toolbar}>
@@ -180,21 +181,21 @@ function Results({
             ))}
             <li>
               <ListingLink href={clearFiltersHref(params)} className={s.clearAll}>
-                Clear all
+                {BROWSE_COPY.clearAll}
               </ListingLink>
             </li>
           </ul>
         )}
         <div className={s.toolbarButtons}>
           <FiltersButton active={activeFilterCount(params)} />
-          <SortMenu params={params} classes={{ form: s.sortForm, label: s.sort }} />
+          <SortSelect {...sortChoice(params)} classes={{ form: s.sortForm, label: s.sort }} />
         </div>
       </div>
 
       {listing.spotlight.length > 0 && (
         <section className={s.group} aria-labelledby="spotlight">
           <h2 id="spotlight" className={`${s.groupTitle} ${s.spotlightTitle}`}>
-            Spotlight
+            {BROWSE_COPY.spotlight}
           </h2>
           {listing.spotlight.map((o) => (
             <EventCard key={`${o.event.id}-${o.date}`} occurrence={o} spotlight />
@@ -222,13 +223,10 @@ function Results({
 
       {listing.total === 0 && <Empty params={params} listing={listing} ad={listing.spotlight.length > 0 ? null : ad} />}
 
-      {!more && listing.total > 0 && listing.plan.next && (
+      {!more && listing.total > 0 && next && (
         <div className={s.more}>
-          <ListingLink
-            href={href(params, { view: listing.plan.next.view, date: listing.plan.next.from })}
-            className={`${t.buttonSecondary} ${s.moreButton}`}
-          >
-            {listing.plan.next.label}
+          <ListingLink href={next.href} className={`${t.buttonSecondary} ${s.moreButton}`}>
+            {next.label}
           </ListingLink>
         </div>
       )}
@@ -238,12 +236,13 @@ function Results({
 
 function Empty({ params, listing, ad }: { params: ListingParams; listing: Listing; ad: ShownAd | null }) {
   const when = listing.plan.titleEnd;
-  const { title, lead, filtered } = emptyCopy(params, listing);
+  const { title, lead } = emptyCopy(params, listing);
+  const { buttons, suggestions } = emptyActions(params, listing);
   return (
     <>
       <section className={s.empty} aria-labelledby="empty-title">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={withBase("/empty-state.png")} alt="" width={206} height={176} className={s.emptyArt} />
+        <img src={withBase("/empty-state.webp")} alt="" width={206} height={176} className={s.emptyArt} />
         {/* Phones draw a round search mark instead (1947:33447). */}
         <span className={s.emptyMark} aria-hidden>
           <SearchIcon />
@@ -253,22 +252,17 @@ function Empty({ params, listing, ad }: { params: ListingParams; listing: Listin
         </h2>
         <p className={s.emptyLead}>{lead}</p>
         <div className={s.emptyActions}>
-          {filtered && (
-            <ListingLink href={clearFiltersHref(params)} className={t.button}>
-              Clear all filters
+          {buttons.map((b) => (
+            <ListingLink key={b.label} href={b.href} className={b.primary ? t.button : t.buttonSecondary}>
+              {b.label}
             </ListingLink>
-          )}
-          {params.view !== "month" && (
-            <ListingLink href={href(params, { view: "month", date: undefined })} className={t.buttonSecondary}>
-              Show this month
-            </ListingLink>
-          )}
+          ))}
         </div>
-        {listing.empty && listing.empty.suggestions.length > 0 && (
+        {suggestions.length > 0 && (
           <>
             <hr className={s.emptyRule} />
             <ul className={s.suggestions} aria-label="Suggestions">
-              {listing.empty.suggestions.map((sg) => (
+              {suggestions.map((sg) => (
                 <li key={sg.label}>
                   <ListingLink href={sg.href} className={`${t.chip} ${s.suggestion}`}>
                     {sg.label}
@@ -283,7 +277,7 @@ function Empty({ params, listing, ad }: { params: ListingParams; listing: Listin
       {listing.empty && listing.empty.popular.length > 0 && (
         <section className={s.group} aria-labelledby="popular">
           <h2 id="popular" className={s.groupTitle}>
-            Popular {when} in {stateOf(params, listing.places)}
+            {BROWSE_COPY.popular(when, stateOf(params, listing.places))}
           </h2>
           {listing.empty.popular.map((o) => (
             <EventCard key={`${o.event.id}-${o.date}`} occurrence={o} />

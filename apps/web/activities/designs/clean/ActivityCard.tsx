@@ -5,9 +5,9 @@ import { ShareActivity } from "@/activities/components/ShareActivity";
 import { ratingText, type ActivityCard as Activity } from "@/activities/lib/card";
 import { basisText } from "@/activities/lib/detail-copy";
 import { activityHref } from "@/activities/lib/paths";
-import { BookmarkIcon, PinIcon, ShareIcon } from "@/events/components/icons";
-import { SaveButton } from "@/events/components/SaveButton";
-import t from "@/events/designs/clean/tokens.module.css";
+import { BookmarkIcon, PinIcon, ShareIcon } from "@/site/components/icons";
+import { SaveButton } from "@/site/components/SaveButton";
+import t from "@/site/designs/clean/tokens.module.css";
 import s from "./card.module.css";
 
 // "Activity card" (424:80), 397 × 457. On phones the same parts are laid out

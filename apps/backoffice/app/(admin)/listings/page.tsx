@@ -3,22 +3,11 @@ import Link from "next/link";
 import { categoryShortName, firstParam, listingCategories, type Listing } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { allListings, allProviders, countByStatus, matchesQuery, queueOrder } from "@/lib/data";
+import { adminFileUrl } from "@/lib/files";
 import { formatDate, formatMoney } from "@/lib/format";
 import { LISTING_STATUS_TABS, parseListingStatus, STATUS_LABELS } from "@/lib/review";
-import {
-  Badge,
-  ButtonLink,
-  DataTable,
-  EmptyState,
-  FilterTabs,
-  Notice,
-  PageBody,
-  PageHeader,
-  RowTitle,
-  SearchForm,
-  StatusBadge,
-  type Column,
-} from "@/ui";
+import { Badge, ButtonLink, RowTitle, StatusBadge, type Column } from "@/ui";
+import { ListPage } from "../_components/ListPage";
 import s from "../lists.module.css";
 
 export const metadata: Metadata = { title: "Listings · Bloom back office" };
@@ -59,7 +48,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
           href={`/listings/${encodeURIComponent(l.id)}`}
           title={l.title}
           subtitle={`${categoryLabel(l)} · ${l.city}`}
-          imageSrc={l.imageUrl}
+          imageSrc={l.imageUrl || (l.cover && adminFileUrl(l.cover, 80))}
           shape="square"
         />
       ),
@@ -94,53 +83,36 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   ];
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Listings"
-        title="Listings"
-        description="New listings and every edit wait here until approved. Only approved listings are public."
-        actions={<ButtonLink href="/listings/new">+ Add listing</ButtonLink>}
-      >
-        <FilterTabs
-          label="Filter by status"
-          tabs={[...LISTING_STATUS_TABS, "all" as const].map((st) => ({
-            href: href(st),
-            label: st === "all" ? "All" : STATUS_LABELS[st],
-            count: counts[st] ?? 0,
-            current: st === status,
-          }))}
-        />
-      </PageHeader>
-      <PageBody>
-        {deleted && <Notice tone="success">Deleted “{deleted}”.</Notice>}
-        <SearchForm
-          label="Search listings"
-          placeholder="Title, category, city or provider"
-          defaultValue={q}
-          keep={{ status }}
-        />
-        {shown.length === 0 ? (
-          <EmptyState
-            title={
-              q
-                ? "No listings match your search"
-                : status === "pending"
-                  ? "No listings waiting for review"
-                  : "No listings here yet"
-            }
-          >
-            {q ? "Try another word." : status === "pending" ? "New listings and edits will appear here." : undefined}
-          </EmptyState>
-        ) : (
-          <DataTable
-            caption={`${status === "all" ? "All" : STATUS_LABELS[status]} listings${q ? ` matching “${q}”` : ""}, ${shown.length} shown`}
-            columns={columns}
-            rows={shown}
-            rowKey={(l) => l.id}
-            rowHref={(l) => `/listings/${encodeURIComponent(l.id)}`}
-          />
-        )}
-      </PageBody>
-    </>
+    <ListPage
+      eyebrow="Listings"
+      title="Listings"
+      description="New listings and every edit wait here until approved. Only approved listings are public."
+      actions={<ButtonLink href="/listings/new">+ Add listing</ButtonLink>}
+      views={[...LISTING_STATUS_TABS, "all" as const]}
+      view={status}
+      viewLabel={(st) => (st === "all" ? "All" : STATUS_LABELS[st])}
+      viewCount={(st) => counts[st] ?? 0}
+      viewHref={href}
+      deleted={deleted}
+      searchLabel="Search listings"
+      searchPlaceholder="Title, category, city or provider"
+      q={q}
+      keep={{ status }}
+      emptyTitle={
+        q
+          ? "No listings match your search"
+          : status === "pending"
+            ? "No listings waiting for review"
+            : "No listings here yet"
+      }
+      emptyText={
+        q ? "Try another word." : status === "pending" ? "New listings and edits will appear here." : undefined
+      }
+      noun="listings"
+      columns={columns}
+      rows={shown}
+      rowKey={(l) => l.id}
+      rowHref={(l) => `/listings/${encodeURIComponent(l.id)}`}
+    />
   );
 }

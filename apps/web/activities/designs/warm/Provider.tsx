@@ -1,10 +1,10 @@
 import { routes } from "@bloom/design-kit";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
 import type { ProviderPage } from "@/activities/lib/detail";
-import { DETAIL_COPY as COPY, experience, openActivities } from "@/activities/lib/detail-copy";
-import { Crumbs } from "@/events/components/Crumbs";
-import { WarmPage } from "@/events/designs/warm/Shell";
-import t from "@/events/designs/warm/tokens.module.css";
+import { DETAIL_COPY as COPY, experience, openActivities, programmesBy } from "@/activities/lib/detail-copy";
+import { Crumbs } from "@/site/components/Crumbs";
+import { WarmPage } from "@/site/designs/warm/Shell";
+import t from "@/site/designs/warm/tokens.module.css";
 import { ActivityCard } from "./ActivityCard";
 import { Checks, ContactLinks, Place, ProviderBadge, Rating, Report, Section, Verified } from "./parts";
 import s from "./detail.module.css";
@@ -37,7 +37,7 @@ export function WarmProvider({ page }: { page: ProviderPage }) {
 
         <div className={s.columns}>
           <aside className={s.contactArea}>
-            <Section id="contact" title="Get in touch">
+            <Section id="contact" title={COPY.contact}>
               <ContactLinks contacts={contacts} ids={{ providerId: p.id }} />
               <p className={s.note}>{ACTIVITIES_COPY.noPayment}</p>
             </Section>
@@ -48,14 +48,14 @@ export function WarmProvider({ page }: { page: ProviderPage }) {
                 <p className={s.prose}>{p.description}</p>
               </Section>
             )}
-            <Section large id="activities" title={`Programmes by ${p.name}`} className={`${s.box} ${s.programmes}`}>
+            <Section large id="activities" title={programmesBy(p)} className={`${s.box} ${s.programmes}`}>
               <p className={s.prose}>{openActivities(page)}</p>
               {activities.map((activity) => (
                 <ActivityCard key={activity.id} activity={activity} />
               ))}
             </Section>
             {p.checks.length > 0 && (
-              <Section id="checks" title={COPY.checks}>
+              <Section id="checks" title={COPY.providerChecks}>
                 <Checks checks={p.checks} />
               </Section>
             )}

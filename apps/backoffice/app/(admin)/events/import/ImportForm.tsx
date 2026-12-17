@@ -6,6 +6,7 @@ import type { ImportRow } from "@/lib/event-import";
 import { Card, CardHeader, FileDrop, Notice, SubmitButton } from "@/ui";
 import type { ImportState } from "@/lib/event-import-run";
 import { importEvents } from "./actions";
+import f from "../../_components/forms.module.css";
 import s from "../events.module.css";
 
 type ImportAction = (state: ImportState, formData: FormData) => Promise<ImportState>;
@@ -16,10 +17,10 @@ export function ImportForm({ action = importEvents }: { action?: ImportAction })
   const columnsWrong = state.error?.includes("column names");
 
   return (
-    <div className={s.form}>
+    <div className={f.form}>
       <Card aria-labelledby="upload">
         <CardHeader id="upload" title="Upload" />
-        <form action={formAction} className={s.fields} noValidate>
+        <form action={formAction} className={f.fields} noValidate>
           {state.error && !pending && (
             <Notice tone="error">
               <strong>{state.fileName ? `${state.fileName} wasn’t imported.` : "Nothing was imported."}</strong>{" "}
@@ -47,7 +48,7 @@ export function ImportForm({ action = importEvents }: { action?: ImportAction })
             busy={pending}
             failed={!!state.error}
           />
-          <div className={s.buttons}>
+          <div className={f.buttons}>
             <SubmitButton disabled={pending}>{pending ? "Importing…" : "Import"}</SubmitButton>
           </div>
         </form>
@@ -56,7 +57,7 @@ export function ImportForm({ action = importEvents }: { action?: ImportAction })
       {report && (
         <Card aria-labelledby="result">
           <CardHeader id="result" title={`Result for ${state.fileName}`} />
-          <div className={s.fields}>
+          <div className={f.fields}>
             <Notice tone={report.problems.length ? "info" : "success"}>
               {count(report.added.length, "event")} added as pending
               {report.duplicates.length > 0 && `, ${report.duplicates.length} already in`}

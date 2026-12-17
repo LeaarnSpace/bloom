@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, isNotNull, isNull, like, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 import {
   anonymisedProvider,
   newProvider,
@@ -13,8 +13,9 @@ import {
   type ProviderInput,
   type ProviderRepository,
 } from "@bloom/core";
-import type { Executor } from "./client";
+import type { Database, Executor } from "./client";
 import { providers } from "./schema";
+import { unique, inStatusOrder } from "./order";
 import { onSite } from "./visibility";
 
 type Row = typeof providers.$inferSelect;
@@ -41,24 +42,28 @@ const withoutPlan = <T extends object>(data: T): T => {
 const dataOf = ({ id: _i, slug: _s, name: _n, status: _st, createdAt: _c, deletedAt: _d, ...rest }: Provider) =>
   JSON.parse(JSON.stringify(withoutPlan(rest))) as Record<string, unknown>;
 
-export function createPostgresProviders(db: Executor): ProviderRepository {
+export function createPostgresProviders(db: Database): ProviderRepository {
   const one = async (id: string) => (await db.select().from(providers).where(eq(providers.id, id)))[0];
   const publicOne = async (match: ReturnType<typeof eq>) => {
     const [row] = await db.select().from(providers).where(and(match, onSite()));
     return row ? toProvider(row) : null;
   };
 
-  async function save(p: Provider): Promise<Provider> {
-    await db
+  async function save(tx: Executor, p: Provider): Promise<Provider> {
+    await tx
       .update(providers)
       .set({ name: p.name, status: p.status, data: dataOf(p) })
       .where(eq(providers.id, p.id));
     return p;
   }
 
-  async function change(id: string, fn: (p: Provider) => Provider): Promise<Provider | null> {
-    const row = await one(id);
-    return row ? save(fn(toProvider(row))) : null;
+  // Read, change and write back inside one transaction with the row locked, so
+  // two changes at once can't overwrite each other.
+  function change(id: string, fn: (p: Provider) => Provider): Promise<Provider | null> {
+    return db.transaction(async (tx) => {
+      const [row] = await tx.select().from(providers).where(eq(providers.id, id)).for("update");
+      return row ? save(tx, fn(toProvider(row))) : null;
+    });
   }
 
   // "name", then "name-2", "name-3"… (the same rule as the memory store).
@@ -90,6 +95,21 @@ export function createPostgresProviders(db: Executor): ProviderRepository {
     getPublicBySlug(slug) {
       return publicOne(eq(providers.slug, slug));
     },
+    async getPublicByIds(ids) {
+      const wanted = unique(ids);
+      if (!wanted.length) return new Map();
+      const rows = await db
+        .select()
+        .from(providers)
+        .where(and(inArray(providers.id, wanted), onSite()));
+      return new Map(rows.map((r) => [r.id, toProvider(r)]));
+    },
+    async existingIds(ids) {
+      const wanted = unique(ids);
+      if (!wanted.length) return new Set();
+      const rows = await db.select({ id: providers.id }).from(providers).where(inArray(providers.id, wanted));
+      return new Set(rows.map((r) => r.id));
+    },
     async listByStatus(status) {
       return (
         await db
@@ -97,6 +117,15 @@ export function createPostgresProviders(db: Executor): ProviderRepository {
           .from(providers)
           .where(and(eq(providers.status, status), isNull(providers.deletedAt)))
       ).map(toProvider);
+    },
+    async listByStatuses(statuses) {
+      const wanted = unique(statuses);
+      if (!wanted.length) return [];
+      const rows = await db
+        .select()
+        .from(providers)
+        .where(and(inArray(providers.status, wanted), isNull(providers.deletedAt)));
+      return inStatusOrder(rows.map(toProvider), wanted);
     },
     async listDeactivated() {
       return (
@@ -128,19 +157,30 @@ export function createPostgresProviders(db: Executor): ProviderRepository {
       return change(id, (p) => providerPublished(p, new Date().toISOString()));
     },
     async anonymise(id) {
-      const row = await one(id);
-      if (!row) return;
-      const p = anonymisedProvider(toProvider(row));
-      await db
-        .update(providers)
-        .set({ name: p.name, slug: p.slug, data: dataOf(p) })
-        .where(eq(providers.id, id));
+      await db.transaction(async (tx) => {
+        const [row] = await tx.select().from(providers).where(eq(providers.id, id)).for("update");
+        if (!row) return;
+        const p = anonymisedProvider(toProvider(row));
+        await tx
+          .update(providers)
+          .set({ name: p.name, slug: p.slug, data: dataOf(p) })
+          .where(eq(providers.id, id));
+      });
     },
     async setDeleted(id, deletedAt) {
       await db
         .update(providers)
         .set({ deletedAt: deletedAt ? new Date(deletedAt) : null })
         .where(eq(providers.id, id));
+    },
+    // The state and area are both inside `data` (`city`, `area`).
+    async renameArea(state, from, to) {
+      const rows = await db
+        .update(providers)
+        .set({ data: sql`jsonb_set(${providers.data}, '{area}', to_jsonb(${to}::text))` })
+        .where(and(sql`${providers.data}->>'city' = ${state}`, sql`lower(${providers.data}->>'area') = lower(${from})`))
+        .returning({ id: providers.id });
+      return rows.length;
     },
   };
 }

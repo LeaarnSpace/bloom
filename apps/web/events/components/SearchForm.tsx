@@ -2,9 +2,10 @@
 
 import Form from "next/form";
 import { useEffect, useRef, type ReactNode } from "react";
-import { goTo, isListing } from "@/events/lib/navigate";
+import { isListing } from "@/events/lib/navigate";
+import { goTo } from "@/site/lib/navigate";
 import { withBase } from "@/events/lib/paths";
-import { useUrlSearch } from "./url-search";
+import { useUrlSearch } from "@/site/components/url-search";
 
 // The header's search box (a field named "q" inside). On the listing it
 // changes the results in place, like the filters; from an event page it opens

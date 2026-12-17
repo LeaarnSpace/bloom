@@ -5,7 +5,12 @@ import { normalizeEmail } from "@bloom/core";
 export const CONTACT_EMAIL = normalizeEmail(process.env.CONTACT_EMAIL ?? "") ?? undefined;
 
 // The public Bloom site (apps/web) is a separate app; links to it are absolute.
-export const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL ?? "https://bloom.ng").replace(/\/$/, "");
+// PUBLIC_SITE_URL (also used for links in emails), else SITE_URL: both name
+// the same site.
+export const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL ?? process.env.SITE_URL ?? "https://bloom.ng").replace(
+  /\/$/,
+  "",
+);
 
 export function publicProfileUrl(slug: string): string {
   return `${PUBLIC_SITE_URL}/providers/${slug}`;

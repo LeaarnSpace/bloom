@@ -2,11 +2,12 @@ import type { LocalDate } from "@bloom/core";
 import type { CardEvent } from "./card-event";
 import { runLabel, shortDate, timeRange, weekdayLong } from "./dates";
 import { frequencyPill, placeLabel, priceSummary } from "./format";
+import type { ShareDetails } from "@/site/lib/share";
 import { withBase } from "./paths";
 
 // What a shared event says: always the dates, then the location, then the
-// price. Used by the share panel, the emails it writes, and the preview
-// picture that chat apps show for the link.
+// price (see site/lib/share.ts). Used by the share panel, the emails it
+// writes, and the preview picture that chat apps show for the link.
 
 /**
  * The preview picture's address. `version` changes with the event, so apps
@@ -24,42 +25,11 @@ export function allDates(event: Schedule): string {
   return shortDate(event.startDate);
 }
 
-export interface ShareDetails {
-  dates: string;
-  place: string;
-  price: string;
-}
-
 /** The three details, for one day ("Sat 19 Dec, 9:00 – 10:30am") or, without a date, the whole event. */
 export function shareDetails(event: CardEvent, date?: LocalDate): ShareDetails {
   return {
     dates: date ? `${shortDate(date)}, ${timeRange(event.startTime, event.endTime)}` : allDates(event),
     place: placeLabel(event),
     price: priceSummary(event),
-  };
-}
-
-/** The details on one line: "12 Dec – 3 Jan · Lekki, Lagos · From ₦4,500". */
-export const shareLine = ({ dates, place, price }: ShareDetails) => [dates, place, price].filter(Boolean).join(" · ");
-
-/**
- * Each app's own "write a post" address, filled in. Chat and social apps get
- * only the link: their preview of it already says what it is, and WhatsApp hides
- * the long address when nothing else is in the message. Emails don't preview
- * links, so they get the title and `lines` in words.
- */
-export function shareLinks(title: string, lines: string[], url: string) {
-  const q = encodeURIComponent;
-  const link = q(url);
-  const email = q([title, ...lines, "", url].join("\n"));
-  return {
-    whatsapp: `https://wa.me/?text=${link}`,
-    messages: `sms:?&body=${link}`,
-    telegram: `https://t.me/share/url?url=${link}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
-    x: `https://x.com/intent/post?url=${link}`,
-    threads: `https://www.threads.com/intent/post?url=${link}`,
-    gmail: `https://mail.google.com/mail/?view=cm&fs=1&su=${q(title)}&body=${email}`,
-    email: `mailto:?subject=${q(title)}&body=${email}`,
   };
 }

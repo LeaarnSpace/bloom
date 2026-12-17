@@ -2,7 +2,8 @@ import type { ListingSeed } from "@/events/components/useListing";
 import { SearchMeta } from "@/events/components/SearchMeta";
 import type { ShownAd } from "@/events/lib/ad-urls";
 import { WarmBrowse } from "./Browse";
-import { BloomSection, WarmPage } from "./Shell";
+import { WarmPage } from "@/site/designs/warm/Shell";
+import { BloomSection } from "./Bloom";
 
 // The warm What's on page. The frame is drawn on the server; the listing
 // (WarmBrowse) starts from the server's first view and does the rest in the browser.

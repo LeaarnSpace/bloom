@@ -1,5 +1,5 @@
 import { ENDED_COPY } from "../lib/detail";
-import { siteUrl } from "../lib/site";
+import { siteUrl } from "@/site/lib/site";
 
 // "Think this is a mistake? Contact us and we will check." on the ended page,
 // in both designs; "Contact us" links to the contact page when there is one.

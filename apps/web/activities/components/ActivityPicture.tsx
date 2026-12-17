@@ -1,5 +1,5 @@
+import { cx } from "@bloom/core";
 import type { CategorySlug } from "@bloom/core";
-import { cx } from "@/events/lib/cx";
 import type { Picture } from "@/activities/lib/pictures";
 import s from "./activity-picture.module.css";
 

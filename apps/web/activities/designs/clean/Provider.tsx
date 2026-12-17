@@ -1,10 +1,10 @@
+import { cx } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
 import type { ProviderPage } from "@/activities/lib/detail";
-import { DETAIL_COPY, openActivities, programmesBy } from "@/activities/lib/detail-copy";
-import { Crumbs } from "@/events/components/Crumbs";
-import { CleanPage } from "@/events/designs/clean/Shell";
-import t from "@/events/designs/clean/tokens.module.css";
-import { cx } from "@/events/lib/cx";
+import { DETAIL_COPY, experience, openActivities, programmesBy } from "@/activities/lib/detail-copy";
+import { Crumbs } from "@/site/components/Crumbs";
+import { CleanPage } from "@/site/designs/clean/Shell";
+import t from "@/site/designs/clean/tokens.module.css";
 import { ActivityGrid } from "./ActivityCard";
 import { ContactButtons } from "./Contact";
 import { Avatar, Checks, Place, Rating, Report, Verified } from "./parts";
@@ -31,11 +31,7 @@ export function CleanProvider({ page }: { page: ProviderPage }) {
               {provider.verified && <Verified />}
               <Rating rating={provider.rating} />
               {provider.place && <Place>{provider.place}</Place>}
-              {provider.years !== undefined && provider.years > 0 && (
-                <span>
-                  {provider.years} {provider.years === 1 ? "year" : "years"} of experience
-                </span>
-              )}
+              {!!provider.years && <span>{experience(provider.years)}</span>}
             </div>
           </div>
           <div className={s.profileActions}>
@@ -54,7 +50,7 @@ export function CleanProvider({ page }: { page: ProviderPage }) {
         {provider.checks.length > 0 && (
           <section aria-labelledby="checks">
             <h2 id="checks" className={cx(t.eyebrow, s.checksTitle)}>
-              PROVIDER CHECKS
+              {DETAIL_COPY.providerChecks}
             </h2>
             <Checks checks={provider.checks} />
           </section>

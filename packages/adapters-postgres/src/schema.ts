@@ -376,7 +376,16 @@ export const loginCodes = main.table("login_codes", {
   codeHash: text("code_hash").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull(),
+  // Wrong guesses at this code.
   attempts: integer("attempts").notNull().default(0),
+  // Kept across new codes (core auth.ts limits): wrong guesses since
+  // failed_since, and the lock they lead to.
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  failedSince: timestamp("failed_since", { withTimezone: true }),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  // Codes sent since day_started (a rolling 24 hours).
+  dayCount: integer("day_count").notNull().default(0),
+  dayStarted: timestamp("day_started", { withTimezone: true }).notNull().defaultNow(),
 });
 
 // Parent conversations with a provider. Messages, the parent's details and

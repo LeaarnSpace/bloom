@@ -1,6 +1,7 @@
 // Back-office UI kit. Shared pieces come from @bloom/app-ui (the files here set
 // their compact back-office look and keep the names pages already use); the
 // rest are back-office only.
+export { ActionStatus } from "./ActionStatus";
 export { AppShell, type NavItem } from "./AppShell";
 export { BrandLockup } from "./BrandLockup";
 export { Badge, RiskBadge, StatusBadge, type BadgeTone } from "./Badge";
@@ -24,13 +25,4 @@ export { RowTitle } from "./RowTitle";
 export { StatCard, StatGrid } from "./StatCard";
 export { SubmitButton } from "./SubmitButton";
 // Shared with the provider app as they are.
-export {
-  LineChart,
-  Spinner,
-  TrendChart,
-  type ChartDay,
-  type ChartTone,
-  type LineSeries,
-  type ChartTone as LineTone,
-  type TrendDatum,
-} from "@bloom/app-ui";
+export { LineChart, TrendChart, type ChartDay, type LineSeries } from "@bloom/app-ui";

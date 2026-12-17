@@ -1,4 +1,4 @@
-import { AD_SLOTS, AD_STATES, type AdSlot, type AdState } from "@bloom/core";
+import { AD_SLOTS, AD_STATES, type AdImageWidth, type AdSlot, type AdState } from "@bloom/core";
 import type { BadgeTone } from "@/ui";
 
 export const AD_STATE_LOOK: Record<AdState, { tone: BadgeTone; label: string; tab: string }> = {
@@ -14,6 +14,6 @@ export const parseAdState = (value: unknown): AdState | undefined => AD_STATES.f
 
 export const adSlotLabel = (slot: AdSlot) => AD_SLOTS.find((s) => s.id === slot)?.label ?? slot;
 
-/** Where the back office shows an ad's picture (admins only). */
-export const adImageSrc = (ad: { id: string; imageKey: string }) =>
-  `/ads/${encodeURIComponent(ad.id)}/image?v=${encodeURIComponent(ad.imageKey)}`;
+/** Where the back office shows an ad's picture (admins only): the full-width copy, or the smaller one for thumbnails. */
+export const adImageSrc = (ad: { id: string; imageKey: string }, width: AdImageWidth = 1764) =>
+  `/ads/${encodeURIComponent(ad.id)}/image?v=${encodeURIComponent(ad.imageKey)}${width === 1764 ? "" : `&w=${width}`}`;

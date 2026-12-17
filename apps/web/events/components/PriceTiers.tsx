@@ -1,6 +1,6 @@
 import type { EventPriceTier } from "@bloom/core";
 import { discount, perLabel, price } from "../lib/format";
-import a11y from "./a11y.module.css";
+import a11y from "@bloom/designs/a11y.module.css";
 import s from "./PriceTiers.module.css";
 
 // A tiered event's prices on its page, in both designs (same words; each

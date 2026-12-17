@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react";
 import type { LocalDate } from "@bloom/core";
-import { pastelFor } from "@/events/lib/art";
+import { pastelFor } from "@/site/lib/art";
 import type { CardEvent } from "@/events/lib/card-event";
 import { eventHref } from "@/events/lib/links";
 import { shareDetails } from "@/events/lib/share";
 import { EventPicture, hasEventPicture } from "./EventPicture";
-import { ImagePlaceholderIcon } from "./icons";
-import { SharePopover } from "./SharePopover";
-import { ShareSheet } from "./ShareSheet";
+import { ImagePlaceholderIcon } from "@/site/components/icons";
+import { SharePopover } from "@/site/components/SharePopover";
+import { ShareSheet } from "@/site/components/ShareSheet";
 
 /** Shares an event's page, opened on one day. */
 export function ShareButton({

@@ -1,4 +1,5 @@
 import { ActivityCard, Alert, ButtonLink, EmptyState, PageIntro, Pill, Section } from "@bloom/app-ui";
+import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShareButton } from "@/app/_components/ShareButton";
@@ -13,7 +14,9 @@ export const metadata: Metadata = { title: "My listings" };
 
 // Figma 439:9767 "My listings". Newest first.
 export default async function MyListingsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
-  const { provider } = await requireProvider();
+  const { user, provider } = await requireProvider();
+  // Restricted accounts can pause a listing but not resume it (the layout says why).
+  const canResume = canPublish(user);
   const { deleted } = await searchParams;
   const listings = (await services.listings.listByProvider(provider.id)).sort((a, b) =>
     b.updatedAt.localeCompare(a.updatedAt),
@@ -70,7 +73,7 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
                       <Link href={`/listings/${l.id}/preview`}>
                         Preview<span className="visually-hidden"> {l.title}</span>
                       </Link>
-                      {l.status === "approved" && (
+                      {l.status === "approved" && (!l.pausedAt || canResume) && (
                         <form action={setListingPaused.bind(null, l.id, !l.pausedAt)}>
                           <button type="submit">
                             {l.pausedAt ? "Resume" : "Pause"}

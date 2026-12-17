@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardEvent } from "./card-event";
-import { allDates, shareDetails, shareImageUrl, shareLine, shareLinks } from "./share";
+import { shareLine, shareLinks } from "@/site/lib/share";
+import { allDates, shareDetails, shareImageUrl } from "./share";
 
 const event = {
   title: "Upbeat Fest & Friends",

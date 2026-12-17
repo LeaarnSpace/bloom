@@ -66,8 +66,8 @@ function proPriceLine(plan: Plan | undefined): string | undefined {
 }
 
 export default async function LandingPage() {
-  if (await getCurrentUser()) redirect("/dashboard");
-  const catalog = await getPlanCatalog();
+  const [user, catalog] = await Promise.all([getCurrentUser(), getPlanCatalog()]);
+  if (user) redirect("/dashboard");
   const freeName = findPlan(catalog, "free")?.name ?? "Free";
   const pro = findPlan(catalog, "pro");
   const proPrice = proPriceLine(pro);

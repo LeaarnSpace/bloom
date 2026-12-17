@@ -1,16 +1,19 @@
+import { heroHeadline } from "@bloom/designs/content";
 import { firstParam } from "@bloom/core";
 import { getActiveDesign } from "@bloom/designs/server";
 import { TrackView } from "@bloom/tracking/client";
-import { openCategories } from "@/activities/lib/catalogue";
+import { openCategories, searchNewest } from "@/activities/lib/catalogue";
 import { contactEmail } from "@/lib/contact";
 import { providerAppUrl } from "@/lib/provider-app";
 import { sharePreview } from "@/lib/share-preview";
 import { siteMode } from "@/lib/site-mode";
-import { services } from "@/services";
 import { setDesign } from "@/lib/design-actions";
 import { joinWaitlist } from "./waitlist";
 
-export const metadata = sharePreview({ url: "/share/home.jpg", alt: "Bloom: Find what helps your child bloom" });
+export const metadata = sharePreview({
+  url: "/share/home.jpg",
+  alt: `Bloom: ${heroHeadline.lead} ${heroHeadline.emphasis}`,
+});
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -33,10 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const text = firstParam(params.q);
   const city = firstParam(params.city);
 
-  const [{ ui }, result] = await Promise.all([
-    getActiveDesign(),
-    services.listingSearch.search({ text, city, sort: "newest" }),
-  ]);
+  const [{ ui }, result] = await Promise.all([getActiveDesign(), searchNewest(text, city)]);
 
   return (
     <>

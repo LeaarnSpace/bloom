@@ -1,5 +1,6 @@
 import {
   AGE_BANDS,
+  endTimeOf,
   type Enquiry,
   type EnquiryStatus,
   type Lead,
@@ -34,17 +35,11 @@ export function ageBandLabel(id?: string): string {
   return band ? `${band.min}–${band.max} years` : "";
 }
 
-function endTime(start: string, minutes: number): string {
-  const [h = 0, m = 0] = start.split(":").map(Number);
-  const t = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
-  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-}
-
 // The chat message for a trial (439:9690 "What Adaeze will see").
 export function trialMessage(
   t: Pick<TrialDetails, "date" | "startTime" | "durationMinutes" | "venue" | "whatToBring">,
 ): string {
-  const time = `${formatTime(t.startTime).replace(/(am|pm)$/, "")} – ${formatTime(endTime(t.startTime, t.durationMinutes))}`;
+  const time = `${formatTime(t.startTime).replace(/(am|pm)$/, "")} – ${formatTime(endTimeOf(t.startTime, t.durationMinutes))}`;
   const bring = t.whatToBring.trim().replace(/\.$/, "");
   return `Trial confirmed for ${formatDay(t.date)}, ${time} at ${t.venue}.${bring ? ` What to bring: ${bring}.` : ""}`;
 }

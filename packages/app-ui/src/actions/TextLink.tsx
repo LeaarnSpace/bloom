@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import { cx } from "@bloom/core";
 import s from "./TextLink.module.css";
 
 // The blue text actions drawn across the frames: "Edit  →", "←  Back",
@@ -12,7 +13,7 @@ export interface TextLinkStyle {
 }
 
 function classes({ size = "sm", weight = "semibold", tone = "link" }: TextLinkStyle, extra?: string) {
-  return [s.link, s[size], s[weight], s[tone], extra].filter(Boolean).join(" ");
+  return cx(s.link, s[size], s[weight], s[tone], extra);
 }
 
 function Content({ arrow, children }: { arrow?: TextLinkStyle["arrow"]; children: ReactNode }) {
@@ -53,11 +54,7 @@ export function TextButton({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & TextLinkStyle) {
   return (
-    <button
-      type={type}
-      className={classes({ size, weight, tone }, [s.reset, className].filter(Boolean).join(" "))}
-      {...rest}
-    >
+    <button type={type} className={classes({ size, weight, tone }, cx(s.reset, className))} {...rest}>
       <Content arrow={arrow}>{children}</Content>
     </button>
   );

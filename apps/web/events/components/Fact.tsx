@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { EventDetailModel } from "../lib/detail";
 import { ChosenDateText, type DateChoice } from "./ChosenDate";
 
-export interface FactClasses {
+interface FactClasses {
   root?: string;
   tile?: string;
   text?: string;
@@ -13,7 +13,7 @@ export interface FactClasses {
 }
 
 /** The icon drawn for each fact, in the design's own style. */
-export interface FactIcons {
+interface FactIcons {
   when: ReactNode;
   where: ReactNode;
   ages: ReactNode;

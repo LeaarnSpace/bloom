@@ -8,6 +8,8 @@
 // off, providers aren't offered one and staff can't start one.
 // While the preview switch is on, every provider gets Pro.
 
+import { PLATFORM_TIME_ZONE } from "./time";
+
 export const PLAN_KEYS = ["free", "pro"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
 export const isPlanKey = (value: unknown): value is PlanKey => PLAN_KEYS.includes(value as PlanKey);
@@ -101,6 +103,14 @@ export interface PlanChanges {
   features?: FeatureKey[];
 }
 
+/**
+ * Cache tag for a cached PlanStore.catalog() (plans, features and the preview
+ * switch: changed only in the back office). Whatever caches the catalog tags
+ * it with this, and whatever changes it (updatePlan, updateFeature,
+ * setPreviewAllPro) clears it. Subscriptions are per provider and not covered.
+ */
+export const PLANS_TAG = "plans";
+
 export interface PlanStore {
   catalog(): Promise<PlanCatalog>;
   updatePlan(key: PlanKey, changes: PlanChanges): Promise<void>;
@@ -163,7 +173,7 @@ export async function providerEntitlement(
 }
 
 /** "Pro", "Pro · trial until 15 Dec", "Pro · preview". */
-export function entitlementLabel(entitlement: Entitlement, timeZone = "Africa/Lagos"): string {
+export function entitlementLabel(entitlement: Entitlement, timeZone = PLATFORM_TIME_ZONE): string {
   if (entitlement.source === "preview") return `${entitlement.planName} · preview`;
   if (entitlement.source === "trial" && entitlement.trialEndsAt) {
     const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(

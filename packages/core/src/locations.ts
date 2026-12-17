@@ -38,6 +38,16 @@ export function locationOfArea(all: readonly Location[], state: string, area: st
   return location && findArea(location.areas, area) ? location : undefined;
 }
 
+/** A chosen state and area in their saved spellings, or null when the area isn't one of that state's. */
+export function parseStateArea(
+  all: readonly Location[],
+  state: string,
+  area: string,
+): { state: string; area: string } | null {
+  const location = locationOfArea(all, state, area);
+  return location ? { state: location.state, area: findArea(location.areas, area)! } : null;
+}
+
 // Rough middles of the states, where a listing is placed on a map until it
 // has its own point. Elsewhere, the middle of Nigeria.
 const STATE_CENTRES: Record<string, GeoPoint> = {
@@ -85,3 +95,10 @@ export function withArea(areas: readonly string[], area: string): { areas: strin
   const saved = tidyAreaName(area);
   return { areas: sortAreas([...areas, saved]), saved };
 }
+
+/**
+ * Whether a provider or listing is in this area of this state (any capitals).
+ * They keep the state in `city`. Used when an area is renamed.
+ */
+export const isInArea = (record: { city: string; area?: string }, state: string, area: string): boolean =>
+  record.city === state && record.area?.toLowerCase() === area.toLowerCase();

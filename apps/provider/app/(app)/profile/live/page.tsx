@@ -1,4 +1,4 @@
-import { ButtonLink, ButtonRow, PageTitle, Lead, PromoBanner, Section } from "@bloom/app-ui";
+import { ButtonLink, ButtonRow, FormSectionLabel, Lead, PageTitle, PromoBanner, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getEntitlement } from "@/lib/plan";
@@ -33,7 +33,7 @@ export default async function ProfileLivePage() {
         </Lead>
         <div className={`${s.liveColumns} ${page.columns}`}>
           <div className={s.nextSteps}>
-            <h2 className={s.sideTitle}>NEXT STEPS</h2>
+            <FormSectionLabel>NEXT STEPS</FormSectionLabel>
             <ol className={page.list}>
               {steps.map(([title, body], i) => (
                 <li key={title} className={s.nextStep}>

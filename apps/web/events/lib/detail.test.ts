@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BloomEvent } from "@bloom/core";
 import { eventDetailModel } from "./detail";
 
@@ -56,6 +56,21 @@ describe("eventDetailModel", () => {
     const m = eventDetailModel({ ...event, online: true });
     expect(m.place).toEqual({ main: "Online", sub: "The organiser shares the link" });
     expect(m.kind).toBe("session");
-    expect(m.reportHref).toBe("/events/little-splash/report");
+  });
+
+  describe("report link", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("emails Bloom about the event", () => {
+      vi.stubEnv("CONTACT_EMAIL", "info@bloom.ng");
+      expect(eventDetailModel(event).reportHref).toBe(
+        "mailto:info@bloom.ng?subject=A%20concern%20about%20Little%20Splash",
+      );
+    });
+
+    it("is left out without an address", () => {
+      vi.stubEnv("CONTACT_EMAIL", "");
+      expect(eventDetailModel(event).reportHref).toBeUndefined();
+    });
   });
 });

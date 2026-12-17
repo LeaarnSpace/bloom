@@ -13,5 +13,5 @@ export interface Drawing {
 export interface CardArt {
   drawing: Drawing;
   motion?: string;
-  hover?: string;
+  hover: string;
 }

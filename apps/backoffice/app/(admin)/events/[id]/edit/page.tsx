@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Edit event · Bloom back office" };
 export default async function EditEventPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const event = /^\d+$/.test(id) ? await eventServices().events.getById(id) : null;
+  const [event, areas] = await Promise.all([eventServices().events.getById(id), locations().all()]);
   if (!event) notFound();
   return (
     <>
@@ -29,7 +29,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         <EventForm
           action={saveEvent.bind(null, event.id)}
           event={event}
-          locations={await locations().all()}
+          locations={areas}
           cancelHref={`/events/${event.id}`}
         />
       </PageBody>

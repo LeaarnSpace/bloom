@@ -1,14 +1,14 @@
 "use client";
 
+import { cx } from "@bloom/core";
 import { routes } from "@bloom/design-kit";
 import { ActivitySearch } from "@/activities/components/ActivitySearch";
-import { ActivitySort } from "@/activities/components/ActivitySort";
 import { ShareCategory } from "@/activities/components/ShareCategory";
 import { useActivities, type ActivitiesSeed } from "@/activities/components/useActivities";
 import {
   ACTIVITIES_COPY,
-  CATEGORY_CHIPS,
-  chosen,
+  categoryChips,
+  emptyActions,
   emptyLead,
   emptyTitle,
   resultsTitle,
@@ -16,17 +16,18 @@ import {
   sortNote,
 } from "@/activities/lib/copy";
 import type { ActivityListing } from "@/activities/lib/listing";
-import { clearAllHref, DEFAULT_PARAMS, filterChips, href, type ActivityParams } from "@/activities/lib/params";
-import busyLook from "@/events/components/busy.module.css";
-import { Crumbs } from "@/events/components/Crumbs";
-import { ListingLink } from "@/events/components/ListingLink";
-import { SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "@/events/designs/warm/icons";
-import l from "@/events/designs/warm/landing.module.css";
-import t from "@/events/designs/warm/tokens.module.css";
+import { activeChips, activeFilterCount, type ActivityParams, sortChoice } from "@/activities/lib/params";
+import busyLook from "@/site/components/busy.module.css";
+import { Crumbs } from "@/site/components/Crumbs";
+import { ListingLink } from "@/site/components/ListingLink";
+import { SearchIcon, ShareIcon, SmallCloseIcon, SortIcon } from "@/site/designs/warm/icons";
+import l from "@/site/designs/warm/landing.module.css";
+import t from "@/site/designs/warm/tokens.module.css";
 import { ActivityCard } from "./ActivityCard";
 import { Daisy } from "./Daisy";
 import { Filters, FiltersButton } from "./Filters";
 import s from "./activities.module.css";
+import { SortSelect } from "@/site/components/SortSelect";
 
 // The page under the header: laid out as warm's What's on page, whose styles
 // (l) it shares. The server draws the first view; the rest is worked out in
@@ -73,24 +74,24 @@ function Hero({ params, open }: { params: ActivityParams; open: ActivityListing[
             classes={{ form: s.search, input: s.searchInput }}
           >
             <button type="submit" className={`${t.button} ${s.searchButton}`}>
-              Search
+              {ACTIVITIES_COPY.searchButton}
             </button>
           </ActivitySearch>
           <nav aria-label="Categories">
             <ul className={s.categories}>
-              <li>
-                <CategoryLink params={params} label={ACTIVITIES_COPY.allCategories} />
-              </li>
-              {CATEGORY_CHIPS.map(({ slug, label }) => (
-                <li key={slug}>
-                  {open.includes(slug) ? (
-                    <CategoryLink params={params} category={slug} label={label} />
-                  ) : (
-                    <span
-                      className={`${t.chip} ${s.category} ${s.unavailable}`}
-                      aria-current={params.category === slug ? "page" : undefined}
+              {categoryChips(params, open).map((chip) => (
+                <li key={chip.key}>
+                  {chip.available ? (
+                    <ListingLink
+                      href={chip.href}
+                      className={`${t.chip} ${s.category}`}
+                      aria-current={chip.current ? "page" : undefined}
                     >
-                      {label}
+                      {chip.label}
+                    </ListingLink>
+                  ) : (
+                    <span className={`${t.chip} ${s.category} ${s.unavailable}`}>
+                      {chip.label}
                       <span className={t.visuallyHidden}>: no activities yet</span>
                     </span>
                   )}
@@ -105,30 +106,10 @@ function Hero({ params, open }: { params: ActivityParams; open: ActivityListing[
   );
 }
 
-function CategoryLink({
-  params,
-  category,
-  label,
-}: {
-  params: ActivityParams;
-  category?: ActivityParams["category"];
-  label: string;
-}) {
-  return (
-    <ListingLink
-      href={href(params, { category })}
-      className={`${t.chip} ${s.category}`}
-      aria-current={params.category === category ? "page" : undefined}
-    >
-      {label}
-    </ListingLink>
-  );
-}
-
 // The count and the sort; below 1024, the filter button and the filters in
 // use too, as on What's on.
 function ResultsHead({ params, total, today }: { params: ActivityParams; total: number; today: string }) {
-  const chips = filterChips(params);
+  const chips = activeChips(params);
   return (
     <div className={s.resultsHead}>
       <div className={s.resultsText}>
@@ -138,7 +119,7 @@ function ResultsHead({ params, total, today }: { params: ActivityParams; total: 
         <p className={s.sorted}>{sortNote(params)}</p>
       </div>
       <div className={s.chipRow}>
-        <FiltersButton active={chips.length} />
+        <FiltersButton active={activeFilterCount(params)} />
         {chips.length > 0 && (
           <ul className={l.activeChips} aria-label="Active filters">
             {chips.map((chip) => (
@@ -153,8 +134,8 @@ function ResultsHead({ params, total, today }: { params: ActivityParams; total: 
         )}
       </div>
       <div className={s.controls}>
-        <ActivitySort
-          params={params}
+        <SortSelect
+          {...sortChoice(params)}
           classes={{ form: l.sortForm, label: l.sort, prefix: l.sortPrefix }}
           arrow={<SortIcon />}
         />
@@ -188,14 +169,11 @@ function Empty({ params, listing }: { params: ActivityParams; listing: ActivityL
           </ul>
         )}
         <div className={s.emptyActions}>
-          {chosen(params) && (
-            <ListingLink href={clearAllHref(params)} className={t.button}>
-              {ACTIVITIES_COPY.clear}
+          {emptyActions(params).map((action) => (
+            <ListingLink key={action.label} href={action.href} className={cx(t.button, !action.primary && s.outline)}>
+              {action.label}
             </ListingLink>
-          )}
-          <ListingLink href={href(DEFAULT_PARAMS)} className={`${t.button} ${chosen(params) ? s.outline : ""}`}>
-            {ACTIVITIES_COPY.seeAll}
-          </ListingLink>
+          ))}
         </div>
       </section>
       {listing.related.length > 0 && (

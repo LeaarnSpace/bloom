@@ -1,24 +1,14 @@
 import type { Metadata } from "next";
 import { entitlementLabel, type Account, type Provider, firstParam } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
-import { allListings, allProviders, countBy, countByStatus, matchesQuery, queueOrder } from "@/lib/data";
+import { allProviders, countByStatus, matchesQuery, queueOrder } from "@/lib/data";
+import { adminFileUrl } from "@/lib/files";
 import { formatDate } from "@/lib/format";
 import { entitlements } from "@/lib/plans";
 import { parseStatus, REVIEW_STATUSES, STATUS_LABELS } from "@/lib/review";
 import { services } from "@/services";
-import {
-  Badge,
-  DataTable,
-  EmptyState,
-  FilterTabs,
-  PageBody,
-  PageHeader,
-  RiskBadge,
-  RowTitle,
-  SearchForm,
-  StatusBadge,
-  type Column,
-} from "@/ui";
+import { Badge, RiskBadge, RowTitle, StatusBadge, type Column } from "@/ui";
+import { ListPage } from "../_components/ListPage";
 import { RetentionCard } from "./RetentionCard";
 
 export const metadata: Metadata = { title: "Providers · Bloom back office" };
@@ -45,16 +35,15 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
   const status = rawStatus === "all" || rawStatus === "deactivated" ? rawStatus : (parseStatus(rawStatus) ?? "pending");
   const q = firstParam(params.q)?.trim() || undefined;
 
-  const [active, deactivated, flagged, closedAccounts, listings, plans, retentionDays] = await Promise.all([
+  const [active, deactivated, flagged, closedAccounts, listingCounts, plans, retentionDays] = await Promise.all([
     allProviders(),
     services.providers.listDeactivated(),
     services.accounts.listFlagged(),
     services.accounts.listDeactivated(),
-    allListings(),
+    services.listings.countByProvider(),
     entitlements(),
     services.accounts.retentionDays(),
   ]);
-  const listingCounts = countBy(listings, (l) => l.providerId);
   const search = (rows: Row[]) =>
     rows.filter((p) =>
       matchesQuery(q, [p.name, p.slug, p.city, p.phone, p.description, p.account?.email, p.account?.originalEmail]),
@@ -75,7 +64,14 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
   const href = (st: string) => `/providers?${new URLSearchParams({ status: st, ...(q ? { q } : {}) })}`;
   const title: Column<Row> = {
     header: "Provider",
-    cell: (p) => <RowTitle href={`/providers/${encodeURIComponent(p.id)}`} title={p.name} subtitle={`/${p.slug}`} />,
+    cell: (p) => (
+      <RowTitle
+        href={`/providers/${encodeURIComponent(p.id)}`}
+        title={p.name}
+        subtitle={`/${p.slug}`}
+        imageSrc={p.logo && adminFileUrl(p.logo, 80)}
+      />
+    ),
   };
   const deactivatedColumns: Column<Row>[] = [
     title,
@@ -98,7 +94,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
       ),
     },
     { header: "Plan", cell: (p) => entitlementLabel(plans.of(p.id)) },
-    { header: "Listings", cell: (p) => listingCounts[p.id] ?? 0, align: "end" },
+    { header: "Listings", cell: (p) => listingCounts.get(p.id) ?? 0, align: "end" },
     { header: "Joined", cell: (p) => formatDate(p.createdAt) },
     {
       header: "Sent for checks",
@@ -107,60 +103,43 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
   ];
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Providers"
-        title="Providers"
-        description="Approve new providers before their profile and listings go public."
-      >
-        <FilterTabs
-          label="Filter by status"
-          tabs={[...REVIEW_STATUSES, "all" as const, "deactivated" as const].map((st) => ({
-            href: href(st),
-            label: st === "all" ? "All" : st === "deactivated" ? "Deactivated" : STATUS_LABELS[st],
-            count: counts[st] ?? 0,
-            current: st === status,
-          }))}
-        />
-      </PageHeader>
-      <PageBody>
-        {status === "deactivated" && <RetentionCard days={retentionDays} />}
-        <SearchForm
-          label="Search providers"
-          placeholder={
-            status === "deactivated" ? "Name or email (including the original email)" : "Name, city or phone"
-          }
-          defaultValue={q}
-          keep={{ status }}
-        />
-        {shown.length === 0 ? (
-          <EmptyState
-            title={
-              q
-                ? "No providers match your search"
-                : status === "pending"
-                  ? "No providers waiting for approval"
-                  : status === "deactivated"
-                    ? "No deactivated accounts"
-                    : "No providers here yet"
-            }
-          >
-            {q
-              ? "Try another name, city or phone number."
-              : status === "pending"
-                ? "New sign-ups will appear here."
-                : undefined}
-          </EmptyState>
-        ) : (
-          <DataTable
-            caption={`${status === "all" ? "All" : status === "deactivated" ? "Deactivated" : STATUS_LABELS[status]} providers${q ? ` matching “${q}”` : ""}, ${shown.length} shown`}
-            columns={status === "deactivated" ? deactivatedColumns : columns}
-            rows={shown}
-            rowKey={(p) => p.id}
-            rowHref={(p) => `/providers/${encodeURIComponent(p.id)}`}
-          />
-        )}
-      </PageBody>
-    </>
+    <ListPage
+      eyebrow="Providers"
+      title="Providers"
+      description="Approve new providers before their profile and listings go public."
+      views={[...REVIEW_STATUSES, "all" as const, "deactivated" as const]}
+      view={status}
+      viewLabel={(st) => (st === "all" ? "All" : st === "deactivated" ? "Deactivated" : STATUS_LABELS[st])}
+      viewCount={(st) => counts[st] ?? 0}
+      viewHref={href}
+      notice={status === "deactivated" && <RetentionCard days={retentionDays} />}
+      searchLabel="Search providers"
+      searchPlaceholder={
+        status === "deactivated" ? "Name or email (including the original email)" : "Name, city or phone"
+      }
+      q={q}
+      keep={{ status }}
+      emptyTitle={
+        q
+          ? "No providers match your search"
+          : status === "pending"
+            ? "No providers waiting for approval"
+            : status === "deactivated"
+              ? "No deactivated accounts"
+              : "No providers here yet"
+      }
+      emptyText={
+        q
+          ? "Try another name, city or phone number."
+          : status === "pending"
+            ? "New sign-ups will appear here."
+            : undefined
+      }
+      noun="providers"
+      columns={status === "deactivated" ? deactivatedColumns : columns}
+      rows={shown}
+      rowKey={(p) => p.id}
+      rowHref={(p) => `/providers/${encodeURIComponent(p.id)}`}
+    />
   );
 }
