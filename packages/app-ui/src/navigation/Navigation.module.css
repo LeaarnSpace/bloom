@@ -216,6 +216,32 @@ a.stepInner:hover .stepLabel {
   scrollbar-width: none;
 }
 
+/* On narrow screens the tabs swipe sideways: the right edge fades while there
+   are more to see, and stops fading at the end. Driven by the row's own
+   scroll, so tabs that fit never fade. */
+@property --utabs-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes utabs-fade {
+  from {
+    --utabs-fade: 2.5rem;
+  }
+  to {
+    --utabs-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .utabs {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--utabs-fade)), transparent);
+    animation: utabs-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
 .utab {
   flex: none;
   padding-bottom: 0.75rem;

@@ -1,4 +1,4 @@
-import { categoryShortName, type Provider } from "@bloom/core";
+import type { Provider } from "@bloom/core";
 import type { ChecklistState, PillTone } from "@bloom/app-ui";
 
 // How a provider's verification reads in the app. The data has one status
@@ -39,9 +39,10 @@ export function sideBadgeLabel(p: Provider | null, stage: "details" | "credentia
     : "Listed";
 }
 
-export function locationLine(p: Pick<Provider, "area" | "city" | "category">): string {
-  const place = [p.area, p.city].filter(Boolean).join(", ");
-  return [place, p.category ? categoryShortName(p.category) : ""].filter(Boolean).join("  ·  ");
+// "Area, City" on "How parents will see you". The provider's own category
+// stays private: parents find them through their listings' categories.
+export function locationLine(p: Pick<Provider, "area" | "city">): string {
+  return [p.area, p.city].filter(Boolean).join(", ");
 }
 
 export interface ProfileCheck {

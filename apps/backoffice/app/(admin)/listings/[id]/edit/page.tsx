@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { services } from "@/services";
+import { locations, services } from "@/services";
 import { Notice, PageBody, PageHeader } from "@/ui";
 import { saveListing } from "../../actions";
 import { ListingForm } from "../../ListingForm";
@@ -26,7 +26,12 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
       />
       <PageBody>
         <Notice>Saving sends the listing back to the review queue, unless you approve it straight away.</Notice>
-        <ListingForm action={saveListing.bind(null, listing.id)} listing={listing} cancelHref={back} />
+        <ListingForm
+          action={saveListing.bind(null, listing.id)}
+          listing={listing}
+          locations={await locations().all()}
+          cancelHref={back}
+        />
       </PageBody>
     </>
   );

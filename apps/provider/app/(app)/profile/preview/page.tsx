@@ -20,6 +20,7 @@ import { experienceLine, profileChecklist, trustBadge } from "@/lib/provider-vie
 import { requireProvider } from "@/lib/session";
 import { publicProfileUrl } from "@/lib/site";
 import { StepIntro } from "@/app/_components/StepIntro";
+import f from "@/app/_components/formParts.module.css";
 import s from "../_components/profile.module.css";
 
 export const metadata: Metadata = { title: "Preview your profile" };
@@ -71,7 +72,7 @@ export default async function ProfilePreviewPage() {
                     </div>
                   </div>
                   {provider.description && <p className={s.previewAbout}>{provider.description}</p>}
-                  <hr className={s.divider} />
+                  <hr className={f.divider} />
                   <p className={s.previewFoot}>
                     {experienceLine(provider) || "Add your experience and contact details to show them here."}
                   </p>

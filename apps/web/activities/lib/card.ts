@@ -5,7 +5,10 @@ import type { Picture } from "./pictures";
 export interface ActivityCard {
   id: string;
   title: string;
+  /** The first of `categories`: its label, picture and share preview. */
   category: CategorySlug;
+  /** Every category it is found in. */
+  categories: CategorySlug[];
   /** "Physical & Athletic · Swimming" */
   eyebrow: string;
   tags: string[];

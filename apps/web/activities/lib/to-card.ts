@@ -2,6 +2,7 @@ import {
   AGE_BANDS,
   agesLine,
   categoryByName,
+  listingCategories,
   datesLine,
   formatNaira,
   LISTING_FORMAT_LABELS,
@@ -19,12 +20,14 @@ import { storedPicture } from "./pictures";
 // card.ts, which the browser uses too.
 
 export function toActivityCard(listing: Listing, provider: Provider, today: LocalDate): ActivityCard | undefined {
-  const category = categoryByName(listing.category);
+  const categories = listingCategories(listing).flatMap((name) => categoryByName(name) ?? []);
+  const category = categories[0];
   if (!category) return undefined;
   return {
     id: listing.id,
     title: listing.title,
     category: category.slug,
+    categories: categories.map((c) => c.slug),
     eyebrow: [category.short, listing.tags?.[0]].filter(Boolean).join(" · "),
     tags: listing.tags ?? [],
     provider: { slug: provider.slug, name: provider.name, logo: storedPicture(provider.logo) },

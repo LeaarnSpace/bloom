@@ -75,8 +75,10 @@
 @media (max-width: 56rem) {
   .headerInner {
     grid-template-columns: 1fr auto;
-    row-gap: 0;
+    row-gap: 0.5rem;
     min-height: 4rem;
+    /* Room above the logo and buttons, so they don't touch the top of the screen. */
+    padding-top: 0.75rem;
   }
 
   .headerActions {

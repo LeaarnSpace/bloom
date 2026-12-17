@@ -21,7 +21,7 @@ import {
   formValues,
   type FormState,
 } from "@bloom/core";
-import { services } from "@/services";
+import { locations, services } from "@/services";
 import { logDecision } from "../_components/decide";
 import type { PlanFormState } from "../plans/actions";
 
@@ -48,7 +48,7 @@ export async function reviewProvider(id: string, state: FormState, formData: For
 export async function updateProvider(id: string, state: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const values = formValues(formData);
-  const parsed = parseProviderChanges(formData);
+  const parsed = parseProviderChanges(formData, await locations().all());
   if (!parsed.ok)
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const provider = await services.providers.update(id, parsed.changes);

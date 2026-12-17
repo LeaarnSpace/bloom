@@ -26,8 +26,8 @@ export const interestArt = {
 };
 
 export const specialNeedsArt = {
-  physical: needs_physical,
+  "physical-medical": needs_physical,
   sensory: needs_sensory,
-  cognitive: needs_cognitive,
-  seb: needs_seb,
+  learning: needs_cognitive,
+  neurodevelopmental: needs_seb,
 };

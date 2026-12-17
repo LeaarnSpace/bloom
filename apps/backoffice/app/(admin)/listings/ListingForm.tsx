@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import {
   AGE_BANDS,
   CATEGORIES,
-  CITIES,
   FREQUENCIES,
   GROUP_SIZES,
   LISTING_FORMAT_LABELS,
@@ -15,8 +14,10 @@ import {
   WEEKDAYS,
   WEEKDAY_SHORT_LABELS,
   initialFormState,
+  listingCategories,
   type FormState,
   type Listing,
+  type Location,
 } from "@bloom/core";
 import { FREQUENCY_LABELS } from "@/lib/listing-labels";
 import {
@@ -31,7 +32,10 @@ import {
   TextArea,
   TextField,
 } from "@/ui";
+import { StateAreaFields } from "../_components/StateAreaFields";
 import s from "./listing.module.css";
+
+const categorySlugs = (names: readonly string[]) => CATEGORIES.filter((c) => names.includes(c.name)).map((c) => c.slug);
 
 export interface ProviderOption {
   id: string;
@@ -47,6 +51,7 @@ export function ListingForm({
   listing,
   providers,
   providerId,
+  locations,
   cancelHref,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -54,6 +59,8 @@ export function ListingForm({
   // Choices for a new listing; omitted when editing (the provider is fixed).
   providers?: ProviderOption[];
   providerId?: string;
+  /** The saved areas of each state (the Areas page). */
+  locations: Location[];
   cancelHref: string;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
@@ -99,30 +106,23 @@ export function ListingForm({
             maxLength={LISTING_LIMITS.title.max}
             error={e.title}
           />
-          <div className={s.row}>
-            <SelectField
-              name="category"
-              label="Category"
-              defaultValue={value("category", listing?.category) ?? ""}
-              error={e.category}
-            >
-              <option value="" disabled>
-                Choose…
-              </option>
-              {CATEGORIES.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </SelectField>
-            <TextField
-              name="tags"
-              label="Search tags (optional)"
-              defaultValue={value("tags", listing?.tags?.join(", "))}
-              hint={`Up to ${LISTING_LIMITS.tags.count}, separated with commas, e.g. swimming, water safety.`}
-              error={e.tags}
-            />
-          </div>
+          <ChoiceGroup
+            name="categories"
+            legend="Categories"
+            type="checkbox"
+            // Slugs, not names: re-posted values are comma-joined and names can hold commas.
+            options={CATEGORIES.map((c) => ({ value: c.slug, label: c.name }))}
+            defaultValue={values("categories", listing && categorySlugs(listingCategories(listing)))}
+            hint="Parents find it in every category ticked; the first is shown on its card."
+            error={e.categories ?? e.category}
+          />
+          <TextField
+            name="tags"
+            label="Search tags (optional)"
+            defaultValue={value("tags", listing?.tags?.join(", "))}
+            hint={`Up to ${LISTING_LIMITS.tags.count}, separated with commas, e.g. swimming, water safety.`}
+            error={e.tags}
+          />
           <TextArea
             name="description"
             label="Description"
@@ -190,26 +190,12 @@ export function ListingForm({
             </SelectField>
           </div>
           <div className={s.row}>
-            <SelectField name="city" label="City" defaultValue={value("city", listing?.city) ?? ""} error={e.city}>
-              <option value="" disabled>
-                Choose…
-              </option>
-              {CITIES.map((c) => (
-                <option key={c.name}>{c.name}</option>
-              ))}
-            </SelectField>
-            <SelectField name="area" label="Area" defaultValue={value("area", listing?.area) ?? ""} error={e.area}>
-              <option value="">Not set</option>
-              {CITIES.map((c) => (
-                <optgroup key={c.name} label={c.name}>
-                  {c.areas.map((a) => (
-                    <option key={`${c.name}-${a}`} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </SelectField>
+            <StateAreaFields
+              locations={locations}
+              state={value("city", listing?.city)}
+              area={value("area", listing?.area)}
+              errors={e}
+            />
           </div>
           <TextField
             name="address"

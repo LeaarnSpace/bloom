@@ -1,4 +1,4 @@
-import { FREQUENCIES, GROUP_SIZES, SEASONS, isCategory } from "./catalog";
+import { FREQUENCIES, GROUP_SIZES, SEASONS, isCategory, listingCategories } from "./catalog";
 import type { ExtraCost, ListingInput, ListingSchedule } from "./domain";
 import { isClockTime, isDateString, isWebAddress, lengthProblem } from "./field-rules";
 
@@ -8,7 +8,7 @@ export const LISTING_STEPS = ["basics", "audience", "schedule", "price"] as cons
 export type ListingStep = (typeof LISTING_STEPS)[number];
 
 const complete: Record<ListingStep, (l: ListingInput) => boolean> = {
-  basics: (l) => l.title.trim() !== "" && l.category !== "" && l.description.trim() !== "",
+  basics: (l) => l.title.trim() !== "" && listingCategories(l).length > 0 && l.description.trim() !== "",
   audience: (l) => !!l.ageBands?.length && !!l.format && (l.format !== "venue" || !!l.address?.trim()),
   schedule: (l) => !!l.schedule,
   price: (l) => !!l.price && !!l.priceBasis,
@@ -110,7 +110,8 @@ export function listingInputErrors(input: Partial<ListingInput>): ListingInputEr
   if (input.title !== undefined) set("title", lengthProblem(input.title, "a title", L.title));
   if (input.description !== undefined)
     set("description", lengthProblem(input.description, "a description", L.description));
-  if (input.category !== undefined && !isCategory(input.category)) e.category = "Choose a category from the list.";
+  if (input.category && !isCategory(input.category)) e.category = "Choose a category from the list.";
+  if (input.categories?.some((c) => !isCategory(c))) e.categories = "Choose categories from the list.";
   if (input.tags) {
     if (input.tags.length > L.tags.count) e.tags = `Use up to ${L.tags.count} tags.`;
     else if (input.tags.some((t) => t.length > L.tags.length))

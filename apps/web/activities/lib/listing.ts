@@ -38,13 +38,12 @@ function tests(p: ActivityParams): Test[] {
   const some = <T>(chosen: T[], has: (a: ActivityCard, v: T) => boolean) => {
     if (chosen.length) list.push((a) => chosen.some((v) => has(a, v)));
   };
-  if (p.category) list.push((a) => a.category === p.category);
+  if (p.category) list.push((a) => a.categories.includes(p.category!));
   if (p.text) {
     const words = p.text.toLowerCase().split(/\s+/);
     list.push((a) => {
-      const text = [a.title, a.eyebrow, categoryBySlug(a.category)?.name, ...a.tags, a.provider.name, a.place, a.city]
-        .join(" ")
-        .toLowerCase();
+      const names = a.categories.map((c) => categoryBySlug(c)?.name);
+      const text = [a.title, a.eyebrow, ...names, ...a.tags, a.provider.name, a.place, a.city].join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
   }
@@ -102,12 +101,12 @@ export function buildListing(all: ActivityCard[], p: ActivityParams, today: Loca
   const items = all
     .filter((a) => pass.every((t) => t(a)))
     .sort((a, b) => COMPARE[p.sort](a, b) || a.title.localeCompare(b.title));
-  const near = all.filter((a) => a.category === p.category);
+  const near = all.filter((a) => !!p.category && a.categories.includes(p.category));
   return {
     today,
     items,
     total: items.length,
-    open: [...new Set(all.map((a) => a.category))],
+    open: [...new Set(all.flatMap((a) => a.categories))],
     areas: [...new Set(all.flatMap((a) => (a.format !== "online" && a.area ? [a.area] : [])))].sort(),
     related: items.length ? [] : (near.length ? near : all).slice(0, RELATED),
     suggestions: items.length ? [] : suggest(all, p),

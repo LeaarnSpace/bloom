@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { missingListingSteps, firstParam, LISTING_STEP_LABELS } from "@bloom/core";
+import { listingCategories, missingListingSteps, firstParam, LISTING_STEP_LABELS } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { queueOrder } from "@/lib/data";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -127,7 +127,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 <CardHeader id="details" eyebrow="Record" title="Details" />
                 <DescriptionList
                   items={[
-                    { term: "Category", detail: listing.category },
+                    { term: "Categories", detail: listingCategories(listing).join(", ") },
                     { term: "Group size", detail: listing.groupSize ?? "Not set" },
                     { term: "Price", detail: formatMoney(listing.price) },
                     { term: "Address", detail: listing.address ?? "Not set" },

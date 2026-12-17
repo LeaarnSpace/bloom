@@ -16,7 +16,7 @@ import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
 import { parseListingInput } from "@/lib/listing-input";
 import { alreadyDecided, parseDecision } from "@/lib/review";
-import { services } from "@/services";
+import { locations, services } from "@/services";
 import { logDecision } from "../_components/decide";
 
 const listingPath = (id: string) => `/listings/${encodeURIComponent(id)}`;
@@ -65,7 +65,7 @@ export async function saveListing(listingId: string | null, state: FormState, fo
       values,
     });
 
-  const parsed = parseListingInput(formData, existing ?? undefined);
+  const parsed = parseListingInput(formData, await locations().all(), existing ?? undefined);
   if (!parsed.ok)
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const approve = formData.get("approve") === "on";

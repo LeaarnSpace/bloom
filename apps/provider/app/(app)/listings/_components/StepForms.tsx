@@ -135,7 +135,7 @@ function FieldError({ children }: { children?: string }) {
 
 export interface BasicsValues {
   title: string;
-  category: string;
+  categories: string[];
   tags: string;
   description: string;
   websiteUrl: string;
@@ -152,9 +152,10 @@ export function BasicsForm({
   action: Action;
   initial: BasicsValues;
   draft: boolean;
-  categories: SelectOptions;
+  categories: Option[];
 }) {
   const { state, formAction, version, stay, v, e, autoSave } = useStepForm(action, initial);
+  const chosen = list(v.categories);
   return (
     <StepShell formAction={formAction} version={version} stay={stay} message={state.message}>
       <TextField
@@ -165,24 +166,31 @@ export function BasicsForm({
         maxLength={LISTING_LIMITS.title.max}
         placeholder="December Swim Camp"
       />
-      <FieldRow>
-        <SelectField
-          label="Category"
-          name="category"
-          defaultValue={v.category}
-          error={e.category}
-          options={categories}
-          placeholder="Choose a category"
-        />
-        <TextField
-          label="Search tags"
-          name="tags"
-          defaultValue={v.tags}
-          error={e.tags}
-          hint={`Up to ${LISTING_LIMITS.tags.count} tags, separated with commas`}
-          placeholder="Swimming, water safety"
-        />
-      </FieldRow>
+      <ChoiceGroup
+        legend="CATEGORIES"
+        hint="Parents find it in every category you tick."
+        error={e.categories ?? e.category}
+      >
+        {categories.map((c) => (
+          <ChipOption
+            key={c.value}
+            multiple
+            name="categories"
+            value={c.value}
+            defaultChecked={chosen.includes(c.value)}
+          >
+            {c.label}
+          </ChipOption>
+        ))}
+      </ChoiceGroup>
+      <TextField
+        label="Search tags"
+        name="tags"
+        defaultValue={v.tags}
+        error={e.tags}
+        hint={`Up to ${LISTING_LIMITS.tags.count} tags, separated with commas`}
+        placeholder="Swimming, water safety"
+      />
       <TextAreaField
         label="Description"
         name="description"

@@ -19,7 +19,8 @@ import { refreshSite } from "@bloom/next-app/site-refresh";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
-import { parseArea } from "@/lib/options";
+import { parseArea } from "@/lib/areas";
+import { DEFAULT_STATE } from "@/lib/options";
 import { requireProvider, requireUser } from "@/lib/session";
 import { removeUploads, storeUpload } from "@/lib/uploads";
 import { services } from "@/services";
@@ -64,7 +65,7 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
   } else if (!raw.description) delete errors.description;
 
   const areaRaw = text(form, "area");
-  const place = areaRaw ? parseArea(areaRaw) : null;
+  const place = areaRaw ? await parseArea(areaRaw) : null;
   if (areaRaw && !place) errors.area = "Choose an area from the list.";
   else if (!place && strict) errors.area = "Choose the area you work in.";
 
@@ -73,7 +74,7 @@ export async function saveProfileDetails(edit: boolean, _prev: FormState, form: 
   const changes: Partial<ProviderInput> = {
     ...values,
     area: place?.area,
-    city: place?.city ?? existing?.city ?? "Lagos",
+    city: place?.city ?? existing?.city ?? DEFAULT_STATE,
   };
 
   if (existing) {

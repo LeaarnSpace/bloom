@@ -1,9 +1,11 @@
+import type { GeoPoint } from "./domain";
 import { NIGERIAN_STATES } from "./events";
 
-// Where events happen: any Nigerian state, and an area within it. The areas
-// are a list staff grow as events arrive (on the Areas page, or by typing a
-// new one on an event), kept as one row per state. They only steer what staff
-// pick; an event keeps the area text it was saved with.
+// Where events, providers and listings are: a Nigerian state, and an area
+// within it. The areas are a list staff keep on the back office's Areas page
+// (or grow by typing a new one on an event), one row per state. Providers and
+// listings choose from it; an event or listing keeps the area text it was
+// saved with, so removing an area never changes what's already saved.
 
 export interface Location {
   id: string;
@@ -29,6 +31,25 @@ export interface Locations {
 }
 
 export const AREA_NAME_MAX = 60;
+
+/** The state's row when `area` is one of its areas (any capitals), for checking a choice. */
+export function locationOfArea(all: readonly Location[], state: string, area: string): Location | undefined {
+  const location = all.find((l) => l.state === state);
+  return location && findArea(location.areas, area) ? location : undefined;
+}
+
+// Rough middles of the states, where a listing is placed on a map until it
+// has its own point. Elsewhere, the middle of Nigeria.
+const STATE_CENTRES: Record<string, GeoPoint> = {
+  Lagos: { lat: 6.5244, lng: 3.3792 },
+  Abuja: { lat: 9.0765, lng: 7.3986 },
+  Rivers: { lat: 4.8156, lng: 7.0498 },
+  Oyo: { lat: 7.3775, lng: 3.947 },
+  Kano: { lat: 12.0022, lng: 8.592 },
+  Enugu: { lat: 6.4584, lng: 7.5464 },
+  Edo: { lat: 6.335, lng: 5.6037 },
+};
+export const stateCentre = (state: string): GeoPoint => STATE_CENTRES[state] ?? { lat: 9.082, lng: 8.6753 };
 
 export const isNigerianState = (value: string): boolean => (NIGERIAN_STATES as readonly string[]).includes(value);
 

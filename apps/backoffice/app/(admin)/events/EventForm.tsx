@@ -28,8 +28,8 @@ import {
   TextArea,
   TextField,
 } from "@/ui";
+import { AreaField } from "../_components/AreaField";
 import s from "./events.module.css";
-import { AreaField } from "./AreaField";
 import { PriceTiersField, tierRows } from "./PriceTiersField";
 
 // Admin form for adding an event or editing one: everything the What's on
@@ -254,6 +254,7 @@ export function EventForm({
                   key={stateName}
                   state={stateName}
                   areas={areas}
+                  allowNew
                   defaultValue={
                     stateName === (value("state", event?.state) ?? "Lagos") ? value("area", event?.area) : undefined
                   }

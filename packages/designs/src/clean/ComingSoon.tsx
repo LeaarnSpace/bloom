@@ -64,6 +64,7 @@ export function ComingSoon({ signup, designSwitcher, contactEmail, providerAppUr
                   <CategoryCard
                     key={c.key}
                     category={c}
+                    href={categoryHref(c.key, openCategories)}
                     art={specialNeedsArt[c.key as keyof typeof specialNeedsArt]}
                     hoverColor={hoverColor(i)}
                   />

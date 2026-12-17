@@ -87,7 +87,7 @@ const findActivity = unstable_cache(
       over: isListingOver(listing, today),
     };
   },
-  ["activity-v2"],
+  ["activity-v3"],
   keep,
 );
 
@@ -96,9 +96,9 @@ export const loadActivityPage = cache(async (id: string): Promise<ActivityPage |
   const today = platformToday();
   const found = await findActivity(id, today);
   if (!found) return null;
-  // The same category first, then anything else soon.
+  // Those sharing a category first, then anything else soon.
   const others = (await loadActivities(today)).filter((a) => a.id !== id);
-  const same = (a: ActivityCard) => Number(a.category === found.card.category);
+  const same = (a: ActivityCard) => Number(a.categories.some((c) => found.card.categories.includes(c)));
   return { ...found, related: others.sort((a, b) => same(b) - same(a)).slice(0, RELATED) };
 });
 

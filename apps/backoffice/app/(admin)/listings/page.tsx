@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { firstParam, type Listing } from "@bloom/core";
+import { categoryShortName, firstParam, listingCategories, type Listing } from "@bloom/core";
 import { requireAdmin } from "@/lib/auth";
 import { allListings, allProviders, countByStatus, matchesQuery, queueOrder } from "@/lib/data";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -25,6 +25,12 @@ export const metadata: Metadata = { title: "Listings · Bloom back office" };
 
 type Params = Record<string, string | string[] | undefined>;
 
+// The card's (first) category, plus how many more it is listed in.
+function categoryLabel(l: Listing): string {
+  const [first = "", ...more] = listingCategories(l);
+  return more.length ? `${categoryShortName(first)} +${more.length}` : categoryShortName(first);
+}
+
 // ?status= pending (default, the approval queue) | approved | rejected | draft | all; ?q= search.
 export default async function ListingsPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireAdmin();
@@ -37,7 +43,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const [listings, providers] = await Promise.all([allListings(), allProviders()]);
   const providerById = new Map(providers.map((p) => [p.id, p]));
   const searched = listings.filter((l) =>
-    matchesQuery(q, [l.title, l.description, l.category, l.city, providerById.get(l.providerId)?.name]),
+    matchesQuery(q, [l.title, l.description, ...listingCategories(l), l.city, providerById.get(l.providerId)?.name]),
   );
   const counts = countByStatus(searched);
   const filtered = status === "all" ? searched : searched.filter((l) => l.status === status);
@@ -52,7 +58,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
         <RowTitle
           href={`/listings/${encodeURIComponent(l.id)}`}
           title={l.title}
-          subtitle={`${l.category} · ${l.city}`}
+          subtitle={`${categoryLabel(l)} · ${l.city}`}
           imageSrc={l.imageUrl}
           shape="square"
         />

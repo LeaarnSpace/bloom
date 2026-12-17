@@ -1,3 +1,4 @@
+import { listingCategories } from "./catalog";
 import type { FacetValue, GeoPoint, Listing, ListingQuery, SearchResult } from "./domain";
 
 // What parents can find, and how it is filtered, faceted and sorted. One
@@ -19,10 +20,11 @@ function buildFilters(q: ListingQuery): Record<string, Filter> {
   const filters: Record<string, Filter> = {};
   const text = q.text?.trim().toLowerCase();
   if (text) {
-    filters.text = (l) => `${l.title} ${l.description} ${l.category} ${l.city}`.toLowerCase().includes(text);
+    filters.text = (l) =>
+      `${l.title} ${l.description} ${listingCategories(l).join(" ")} ${l.city}`.toLowerCase().includes(text);
   }
   if (q.city) filters.city = (l) => l.city === q.city;
-  if (q.category) filters.category = (l) => l.category === q.category;
+  if (q.category) filters.category = (l) => listingCategories(l).includes(q.category!);
   if (q.priceMin !== undefined) filters.priceMin = (l) => (l.price?.amount ?? 0) >= q.priceMin!;
   if (q.priceMax !== undefined) filters.priceMax = (l) => (l.price?.amount ?? 0) <= q.priceMax!;
   if (q.near) {
@@ -39,7 +41,10 @@ function facet(listings: Listing[], filters: Record<string, Filter>, field: "cit
     .map(([, f]) => f);
   const counts = new Map<string, number>();
   for (const l of listings) {
-    if (others.every((f) => f(l))) counts.set(l[field], (counts.get(l[field]) ?? 0) + 1);
+    if (!others.every((f) => f(l))) continue;
+    // A listing counts once in each of its categories.
+    for (const value of field === "category" ? listingCategories(l) : [l.city])
+      counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => a.value.localeCompare(b.value));
 }

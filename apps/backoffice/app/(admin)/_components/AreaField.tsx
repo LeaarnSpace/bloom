@@ -3,29 +3,40 @@
 import { useState } from "react";
 import { AREA_NAME_MAX, findArea, sortAreas, stateLabel } from "@bloom/core";
 import { SelectField, TextField } from "@/ui";
-import s from "./events.module.css";
+import s from "./AreaField.module.css";
 
 const NEW = "__new";
 
-// The state's saved areas, or a new one typed in: it joins the state's list
-// when the event is saved (and the Areas page can tidy it later).
+// The state's saved areas, or (with `allowNew`) a new one typed in: it joins
+// the state's list when the form is saved (and the Areas page can tidy it
+// later).
 export function AreaField({
   state,
   areas,
   defaultValue,
+  allowNew = false,
   error,
 }: {
+  /** Empty while no state is chosen. */
   state: string;
   /** The state's saved areas. */
   areas: readonly string[];
   defaultValue?: string;
+  allowNew?: boolean;
   error?: string;
 }) {
-  // An area the event already has stays choosable even if it's off the list.
   const saved = defaultValue ? findArea(areas, defaultValue) : undefined;
-  const options = defaultValue && !saved ? sortAreas([...areas, defaultValue]) : areas;
-  const [choice, setChoice] = useState(saved ?? defaultValue ?? "");
+  // Where new areas may be added, one the record already has stays choosable
+  // even if it's off the list. Elsewhere it just isn't preselected.
+  const kept = allowNew && defaultValue && !saved ? defaultValue : undefined;
+  const options = kept ? sortAreas([...areas, kept]) : areas;
+  const [choice, setChoice] = useState(saved ?? kept ?? "");
   const adding = choice === NEW;
+  const hint = !state
+    ? "Choose a state first."
+    : areas.length
+      ? undefined
+      : `No areas saved for ${stateLabel(state)} yet.`;
   return (
     <div className={s.areaField}>
       <SelectField
@@ -33,7 +44,7 @@ export function AreaField({
         label="Area"
         value={choice}
         onChange={(e) => setChoice(e.target.value)}
-        hint={adding ? undefined : areas.length ? undefined : `No areas saved for ${stateLabel(state)} yet.`}
+        hint={adding ? undefined : hint}
         error={adding ? undefined : error}
       >
         <option value="">Not set</option>
@@ -42,7 +53,7 @@ export function AreaField({
             {a}
           </option>
         ))}
-        <option value={NEW}>＋ Add a new area…</option>
+        {allowNew && <option value={NEW}>＋ Add a new area…</option>}
       </SelectField>
       {adding && (
         <TextField

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { allProviders } from "@/lib/data";
+import { locations } from "@/services";
 import { ButtonLink, EmptyState, PageBody, PageHeader } from "@/ui";
 import { saveListing } from "../actions";
 import { ListingForm } from "../ListingForm";
@@ -43,6 +44,7 @@ export default async function NewListingPage({
             action={saveListing.bind(null, null)}
             providers={providers.map(({ id, name, status }) => ({ id, name, status }))}
             providerId={providers.some((p) => p.id === providerId) ? providerId : undefined}
+            locations={await locations().all()}
             cancelHref="/listings"
           />
         )}

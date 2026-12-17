@@ -2,18 +2,26 @@ import { describe, expect, it } from "vitest";
 import { createMemoryLocations } from "./locations";
 
 describe("memory locations", () => {
-  it("starts with Lagos and Abuja, in the usual order", async () => {
+  it("starts with the seeded states, in the usual order", async () => {
     const locations = createMemoryLocations();
-    expect((await locations.all()).map((l) => l.state)).toEqual(["Lagos", "Abuja"]);
+    expect((await locations.all()).map((l) => l.state)).toEqual([
+      "Lagos",
+      "Abuja",
+      "Rivers",
+      "Oyo",
+      "Kano",
+      "Enugu",
+      "Edo",
+    ]);
   });
 
   it("adds areas (and the state's row) once, keeping the saved spelling", async () => {
     const locations = createMemoryLocations();
-    expect(await locations.addArea("Oyo", "  Bodija ")).toBe("Bodija");
-    expect(await locations.addArea("Oyo", "bodija")).toBe("Bodija");
-    expect(await locations.addArea("Oyo", "Agodi")).toBe("Agodi");
-    const oyo = (await locations.all()).find((l) => l.state === "Oyo");
-    expect(oyo?.areas).toEqual(["Agodi", "Bodija"]);
+    expect(await locations.addArea("Ogun", "  Sagamu ")).toBe("Sagamu");
+    expect(await locations.addArea("Ogun", "sagamu")).toBe("Sagamu");
+    expect(await locations.addArea("Ogun", "Abeokuta")).toBe("Abeokuta");
+    const ogun = (await locations.all()).find((l) => l.state === "Ogun");
+    expect(ogun?.areas).toEqual(["Abeokuta", "Sagamu"]);
   });
 
   it("renames and removes areas", async () => {
