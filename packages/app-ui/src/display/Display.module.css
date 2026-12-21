@@ -9,6 +9,8 @@
   line-height: normal;
   color: var(--ink);
   white-space: nowrap;
+  /* Drawn inside, so a design's outline never changes the pill's size. */
+  box-shadow: inset 0 0 0 1px var(--pill-line);
 }
 
 .pill_success {
@@ -67,18 +69,30 @@
 .card_form {
   gap: 1.375rem;
   padding: 2rem;
-  border-radius: var(--radius-lg);
+  border-color: var(--panel-line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-lip);
 }
 
+/* Dashboard tiles. Designs may redraw the line and corners (warm: ink, 16px). */
 .card_panel {
   padding: 1.75rem;
-  border-radius: var(--radius-sm);
+  border-color: var(--panel-card-line, var(--line));
+  border-radius: var(--panel-card-radius, var(--radius-sm));
+}
+
+@media (max-width: 40rem) {
+  .card_panel {
+    padding: 1.25rem;
+  }
 }
 
 .card_side {
   gap: 0.875rem;
   padding: 1.5rem;
-  border-radius: var(--radius-lg);
+  border-color: var(--side-line);
+  border-radius: var(--panel-radius);
+  background: var(--side-bg);
 }
 
 .card_content,
@@ -98,7 +112,7 @@
   font-weight: 700;
   letter-spacing: 0.05rem;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--label-color);
 }
 
 .bullets {
@@ -122,22 +136,41 @@
 }
 
 .bulletsMd li {
-  gap: 0.75rem;
+  gap: 0.875rem;
+}
+
+/* Figma's 10px dots, text 24px in. */
+.bulletsMd .bullet {
+  font-size: 1rem;
+  line-height: 1.25rem;
 }
 
 .bullet {
   flex: none;
-  color: var(--link);
+  color: var(--eyebrow-color);
   font-size: 0.8125rem;
 }
 
 /* Headings */
 .eyebrow {
+  position: relative;
+  width: fit-content;
   font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.05rem;
   text-transform: uppercase;
-  color: var(--link);
+  color: var(--eyebrow-color);
+}
+
+/* The outlined pill some designs draw around the eyebrow: outside the text's
+   box, so the eyebrow and everything after it stay where they are. */
+.eyebrow::before {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.75rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--eyebrow-frame);
+  pointer-events: none;
 }
 
 .eyebrowMuted {
@@ -211,8 +244,13 @@
 .introEyebrow {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 1rem;
   flex-wrap: wrap;
+}
+
+/* Room for a pill after a framed eyebrow ("DASHBOARD  Pro"). */
+.introEyebrow > .eyebrow:not(:only-child)::before {
+  inset: -0.5rem -0.625rem;
 }
 
 .introAside {
@@ -249,8 +287,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--surface-selected);
-  color: var(--link);
+  background: var(--avatar-bg);
+  box-shadow: inset 0 0 0 1px var(--avatar-line);
+  color: var(--avatar-ink);
   font-weight: 700;
 }
 
@@ -266,8 +305,9 @@
   align-items: center;
   gap: 0.875rem;
   padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
+  border-radius: var(--row-radius);
+  background: var(--row-bg);
+  box-shadow: inset 0 0 0 1px var(--row-line);
 }
 
 .tile {
@@ -384,9 +424,10 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem 2rem;
-  border: 1px solid var(--tone-pro);
-  border-radius: var(--radius-sm);
-  background: var(--tone-pro-surface);
+  border: 1px solid var(--promo-line, var(--tone-pro));
+  border-radius: var(--promo-radius, var(--radius-sm));
+  background: var(--promo-bg, var(--tone-pro-surface));
+  box-shadow: var(--promo-lip, none);
 }
 
 .promoText {
@@ -417,6 +458,13 @@
   .promo {
     padding: 1.25rem;
   }
+  /* Phones: the action fills the width under the copy (Figma 3316:55298). */
+  .promoAction {
+    flex: 1 1 100%;
+  }
+  .promoAction > * {
+    width: 100%;
+  }
 }
 
 /* Locked Pro tiles (851:17240). */
@@ -439,8 +487,9 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--lock-radius, var(--radius-sm));
   background: var(--tone-pro);
+  box-shadow: inset 0 0 0 1px var(--lock-line, transparent);
 }
 
 .lockedBody {
@@ -519,14 +568,6 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
-}
-
-.statMarker {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 2px;
-  background: var(--stat-ink);
 }
 
 .statTrend {

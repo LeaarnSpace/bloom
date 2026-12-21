@@ -1,0 +1,150 @@
+/* The phone and tablet menu (Figma 3324:536), on the main site's full-screen
+   panel (@bloom/designs/menu). Its top bar repeats the header exactly (same
+   height, side space and gaps), so the logo and toggle don't move when it
+   opens. Colours come from the design tokens (tokens.css). The element names
+   let these rules win over the shared panel's, whatever order styles load in. */
+
+div.sheet {
+  --panel-bg: var(--header-bg);
+  --panel-line: var(--header-line);
+  --panel-side: var(--gutter);
+  font-family: var(--font-sans);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: var(--header-height);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--header-line);
+  box-sizing: content-box;
+}
+
+.barEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The ☰ and close buttons: 40 square in every design; clean draws a border. */
+button.squareButton {
+  border-color: var(--menu-button-line);
+  background: transparent;
+}
+
+button.squareButton svg {
+  width: var(--menu-icon-size);
+  height: var(--menu-icon-size);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem var(--gutter) max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Groups of 48px rows with a rule between groups. */
+.group + .group,
+nav + .group {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.navLink,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.navLink {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.065rem;
+}
+
+.navLink[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.5rem;
+  text-decoration-thickness: 1.5px;
+}
+
+.row {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.row svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.navLink:focus-visible,
+.row:focus-visible,
+.card:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Figma "Plan row" and the account row: 56 high, bordered. */
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.3125rem 0.6875rem 0.3125rem 0.9375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.cardStart,
+.cardEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.cardEnd {
+  flex: none;
+  gap: 0.25rem;
+  color: var(--link);
+  font-size: 0.875rem;
+}
+
+.cardEnd svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+  color: var(--ink);
+}

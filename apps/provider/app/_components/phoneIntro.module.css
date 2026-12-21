@@ -1,0 +1,21 @@
+/* Sign-in and onboarding on phones (Figma mobile 3284:53268, 3286:115,
+   3286:371, 3286:475): a 28px semibold title on one block (the desktop line
+   breaks drop), a 14px lead, and form cards with 16px padding. Put
+   .phoneIntro on the page's section. */
+@media (max-width: 40rem) {
+  .phoneIntro h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 2.25rem;
+    letter-spacing: -0.02rem;
+  }
+
+  .phoneIntro h1 br {
+    display: none;
+  }
+
+  .phoneIntro h1 + p {
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
+  }
+}

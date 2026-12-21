@@ -1,5 +1,5 @@
-import { ActivityCard, Alert, ButtonLink, EmptyState, PageIntro, Pill, Section } from "@bloom/app-ui";
-import { canPublish } from "@bloom/core";
+import { ActivityCard, Alert, ButtonLink, ChipTabs, EmptyState, PageIntro, Pill, Section } from "@bloom/app-ui";
+import { canPublish, type Listing } from "@bloom/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShareButton } from "@/app/_components/ShareButton";
@@ -12,22 +12,46 @@ import s from "./_components/listings.module.css";
 
 export const metadata: Metadata = { title: "My listings" };
 
-// Figma 439:9767 "My listings". Newest first.
-export default async function MyListingsPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+// The filter chips on the phone frame (3289:53874), shown at every width.
+const FILTERS = {
+  all: { label: "All", empty: "", test: () => true },
+  published: {
+    label: "Published",
+    empty: "No published listings yet.",
+    test: (l: Listing) => l.status === "approved" && !l.pausedAt,
+  },
+  draft: {
+    label: "Draft",
+    empty: "No drafts. Listings you save as a draft appear here.",
+    test: (l: Listing) => l.status === "draft",
+  },
+} as const;
+type Filter = keyof typeof FILTERS;
+const filterHref = (f: Filter) => (f === "all" ? "/listings" : `/listings?show=${f}`);
+
+// Figma 439:9767 "My listings" (mobile 3289:53874). Newest first.
+export default async function MyListingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string; show?: string }>;
+}) {
   const { user, provider } = await requireProvider();
   // Restricted accounts can pause a listing but not resume it (the layout says why).
   const canResume = canPublish(user);
-  const { deleted } = await searchParams;
-  const listings = (await services.listings.listByProvider(provider.id)).sort((a, b) =>
+  const { deleted, show: showParam } = await searchParams;
+  const show: Filter = showParam && showParam in FILTERS ? (showParam as Filter) : "all";
+  const all = (await services.listings.listByProvider(provider.id)).sort((a, b) =>
     b.updatedAt.localeCompare(a.updatedAt),
   );
+  const listings = all.filter(FILTERS[show].test);
 
   return (
     <>
-      <Section tone="subtle" spacing="intro">
+      <Section tone="subtle" spacing="intro" className={s.listIntro}>
         <PageIntro
           eyebrow="LISTINGS"
           title="My listings"
+          lead="Manage the programmes parents can find on Bloom. Edit, preview or pause a listing at any time."
           aside={
             <ButtonLink href="/listings/new">
               <span aria-hidden="true">＋&nbsp;&nbsp;</span>Add listing
@@ -41,7 +65,23 @@ export default async function MyListingsPage({ searchParams }: { searchParams: P
             <Alert tone="success" title="Listing deleted" />
           </div>
         )}
-        {listings.length === 0 ? (
+        {all.length > 0 && (
+          <div className={s.filters}>
+            <ChipTabs
+              label="Show listings"
+              current={filterHref(show)}
+              keepScroll
+              items={(Object.keys(FILTERS) as Filter[]).map((f) => ({
+                href: filterHref(f),
+                label: FILTERS[f].label,
+                count: all.filter(FILTERS[f].test).length,
+              }))}
+            />
+          </div>
+        )}
+        {all.length > 0 && listings.length === 0 ? (
+          <p className={s.emptyFilter}>{FILTERS[show].empty}</p>
+        ) : listings.length === 0 ? (
           <EmptyState
             title="No listings yet"
             action={<ButtonLink href="/listings/new">Add your first listing</ButtonLink>}

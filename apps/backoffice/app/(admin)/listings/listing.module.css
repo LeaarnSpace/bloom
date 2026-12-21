@@ -6,20 +6,40 @@
   background: var(--surface);
 }
 
+/* The main picture in its shape on the activity page (732 × 472). */
 .image {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 732 / 472;
   object-fit: cover;
   background: var(--surface-highlight);
 }
 .noImage {
   display: grid;
   place-items: center;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 732 / 472;
   background: var(--surface-highlight);
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+/* The listing's other photos, at the activity page's thumbnail size (140 × 100). */
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: block;
+  width: 8.75rem;
+  height: 6.25rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--surface-highlight);
 }
 
 .previewBody {

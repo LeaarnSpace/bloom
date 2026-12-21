@@ -20,7 +20,7 @@ export function ActivityCard({ activity: a, tall = false }: { activity: Card; ta
       <div className={s.thumb}>
         <ActivityPicture
           activity={a}
-          sizes={`(max-width: 47.9375em) 6.25rem, ${tall ? "(min-width: 64em) 26rem, " : ""}13rem`}
+          sizes={`(max-width: 47.9375em) 6.25rem, ${tall ? "(min-width: 64em) 26rem, " : ""}11.25rem`}
         />
       </div>
       <div className={s.head}>

@@ -24,12 +24,11 @@ export default async function VerifyPage() {
         eyebrow={signup ? "STEP 1 OF 4" : "LOG IN"}
         title={
           <>
-            Check your
-            <br />
+            Check your <br />
             email
           </>
         }
-        lead={`We sent a 6-digit code to your email, ${pending.to.value}. It stays valid for 10 minutes. If you can’t see it, check your spam folder.`}
+        lead={`We sent a 6-digit code to ${pending.to.value}. It stays valid for 10 minutes. If you can’t see it, check your spam folder.`}
         bullets={signup ? SIGNUP_BULLETS : LOGIN_BULLETS}
       >
         <VerifyForm

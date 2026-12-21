@@ -53,6 +53,8 @@ export interface ActivityPage {
   contacts: Contacts;
   /** Its last session has passed. */
   over: boolean;
+  /** The photos besides the cover (the card's `picture`). */
+  photos: Picture[];
   /** The private store's key for the cover's largest size, for its preview picture (share-picture.ts). */
   coverKey?: string;
   related: ActivityCard[];
@@ -90,10 +92,11 @@ const findActivity = unstable_cache(
       provider: summary(provider, rated),
       contacts: contactsFor(provider, { title: listing.title, website: listing.websiteUrl }),
       over: isListingOver(listing, today),
+      photos: (listing.photos ?? []).flatMap((p) => storedPicture(p) ?? []),
       coverKey: coverKey(listing.cover),
     };
   },
-  ["activity-v4"],
+  ["activity-v5"],
   keep,
 );
 

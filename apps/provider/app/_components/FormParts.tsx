@@ -11,10 +11,11 @@ import f from "./formParts.module.css";
 export const DOC_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp";
 
-// Crop frames for pictures (ImageCropField). Covers are 5:2, the listing
-// page's cover shape (800 × 320 in both site designs); cards show the middle
-// of it. Logos are square. The server makes the public sizes from these.
-export const COVER_CROP = { aspect: 5 / 2, maxWidth: 1600 } as const;
+// Crop frames for pictures (ImageCropField), in the shapes the site shows: a
+// listing's cover and photos are 732 × 472 (its activity page), logos square.
+// maxWidth covers the largest size made from each (core PICTURE_SIZES); the
+// server makes the public sizes from these.
+export const COVER_CROP = { aspect: 732 / 472, maxWidth: 1464 } as const;
 export const LOGO_CROP = { aspect: 1, maxWidth: 800 } as const;
 
 // Form state that re-fills from what was typed after an error, remounts after

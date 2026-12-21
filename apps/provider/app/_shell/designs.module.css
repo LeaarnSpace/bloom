@@ -1,0 +1,121 @@
+/* Warm's design tokens (Figma "Provider POV" 703:20606, mobile 3219:50324).
+   Clean's are the defaults in @bloom/app-ui/tokens.css. Colours, radii and
+   type only: sizes stay clean's, so nothing moves when the design changes. */
+.warm {
+  composes: palette from "@bloom/designs/warm/palette.module.css";
+  --ink: var(--warm-ink);
+  --muted: var(--warm-muted);
+  --page-bg: var(--warm-surface);
+  --header-bg: var(--warm-surface);
+  --header-line: var(--warm-ink);
+  --footer-bg: var(--warm-butter);
+  --footer-line: var(--warm-ink);
+  --footer-link: var(--warm-ink);
+  /* "Bloom Button": an ink pill. */
+  --button-radius: var(--radius-pill);
+  --button-primary: var(--warm-ink);
+  --button-primary-hover: color-mix(in srgb, var(--warm-ink) 85%, #ffffff);
+  --button-secondary-line: var(--warm-ink);
+  /* A plain ☰ with no box, at clean's icon size so nothing changes on switch. */
+  --menu-button-line: transparent;
+  /* The signed-out "Log in" is an outlined pill. */
+  --header-box-line: var(--warm-ink);
+  /* Cream bands with ink rules; hairlines turn a warm grey. */
+  --line: color-mix(in srgb, var(--warm-ink) 18%, var(--warm-surface));
+  --surface-subtle: var(--warm-page);
+  --band-bg: var(--warm-surface);
+  --band-subtle-bg: var(--warm-surface);
+  --band-line: var(--warm-ink);
+  /* Ink-outlined cards with big corners; form cards stand on an ink lip and
+     side cards are butter panels (Figma 890:17925, 732:32797). */
+  --panel-line: var(--warm-ink);
+  --panel-radius: 1.5rem;
+  --panel-lip: 0 0.5rem 0 var(--warm-ink);
+  --side-bg: var(--warm-butter);
+  --side-line: var(--warm-ink);
+  /* The butter panel behind the sign-in copy (AuthLayout). */
+  --feature-bg: var(--warm-butter);
+  --feature-line: var(--warm-ink);
+  /* White inputs with an ink outline. */
+  --field-bg: var(--surface);
+  --field-line: var(--warm-ink);
+  --field-line-hover: var(--warm-ink);
+  --field-radius: 0.625rem;
+  --field-focus: var(--warm-ink);
+  --label-color: var(--warm-ink);
+  --row-bg: var(--surface);
+  --row-line: var(--warm-ink);
+  --row-radius: 0.75rem;
+  /* Ink links, underlined; eyebrows in an outlined pill. */
+  --link: var(--warm-ink);
+  --link-decoration: underline;
+  --eyebrow-color: var(--warm-ink);
+  --eyebrow-frame: var(--warm-ink);
+  --pill-line: var(--warm-ink);
+  --avatar-bg: var(--tone-success);
+  --avatar-ink: var(--warm-ink);
+  --avatar-line: var(--warm-ink);
+  --step-line: color-mix(in srgb, var(--warm-ink) 25%, var(--warm-surface));
+  --step-todo-line: var(--warm-ink);
+  --step-active-lip: 0 0.1875rem 0 color-mix(in srgb, var(--warm-ink) 35%, transparent);
+  /* Listings (732:35868, 732:35076, 891:31888): ink-outlined activity cards on
+     a small lip, dashed ink drop zones on a butter tint with a ringed "＋",
+     and the confirmation pages framed in an ink card. */
+  --activity-card-line: var(--warm-ink);
+  --activity-card-radius: 1rem;
+  --activity-card-lip: 0 0.25rem 0 var(--warm-ink);
+  --zone-line: var(--warm-ink);
+  --zone-line-hover: var(--warm-ink);
+  --zone-bg: color-mix(in srgb, var(--warm-butter) 40%, var(--warm-surface));
+  --zone-icon-line: var(--warm-ink);
+  --photo-line: var(--warm-ink);
+  --frame-line: var(--warm-ink);
+  --frame-lip: 0 0.5rem 0 var(--warm-ink);
+}
+
+/* Phase 4A: dashboard, plans, help, landing */
+/* Dashboard (732:32231) and for providers (903:18674): ink-outlined tiles with
+   16px corners, the upgrade banner as a butter card on an ink lip, round lock
+   badges, tinted step numbers, the trust ladder on a sky panel and a butter
+   pill in the dark sign-up band. Lines are drawn without taking space. */
+.warm {
+  --panel-card-line: var(--warm-ink);
+  --panel-card-radius: 1rem;
+  --promo-bg: var(--warm-butter);
+  --promo-line: var(--warm-ink);
+  --promo-radius: 1.5rem;
+  --promo-lip: 0 0.5rem 0 var(--warm-ink);
+  --lock-radius: 50%;
+  --lock-line: var(--warm-ink);
+  --landing-num-line: var(--warm-ink);
+  --landing-num-1: var(--tone-info);
+  --landing-num-2: var(--tone-success);
+  --landing-num-3: var(--tone-warning);
+  --landing-num-4: var(--tone-pro);
+  --landing-panel-bg: var(--warm-sky);
+  --landing-panel-line: var(--warm-ink);
+  --landing-tier-line: var(--warm-ink);
+  --landing-tier-radius: 0.75rem;
+  --landing-feature-bg: transparent;
+  --landing-feature-line: var(--warm-ink);
+  --landing-cta-bg: var(--warm-marigold);
+  --landing-cta-hover: var(--warm-butter);
+  /* Account and filter menus (921:28): an ink-outlined card on a small lip. */
+  --menu-panel-line: var(--warm-ink);
+  --menu-panel-shadow: 0 0.25rem 0 var(--warm-ink);
+  /* Phase 4B: enquiries, leads, trials (warm messages 732:31883, 833:15812,
+     mobile 3250:52462): ink-outlined inbox rows and chat panel with ink rules,
+     the parent's bubbles outlined in ink, yours filled ink, ink-outlined quick
+     chips, and notes on butter. Colours and radii only. */
+  --chat-line: var(--warm-ink);
+  --chat-radius: 1.5rem;
+  --chat-divider: var(--warm-ink);
+  --inbox-row-radius: 1rem;
+  --bubble-bg: var(--surface);
+  --bubble-line: var(--warm-ink);
+  --bubble-radius: 0.875rem;
+  --bubble-mine-bg: var(--warm-ink);
+  --chip-line: var(--warm-ink);
+  --note-bg: var(--warm-butter);
+  --note-line: var(--warm-ink);
+}

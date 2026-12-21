@@ -3,10 +3,8 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { DesignSwitcherProps } from "@bloom/design-kit";
 import { SquintGrinFace, WideEyesFace } from "./faces";
+import type { ToggleSide } from "./side";
 import s from "./design-toggle.module.css";
-
-// "start": butter track, knob left, wide eyes. "end": blue-grey track, knob right, grin.
-export type ToggleSide = "start" | "end";
 
 export interface DesignToggleProps {
   switcher: Pick<DesignSwitcherProps, "options" | "activeId" | "action">;

@@ -4,46 +4,66 @@ import { BloomLogo } from "../brand/Brand";
 import { NavLinks, type NavItem } from "./NavLinks";
 import s from "./Layout.module.css";
 
-// Figma "Header / Provider" (436:5 instance 851:17043): 84px white bar with a
-// bottom rule; wordmark, uppercase primary nav, and right-hand actions.
+// Figma "Header / Provider" (436:5 instance 851:17043): 84px bar with a bottom
+// rule; wordmark, uppercase primary nav, and right-hand actions. Below 1024
+// the nav and actions fold into `menu` (Figma "Nav - mobile 2", 3268:52734):
+// the logo, the design toggle and the menu button stay. Every design draws the
+// same sizes (only colours change), so nothing moves when the design changes.
 export function AppHeader({
   homeHref = "/",
   nav,
   actions,
+  toggle,
+  menu,
 }: {
   homeHref?: string;
   nav?: NavItem[];
   actions?: ReactNode;
+  /** The design toggle, kept in view at every width. */
+  toggle?: ReactNode;
+  /** The phone and tablet menu: its button and panel. */
+  menu: ReactNode;
 }) {
   return (
     <header className={s.header}>
       <div className={s.headerInner}>
-        <Link href={homeHref} className={s.logo} aria-label="Bloom home">
-          <BloomLogo />
-        </Link>
+        <HeaderLogo href={homeHref} />
         {nav && nav.length > 0 && <NavLinks items={nav} />}
-        {actions && <div className={s.headerActions}>{actions}</div>}
+        <div className={s.headerEnd}>
+          {toggle}
+          {actions && <div className={s.headerActions}>{actions}</div>}
+          <div className={s.headerMenu}>{menu}</div>
+        </div>
       </div>
     </header>
   );
 }
 
+/** The header's logo link; the phone menu draws it in the same place. */
+export function HeaderLogo({ href }: { href: string }) {
+  return (
+    <Link href={href} className={s.logo} aria-label="Bloom home">
+      <BloomLogo />
+    </Link>
+  );
+}
+
 // 14px semibold header link ("View public profile", "Help", "Log in").
-// `optional` links are hidden on narrow phones to keep the header on one row.
+// `boxed` gives it a 40px pill box, outlined only in designs that draw one.
 export function HeaderLink({
   href,
   children,
   external,
-  optional,
+  boxed,
 }: {
   href: string;
   children: ReactNode;
   external?: boolean;
-  optional?: boolean;
+  boxed?: boolean;
 }) {
   const props = external ? { target: "_blank", rel: "noreferrer" } : {};
   return (
-    <Link href={href} className={s.headerLink} data-optional={optional || undefined} {...props}>
+    <Link href={href} className={boxed ? `${s.headerLink} ${s.headerLinkBoxed}` : s.headerLink} {...props}>
       {children}
     </Link>
   );

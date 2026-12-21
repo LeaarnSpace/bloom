@@ -35,6 +35,13 @@
   width: min(100%, 15rem);
 }
 
+/* Photos: the rule is drawn over the picture, so white edges still show it. */
+.wide .preview:not([data-empty]),
+.tile .preview {
+  outline: 1px solid var(--photo-line, var(--line));
+  outline-offset: -1px;
+}
+
 .square .preview {
   width: 4.5rem;
 }
@@ -101,45 +108,64 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Figma upload zone (as UploadZone): dashed tile with "＋ label". */
+/* Figma upload zone (add listing 439:9797): a dashed tile with "＋", the label
+   and the hint centred. Designs can tint it and ring the "＋" (warm 732:35076);
+   the ring is always there, so nothing moves. */
 .zone {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 0.25rem;
   width: 100%;
   padding: 1.25rem;
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--zone-line, var(--line));
   border-radius: var(--radius-md);
-  background: var(--surface-subtle);
+  background: var(--zone-bg, var(--surface-subtle));
   color: var(--ink);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition: border-color 150ms ease;
 }
 
 .zone:hover,
 .zone[data-dragging] {
-  border-color: var(--primary);
+  border-color: var(--zone-line-hover, var(--primary));
+}
+
+.zoneIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--zone-icon-line, transparent);
+  color: var(--link);
 }
 
 .zoneLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
   font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.zonePlus {
-  flex: none;
+  font-weight: 600;
   color: var(--link);
 }
 
 .zoneHint {
+  max-width: 32rem;
   font-size: 0.75rem;
+  line-height: 1.125rem;
   color: var(--muted);
+}
+
+/* A grid slot in the frame's shape: only the "＋". */
+.tileZone {
+  padding: 0;
+  aspect-ratio: var(--aspect);
+}
+
+.tile .preview {
+  width: 100%;
 }
 
 .problem {

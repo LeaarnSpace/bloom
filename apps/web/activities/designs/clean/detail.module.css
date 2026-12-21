@@ -1,10 +1,11 @@
 /* An activity's page (434:5516) and a provider's (434:5725). */
 
 /* Head and body in the left column, the price card beside them; on narrower
-   screens the card sits between the two, as on an event's page. */
+   screens the card sits between the two, as on an event's page. The left
+   column is the main picture's width (732), so the picture fills it. */
 .columns {
   display: grid;
-  grid-template: "head side" auto "body side" 1fr / minmax(0, 50rem) 25rem;
+  grid-template: "head side" auto "body side" 1fr / minmax(0, 45.75rem) 25rem;
   justify-content: space-between;
   column-gap: 2.5rem;
   padding-block: 3rem 4.5rem;
@@ -80,9 +81,12 @@
   gap: 0.5rem;
 }
 
+/* The main picture, 732 × 472 at most and that shape on every screen
+   (warm's .media is the same). */
 .cover {
   position: relative;
-  aspect-ratio: 800 / 320;
+  max-width: 45.75rem;
+  aspect-ratio: 732 / 472;
   margin-top: 1.75rem;
   overflow: hidden;
   border-radius: 0.5rem;
@@ -571,8 +575,6 @@
   }
 
   .cover {
-    height: 11.25rem;
-    aspect-ratio: auto;
     margin-top: 1rem;
     border-radius: 1rem;
   }

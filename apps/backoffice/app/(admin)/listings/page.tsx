@@ -15,6 +15,11 @@ export const metadata: Metadata = { title: "Listings · Bloom back office" };
 type Params = Record<string, string | string[] | undefined>;
 
 // The card's (first) category, plus how many more it is listed in.
+// A linked image, else the uploaded cover.
+function thumbnail(l: Listing): string | undefined {
+  return l.imageUrl || (l.cover && adminFileUrl(l.cover, 80));
+}
+
 function categoryLabel(l: Listing): string {
   const [first = "", ...more] = listingCategories(l);
   return more.length ? `${categoryShortName(first)} +${more.length}` : categoryShortName(first);
@@ -48,7 +53,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
           href={`/listings/${encodeURIComponent(l.id)}`}
           title={l.title}
           subtitle={`${categoryLabel(l)} · ${l.city}`}
-          imageSrc={l.imageUrl || (l.cover && adminFileUrl(l.cover, 80))}
+          imageSrc={thumbnail(l)}
           shape="square"
         />
       ),

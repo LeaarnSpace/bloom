@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ListingSchedule } from "./domain";
-import { isListingOver, nextSession } from "./listing-text";
+import type { ListingInput, ListingSchedule } from "./domain";
+import { datesLine, isListingOver, nextSession } from "./listing-text";
 
 // 2026-12-16 is a Wednesday.
 const today = "2026-12-16";
@@ -59,5 +59,32 @@ describe("isListingOver", () => {
 
   it("isn't over without dates", () => {
     expect(isListingOver({}, today)).toBe(false);
+  });
+});
+
+describe("datesLine for all-year classes", () => {
+  const listing = (firstSession: string): ListingInput => ({
+    title: "Chess club",
+    category: "Cognitive & Academic Enrichment",
+    description: "Weekly chess.",
+    city: "Lagos",
+    location: { lat: 6.5, lng: 3.4 },
+    season: "All year",
+    schedule: {
+      kind: "recurring",
+      days: ["sat"],
+      startTime: "10:00",
+      endTime: "11:00",
+      frequency: "weekly",
+      firstSession,
+    },
+  });
+
+  it("says when it starts until the first session", () => {
+    expect(datesLine(listing("2027-01-11"), "2026-12-18")).toBe("All year · From 11 Jan 2027");
+  });
+
+  it("says ongoing once it has started", () => {
+    expect(datesLine(listing("2026-09-05"), "2026-12-18")).toBe("All year · Ongoing");
   });
 });

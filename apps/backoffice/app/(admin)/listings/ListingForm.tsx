@@ -34,7 +34,7 @@ export interface ProviderOption {
 
 // Admin form for creating a listing on behalf of a provider, or editing one.
 // Covers every step of the provider app's add-listing flow on one page; the
-// uploaded cover and price list are kept as they are.
+// uploaded pictures and price list are kept as they are.
 export function ListingForm({
   action,
   listing,
@@ -134,7 +134,7 @@ export function ListingForm({
               type="url"
               defaultValue={value("imageUrl", listing?.imageUrl)}
               placeholder="https://"
-              hint={listing?.cover ? `Uploaded cover “${listing.cover.name}” is kept.` : undefined}
+              hint={listing?.cover ? "The provider’s uploaded pictures are kept." : undefined}
               error={e.imageUrl}
             />
           </div>

@@ -1,10 +1,11 @@
-/* Header (84px, bottom rule) */
+/* Header (84px, bottom rule). Sizes are the same in every design; the
+   design tokens (tokens.css) only change colours. */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-line);
 }
 
 .headerInner {
@@ -13,7 +14,7 @@
   align-items: center;
   gap: 1.5rem;
   max-width: calc(var(--page-max) + 2 * var(--gutter));
-  min-height: 5.1875rem;
+  height: var(--header-height);
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
@@ -24,12 +25,6 @@
   border-radius: 4px;
   /* Figma: 125x47 on desktop, 96x36 on phones. */
   --bloom-logo-height: 47px;
-}
-
-@media (max-width: 47.9375em) {
-  .logo {
-    --bloom-logo-height: 36px;
-  }
 }
 
 .nav {
@@ -51,12 +46,22 @@
   text-decoration-line: underline;
 }
 
-.headerActions {
+.headerEnd {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 1.25rem;
   grid-column: 3;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.headerMenu {
+  display: none;
 }
 
 .headerLink {
@@ -71,34 +76,41 @@
   text-underline-offset: 0.2em;
 }
 
-/* Phones: logo and actions on one row, nav scrolls on its own row below. */
-@media (max-width: 56rem) {
+/* A boxed link keeps the same 40px pill-shaped box in every design; only
+   designs that set --header-box-line draw it (warm's outlined "Log in"). */
+.headerLinkBoxed {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--header-box-line);
+}
+
+/* Tablets and phones: the nav and actions fold into the menu. */
+@media (max-width: 63.9375em) {
   .headerInner {
-    grid-template-columns: 1fr auto;
-    row-gap: 0.5rem;
-    min-height: 4rem;
-    /* Room above the logo and buttons, so they don't touch the top of the screen. */
-    padding-top: 0.75rem;
+    grid-template-columns: auto 1fr;
   }
 
+  .nav,
   .headerActions {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 1rem;
+    display: none;
   }
 
-  .nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    gap: 1.5rem;
-    padding: 0 0 0.875rem;
-    overflow-x: auto;
+  .headerEnd {
+    grid-column: 2;
+    gap: 0.75rem;
+  }
+
+  .headerMenu {
+    display: contents;
   }
 }
 
-@media (max-width: 30rem) {
-  .headerLink[data-optional] {
-    display: none;
+@media (max-width: 47.9375em) {
+  .logo {
+    --bloom-logo-height: 36px;
   }
 }
 
@@ -125,10 +137,10 @@
   z-index: 30;
   width: min(22.5rem, calc(100vw - 2rem));
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--menu-panel-line, var(--line));
   border-radius: 0.75rem;
   background: var(--surface);
-  box-shadow: 0 12px 32px rgba(14, 27, 51, 0.14);
+  box-shadow: var(--menu-panel-shadow, 0 12px 32px rgba(14, 27, 51, 0.14));
 }
 
 .menuCompact .menuTrigger {
@@ -236,8 +248,8 @@
 /* Footer */
 .footer {
   margin-top: auto;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  border-top: 1px solid var(--footer-line);
+  background: var(--footer-bg);
 }
 
 .footerInner {
@@ -252,7 +264,7 @@
   gap: 3rem;
   flex-wrap: wrap;
   padding-bottom: 3.5rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--footer-line);
 }
 
 .footerBrand {
@@ -290,7 +302,7 @@
   flex-direction: column;
   gap: 0.625rem;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--footer-link);
 }
 
 .footerCol a {
@@ -351,13 +363,13 @@
 }
 
 .tone_plain {
-  background: var(--surface);
+  background: var(--band-bg);
 }
 .tone_subtle {
-  background: var(--surface-subtle);
+  background: var(--band-subtle-bg);
 }
 .bordered {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--band-line);
 }
 
 .space_auth {
@@ -442,4 +454,15 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+
+@media (max-width: 40rem) {
+  .buttonRowStack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buttonRowStack > * {
+    width: 100%;
+  }
 }

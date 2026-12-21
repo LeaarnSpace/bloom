@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { routes } from "@bloom/design-kit";
-import { ActivityPicture } from "@/activities/components/ActivityPicture";
+import { ActivityGallery } from "@/activities/components/ActivityGallery";
 import { ShareActivity } from "@/activities/components/ShareActivity";
 import { placeText } from "@/activities/lib/card";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
@@ -59,9 +59,7 @@ export function WarmActivity({ page }: { page: ActivityPage }) {
         {page.over && <p className={s.over}>{COPY.over}</p>}
 
         <div className={s.columns}>
-          <div className={s.media}>
-            <ActivityPicture activity={card} sizes="(max-width: 63.9375em) 100vw, 57rem" eager />
-          </div>
+          <ActivityGallery activity={card} photos={page.photos} boxClassName={s.media} rowClassName={s.thumbs} />
 
           <aside className={s.contactArea} aria-label="Price and contact">
             <div className={s.box}>

@@ -77,8 +77,8 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--panel-card-line, var(--line));
+  border-radius: var(--panel-card-radius, var(--radius-lg));
 }
 
 .stepNum {
@@ -88,10 +88,28 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: var(--surface-selected);
+  background: var(--num-bg);
+  box-shadow: inset 0 0 0 1px var(--landing-num-line, transparent);
   color: var(--link);
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+/* Clean numbers every step on the same blue; warm gives each its own tint. */
+.stepCard {
+  --num-bg: var(--surface-selected);
+}
+.stepCard:nth-child(1) {
+  --num-bg: var(--landing-num-1, var(--surface-selected));
+}
+.stepCard:nth-child(2) {
+  --num-bg: var(--landing-num-2, var(--surface-selected));
+}
+.stepCard:nth-child(3) {
+  --num-bg: var(--landing-num-3, var(--surface-selected));
+}
+.stepCard:nth-child(4) {
+  --num-bg: var(--landing-num-4, var(--surface-selected));
 }
 
 .stepTitle {
@@ -107,9 +125,24 @@
 }
 
 .trust {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 8.125rem;
   align-items: flex-start;
+}
+
+/* Warm sets the trust ladder on a blue panel (Figma 903:18674). It is drawn
+   around the content, outside its box, so nothing moves between designs. */
+.trust::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2.5rem;
+  border: 1px solid var(--landing-panel-line, transparent);
+  border-radius: var(--panel-radius);
+  background: var(--landing-panel-bg, transparent);
+  pointer-events: none;
 }
 
 .trustText {
@@ -138,8 +171,9 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.25rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--landing-tier-radius, var(--radius-sm));
   background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--landing-tier-line, transparent);
 }
 
 .badge {
@@ -195,8 +229,9 @@
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.75rem;
-  border-radius: var(--radius-lg);
-  background: var(--surface-subtle);
+  border-radius: var(--panel-card-radius, var(--radius-lg));
+  background: var(--landing-feature-bg, var(--surface-subtle));
+  box-shadow: inset 0 0 0 1px var(--landing-feature-line, transparent);
 }
 
 .featureTitle {
@@ -222,8 +257,8 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.75rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--panel-card-line, var(--line));
+  border-radius: var(--panel-card-radius, var(--radius-sm));
   background: var(--surface);
   color: var(--muted);
 }
@@ -304,15 +339,15 @@
   min-width: 12.5rem;
   height: 3rem;
   padding: 0 1.375rem;
-  border-radius: 5px;
-  background: var(--surface);
+  border-radius: var(--button-radius);
+  background: var(--landing-cta-bg, var(--surface));
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .ctaButton:hover {
-  background: var(--surface-subtle);
+  background: var(--landing-cta-hover, var(--surface-subtle));
 }
 
 @media (max-width: 75rem) {
@@ -354,29 +389,97 @@
   }
 }
 
+/* Phones (Figma 3268:52733): smaller headings, larger body copy, full-width
+   buttons and the art centred under the hero text. */
 @media (max-width: 40rem) {
   .hero {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;
   }
+  .heroInner {
+    gap: 2rem;
+  }
   .heroTitle {
-    font-size: 3rem;
-    line-height: 3.25rem;
-    letter-spacing: -0.09rem;
+    font-size: 2.25rem;
+    line-height: 2.875rem;
+    letter-spacing: -0.045rem;
+  }
+  .heroLead {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+  .actions {
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+  .heroArt {
+    width: 16.25rem;
+    align-self: center;
+  }
+  .block > div {
+    gap: 1.25rem;
   }
   .h2 {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-    letter-spacing: -0.045rem;
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+    letter-spacing: -0.03rem;
   }
   .steps {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .stepCard {
+    padding: 1.125rem;
+  }
+  .stepBody,
+  .featureBody,
+  .trustLead {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+  .trust {
+    gap: 1.25rem;
+  }
+  .trust::before {
+    inset: -1.5rem -0.75rem;
+  }
+  .tier {
+    gap: 1rem;
+    padding: 1.75rem 1rem;
+    border-radius: var(--landing-tier-radius, var(--radius-lg));
+    box-shadow: inset 0 0 0 1px var(--landing-tier-line, var(--line));
+  }
+  .tierBody {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+  .features {
+    gap: 1.25rem;
+  }
+  .feature {
+    padding: 1.125rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--landing-feature-line, var(--line));
+  }
+  .featureTitle {
+    font-size: 1.25rem;
+  }
+  .plan {
+    padding: 1.25rem;
   }
   .cta {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .ctaInner {
+    gap: 1.25rem;
   }
   .ctaTitle {
     font-size: 1.5rem;
+  }
+  .ctaButton {
+    width: 100%;
   }
 }

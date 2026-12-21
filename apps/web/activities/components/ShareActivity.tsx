@@ -30,7 +30,7 @@ export function ShareActivity({
             title={activity.title}
             lines={[dates, [place, price].filter(Boolean).join(" · ")].filter(Boolean)}
             path={activityHref(activity)}
-            picture={<ActivityPicture activity={activity} sizes="4rem" />}
+            picture={<ActivityPicture activity={activity} sizes="3.5rem" />}
             close={close}
           />
         );

@@ -1,7 +1,8 @@
 import { isListingStepComplete, LISTING_STEP_LABELS, LISTING_STEPS, type ListingInput } from "@bloom/core";
 import { Section, Stepper } from "@bloom/app-ui";
 
-// Figma "Section — Progress" on the add-listing frames (439:9799).
+// Figma "Section — Progress" on the add-listing frames (439:9799); on phones
+// the "Step 2 of 5 • Audience and format" summary (mobile 3297:54430).
 const LABELS = [...LISTING_STEPS.map((step) => LISTING_STEP_LABELS[step]), "Preview listing"];
 const PATHS = [...LISTING_STEPS, "preview"];
 
@@ -18,6 +19,7 @@ export function ListingStepper({ current, id, listing }: { current: number; id?:
         current={current}
         done={done}
         steps={LABELS.map((label, i) => ({ label, href: id ? `/listings/${id}/${PATHS[i]}` : undefined }))}
+        compact
       />
     </Section>
   );

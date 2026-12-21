@@ -5,12 +5,11 @@ import type { ChartTone } from "./TrendChart";
 import { cx } from "@bloom/core";
 import s from "./Display.module.css";
 
-// Summary tile (Figma 439:9493): the figure over a muted label, with an
-// optional tone (a coloured marker, and the trend line's colour), a trend line
-// of recent values (oldest first), the change on the previous period and a
-// hint under it. With `href` the whole tile links to the list behind it.
-// "compact" is the back office's flat tile: label on top, the trend line
-// beside the figure, no marker.
+// Summary tile (Figma 852:16871): the figure over a muted label, with an
+// optional tone (the trend line's colour), a trend line of recent values
+// (oldest first), the change on the previous period and a hint under it. With
+// `href` the whole tile links to the list behind it. "compact" is the back
+// office's flat tile: label on top, the trend line beside the figure.
 export function StatTile({
   value,
   label,
@@ -33,13 +32,12 @@ export function StatTile({
 }) {
   const compact = density === "compact";
   const className = cx(s.stat, tone && s[`stat-${tone}`], compact && s.statCompact);
+  const labelText = <span className={s.statLabel}>{label}</span>;
   const body = (
     <>
-      <span className={s.statLabel}>
-        {tone && !compact && <span className={s.statMarker} aria-hidden="true" />}
-        {label}
-      </span>
+      {compact && labelText}
       <span className={s.statValue}>{value}</span>
+      {!compact && labelText}
       {trend && <Sparkline values={trend} className={s.statTrend} />}
       {change && <span className={s.statChange}>{change}</span>}
       {hint && <span className={s.statHint}>{hint}</span>}

@@ -5,9 +5,16 @@ import type { PublicFiles } from "./ads";
 import type { FileStorage, StoredFile } from "./files";
 import type { ProviderRepository } from "./ports";
 
-/** Widths made for each kind of picture: card/phone size and twice that for sharp screens. */
+/**
+ * Widths made for each kind of picture, for sharp screens too.
+ * - cover: a listing's cover and its other photos, all 732 × 472 in shape.
+ *   Shown at 732 × 472 on the activity page, 140 × 100 as gallery thumbnails
+ *   and in the 145 × 145 card picture (320 covers both on 2x screens), and
+ *   1464 for 2x screens at full size.
+ * Pictures uploaded before these sizes keep the widths in their own `sizes`.
+ */
 export const PICTURE_SIZES = {
-  cover: [640, 1280],
+  cover: [320, 732, 1464],
   logo: [160, 320],
 } as const satisfies Record<string, readonly number[]>;
 export type PictureKind = keyof typeof PICTURE_SIZES;
@@ -57,18 +64,23 @@ export async function syncPicture(services: PictureServices, file: StoredFile | 
   await (visible ? publish(services, file) : unpublish(services, file));
 }
 
+/** A listing's pictures: the cover, then its other photos. */
+export const listingPictures = (l: { cover?: StoredFile; photos?: StoredFile[] }): StoredFile[] =>
+  [l.cover, ...(l.photos ?? [])].filter((f): f is StoredFile => !!f);
+
 /**
- * A listing's cover is public only while the listing is approved and not
+ * A listing's pictures are public only while the listing is approved and not
  * paused, and its provider is on the site.
  */
 export async function syncListingPictures(
   services: PictureServices,
-  listing: { providerId?: string; status: string; pausedAt?: string; cover?: StoredFile },
+  listing: { providerId?: string; status: string; pausedAt?: string; cover?: StoredFile; photos?: StoredFile[] },
 ) {
-  if (!listing.cover) return;
+  const pictures = listingPictures(listing);
+  if (!pictures.length) return;
   const visible =
     listing.status === "approved" && !listing.pausedAt && (await providerOnSite(services, listing.providerId));
-  await syncPicture(services, listing.cover, visible);
+  await Promise.all(pictures.map((p) => syncPicture(services, p, visible)));
 }
 
 /** A provider's logo is public only while the provider is approved and on the site. */
@@ -102,5 +114,8 @@ export const providerUploads = (p: {
   );
 
 /** Every upload a listing points to. */
-export const listingUploads = (l: { cover?: StoredFile; priceList?: StoredFile }): StoredFile[] =>
-  [l.cover, l.priceList].filter((f): f is StoredFile => !!f);
+export const listingUploads = (l: {
+  cover?: StoredFile;
+  photos?: StoredFile[];
+  priceList?: StoredFile;
+}): StoredFile[] => [...listingPictures(l), ...(l.priceList ? [l.priceList] : [])];

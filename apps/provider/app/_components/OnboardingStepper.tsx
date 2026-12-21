@@ -22,6 +22,7 @@ export function OnboardingStepper({
         current={current}
         done={done}
         steps={STEPS.map((label, i) => ({ label, href: linked ? HREFS[i] : undefined }))}
+        compact
       />
     </Section>
   );

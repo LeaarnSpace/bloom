@@ -9,7 +9,7 @@ export function ResultPage({ title, lead, actions }: { title: ReactNode; lead: R
       <div className={s.stack}>
         <PageTitle size="hero">{title}</PageTitle>
         <Lead>{lead}</Lead>
-        <ButtonRow>{actions}</ButtonRow>
+        <ButtonRow stack>{actions}</ButtonRow>
       </div>
     </Section>
   );

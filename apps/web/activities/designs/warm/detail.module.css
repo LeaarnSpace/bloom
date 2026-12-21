@@ -129,11 +129,14 @@
   margin-top: 2rem;
 }
 
+/* At most the main picture's width (732), so the picture fills the column, as in clean.
+   The thumbnails under it (ActivityGallery) sit in the same column. */
 .media,
+.thumbs,
 .main {
   float: left;
   clear: left;
-  width: calc(100% - 25rem);
+  width: min(100% - 25rem, 45.75rem);
 }
 
 .contactArea,
@@ -156,9 +159,11 @@
   margin-top: 2rem;
 }
 
+/* The main picture, as clean's .cover: 732 × 472 at most, that shape on every screen. */
 .media {
   position: relative;
-  aspect-ratio: 800 / 320;
+  max-width: 45.75rem;
+  aspect-ratio: 732 / 472;
   overflow: hidden;
   border-radius: 0.375rem;
   background: var(--butter);
@@ -559,11 +564,17 @@
   }
 
   .media,
+  .thumbs,
   .main,
   .contactArea,
   .more {
     float: none;
     width: auto;
+  }
+
+  /* The column's gap already spaces the thumbnails from the picture. */
+  .thumbs {
+    margin-top: 0;
   }
 
   .media ~ .main,
@@ -594,11 +605,6 @@
   .columns {
     gap: 1rem;
     margin-top: 1rem;
-  }
-
-  .media {
-    height: 11.25rem;
-    aspect-ratio: auto;
   }
 
   .main,

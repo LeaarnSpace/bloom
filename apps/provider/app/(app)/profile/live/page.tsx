@@ -1,5 +1,6 @@
 import { ButtonLink, ButtonRow, FormSectionLabel, Lead, PageTitle, PromoBanner, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { redirect } from "next/navigation";
 import { getEntitlement } from "@/lib/plan";
 import { locationLine, sideBadgeLabel } from "@/lib/provider-view";
@@ -25,7 +26,7 @@ export default async function ProfileLivePage() {
   const steps = provider.status === "approved" ? NEXT_STEPS.slice(0, 2) : NEXT_STEPS;
 
   return (
-    <Section tone="subtle" spacing="page" className={page.section}>
+    <Section tone="subtle" spacing="page" className={`${page.section} ${phone.phoneIntro}`}>
       <div className={page.stack}>
         <PageTitle size="hero">Your profile is live</PageTitle>
         <Lead>
@@ -55,7 +56,7 @@ export default async function ProfileLivePage() {
             location={locationLine(provider)}
           />
         </div>
-        <ButtonRow>
+        <ButtonRow stack>
           <ButtonLink href="/listings/new">Add your first listing</ButtonLink>
           <ButtonLink href={publicProfileUrl(provider.slug)} variant="secondary" target="_blank" rel="noreferrer">
             View public profile

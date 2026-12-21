@@ -9,10 +9,28 @@
 }
 
 .copy {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
+  /* How far the feature panel reaches past the copy: never past the gutter. */
+  --panel-x: min(3.5rem, calc(var(--gutter) - 0.5rem));
+}
+
+/* The design's feature panel (warm's butter card, 890:17925) is drawn around
+   the copy, outside its box, so nothing moves when the design changes. It
+   runs under the auth card, which sits on top. Clean draws nothing. */
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem calc(-1 * var(--panel-x) - 6rem) -3rem calc(-1 * var(--panel-x));
+  z-index: -1;
+  border-radius: var(--panel-radius);
+  background: var(--feature-bg, transparent);
+  box-shadow: inset 0 0 0 1px var(--feature-line, transparent);
+  pointer-events: none;
 }
 
 .copy > :nth-child(2) {
@@ -34,16 +52,28 @@
   flex: 0 0 31.25rem;
   flex-direction: column;
   gap: 1.125rem;
+  position: relative;
+  z-index: 1;
   padding: 2.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--panel-radius);
   background: var(--surface);
+  box-shadow: var(--panel-lip);
 }
 
 @media (max-width: 60rem) {
   .columns {
     flex-direction: column;
     gap: 2rem;
+  }
+
+  /* Stacked: the panel wraps the copy only, the card follows below. */
+  .copy {
+    width: 100%;
+  }
+
+  .copy::before {
+    inset: -1.25rem calc(-1 * var(--panel-x)) -1.25rem;
   }
 
   .card {

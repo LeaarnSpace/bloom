@@ -47,6 +47,9 @@ export function VerifyForm({
 }) {
   const [state, formAction] = useActionState(action, { sentAt: initialSentAt });
   const sentAt = state.sentAt ?? initialSentAt;
+  // The page re-renders with the new code's time after a resend, so compare
+  // with the time the form first showed.
+  const [firstSentAt] = useState(initialSentAt);
   const secondsLeft = useSecondsLeft(sentAt);
   const error = state.error ? ERRORS[state.error] : null;
   // Not a problem with the code: the boxes don't turn red.
@@ -94,7 +97,7 @@ export function VerifyForm({
             {state.message ? <Alert title={state.message} /> : <Alert title={error.title}>{error.body}</Alert>}
           </div>
         )}
-        {!error && state.sentAt !== initialSentAt && (
+        {!error && state.sentAt !== undefined && state.sentAt !== firstSentAt && (
           <div className={s.alert}>
             <Alert tone="success" title="We sent a new code" />
           </div>

@@ -84,19 +84,6 @@
   min-width: 0;
 }
 
-.panel > .subhead {
-  margin-bottom: -0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.note {
-  margin-top: -0.75rem;
-}
-
 .subhead {
   margin-bottom: -0.75rem;
   font-size: 0.75rem;
@@ -107,6 +94,7 @@
 }
 
 .note {
+  margin-top: -0.75rem;
   font-size: 0.8125rem;
   line-height: 1.25rem;
   color: var(--muted);
@@ -133,5 +121,20 @@
 @media (max-width: 48rem) {
   .two {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones (Figma 3316:55298): 16px between tiles and a smaller count. */
+@media (max-width: 40rem) {
+  .content,
+  .two,
+  .three {
+    gap: 1rem;
+  }
+  .count {
+    margin-top: 1rem;
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+    letter-spacing: -0.05rem;
   }
 }

@@ -8,6 +8,7 @@ import {
   type RiskStatus,
 } from "./account-rules";
 import {
+  listingPictures,
   listingUploads,
   providerUploads,
   removeUpload,
@@ -105,7 +106,7 @@ async function accountsOf(services: AccountServices, { providerId, userId }: Acc
   return own && !linked.some((a) => a.userId === own.userId) ? [...linked, own] : linked;
 }
 
-// Public copies of the logo and covers follow whether the profile is on the site.
+// Public copies of the logo and listing pictures follow whether the profile is on the site.
 async function syncSitePictures(services: AccountServices, providerId: string, onSite: boolean) {
   const [provider, listings] = await Promise.all([
     services.providers.getById(providerId),
@@ -114,7 +115,11 @@ async function syncSitePictures(services: AccountServices, providerId: string, o
   if (!provider) return;
   await Promise.all([
     onSite ? syncProviderPictures(services, provider) : syncPicture(services, provider.logo, false),
-    ...listings.map((l) => (onSite ? syncListingPictures(services, l) : syncPicture(services, l.cover, false))),
+    ...listings.map((l) =>
+      onSite
+        ? syncListingPictures(services, l)
+        : Promise.all(listingPictures(l).map((p) => syncPicture(services, p, false))),
+    ),
   ]);
 }
 

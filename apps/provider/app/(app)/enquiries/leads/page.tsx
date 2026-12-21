@@ -17,6 +17,7 @@ import { LEAD_INTENT, leadDetails } from "@/lib/enquiry-view";
 import { requireProvider } from "@/lib/session";
 import { services } from "@/services";
 import { EnquiriesHeader } from "../_components/EnquiriesHeader";
+import { InboxRow } from "../_components/InboxRow";
 import s from "../_components/enquiries.module.css";
 
 export const metadata: Metadata = { title: "Leads" };
@@ -95,39 +96,40 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
               {shown.map((l) => {
                 const kind = LEAD_INTENT[l.intent];
                 return (
-                  <li key={l.id} className={s.row}>
-                    {details ? (
-                      <Avatar name={l.parent.name} size={48} />
-                    ) : (
-                      <span className={s.lockTile}>
-                        <Icon name="lock" />
-                      </span>
-                    )}
-                    <div className={s.rowText}>
-                      <div className={s.rowTop}>
-                        {details ? (
-                          <span className={s.rowName}>{l.parent.name}</span>
-                        ) : (
-                          <span className={s.rowHidden}>Parent details hidden</span>
-                        )}
-                        <Pill tone={kind.tone}>{kind.label}</Pill>
-                        <span className={s.rowAbout}>about {titles.get(l.listingId) ?? "a removed listing"}</span>
-                      </div>
-                      <span className={s.rowSummary}>
-                        {details
-                          ? leadDetails(l) || "No extra details shared"
-                          : "Area, age band and preferred days are shared with Pro providers"}
-                      </span>
-                    </div>
-                    <div className={s.rowEnd}>
-                      <span className={s.stamp}>{formatStamp(l.at, provider.timeZone)}</span>
-                      {!details && (
+                  <InboxRow
+                    key={l.id}
+                    picture={
+                      details ? (
+                        <Avatar name={l.parent.name} size={48} />
+                      ) : (
+                        <span className={s.lockTile}>
+                          <Icon name="lock" />
+                        </span>
+                      )
+                    }
+                    name={
+                      details ? (
+                        <span className={s.rowName}>{l.parent.name}</span>
+                      ) : (
+                        <span className={s.rowHidden}>Parent details hidden</span>
+                      )
+                    }
+                    tag={<Pill tone={kind.tone}>{kind.label}</Pill>}
+                    about={<>about {titles.get(l.listingId) ?? "a removed listing"}</>}
+                    summary={
+                      details
+                        ? leadDetails(l) || "No extra details shared"
+                        : "Area, age band and preferred days are shared with Pro providers"
+                    }
+                    stamp={formatStamp(l.at, provider.timeZone)}
+                    action={
+                      !details && (
                         <TextLink href="/plans" size="sm" arrow="forward">
                           Upgrade to see
                         </TextLink>
-                      )}
-                    </div>
-                  </li>
+                      )
+                    }
+                  />
                 );
               })}
             </ul>

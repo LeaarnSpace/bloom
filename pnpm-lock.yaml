@@ -96,6 +96,12 @@ importers:
       '@bloom/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@bloom/design-kit':
+        specifier: workspace:*
+        version: link:../../packages/design-kit
+      '@bloom/designs':
+        specifier: workspace:*
+        version: link:../../packages/designs
       '@bloom/media':
         specifier: workspace:*
         version: link:../../packages/media

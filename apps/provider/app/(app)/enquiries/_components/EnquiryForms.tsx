@@ -153,7 +153,7 @@ export function TrialForm({
         <span className={s.feeValue}>Free</span>
       </div>
       {state.message && <Alert title={state.message} />}
-      <ButtonRow>
+      <ButtonRow stack>
         <SubmitButton>Send trial details to {parentName}</SubmitButton>
         <ButtonLink href={cancelHref} variant="secondary">
           Cancel
@@ -186,7 +186,7 @@ export function FollowUpForm({
       />
       <FormHint>We limit follow-ups to one per enquiry, so parents are never pressured.</FormHint>
       {state.message && <Alert title={state.message} />}
-      <div>
+      <div className={s.fill}>
         <SubmitButton>Send follow-up</SubmitButton>
       </div>
     </form>

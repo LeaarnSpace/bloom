@@ -1,5 +1,6 @@
 import { SideCard, SplitLayout, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
 import { saveProfileDetails } from "@/app/actions/profile";
 import { areaValue, getAreaOptions } from "@/lib/areas";
@@ -21,7 +22,7 @@ export default async function ProfileDetailsPage({ searchParams }: { searchParam
   return (
     <>
       <OnboardingStepper current={1} linked={!!provider} done={editing ? [0, 2] : undefined} />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
           sideOffset={240}
           main={
@@ -33,14 +34,12 @@ export default async function ProfileDetailsPage({ searchParams }: { searchParam
                 title={
                   editing ? (
                     <>
-                      Edit your
-                      <br />
+                      Edit your <br />
                       profile details
                     </>
                   ) : (
                     <>
-                      Tell parents
-                      <br />
+                      Tell parents <br />
                       who you are
                     </>
                   )
