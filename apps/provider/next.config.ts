@@ -10,6 +10,8 @@ export default nextAppConfig({
     "@bloom/adapters-r2",
     "@bloom/adapters-memory",
     "@bloom/app-ui",
+    "@bloom/design-kit",
+    "@bloom/designs",
     "@bloom/media",
     "@bloom/next-app",
   ],

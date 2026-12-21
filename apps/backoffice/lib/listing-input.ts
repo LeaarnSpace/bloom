@@ -83,7 +83,7 @@ function readSchedule(formData: FormData, errors: ListingFieldErrors): ListingSc
   return undefined;
 }
 
-// `existing` supplies what this form doesn't edit (uploaded cover, price list,
+// `existing` supplies what this form doesn't edit (uploaded pictures, price list,
 // extra costs) and the listing's own location.
 export function parseListingInput(
   formData: FormData,
@@ -121,6 +121,7 @@ export function parseListingInput(
   const input: ListingInput = {
     // Fields this form doesn't edit are kept as they were.
     cover: existing?.cover,
+    photos: existing?.photos,
     priceList: existing?.priceList,
     extraCosts: existing?.extraCosts,
     title: text(formData, "title"),

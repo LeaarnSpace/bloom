@@ -13,6 +13,7 @@ import {
 } from "@bloom/app-ui";
 import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { StepIntro } from "@/app/_components/StepIntro";
 import { submitListing } from "@/app/actions/listings";
 import { cardProps, readyChecks } from "@/lib/listing-view";
@@ -35,7 +36,7 @@ export default async function ListingPreviewPage({ params }: { params: Promise<{
   return (
     <>
       <ListingStepper current={4} id={id} listing={listing} />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <div className={s.previewColumns}>
           <div className={s.previewLeft}>
             <StepIntro
@@ -68,9 +69,9 @@ export default async function ListingPreviewPage({ params }: { params: Promise<{
                   />
                 ))}
               </Checklist>
-              <ButtonRow>
+              <ButtonRow stack>
                 {canSubmit ? (
-                  <form action={submitListing.bind(null, id)}>
+                  <form action={submitListing.bind(null, id)} className={s.fill}>
                     <SubmitButton disabled={!ready || !canPublish(user)}>
                       {listing.status === "rejected" ? "Resubmit listing" : "Publish listing"}
                     </SubmitButton>

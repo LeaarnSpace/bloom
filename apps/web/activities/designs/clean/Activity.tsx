@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cx } from "@bloom/core";
-import { ActivityPicture } from "@/activities/components/ActivityPicture";
+import { ActivityGallery } from "@/activities/components/ActivityGallery";
 import { ShareActivity } from "@/activities/components/ShareActivity";
 import { placeText } from "@/activities/lib/card";
 import { ACTIVITIES_COPY } from "@/activities/lib/copy";
@@ -49,9 +49,7 @@ export function CleanActivity({ page }: { page: ActivityPage }) {
               </ShareActivity>
             </div>
           </div>
-          <div className={s.cover}>
-            <ActivityPicture activity={card} sizes="(max-width: 63.9375em) 100vw, 50rem" eager />
-          </div>
+          <ActivityGallery activity={card} photos={page.photos} boxClassName={s.cover} />
         </div>
 
         <aside className={s.side} aria-label="Price and contact">

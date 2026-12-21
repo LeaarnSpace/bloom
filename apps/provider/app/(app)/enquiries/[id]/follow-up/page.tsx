@@ -13,6 +13,7 @@ import {
 } from "@bloom/app-ui";
 import type { Metadata } from "next";
 import { StepIntro } from "@/app/_components/StepIntro";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { sendFollowUp, setEnquiryStatus } from "@/app/actions/enquiries";
 import { firstName } from "@/lib/enquiry-view";
 import { findOwnListing, requireEnquiry } from "@/lib/session";
@@ -53,9 +54,9 @@ export default async function FollowUpPage({ params }: { params: Promise<{ id: s
           { label: "Follow up" },
         ]}
       />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
-          sideOffset={329}
+          sideOffset={245}
           main={
             <>
               <StepIntro
@@ -64,8 +65,7 @@ export default async function FollowUpPage({ params }: { params: Promise<{ id: s
                   <>
                     {waiting ? (
                       <>
-                        {name} hasn’t
-                        <br />
+                        {name} hasn’t <br />
                         replied yet
                       </>
                     ) : (
@@ -100,7 +100,7 @@ export default async function FollowUpPage({ params }: { params: Promise<{ id: s
                 <p className={s.optionBody}>
                   The conversation stays visible to both of you. You can reopen it if {name} writes back.
                 </p>
-                <ButtonRow>
+                <ButtonRow stack>
                   <form action={setEnquiryStatus.bind(null, id, "closed")} className={s.inlineForm}>
                     <SubmitButton variant="secondary">Close enquiry</SubmitButton>
                   </form>

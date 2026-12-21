@@ -28,6 +28,9 @@ import {
   type Provider,
   type StoredFile,
   type Weekday,
+  listingPictures,
+  listingUploads,
+  LISTING_LIMITS,
   syncListingPictures,
   canPublish,
   chosenCategories,
@@ -96,7 +99,7 @@ function check(
     errors[rename[key] ?? key] ??= message;
 }
 
-// Step 1 (439:9797): title, categories, tags, description, website, cover.
+// Step 1 (439:9797): title, categories, tags, description, website, cover and photos.
 async function parseBasics(form: FormData, current: ListingInput, intent: string): Promise<Parsed> {
   const errors: Errors = {};
   const required: Errors = {};
@@ -129,7 +132,34 @@ async function parseBasics(form: FormData, current: ListingInput, intent: string
     discard,
     remove: intent === "remove-cover" && !upload,
   });
+  if (!patch.cover && !errors.cover) required.cover = "Add a cover photo.";
+  patch.photos = await parsePhotos(form, current.photos ?? [], intent, errors, discard);
   return { patch, errors, required, discard };
+}
+
+// The photos besides the cover: "remove-photo:<key>" drops one, and a picked
+// "photo" is added at the end while there's room.
+async function parsePhotos(
+  form: FormData,
+  current: StoredFile[],
+  intent: string,
+  errors: Errors,
+  discard: StoredFile[],
+): Promise<StoredFile[] | undefined> {
+  const removing = intent.startsWith("remove-photo:") ? intent.slice("remove-photo:".length) : undefined;
+  const photos = current.filter((p) => {
+    if (p.key !== removing) return true;
+    discard.push(p);
+    return false;
+  });
+  const upload = formFile(form, "photo");
+  if (upload && photos.length >= LISTING_LIMITS.photos)
+    errors.photo = `You can add up to ${LISTING_LIMITS.photos} more photos. Remove one first.`;
+  else if (upload) {
+    const added = await replaceUpload(undefined, upload, "cover", { errors, errorKey: "photo", discard: [] });
+    if (added) photos.push(added);
+  }
+  return photos.length ? photos : undefined;
 }
 
 // Step 2 (439:9867): ages, group size, delivery format, location, season.
@@ -267,18 +297,28 @@ async function parsePrice(form: FormData, current: ListingInput, intent: string)
 // listing so they needn't be uploaded again; a listing not saved yet has nowhere
 // to keep them, so they're deleted instead of left behind in storage.
 async function keepUploads(existing: Listing | null, current: ListingInput, parsed: Parsed) {
-  const { cover, priceList } = parsed.patch;
-  const files: Partial<ListingInput> = {};
-  if (cover && cover.key !== current.cover?.key) files.cover = cover;
-  if (priceList && priceList.key !== current.priceList?.key) files.priceList = priceList;
-  if (!files.cover && !files.priceList) return;
-  const saved = existing ? await services.listings.update(existing.id, { ...current, ...files }) : null;
+  const { cover, photos, priceList } = parsed.patch;
+  const known = new Set(listingUploads(current).map((f) => f.key));
+  const isNew = (f: StoredFile | undefined): f is StoredFile => !!f && !known.has(f.key);
+  const newPhotos = (photos ?? []).filter(isNew);
+  const kept: Partial<ListingInput> = {
+    ...(isNew(cover) && { cover }),
+    ...(newPhotos.length && { photos: [...(current.photos ?? []), ...newPhotos] }),
+    ...(isNew(priceList) && { priceList }),
+  };
+  const added = [cover, ...newPhotos, priceList].filter(isNew);
+  if (!added.length) return;
+  const saved = existing ? await services.listings.update(existing.id, { ...current, ...kept }) : null;
   if (!saved) {
-    await removeUploads([files.cover, files.priceList]);
+    await removeUploads(added);
     return;
   }
-  // Only a new cover replaces anything (old price lists are kept for enquiry chats).
-  await Promise.all([removeUploads(files.cover ? parsed.discard : []), syncListingPictures(services, saved)]);
+  // A new cover replaces the old one. Removed photos stay, as a "Remove" isn't
+  // saved when the step has problems, and old price lists are kept for enquiry chats.
+  await Promise.all([
+    removeUploads(kept.cover && current.cover ? [current.cover] : []),
+    syncListingPictures(services, saved),
+  ]);
   refreshIfPublic(existing);
   revalidatePath("/listings", "layout");
 }
@@ -371,7 +411,7 @@ export async function deleteListing(id: string): Promise<void> {
   if (listing) {
     await services.listings.remove(id);
     // The price list stays: enquiry chats may link to it.
-    await removeUploads([listing.cover]);
+    await removeUploads(listingPictures(listing));
     refreshIfPublic(listing);
   }
   revalidatePath("/listings", "layout");

@@ -41,7 +41,7 @@ export function toActivityCard(listing: Listing, provider: Provider, today: Loca
     formatLabel: listing.format ? LISTING_FORMAT_LABELS[listing.format] : "",
     season: listing.season,
     days: listing.schedule?.kind === "recurring" ? listing.schedule.days : [],
-    dates: datesLine(listing),
+    dates: datesLine(listing, today),
     when: whenLine(listing),
     run: runLine(listing),
     next: nextSession(listing.schedule, today),

@@ -9,13 +9,25 @@ export interface TabItem {
   count?: number;
 }
 
-export function ChipTabs({ items, current, label }: { items: TabItem[]; current: string; label: string }) {
+// `keepScroll`: filters that only swap the results below keep the scroll position.
+export function ChipTabs({
+  items,
+  current,
+  label,
+  keepScroll,
+}: {
+  items: TabItem[];
+  current: string;
+  label: string;
+  keepScroll?: boolean;
+}) {
   return (
     <nav aria-label={label} className={s.tabs}>
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
+          scroll={keepScroll ? false : undefined}
           className={s.tab}
           aria-current={item.href === current ? "page" : undefined}
         >

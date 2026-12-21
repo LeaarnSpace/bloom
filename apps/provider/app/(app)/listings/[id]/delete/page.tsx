@@ -20,7 +20,7 @@ export default async function DeleteListingPage({ params }: { params: Promise<{ 
             : "The listing and its details will be removed. This can’t be undone."}
         </Lead>
         <Card as="form" action={deleteListing.bind(null, id)} variant="side" className={s.confirm}>
-          <ButtonRow>
+          <ButtonRow stack>
             <SubmitButton variant="danger">Delete listing</SubmitButton>
             <ButtonLink href="/listings" variant="secondary">
               Keep listing

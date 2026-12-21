@@ -46,6 +46,12 @@
   color: var(--link);
 }
 
+/* Designs that underline their links (warm) set --link-decoration. */
+.text {
+  text-decoration-line: var(--link-decoration);
+  text-underline-offset: 0.15em;
+}
+
 .danger.danger {
   color: var(--danger);
 }

@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { cx } from "@bloom/core";
 import { Spinner } from "../feedback/Spinner";
 import { Icon } from "../icons/Icon";
 import { canSetFiles, setInputFile } from "./crop-file";
 import { ImageCropper } from "./ImageCropper";
 import s from "./ImageCropField.module.css";
+
+const noSubscribe = () => () => {};
 
 export interface ImageCropFieldProps {
   /** Form field name the cropped picture is sent as. */
@@ -20,9 +30,10 @@ export interface ImageCropFieldProps {
   accept?: string;
   /** The saved picture, if any. */
   current?: { src: string; name: string };
-  /** "wide": preview above the actions (covers); "square": a small tile beside them (logos). */
-  layout?: "wide" | "square";
-  /** Wide layout with nothing saved: the drop zone's text and hint. */
+  /** "wide": preview beside the actions (covers); "square": a small tile beside them (logos);
+   *  "tile": a dashed "＋" tile in the frame's shape that only adds a picture (photo grids). */
+  layout?: "wide" | "square" | "tile";
+  /** Wide and tile layouts with nothing saved: the drop zone's text (hidden on tiles) and hint. */
   emptyLabel?: ReactNode;
   hint?: ReactNode;
   /** Square layout with nothing saved: shown in the tile (initials). */
@@ -67,6 +78,9 @@ export function ImageCropField({
   const [opening, setOpening] = useState(false);
   const [problem, setProblem] = useState("");
   const [dragging, setDragging] = useState(false);
+  // Whether this browser lets a cropped file go back into the input. Read after
+  // hydration (false on the server), so both render the same first.
+  const settable = useSyncExternalStore(noSubscribe, canSetFiles, () => false);
 
   useEffect(() => () => void (picked && URL.revokeObjectURL(picked.url)), [picked]);
 
@@ -128,7 +142,7 @@ export function ImageCropField({
   const choose = () => input.current?.click();
   const src = picked?.url ?? current?.src;
   const fileName = picked?.file.name ?? current?.name;
-  const canCropAgain = !!picked || (!!current && canSetFiles());
+  const canCropAgain = !!picked || (!!current && settable);
   const style = { "--aspect": aspect } as CSSProperties;
 
   const controls = (
@@ -159,10 +173,10 @@ export function ImageCropField({
         onChange={(e) => pick(e.target.files?.[0], true)}
       />
 
-      {layout === "wide" && !src ? (
+      {layout !== "square" && !src ? (
         <button
           type="button"
-          className={s.zone}
+          className={cx(s.zone, layout === "tile" && s.tileZone)}
           data-dragging={dragging || undefined}
           onClick={choose}
           onDragOver={(e) => {
@@ -172,12 +186,17 @@ export function ImageCropField({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
         >
-          <span className={s.zoneLabel}>
-            <Icon name="plus" size={16} strokeWidth={1.6} className={s.zonePlus} />
-            {emptyLabel ?? `Upload ${label}`}
+          <span className={s.zoneIcon} aria-hidden="true">
+            <Icon name="plus" size={16} strokeWidth={1.6} />
           </span>
-          {hint && <span className={s.zoneHint}>{hint}</span>}
+          <span className={layout === "tile" ? "visually-hidden" : s.zoneLabel}>{emptyLabel ?? `Upload ${label}`}</span>
+          {hint && layout !== "tile" && <span className={s.zoneHint}>{hint}</span>}
         </button>
+      ) : layout === "tile" ? (
+        // Picked and saving: the cropped picture holds the tile until the page shows it.
+        <span className={s.preview}>
+          <img src={src} alt={`Your ${label}`} className={s.image} />
+        </span>
       ) : (
         <div className={s.row}>
           <span className={s.preview} data-empty={src ? undefined : ""}>

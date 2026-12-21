@@ -1,12 +1,28 @@
+/* Listing published / draft saved (439:10275, 439:10290; mobile 3297:55015)
+   and the delete confirmation. */
 .result {
   padding-top: 5.875rem;
   padding-bottom: 6rem;
 }
 
 .stack {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+/* Warm frames the confirmation in an ink card on a lip (891:31888). The frame
+   is drawn outside the text, so nothing moves when the design changes. */
+.stack::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem;
+  border-radius: var(--panel-radius);
+  box-shadow:
+    inset 0 0 0 1px var(--frame-line, transparent),
+    var(--frame-lip, 0 0 transparent);
+  pointer-events: none;
 }
 
 .stack > :nth-child(2) {
@@ -23,10 +39,30 @@
     padding-top: 3rem;
     padding-bottom: 4rem;
   }
+
+  .stack {
+    align-items: stretch;
+  }
+
+  .stack::before {
+    inset: -1.5rem -1rem;
+  }
+
+  /* Figma mobile 3297:55015: a 36px title. */
+  .stack > h1 {
+    font-size: 2.25rem;
+    line-height: 2.625rem;
+    letter-spacing: -0.045rem;
+  }
+
+  .stack > :nth-child(3) {
+    margin-top: 1.5rem;
+  }
 }
 
 .confirm {
   padding: 0;
   border: 0;
   background: none;
+  box-shadow: none;
 }

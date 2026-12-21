@@ -8,18 +8,29 @@ import s from "./listing.module.css";
 // reviewer judges what will actually be published.
 export function ListingPreview({ listing, provider }: { listing: Listing; provider?: Provider | null }) {
   const ages = listing.ageBands?.length ? `${listing.ageBands.map((b) => b.replace("-", "–")).join(", ")} years` : "—";
-  // A linked image first, else the provider's upload through the admin file route.
-  const cover = listing.imageUrl || (listing.cover && adminFileUrl(listing.cover, 640));
+  // A linked image first, else the provider's uploads through the admin file route.
+  const cover = listing.imageUrl || (listing.cover && adminFileUrl(listing.cover, 732));
+  const photos = listing.photos ?? [];
   return (
     <article className={s.preview} aria-label="Listing preview">
+      {/* Plain <img>: picture URLs can be on any host, and this is an internal preview. */}
       {cover ? (
-        // Plain <img>: cover URLs can be on any host, and this is an internal preview.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={cover} alt="" className={s.image} />
+        <img src={cover} alt="Cover photo" className={s.image} />
       ) : (
-        <div className={s.noImage}>No cover image</div>
+        <div className={s.noImage}>No cover photo</div>
       )}
       <div className={s.previewBody}>
+        {photos.length > 0 && (
+          <ul className={s.photos} aria-label="More photos">
+            {photos.map((p, i) => (
+              <li key={p.key}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={adminFileUrl(p, 320)} alt={`Photo ${i + 1}`} className={s.photo} />
+              </li>
+            ))}
+          </ul>
+        )}
         <p className={s.category}>
           {categoryShortName(listing.category)}
           {listing.tags?.length ? ` · ${listing.tags.join(", ")}` : ""}

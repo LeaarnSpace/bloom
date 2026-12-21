@@ -15,6 +15,7 @@ import {
 } from "@bloom/app-ui";
 import { canPublish } from "@bloom/core";
 import type { Metadata } from "next";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
 import { publishProfile } from "@/app/actions/profile";
 import { experienceLine, profileChecklist, trustBadge } from "@/lib/provider-view";
@@ -39,7 +40,7 @@ export default async function ProfilePreviewPage() {
   return (
     <>
       {!published && <OnboardingStepper current={3} linked />}
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
           sideOffset={214}
           main={
@@ -49,8 +50,7 @@ export default async function ProfilePreviewPage() {
                 saved
                 title={
                   <>
-                    {published ? "Your public" : "Preview your"}
-                    <br />
+                    {published ? "Your public" : "Preview your"} <br />
                     profile
                   </>
                 }
@@ -60,7 +60,7 @@ export default async function ProfilePreviewPage() {
                     : "This is what parents see. Fix anything missing, then publish — or edit first."
                 }
               />
-              <Card variant="form">
+              <Card variant="form" className={s.form}>
                 <div className={s.preview}>
                   <div className={s.previewHeadLarge}>
                     <Avatar name={provider.name} size={80} />
@@ -97,7 +97,7 @@ export default async function ProfilePreviewPage() {
                   </Checklist>
                 </div>
                 {published ? (
-                  <ButtonRow>
+                  <ButtonRow stack>
                     <ButtonLink href="/dashboard">Back to dashboard</ButtonLink>
                     <ButtonLink
                       href={publicProfileUrl(provider.slug)}
@@ -110,7 +110,7 @@ export default async function ProfilePreviewPage() {
                   </ButtonRow>
                 ) : (
                   <form action={publishProfile}>
-                    <ButtonRow>
+                    <ButtonRow stack>
                       <SubmitButton disabled={!canPublish(user)}>Publish provider profile</SubmitButton>
                       <ButtonLink href="/profile/details?edit=1" variant="secondary">
                         Edit missing or incorrect details

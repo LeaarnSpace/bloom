@@ -63,9 +63,71 @@
   /* Layout: 100px side gutters on the 1440 frame, 16px on phones. */
   --page-max: 77.5rem;
   --gutter: clamp(1rem, 6.944vw, 6.25rem);
+  /* The header bar, without its 1px rule: 84px in all, 65px on phones. */
+  --header-height: 5.1875rem;
 
   --font-sans: var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+
+  /* Design tokens: what changes between the Bloom designs (clean, warm).
+     These are clean's values; an app that switches designs overrides them on
+     <html> for warm (apps/provider/app/_shell/designs.module.css). Only
+     colours, radii and type: sizes stay the same so nothing moves on a switch. */
+  --page-bg: var(--surface);
+  --header-bg: var(--surface);
+  --header-line: var(--line);
+  --footer-bg: var(--surface);
+  --footer-line: var(--line);
+  --footer-link: var(--muted);
+  --button-radius: var(--radius-sm);
+  --button-primary: var(--primary);
+  --button-primary-hover: var(--primary-hover);
+  --button-secondary-line: var(--ink);
+  /* The phone header's menu and close buttons: a bordered square (clean). */
+  --menu-button-line: var(--line);
+  --menu-icon-size: 1.125rem;
+  /* A boxed header link ("Log in"): the box is always there, only drawn in
+     designs that set a line. */
+  --header-box-line: transparent;
+  /* Page bands (Section): plain, subtle, and the rule under bordered ones. */
+  --band-bg: var(--surface);
+  --band-subtle-bg: var(--surface-subtle);
+  --band-line: var(--line);
+  /* Form and side cards. Lines and lips are drawn without taking space. */
+  --panel-line: var(--line);
+  --panel-radius: var(--radius-lg);
+  --panel-lip: none;
+  --side-bg: var(--surface);
+  --side-line: var(--line);
+  /* Inputs, selects, code boxes and upload zones. */
+  --field-bg: var(--surface-subtle);
+  --field-line: var(--line);
+  --field-line-hover: #c3cede;
+  --field-radius: var(--radius-sm);
+  --field-focus: var(--primary);
+  --label-color: var(--muted);
+  /* Rows inside cards (checklists, documents). */
+  --row-bg: var(--surface-subtle);
+  --row-line: transparent;
+  --row-radius: var(--radius-sm);
+  /* Eyebrows ("LOG IN") can sit in an outlined pill drawn around the text. */
+  --eyebrow-color: var(--link);
+  --eyebrow-frame: transparent;
+  --link-decoration: none;
+  /* Pills, avatars and the stepper. */
+  --pill-line: transparent;
+  --avatar-bg: var(--surface-selected);
+  --avatar-ink: var(--link);
+  --avatar-line: transparent;
+  --step-line: var(--line);
+  --step-todo-line: var(--line);
+  --step-active-lip: none;
+}
+
+@media (max-width: 47.9375em) {
+  :root {
+    --header-height: 4rem;
+  }
 }
 
 *,
@@ -83,7 +145,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  background: var(--page-bg);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 0.875rem;

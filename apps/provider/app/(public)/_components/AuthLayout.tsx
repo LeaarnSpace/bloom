@@ -1,5 +1,6 @@
 import { BulletList, Eyebrow, Lead, PageTitle, Section, TextLink } from "@bloom/app-ui";
 import type { ReactNode } from "react";
+import phone from "@/app/_components/phoneIntro.module.css";
 import s from "./AuthLayout.module.css";
 
 // Figma "Section — Auth" (439:9144, 754:12930, 754:13120): copy and benefits
@@ -20,7 +21,7 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <Section tone="subtle" spacing="auth">
+    <Section tone="subtle" spacing="auth" className={phone.phoneIntro}>
       {backHref && (
         <div className={s.back}>
           <TextLink href={backHref} size="md" arrow="back">

@@ -1,1 +1,2 @@
-export { DesignToggle, type DesignToggleProps, type ToggleSide } from "./DesignToggle";
+export { DesignToggle, type DesignToggleProps } from "./DesignToggle";
+export { toggleSide, type ToggleSide } from "./side";

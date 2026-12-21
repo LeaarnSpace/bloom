@@ -2,7 +2,7 @@ import { AGE_BANDS, WEEKDAYS, type Weekday } from "./catalog";
 import { formatDate, formatDay, formatDayRange, formatTimeRange } from "./date-text";
 import type { ListingInput, ListingSchedule } from "./domain";
 import { WEEKDAY_SHORT_LABELS as DAY_SHORT } from "./listing-labels";
-import { addDays, type LocalDate } from "./time";
+import { addDays, platformToday, type LocalDate } from "./time";
 
 // How a listing's dates and ages read on its cards, in the provider app and on
 // the website, and when its sessions are.
@@ -46,7 +46,9 @@ export function whenLine(l: ListingInput): string {
 }
 
 // Card "Dates & schedule": "School holidays (December) · 14 Dec 2026 – 18 Dec 2026".
-export function datesLine(l: ListingInput): string {
+// "Ongoing" only once an all-year class has started; before that it says when
+// it starts ("From 11 Jan 2027").
+export function datesLine(l: ListingInput, today: LocalDate = platformToday()): string {
   const s = l.schedule;
   if (!s) return "";
   const dates =
@@ -54,7 +56,7 @@ export function datesLine(l: ListingInput): string {
       ? formatDate(s.date)
       : s.lastSession
         ? `${formatDate(s.firstSession)} – ${formatDate(s.lastSession)}`
-        : l.season === "All year"
+        : l.season === "All year" && s.firstSession <= today
           ? "Ongoing"
           : `From ${formatDate(s.firstSession)}`;
   return [l.season, dates].filter(Boolean).join(" · ");

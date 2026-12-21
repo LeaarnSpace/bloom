@@ -59,6 +59,23 @@ describe("provider pictures", () => {
     expect([...pub.keys()]).toEqual([]);
   });
 
+  it("publishes and withdraws a listing's other photos together with its cover", async () => {
+    const { priv, pub, services, cover } = await setup();
+    const bytes = new Uint8Array([1]);
+    priv.set("documents/k/w145.webp", bytes);
+    priv.set("documents/k/w290.webp", bytes);
+    const photos: StoredFile[] = [{ ...cover, key: "documents/k", sizes: [145, 290] }];
+    await syncListingPictures(services, { status: "approved", cover, photos });
+    expect([...pub.keys()].sort()).toEqual([
+      "documents/c/w1280.webp",
+      "documents/c/w640.webp",
+      "documents/k/w145.webp",
+      "documents/k/w290.webp",
+    ]);
+    await syncListingPictures(services, { status: "pending", cover, photos });
+    expect([...pub.keys()]).toEqual([]);
+  });
+
   it("takes a logo down and clears the cache when the provider is no longer approved", async () => {
     const { pub, purged, services, cover: logo } = await setup();
     await syncProviderPictures(services, { status: "approved", logo });

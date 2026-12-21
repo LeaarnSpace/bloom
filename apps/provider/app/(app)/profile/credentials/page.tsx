@@ -1,5 +1,6 @@
 import { SideCard, SplitLayout, Section } from "@bloom/app-ui";
 import type { Metadata } from "next";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { OnboardingStepper } from "@/app/_components/OnboardingStepper";
 import { saveCredentials } from "@/app/actions/profile";
 import { BUSINESS_TYPE_OPTIONS, YEARS_OPTIONS } from "@/lib/options";
@@ -22,7 +23,7 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
   return (
     <>
       <OnboardingStepper current={2} linked done={editing ? [0, 1] : undefined} />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
           sideOffset={240}
           main={
@@ -33,8 +34,7 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
                 editing={editing}
                 title={
                   <>
-                    {editing ? "Edit credentials" : "Add credentials"}
-                    <br />
+                    {editing ? "Edit credentials" : "Add credentials"} <br />
                     and your logo
                   </>
                 }

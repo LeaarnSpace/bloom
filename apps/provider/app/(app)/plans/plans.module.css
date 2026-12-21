@@ -4,12 +4,52 @@
   gap: 1.5rem;
 }
 
-/* Two plan cards, 24px apart (850:16701 "Plan cards"). */
+/* "Free to list. / Pro to grow.": 80px on two lines (850:16852), one 32px
+   line on phones (3287:68009). */
+.title {
+  display: block;
+  font-size: 5rem;
+  line-height: 5.25rem;
+  letter-spacing: -0.15rem;
+}
+
+.title strong {
+  display: block;
+  font-weight: 700;
+}
+
+/* Two plan cards of equal height, 24px apart (850:16701 "Plan cards"). */
 .plans {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
-  align-items: start;
+}
+
+/* One column with Figma's own spacing (850:16857), not the form card's gaps. */
+.plan {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* The plan's colour bar above its name. */
+.bar {
+  width: 2.375rem;
+  height: 0.3125rem;
+  margin-bottom: 0.625rem;
+}
+
+.barFree {
+  background: var(--tone-info);
+}
+
+.barPro {
+  background: var(--tone-pro);
 }
 
 .head {
@@ -31,14 +71,26 @@
   line-height: 2.0625rem;
 }
 
-.note {
+/* "Free while Bloom grows", "30-day free trial". */
+.highlight {
   font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--link);
+}
+
+.note {
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   color: var(--muted);
 }
 
+/* The lead closes the card's top half with a rule above the feature list. */
 .lead {
-  font-size: 1rem;
+  margin: 0.625rem 0 1.25rem;
+  padding-bottom: 1.375rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
   line-height: 1.4375rem;
   color: var(--muted);
 }
@@ -46,5 +98,16 @@
 @media (max-width: 48rem) {
   .plans {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .title {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    letter-spacing: -0.04rem;
+  }
+  .title strong {
+    display: inline;
   }
 }

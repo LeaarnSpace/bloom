@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { DesignOption } from "@bloom/design-kit";
-import { DesignToggle } from "@bloom/designs/design-toggle";
+import { DesignToggle, toggleSide } from "@bloom/designs/design-toggle";
 import { setDesign } from "@/lib/design-actions";
 import type { Design } from "@/site/lib/design";
 
@@ -40,7 +40,7 @@ export function DesignSwitchToggle({
           router.refresh();
         },
       }}
-      side={active === "warm" ? "start" : "end"}
+      side={toggleSide(active)}
       className={className}
     />
   );

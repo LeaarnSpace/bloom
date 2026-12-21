@@ -69,7 +69,7 @@ function StepShell({
 // Listings already submitted have no draft to save, so that button is dropped.
 function StepActions({ back, draft }: { back: "cancel" | "back"; draft: boolean }) {
   return (
-    <ButtonRow>
+    <ButtonRow stack>
       <SubmitButton name="intent" value="continue">
         Save and continue
       </SubmitButton>
@@ -97,7 +97,96 @@ export interface BasicsValues {
   tags: string;
   description: string;
   websiteUrl: string;
-  cover?: { name: string; src: string };
+  cover?: UploadedPicture;
+  photos: (UploadedPicture & { key: string })[];
+}
+
+type UploadedPicture = { name: string; src: string };
+
+// The listing's pictures (warm 732:35076 "Photos and media"): the cover, then
+// up to LISTING_LIMITS.photos more, all cropped to the activity page's shape.
+// A picked picture saves straight away; "Remove" submits "remove-cover" or
+// "remove-photo:<key>".
+function Pictures({
+  cover,
+  photos,
+  errors,
+  onPicked,
+}: {
+  cover?: UploadedPicture;
+  photos: BasicsValues["photos"];
+  errors: { cover?: string; photo?: string };
+  onPicked: (input: HTMLInputElement) => void;
+}) {
+  const room = photos.length < LISTING_LIMITS.photos;
+  return (
+    <>
+      <div className={s.group}>
+        <FormSectionLabel as="p">COVER PHOTO</FormSectionLabel>
+        <ImageCropField
+          name="cover"
+          label="cover photo"
+          {...COVER_CROP}
+          opaque
+          accept={IMAGE_ACCEPT}
+          current={cover}
+          emptyLabel="Upload a cover photo"
+          hint="Shown on your activity’s card and at the top of its page. JPG, PNG or WebP, ideally 1500 px wide or more. You can crop it next."
+          onPicked={onPicked}
+          actions={
+            cover && (
+              <button type="submit" name="intent" value="remove-cover" formNoValidate className={f.textAction}>
+                Remove<span className="visually-hidden"> cover photo</span>
+              </button>
+            )
+          }
+          status={<UploadStatus name="cover" />}
+        />
+        <FieldError>{errors.cover}</FieldError>
+      </div>
+      <div className={s.group}>
+        <FormSectionLabel as="p">MORE PHOTOS (OPTIONAL)</FormSectionLabel>
+        {/* Saved photos, then a "＋" slot while there is room (warm 732:35076 "More photos"). */}
+        <ul className={s.photos}>
+          {photos.map((p, i) => (
+            <li key={p.key} className={s.photo}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.src} alt={`Photo ${i + 1}`} className={s.photoImage} />
+              <button
+                type="submit"
+                name="intent"
+                value={`remove-photo:${p.key}`}
+                formNoValidate
+                className={f.textAction}
+              >
+                Remove<span className="visually-hidden"> photo {i + 1}</span>
+              </button>
+            </li>
+          ))}
+          {room && (
+            <li className={s.photo}>
+              <ImageCropField
+                name="photo"
+                label="photo"
+                layout="tile"
+                {...COVER_CROP}
+                opaque
+                accept={IMAGE_ACCEPT}
+                emptyLabel="Add a photo"
+                onPicked={onPicked}
+                status={<UploadStatus name="photo" />}
+              />
+            </li>
+          )}
+        </ul>
+        <FormHint>
+          Your space, your equipment, children taking part (with a parent’s consent). {photos.length} of{" "}
+          {LISTING_LIMITS.photos} photos added. Parents see them under the cover on your activity’s page.
+        </FormHint>
+        <FieldError>{errors.photo}</FieldError>
+      </div>
+    </>
+  );
 }
 
 // Step 1, Figma 439:9835.
@@ -167,29 +256,7 @@ export function BasicsForm({
         placeholder="https://yourprogramme.com/camp"
       />
       <FormHint>Parents are taken here from this listing. If you leave it empty, we use your profile website.</FormHint>
-      <div className={s.group}>
-        <FormSectionLabel as="p">COVER IMAGE</FormSectionLabel>
-        <ImageCropField
-          name="cover"
-          label="cover image"
-          {...COVER_CROP}
-          opaque
-          accept={IMAGE_ACCEPT}
-          current={initial.cover}
-          emptyLabel="Upload a cover image"
-          hint="JPG, PNG or WebP, at least 1280 px wide. You can crop it next."
-          onPicked={saveFile}
-          actions={
-            initial.cover && (
-              <button type="submit" name="intent" value="remove-cover" formNoValidate className={f.textAction}>
-                Remove<span className="visually-hidden"> cover image</span>
-              </button>
-            )
-          }
-          status={<UploadStatus name="cover" />}
-        />
-        <FieldError>{e.cover}</FieldError>
-      </div>
+      <Pictures cover={initial.cover} photos={initial.photos} errors={e} onPicked={saveFile} />
       <StepActions back="cancel" draft={draft} />
     </StepShell>
   );

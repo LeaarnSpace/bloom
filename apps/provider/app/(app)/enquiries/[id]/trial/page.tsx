@@ -6,6 +6,7 @@ import { agreeTrial } from "@/app/actions/enquiries";
 import { firstName, trialMessage } from "@/lib/enquiry-view";
 import { DURATION_OPTIONS, TIME_OPTIONS } from "@/lib/options";
 import { StepIntro } from "@/app/_components/StepIntro";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { findOwnListing, requireEnquiry } from "@/lib/session";
 import { TrialForm, type TrialValues } from "../../_components/EnquiryForms";
 import s from "../../_components/enquiries.module.css";
@@ -43,17 +44,16 @@ export default async function TrialPage({ params }: { params: Promise<{ id: stri
           { label: "Agree next steps" },
         ]}
       />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
-          sideOffset={233}
+          sideOffset={245}
           main={
             <>
               <StepIntro
                 eyebrow="NEXT STEPS"
                 title={
                   <>
-                    Agree trial
-                    <br />
+                    Agree trial <br />
                     details
                   </>
                 }

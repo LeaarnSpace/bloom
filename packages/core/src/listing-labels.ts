@@ -1,5 +1,6 @@
 import type { ListingFormat, PriceBasis, Weekday } from "./catalog";
-import type { ListingStep } from "./listing-rules";
+import type { ListingInput } from "./domain";
+import { hasListingCover, missingListingSteps, type ListingStep } from "./listing-rules";
 
 // How the listing vocabulary reads, in every app.
 
@@ -33,3 +34,12 @@ export const WEEKDAY_SHORT_LABELS: Record<Weekday, string> = {
   sat: "Sat",
   sun: "Sun",
 };
+
+/** What a listing still needs before it can be approved, as people read it. */
+export function missingListingLabels(listing: ListingInput): string[] {
+  return missingListingSteps(listing).map((step) =>
+    step === "basics" && !hasListingCover(listing)
+      ? `${LISTING_STEP_LABELS.basics} (cover photo)`
+      : LISTING_STEP_LABELS[step],
+  );
+}

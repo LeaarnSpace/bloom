@@ -55,7 +55,9 @@ export { Icon } from "./icons/Icon";
 export type { IconName, IconProps } from "./icons/Icon";
 
 export { AccountMenu, AccountMenuAction, AccountMenuItem } from "./layout/AccountMenu";
-export { AppHeader, HeaderLink } from "./layout/AppHeader";
+export { AppHeader, HeaderLink, HeaderLogo } from "./layout/AppHeader";
+export type { NavItem } from "./layout/NavLinks";
+export { isCurrentPath } from "./layout/nav-current";
 export { Menu } from "./layout/Menu";
 export { SideNav } from "./layout/SideNav";
 export type { SideNavItem } from "./layout/SideNav";

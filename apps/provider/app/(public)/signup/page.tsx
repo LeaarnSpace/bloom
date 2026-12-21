@@ -21,12 +21,11 @@ export default async function SignUpPage() {
         eyebrow="STEP 1 OF 4"
         title={
           <>
-            Create your
-            <br />
+            Create your <br />
             provider account
           </>
         }
-        lead="Start with your email address. We will send a 6-digit code to confirm it, so there is no password to set. Next, you will add your profile and credentials."
+        lead="Start with your email. We will send a 6-digit code to confirm it, so there is no password to set. Next, you will add your profile and credentials."
         bullets={SIGNUP_BULLETS}
       >
         <IdentifierForm

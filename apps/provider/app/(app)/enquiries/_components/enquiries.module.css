@@ -4,6 +4,8 @@
 }
 
 .eyebrowRow {
+  /* The plan pill sits 10px away: no room for an outlined eyebrow (as StepIntro). */
+  --eyebrow-frame: transparent;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -38,9 +40,16 @@
   align-items: center;
   gap: 1.125rem;
   padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--chat-line, var(--line));
+  border-radius: var(--inbox-row-radius, var(--radius-lg));
   background: var(--surface);
+}
+
+.rowPicture,
+.rowTag,
+.rowAction {
+  display: flex;
+  flex: none;
 }
 
 .rowText {
@@ -103,6 +112,7 @@
   height: 3rem;
   border-radius: var(--radius-sm);
   background: var(--tone-pro);
+  box-shadow: inset 0 0 0 1px var(--pill-line);
 }
 
 .stack {
@@ -120,8 +130,8 @@
 .thread {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--chat-line, var(--line));
+  border-radius: var(--chat-radius, var(--radius-lg));
   background: var(--surface);
 }
 
@@ -130,7 +140,7 @@
   align-items: center;
   gap: 0.875rem;
   padding: 1.25rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--chat-divider, var(--line));
 }
 
 .threadWho {
@@ -162,9 +172,9 @@
 
 .context {
   padding: 0.875rem 1rem;
-  border: 1px solid var(--tone-note-line);
+  border: 1px solid var(--note-line, var(--tone-note-line));
   border-radius: var(--radius-sm);
-  background: var(--tone-note);
+  background: var(--note-bg, var(--tone-note));
   font-size: 0.75rem;
   color: var(--muted);
 }
@@ -188,8 +198,10 @@
   align-items: flex-start;
   gap: 0.75rem;
   padding: 1rem 1.125rem;
-  border-radius: 0.75rem;
-  background: var(--surface-subtle);
+  border-radius: var(--bubble-radius, 0.75rem);
+  /* Warm outlines the parent's bubbles in ink; drawn inside, so no size change. */
+  background: var(--bubble-bg, var(--surface-subtle));
+  box-shadow: inset 0 0 0 1px var(--bubble-line, transparent);
   font-size: 0.875rem;
   line-height: 1.375rem;
   overflow-wrap: anywhere;
@@ -198,7 +210,8 @@
 
 .msgMine .bubble {
   border-bottom-right-radius: 0;
-  background: var(--primary);
+  background: var(--bubble-mine-bg, var(--primary));
+  box-shadow: none;
   color: var(--on-dark);
 }
 
@@ -236,7 +249,7 @@ a.attachment:hover {
   flex-direction: column;
   gap: 0.875rem;
   padding: 0.875rem 1.25rem 1.25rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--chat-divider, var(--line));
 }
 
 .quick {
@@ -258,7 +271,7 @@ a.attachment:hover {
   display: inline-flex;
   align-items: center;
   padding: 0.4375rem 0.8125rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--chip-line, var(--line));
   border-radius: var(--radius-pill);
   background: var(--surface);
   font: inherit;
@@ -293,9 +306,9 @@ a.attachment:hover {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.9375rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
+  border: 1px solid var(--field-line);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
   font: inherit;
   font-size: 0.875rem;
   color: var(--ink);
@@ -303,8 +316,8 @@ a.attachment:hover {
 }
 
 .replyInput:focus-visible {
-  border-color: var(--primary);
-  outline: 2px solid var(--primary);
+  border-color: var(--field-focus);
+  outline: 2px solid var(--field-focus);
   outline-offset: -1px;
 }
 
@@ -360,9 +373,9 @@ a.attachment:hover {
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem 1.25rem;
-  border: 1px solid var(--tone-note-line);
-  border-radius: var(--radius-lg);
-  background: var(--tone-note);
+  border: 1px solid var(--note-line, var(--tone-note-line));
+  border-radius: var(--chat-radius, var(--radius-lg));
+  background: var(--note-bg, var(--tone-note));
   font-size: 0.8125rem;
   line-height: 1.1875rem;
   color: var(--muted);
@@ -397,8 +410,8 @@ a.attachment:hover {
 
 .previewBubble {
   padding: 1rem 1.125rem;
-  border-radius: 0.75rem 0.75rem 0 0.75rem;
-  background: var(--primary);
+  border-radius: var(--bubble-radius, 0.75rem) var(--bubble-radius, 0.75rem) 0 var(--bubble-radius, 0.75rem);
+  background: var(--bubble-mine-bg, var(--primary));
   color: var(--on-dark);
   font-size: 0.8125rem;
   line-height: 1.25rem;
@@ -414,26 +427,143 @@ a.attachment:hover {
   display: inline;
 }
 
+/* Phones. Inbox rows (mobile 3316:55365, 3316:55432): the picture beside the
+   name over "about …" with the time on the right, then the tag or status, the
+   summary, and the action at the bottom right. The chat (3278:63286) runs edge
+   to edge with 16px messages, and the reply box keeps Send beside it. The
+   trial and follow-up forms stack their buttons full width (3287:66331). */
 @media (max-width: 40rem) {
   .row {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "picture name stamp"
+      "picture about stamp"
+      "tag tag tag"
+      "summary summary summary"
+      "action action action";
+    gap: 0 0.625rem;
+    align-items: center;
+    padding: 0.875rem;
   }
 
+  .rowText,
+  .rowTop,
   .rowEnd {
-    width: 100%;
-    justify-content: space-between;
+    display: contents;
+  }
+
+  .rowPicture {
+    grid-area: picture;
+  }
+
+  /* Avatars set their size inline; phones draw them at 40px. */
+  .rowPicture > * {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  .lockTile {
+    border-radius: var(--radius-md);
+  }
+
+  .rowName,
+  .rowHidden {
+    grid-area: name;
+    align-self: end;
+    min-width: 0;
+    font-size: 1rem;
+  }
+
+  .rowAbout {
+    grid-area: about;
+    align-self: start;
+    margin-top: 0.125rem;
+  }
+
+  .stamp {
+    grid-area: stamp;
+    font-size: 0.8125rem;
+  }
+
+  .rowTag {
+    grid-area: tag;
+    justify-self: start;
+    margin-top: 0.625rem;
+  }
+
+  /* The tag pill is 13px on phones (11px on desktop). */
+  .rowTag > * {
+    font-size: 0.8125rem;
   }
 
   .rowSummary {
+    grid-area: summary;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
     white-space: normal;
   }
 
-  .messages {
-    padding: 1.25rem;
+  .rowAction {
+    grid-area: action;
+    justify-self: end;
+    align-items: center;
+    min-height: 2rem;
+    margin-top: 0.625rem;
   }
 
-  .replyRow {
+  .thread {
+    margin-inline: calc(-1 * var(--gutter));
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .threadMeta,
+  .msgMeta {
+    font-size: 0.875rem;
+  }
+
+  .messages {
+    padding: 1.125rem;
+  }
+
+  .context {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+  }
+
+  .msg {
+    max-width: 100%;
+  }
+
+  .msgMine {
+    max-width: calc(100% - 4.6875rem);
+  }
+
+  .bubble {
+    padding: 0.875rem 1.125rem;
+    border-radius: var(--bubble-radius, 0.875rem);
+    border-bottom-left-radius: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+
+  .msgMine .bubble {
+    border-bottom-right-radius: 0.25rem;
+    border-bottom-left-radius: var(--bubble-radius, 0.875rem);
+  }
+
+  .quick .quickLabel {
+    font-size: 0.8125rem;
+    letter-spacing: 0.065rem;
+  }
+
+  .inlineForm,
+  .fill {
+    display: flex;
     flex-direction: column;
-    align-items: stretch;
   }
 }

@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import {
-  missingListingSteps,
+  listingPictures,
+  missingListingLabels,
   removeUpload,
   syncListingPictures,
   type Listing,
@@ -10,7 +11,6 @@ import {
   formValues,
   formText as text,
   type FormState,
-  LISTING_STEP_LABELS,
 } from "@bloom/core";
 import { refreshSite } from "@bloom/next-app/site-refresh";
 import { requireAdmin } from "@/lib/auth";
@@ -46,10 +46,10 @@ export async function reviewListing(id: string, state: FormState, formData: Form
   const repeat = alreadyDecided(listing.status, parsed.decision);
   if (repeat) return formFailure(state, { message: repeat });
   if (parsed.decision.status === "approved") {
-    const missing = missingListingSteps(listing);
+    const missing = missingListingLabels(listing);
     if (missing.length)
       return formFailure(state, {
-        message: `Can’t approve yet. Missing: ${missing.map((m) => LISTING_STEP_LABELS[m]).join(", ")}.`,
+        message: `Can’t approve yet. Missing: ${missing.join(", ")}.`,
       });
   }
 
@@ -85,9 +85,9 @@ export async function saveListing(listingId: string | null, state: FormState, fo
   if (!parsed.ok)
     return formFailure(state, { message: "Check the highlighted fields.", errors: parsed.errors, values });
   const approve = formData.get("approve") === "on";
-  const missing = missingListingSteps(parsed.input);
+  const missing = missingListingLabels(parsed.input);
   if (approve && missing.length) {
-    const error = `To approve now, complete: ${missing.map((m) => LISTING_STEP_LABELS[m]).join(", ")}.`;
+    const error = `To approve now, complete: ${missing.join(", ")}.`;
     return formFailure(state, { message: error, errors: { approve: error }, values });
   }
 
@@ -112,8 +112,8 @@ export async function deleteListing(id: string) {
   const listing = await services.listings.getById(id);
   await services.listings.remove(id);
   // The price list stays when a provider deletes a listing (enquiry chats link
-  // to it); here the team removes the listing outright, so its cover goes.
-  await removeUpload(services, listing?.cover);
+  // to it); here the team removes the listing outright, so its pictures go.
+  await Promise.all((listing ? listingPictures(listing) : []).map((f) => removeUpload(services, f)));
   refreshIfPublic(listing?.status);
   redirect(`/listings?status=all&deleted=${encodeURIComponent(listing?.title ?? "Listing")}`);
 }

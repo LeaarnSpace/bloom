@@ -4,6 +4,8 @@
 }
 
 .eyebrowRow {
+  /* The status pill sits 10px away: no room for an outlined eyebrow here. */
+  --eyebrow-frame: transparent;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -52,10 +52,10 @@ export function listingSubmitted(listing: Listing, now: string): Listing {
 }
 
 /**
- * Without its uploads (cover, price list), for removing personal data. Not an
+ * Without its uploads (pictures, price list), for removing personal data. Not an
  * edit: the status, review note and updatedAt stay as they were.
  */
-export function listingFilesRemoved({ cover: _c, priceList: _p, ...listing }: Listing): Listing {
+export function listingFilesRemoved({ cover: _c, photos: _ph, priceList: _p, ...listing }: Listing): Listing {
   return listing;
 }
 

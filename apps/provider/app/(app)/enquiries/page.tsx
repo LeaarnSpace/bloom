@@ -6,6 +6,7 @@ import { ENQUIRY_STATUS, enquirySummary, typicalReplyTime } from "@/lib/enquiry-
 import { requireProvider } from "@/lib/session";
 import { services } from "@/services";
 import { EnquiriesHeader } from "./_components/EnquiriesHeader";
+import { InboxRow } from "./_components/InboxRow";
 import s from "./_components/enquiries.module.css";
 
 export const metadata: Metadata = { title: "Enquiries" };
@@ -65,23 +66,20 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
             {shown.map((e) => {
               const st = ENQUIRY_STATUS[e.status];
               return (
-                <li key={e.id} className={s.row}>
-                  <Avatar name={e.parent.name} size={48} />
-                  <div className={s.rowText}>
-                    <div className={s.rowTop}>
-                      <span className={s.rowName}>{e.parent.name}</span>
-                      <span className={s.rowAbout}>about {titles.get(e.listingId) ?? "a removed listing"}</span>
-                    </div>
-                    <span className={s.rowSummary}>{enquirySummary(e)}</span>
-                  </div>
-                  <div className={s.rowEnd}>
-                    <span className={s.stamp}>{formatStamp(e.updatedAt, provider.timeZone)}</span>
-                    <Pill tone={st.tone}>{st.label}</Pill>
+                <InboxRow
+                  key={e.id}
+                  picture={<Avatar name={e.parent.name} size={48} />}
+                  name={<span className={s.rowName}>{e.parent.name}</span>}
+                  about={<>about {titles.get(e.listingId) ?? "a removed listing"}</>}
+                  summary={enquirySummary(e)}
+                  stamp={formatStamp(e.updatedAt, provider.timeZone)}
+                  status={<Pill tone={st.tone}>{st.label}</Pill>}
+                  action={
                     <TextLink href={`/enquiries/${e.id}`} size="md" arrow="forward">
                       Open<span className="visually-hidden"> enquiry from {e.parent.name}</span>
                     </TextLink>
-                  </div>
-                </li>
+                  }
+                />
               );
             })}
           </ul>

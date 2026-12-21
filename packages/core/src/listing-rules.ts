@@ -7,8 +7,13 @@ import { isClockTime, isDateString, isWebAddress, lengthProblem } from "./field-
 export const LISTING_STEPS = ["basics", "audience", "schedule", "price"] as const;
 export type ListingStep = (typeof LISTING_STEPS)[number];
 
+// A cover, unless the listing has a picture address instead (back-office
+// listings, which have no uploads).
+export const hasListingCover = (l: ListingInput): boolean => !!l.cover || !!l.imageUrl;
+
 const complete: Record<ListingStep, (l: ListingInput) => boolean> = {
-  basics: (l) => l.title.trim() !== "" && listingCategories(l).length > 0 && l.description.trim() !== "",
+  basics: (l) =>
+    l.title.trim() !== "" && listingCategories(l).length > 0 && l.description.trim() !== "" && hasListingCover(l),
   audience: (l) => !!l.ageBands?.length && !!l.format && (l.format !== "venue" || !!l.address?.trim()),
   schedule: (l) => !!l.schedule,
   price: (l) => !!l.price && !!l.priceBasis,
@@ -32,6 +37,8 @@ export const LISTING_LIMITS = {
   inclusions: { count: 12, length: 60 },
   extraCosts: { count: 8, label: 80 },
   durationMinutes: { max: 24 * 60 },
+  // Photos besides the cover.
+  photos: 5,
 } as const;
 
 type Recurring = Extract<ListingSchedule, { kind: "recurring" }>;

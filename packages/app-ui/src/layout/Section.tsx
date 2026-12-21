@@ -41,6 +41,8 @@ export function SplitLayout({ main, side, sideOffset = 0 }: { main: ReactNode; s
   );
 }
 
-export function ButtonRow({ children }: { children: ReactNode }) {
-  return <div className={s.buttonRow}>{children}</div>;
+// `stack`: on phones the buttons fill the width, one per row (Figma mobile
+// onboarding, 3286:115).
+export function ButtonRow({ children, stack }: { children: ReactNode; stack?: boolean }) {
+  return <div className={stack ? `${s.buttonRow} ${s.buttonRowStack}` : s.buttonRow}>{children}</div>;
 }

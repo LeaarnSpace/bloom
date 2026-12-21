@@ -257,7 +257,7 @@ export function CredentialsForm({
       )}
 
       {state.message && <Alert title={state.message} />}
-      <ButtonRow>
+      <ButtonRow stack>
         {editing ? (
           <>
             <SubmitButton name="intent" value="save">

@@ -35,7 +35,7 @@ const COPY: Record<ListingStep, { title?: string; lead: string; tips: string[] }
     tips: [
       "Use a clear name parents would search for",
       "Describe what a child will do and gain",
-      "Add a bright, honest cover image",
+      "Add a bright, honest cover photo, and more photos if you have them",
     ],
   },
   audience: {
@@ -81,6 +81,7 @@ async function form(step: ListingStep, listing: Listing | null, input: ListingIn
             description: input.description,
             websiteUrl: input.websiteUrl ?? "",
             cover: input.cover && { name: input.cover.name, src: fileUrl(input.cover) },
+            photos: (input.photos ?? []).map((p) => ({ key: p.key, name: p.name, src: fileUrl(p, 320) })),
           }}
         />
       );

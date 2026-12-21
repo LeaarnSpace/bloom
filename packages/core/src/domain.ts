@@ -91,7 +91,10 @@ export interface ListingInput {
   tags?: string[];
   // The programme's own page; parents fall back to the provider's website.
   websiteUrl?: string;
+  // The cover (needed to submit) and up to LISTING_LIMITS.photos more, all
+  // 732 × 472 in shape. Cards show the middle of the cover.
   cover?: StoredFile;
+  photos?: StoredFile[];
   ageBands?: AgeBand[];
   groupSize?: string;
   format?: ListingFormat;

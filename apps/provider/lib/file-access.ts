@@ -1,7 +1,7 @@
-import { providerUploads, type Provider, type StoredFile } from "@bloom/core";
+import { listingPictures, providerUploads, type Provider, type StoredFile } from "@bloom/core";
 import { services } from "@/services";
 
-/** A file the provider may open, and whether it's a picture (logo or cover) rather than a document. */
+/** A file the provider may open, and whether it's a picture (logo or listing picture) rather than a document. */
 export interface OwnedFile {
   file: StoredFile;
   picture: boolean;
@@ -16,7 +16,8 @@ export async function findOwnFile(provider: Provider, key: string): Promise<Owne
   if (own) return { file: own, picture: own === provider.logo };
 
   for (const l of await services.listings.listByProvider(provider.id)) {
-    if (l.cover?.key === key) return { file: l.cover, picture: true };
+    const picture = listingPictures(l).find((f) => f.key === key);
+    if (picture) return { file: picture, picture: true };
     if (l.priceList?.key === key) return { file: l.priceList, picture: false };
   }
 

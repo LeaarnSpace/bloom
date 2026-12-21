@@ -1,6 +1,7 @@
 import { ActivityCard, FormSectionLabel, Section, SideCard, SplitLayout } from "@bloom/app-ui";
 import type { ListingInput, Listing } from "@bloom/core";
 import type { ReactNode } from "react";
+import phone from "@/app/_components/phoneIntro.module.css";
 import { StepIntro } from "@/app/_components/StepIntro";
 import { cardProps } from "@/lib/listing-view";
 import { ListingStepper } from "./ListingStepper";
@@ -30,7 +31,7 @@ export function StepFrame({
   return (
     <>
       <ListingStepper current={step} id={listing?.id} listing={listing ?? undefined} />
-      <Section tone="subtle" spacing="page">
+      <Section tone="subtle" spacing="page" className={phone.phoneIntro}>
         <SplitLayout
           main={
             <>

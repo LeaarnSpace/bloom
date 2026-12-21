@@ -4,9 +4,12 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 0.625rem;
+  /* Designs can outline the card and stand it on a lip (warm); both are drawn
+     without taking space, so the card keeps its size. */
+  border: 1px solid var(--activity-card-line, var(--line));
+  border-radius: var(--activity-card-radius, 0.625rem);
   background: var(--surface);
+  box-shadow: var(--activity-card-lip, none);
 }
 
 .art {

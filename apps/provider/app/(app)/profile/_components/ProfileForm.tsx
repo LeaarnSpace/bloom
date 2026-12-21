@@ -147,7 +147,7 @@ export function ProfileForm({
         placeholder="Choose your area"
       />
       {state.message && <Alert title={state.message} />}
-      <ButtonRow>
+      <ButtonRow stack>
         {editing ? (
           <>
             <SubmitButton name="intent" value="save">
